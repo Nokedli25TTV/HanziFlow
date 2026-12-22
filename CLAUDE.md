@@ -16,7 +16,7 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 - **Fiók:** ugyanaz a Firebase-projekt, mint a NihonCore-é (egy belépés mindkettőhöz). A HanziFlow a
   `users/{uid}/apps/hanziflow` dokumentumba ír — a Firestore-szabályokban ezt a helyet engedélyezni kell.
 - **A user nyelve magyar: válaszolj magyarul**, a felület magyar.
-- **Írás:** egyszerűsített (简体). **Cél:** HSK 1–5 kész (91 lecke, l0–l90, próbavizsga, Mérőszavak és Mondat-Mester is); a HSK 6 mind a 20 leckéje megvan (l91–l110), a szintzáró, a próbavizsga és a modulok HSK 6-os anyaga készül.
+- **Írás:** egyszerűsített (简体). **Állapot:** HSK 1–6 kész (111 lecke, l0–l110; témazárók, szintzárók, próbavizsgák, gyakorló modulok). A `main`-en még a HSK 6 előtti változat él.
 
 ## 2. Munkaszabályok (user-döntések)
 
@@ -59,8 +59,8 @@ pages/pinyin.html     Pinyin-tábla (a tábla a négy tónussal · beírás és 
 pages/measure.html    Mérőszavak (tábla csoportonként · párosítás · mondatban · számolás)
 pages/sentence.html   Mondat-Mester (szórend-szabályok szintenként · sorba rakás · szócskák)
 pages/numbers.html    Dátum, idő, pénz (tudnivalók + „Próbáld ki" · olvasás · kimondás · hallás után)
-pages/exam.html       HSK 1–5 próbavizsga (hallás · olvasás · HSK 3–5-ben írás; időre, a végén pontszám és átnézés)
-pages/tests.html      Dolgozatok: 22 témazáró (öt-öt lecke, HSK 1–6) + 5 szintzáró (HSK 1–5), jegy 1–5, átnézés
+pages/exam.html       HSK 1–6 próbavizsga (hallás · olvasás · HSK 3-tól írás; időre, a végén pontszám és átnézés)
+pages/tests.html      Dolgozatok: 22 témazáró (öt-öt lecke, HSK 1–6) + 6 szintzáró (HSK 1–6), jegy 1–5, átnézés
 pages/modules.html    a modulok kártyái („Szabad gyakorlás")
 pages/stats.html      statisztika · login.html · register.html
 css/style.css         a teljes stíluslap (tokenek → váz → kezdőlap → kör-keret → statisztika → lecke → tónusok)
@@ -71,10 +71,10 @@ js/pinyin.js          HanziFlowPinyin — pinyin-motor (a pages/pinyin.html hasz
 js/data/core.js       HANZIFLOW_PATH + HANZIFLOW_PATH_UNITS (a tanulási út)
 js/data/course.js     HANZIFLOW_COURSE (a leckék; a séma a fájl elején)
 js/data/tones.js      a Tónus-tréner adatai
-js/data/measure.js    a Mérőszavak adatai (54 mérőszó HSK 1–5, főnevek, mondatok, szabályok; a séma a fájl elején)
-js/data/sentence.js   a Mondat-Mester adatai (33 szabály, 72 sorba rakós és 56 szócskás mondat, HSK 1–5; séma a fájl elején)
+js/data/measure.js    a Mérőszavak adatai (62 mérőszó HSK 1–6, főnevek, mondatok, szabályok; a séma a fájl elején)
+js/data/sentence.js   a Mondat-Mester adatai (41 szabály, 87 sorba rakós és 72 szócskás mondat, HSK 1–6; séma a fájl elején)
 js/data/numbers.js    a Dátum, idő, pénz alapelemei és szabályai; a kínai alakot az app.js generátora állítja elő
-js/data/exam.js       a próbavizsga részei szintenként és a saját feladatbank (356 feladat, 11 típus; séma a fájl elején)
+js/data/exam.js       a próbavizsga részei szintenként és a saját feladatbank (443 feladat, 11 típus; séma a fájl elején)
 js/data/tests.js      a dolgozatok listája, részei és a jegyhatárok; a kérdések a course.js leckéiből jönnek
 sw.js · manifest.webmanifest · img/ (ikonok)
 tests/                a tesztek (az app nem tölti be; leírás: tests/README.md)
@@ -122,7 +122,7 @@ Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px;
 - [x] HSK 5: mind a 20 lecke (l71–l90; Anna második sanghaji éve, a végén hazamegy vezetni a budapesti európai irodát).
   Kicker „HSK 5 · N. lecke", kereszthivatkozás „HSK 5 N. lecke". Dolgozatok h5a–h5d + h5z, a pinyin-táblán `hsk5` szint,
   az úton témazáró-fejezetek és szintzáró + próbavizsga.
-- [ ] HSK 6: mind a 20 lecke kész (l91–l110). Anna a budapesti európai irodát vezeti; Zhou Jie egy évre Budapesten, Péter magyar
+- [x] HSK 6: mind a 20 lecke kész (l91–l110). Anna a budapesti európai irodát vezeti; Zhou Jie egy évre Budapesten, Péter magyar
   kolléga, Li professzor és Zsófi az egyetemről; l99–l100 Pekingben (Chen igazgató, Ma igazgatónő a központból, Liu Fang, Wang Ming).
   l101: látogatás a nyugdíjba készülő Zhang tanárnőnél (归功于, 最…莫过于, 时而…时而, …之余, 而已); l102: videóhívás a
   csereprogramról (为…起见, 尚未, 加以 · 予以, 得以, 再…不过了) — Li professzor diákjai szeptemberben két hétre Pekingbe mennek,
@@ -135,9 +135,14 @@ Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px;
   l109: április, Zhang tanárnő Budapesten (随处, 想必, 尽情, 不约而同, 值得一提的是); l110: utolsó előadás, elkészült a tankönyv, Zsófi
   ösztöndíjjal Pekingbe megy (截至, 与此同时, 除此之外, 愈…愈…, 由衷) — a HSK 6 története itt lezárul.
   Kicker „HSK 6 · N. lecke", kereszthivatkozás „HSK 6 N. lecke". Bekötve: h6a–h6d témazáró az úton is, `hsk6` szint a pinyin-táblán.
-  **Hátravan** (user-döntés: csak a teljes tananyag után): h6z szintzáró, próbavizsga, py-write-h6, Mérőszavak és Mondat-Mester HSK 6-os anyaga;
-  a végén a „HSK 1–5" feliratok átírása.
-- [ ] A HSK 6 leckéit külső lektor nem látta. A lektori anyag l99–l110-ről kész (`node lektoralas/keszit.js`), a szintzáró és a próbavizsga ez után jön; a user a `main`-be olvasztást ez utánra tette.
+  Az út végén: `u-practice-h6` (mw-pick-h6, mw-sent-h6, sm-build-h6, sm-fill-h6), majd `u-z-h6` (test-h6z, py-write-h6, exam-hsk6).
+- [x] HSK 6-os modulanyag: 8 mérőszó (枚 艘 副 尊 盏 滴 缕 轮), 16 mondat; 8 szórend-szabály, 15 sorba rakós és 16 szócskás mondat. Új, zárt
+  szócska-család: `conn` (归功于, 截至, 要不是…) — csak egymás rossz válaszai. 🔴 A szócskás mondat 4. mezője (és a mérőszók 4. mezője) a
+  **szintén helyes** válaszok listája, nem a rossz válaszoké. Új szintet a modul `LEVELS` listájába is fel kell venni (`js/app.js`).
+- [x] HSK 6 próbavizsga: 12 + 12 + 12 kérdés, 60 perc; készlet: 27 hallás, 32 olvasás (blank, passage, judge), 28 írás (order, correct).
+  Az order kártyáinak végén vessző is állhat. Egy rész készlete legalább kétszerese legyen egy vizsgának (a teszt ellenőrzi).
+- **Külső lektorálás: kihagyva** (user-döntés, 2026-12-22), nem várunk rá. A HSK 6 kínai szövegét tehát anyanyelvi beszélő nem ellenőrizte;
+  ezt sehol ne állítsuk másként. Ha mégis érkezik észrevétel, a hibajegyzék fenti rendje érvényes. A `main`-be olvasztásról a user külön dönt.
 - [x] Pinyin-tábla modul (pages/pinyin.html): a szavak a leckék szólistáiból, a hangpélda az írásjegy leggyakoribb olvasata.
 - [x] Mérőszavak modul (pages/measure.html): a rossz válaszok közé nem kerül olyan mérőszó, amely az adott főnévvel
   szintén helyes lehet (a főnév saját listája, a közös főnevek, a `free` / `any` jelű mérőszavak — lásd a measure.js fejét).
@@ -157,7 +162,7 @@ Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px;
 - [x] A dolgozatok és a próbavizsgák nem kötelező lépésként az úton (core.js, `optional: true`): 5 leckénként egy
   témazáró-fejezet, a szint végén szintzáró + próbavizsga. Nem állítják meg az utat, 60%-tól pipát kapnak; a lépésről
   nyitott oldalon csak a lépés saját dolgozata / szintje teljesíti a lépést (`skipPath`).
-- [x] A gyakorló modulok (Pinyin, Mérőszavak, Mondat-Mester, Dátum/idő/pénz) 28 nem kötelező lépéssel a leckék
+- [x] A gyakorló modulok (Pinyin, Mérőszavak, Mondat-Mester, Dátum/idő/pénz) 35 nem kötelező lépéssel a leckék
   fejezeteiben, előre beállított körrel (`preset.set`); a lépést csak a beállított mód teljesíti (onSession).
   A lecke-oldal „Gyakorlás" listája ezeket is mutatja.
 - Élő oldal: https://nokedli25ttv.github.io/HanziFlow/ (GitHub Pages, main ág, 2026-10-18 óta).
