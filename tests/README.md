@@ -68,9 +68,22 @@ leckénél külön, emberi átnézéssel kell elvégezni.
 
 ## Új lecke vagy új ellenőrzés
 
-1. Új lecke után: `node tests/run.js --lessons=103-105`, a végén egyszer a teljes futás.
+1. Új lecke után: `node tests/run.js --lessons=106-110`, a végén egyszer a teljes futás.
 2. Ha egy jelzés valódi hiba, **javítsd az adatot**. Ha átnézted, és szándékos (pl. ellenpélda), vedd fel a `known.js`-be az
    azonosítóját és az okát. A már fölösleges sorokra a teljes futás figyelmeztet.
 3. Statikus ellenőrzés: `module.exports = (D, P, r, inScope) => { r.check('azonosító', feltétel, 'részlet'); }`. Böngészős:
    feladatok listáját adja vissza, `{ name, run(page, r, tools) }` alakban. Mindkettőt a `run.js` elején kell felsorolni.
 4. Új ellenőrzéshez tegyél esetet a `self/` mappába is: egy elrontott másolatot, amelyre jeleznie kell.
+
+## Futás friss klónból
+
+Azt mutatja, hogy a tesztek a repóból önmagukban, a fejlesztő gépén maradt fájlok nélkül is működnek. Külön vezetjük, mert mást
+igazol, mint a munkamappában végzett futás.
+
+| Mikor | Állapot | Honnan | Mi futott | Eredmény |
+|---|---|---|---|---|
+| 2026-12-22 | `f93810d` | helyi klón | `--static`; `--lessons=101-102 --only=quiz` | nincs hiba — a többi csomag itt **nem** futott |
+| 2026-12-22 | `30ce445` | GitHub, a munkaág új klónja | a teljes csomag (`node tests/run.js`) | nincs hiba, kilépési kód 0 |
+
+Mindkettő olyan gépen futott, ahol a Playwright és a Chromium már telepítve volt. A „Telepítés" rész két lépését
+(`npm install`, `npx playwright install chromium`) üres gépen még **nem** próbáltuk ki.
