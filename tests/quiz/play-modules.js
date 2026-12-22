@@ -29,21 +29,21 @@ module.exports = function (D, P, inScope) {
     for (let k = 0; k + 1 < b[1].length && !wrong; k++) { const o = orders[0].slice(); [o[k], o[k + 1]] = [o[k + 1], o[k]]; if (!good.includes(text(b, o))) wrong = o; }
     return orders.map(o => ({ find: { hu: b[0] }, at: i, order: o, ok: true, zh: good[0] })).concat(wrong ? [{ find: { hu: b[0] }, at: i, order: wrong, ok: false, zh: good[0] }] : []);
   });
-  job('mondat:build', 'pages/sentence.html', 'sm', 'build', 'hsk5', build, 'Mondat-Mester: sorba rakás (minden mondat, minden elfogadott sorrend)');
+  job('mondat:build', 'pages/sentence.html', 'sm', 'build', 'hsk6', build, 'Mondat-Mester: sorba rakás (minden mondat, minden elfogadott sorrend)');
   // szócskák: a „más jó" szócska nem lehet a rossz válaszok közt
   const fill = D.HANZIFLOW_SM_FILL.flatMap((f, i) => [true, false].map(ok => ({ at: i, ok, a: f[1], never: f[3] || [], zh: strip(f[0]).replace('＿', f[1]) })));
-  job('mondat:fill', 'pages/sentence.html', 'sm', 'fill', 'hsk5', fill, 'Mondat-Mester: szócskák (minden mondat)');
+  job('mondat:fill', 'pages/sentence.html', 'sm', 'fill', 'hsk6', fill, 'Mondat-Mester: szócskák (minden mondat)');
 
   // Mérőszavak: a főnévnél és a mondatnál felsorolt „más jó" mérőszó, illetve más mérőszó saját főneve nem lehet rossz válasz
   const nounMws = {};
   D.HANZIFLOW_MEASURES.forEach(m => (m.nouns || []).forEach(n => (nounMws[n[0]] = nounMws[n[0]] || []).push(m.mw)));
   const nouns = D.HANZIFLOW_MEASURES.flatMap(m => (m.nouns || []).map(n => ({ zh: n[0], mw: m.mw, also: n[3] || [] })));
   const pick = nouns.map((n, i) => ({ at: i, ok: i % 3 !== 2, a: n.mw, never: n.also.concat(nounMws[n.zh]).filter(x => x !== n.mw), zh: n.mw + n.zh }));
-  job('mérőszó:pick', 'pages/measure.html', 'mw', 'pick', 'hsk5', pick, 'Mérőszavak: párosítás (minden főnév)');
+  job('mérőszó:pick', 'pages/measure.html', 'mw', 'pick', 'hsk6', pick, 'Mérőszavak: párosítás (minden főnév)');
   const sent = D.HANZIFLOW_MW_SENTENCES.flatMap((s, i) => [true, false].map(ok => ({ at: i, ok, a: s[1], never: s[3] || [], zh: strip(s[0]).replace('＿', s[1]) })));
-  job('mérőszó:sentence', 'pages/measure.html', 'mw', 'sentence', 'hsk5', sent, 'Mérőszavak: mondatban (minden mondat)');
+  job('mérőszó:sentence', 'pages/measure.html', 'mw', 'sentence', 'hsk6', sent, 'Mérőszavak: mondatban (minden mondat)');
   const count = nouns.map((n, i) => ({ at: i, ok: i % 3 !== 2, count: n }));
-  job('mérőszó:count', 'pages/measure.html', 'mw', 'count', 'hsk5', count, 'Mérőszavak: számolás (minden főnév)');
+  job('mérőszó:count', 'pages/measure.html', 'mw', 'count', 'hsk6', count, 'Mérőszavak: számolás (minden főnév)');
 
   // Tónus-tréner: a jó válasz a pinyin ékezetéből
   const syl = D.HANZIFLOW_TONE_SETS.flatMap(s => s.items.filter(Boolean).map(x => ({ zh: x[0], tone: toneOf(x[1]) })));
