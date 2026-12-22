@@ -111,7 +111,7 @@ module.exports = function (D, P, inScope) {
     for (const it of res.items) {
       const own = words6[it.zh] && tokens(words6[it.zh].zh).map(x => x.py).join(' ');
       if (!own) { bad.push(it.zh + ': nincs benne a HSK 6 leckék szóanyagában'); continue; }
-      if (P.toNumbered(own).replace(/\\W/g, '') !== P.toNumbered(it.py).replace(/\\W/g, '')) bad.push(it.zh + ': eltérő elvárt Pinyin');
+      if (P.toNumbered(own).replace(/\W/g, '') !== P.toNumbered(it.py).replace(/\W/g, '')) bad.push(it.zh + ': eltérő elvárt Pinyin');
       const got = await page.evaluate(typeOne, it.py);
       if (!got.ok) bad.push(it.zh + ': a helyes HSK 6 Pinyint elutasította');
       if (!got.shown) bad.push(it.zh + ': hiányzik a visszajelzés');

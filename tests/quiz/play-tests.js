@@ -89,6 +89,8 @@ async function exam({ id, plan, items, L }) {
       const text = o => T.norm(o.map(k => it.tiles[k]).join('')), good = orders.map(text);
       let o = orders[x.order || 0];
       if (!want) for (let k = 0; k + 1 < o.length; k++) { const w = orders[0].slice(); [w[k], w[k + 1]] = [w[k + 1], w[k]]; if (!good.includes(text(w))) { o = w; break; } }
+      // ha minden szomszédos csere is jó mondat, a fordított sorrend a rossz válasz
+      if (!want && good.includes(text(o))) o = orders[0].slice().reverse();
       o.forEach(k => document.querySelector(`#exBank [data-k="${k}"]`).click());
       ok(document.querySelectorAll('#exAnswer .sm-tile').length === it.tiles.length, label + ': nem minden kártya került a helyére');
     } else {

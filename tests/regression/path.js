@@ -16,10 +16,12 @@ module.exports = function (D, P, inScope) {
       const id = (/[?&]test=(\w+)/.exec(s.href) || [])[1];
       const btn = id ? document.querySelector(`[data-test="${id}"]`) : document.getElementById(x ? x[0] + 'Start' : 'exStart');
       if (!btn) return { diff, btn: false };
+      // a beállított szint a lobbiban is létezik-e (különben az app csendben a HSK 1-re esne vissza)
+      const lv = s.module !== 'tests' && set.level, tab = !lv || !!document.querySelector(`main [data-level="${lv}"].active`);
       btn.click();
-      return { diff, btn: true, n: (M.run.cards || M.run.qs).length, want: set.cardCount || null, banner: !!document.querySelector('.path-banner') };
+      return { diff, tab, btn: true, n: (M.run.cards || M.run.qs).length, want: set.cardCount || null, banner: !!document.querySelector('.path-banner') };
     }, { s: { module: s.module, href: s.href }, set, x: X[s.module] || null });
-    const ok = r.check('út-beállítás:' + s.id, !g.none && g.btn && !g.diff.length && g.n > 0 && (!g.want || g.n === g.want) && g.banner, JSON.stringify(g));
+    const ok = r.check('út-beállítás:' + s.id, !g.none && g.btn && g.tab && !g.diff.length && g.n > 0 && (!g.want || g.n === g.want) && g.banner, JSON.stringify(g));
     r.feature('A tanulási út modul-lépései', s.id, ok ? 'started' : 'failed');
   } }));
 

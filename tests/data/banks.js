@@ -21,6 +21,22 @@ module.exports = function (D, P, r) {
   r.check('HSK 6 Mondat-Mester sorba rakás', h6SmBuild.length >= 10, String(h6SmBuild.length));
   r.check('HSK 6 Mondat-Mester szócskák', h6SmFill.length >= 8, String(h6SmFill.length));
 
+  // próbavizsga: minden rész készlete legalább kétszerese egy vizsgának (különben ismétlődik), és az igaz–hamis állítás nem mindig ugyanaz
+  Object.keys(D.HANZIFLOW_EXAM_LEVELS).forEach(id => {
+    const L = D.HANZIFLOW_EXAM_LEVELS[id], own = D.HANZIFLOW_EXAM_ITEMS.filter(x => x.lv === L.lv);
+    L.sections.forEach(s => {
+      const n = own.filter(x => s.types.includes(x.t)).length;
+      r.check(`vizsga-készlet:${id}:${s.id}`, n >= 2 * s.count, `${n} feladat, egy vizsgán ${s.count}`);
+    });
+    const oks = own.filter(x => 'ok' in x).map(x => x.ok);
+    if (oks.length) r.check(`vizsga-igaz-hamis:${id}`, oks.includes(true) && oks.includes(false), `${oks.length} állítás, mind ${oks[0]}`);
+  });
+  // a szócskás mondat rossz válaszai: a szócska családjából a „más jó" szócskák nélkül is maradjon elég
+  D.HANZIFLOW_SM_FILL.filter(f => f[5] === 6).forEach((f, i) => {
+    const fam = D.HANZIFLOW_SM_PARTICLES.filter(p => p.family === 'conn' && p.zh !== f[1] && !(f[3] || []).includes(p.zh));
+    r.check(`szócska-HSK6:${i}`, fam.length >= 5, `${strip(f[0])}: csak ${fam.length} rossz válasz marad (a 4. mező a szintén HELYES szócskáké)`);
+  });
+
   const mws = new Set(D.HANZIFLOW_MEASURES.map(m => m.mw));
   D.HANZIFLOW_MW_SENTENCES.forEach((s, i) => {
     r.check(`mérőszó-mondat:${i}:hely`, oneBlank(s[0]), strip(s[0]));
