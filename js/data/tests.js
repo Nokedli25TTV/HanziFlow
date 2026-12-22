@@ -69,7 +69,9 @@ const HANZIFLOW_TESTS = [
   { id: 'h6c', level: 6, title: '3. témazáró', lessons: [101, 102, 103, 104, 105],
     topics: 'Látogatás a tanárnőnél, csereprogram, felkészülés az útra, hutong-séta, búcsúest Pekingben.' },
   { id: 'h6d', level: 6, title: '4. témazáró', lessons: [106, 107, 108, 109, 110],
-    topics: 'Zsófi első napjai, közös szeminárium, meghívás Budapestre, városnézés, a tankönyv utolsó leckéje.' }
+    topics: 'Zsófi első napjai, közös szeminárium, meghívás Budapestre, városnézés, a tankönyv utolsó leckéje.' },
+  { id: 'h6z', level: 6, title: 'Szintzáró: HSK 6', lessons: [91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110], final: true,
+    topics: 'A teljes HSK 6 húsz leckéje: tárgyalás, társadalom, kultúra, tanulmányok, utazás, együttműködés és a tankönyv lezárása.' }
 ];
 
 const HANZIFLOW_TEST_PARTS = [
