@@ -30,12 +30,20 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
   generálj** — a `TONE_MARKS` táblát és a ~410 szótagos `SYLLABLES` listát a user adta meg, azokat ne írd újra.
   Próba (scratchpad): `test-pinyin.js` (ASCII-próbajelek) és `test-pinyin-real.js` (valódi tábla + a leckék
   összes `{汉字|pinyin}` jelölése: szótagszám és oda-vissza alakítás).
-- Ellenőrzés **szerver nélkül**: fej nélküli Chrome a helyi fájlokon (`file://`), `node --check`.
-- **Tesztek a repóban** (`tests/`, user-kérés 2026-12-22): `node tests/run.js` (minden) · `--static` · `--lessons=106-110` · `--only=quiz`.
+- Ellenőrzés **szerver nélkül**: `node --check` és a repó tesztjei. **Ne indíts localhostot, ne hozz létre `.claude/launch.json`-t.**
+- **Tesztek a repóban** (`tests/`, user-kérés 2026-12-22; részletek: `tests/README.md`): `node tests/run.js` (minden, kb. 3–4 perc) ·
+  `--static` (böngésző nélkül) · `--lessons=106-110` · `--only=quiz` (csomagok: data, content, quiz, regression, self; vesszővel több is).
   Új lecke után a saját leckéire, kiadás előtt egyszer teljesen. Szándékos eltérés → `tests/known.js` indoklással; valódi hibát javítani kell.
   A jelentés szintjei (ellenőrizve / elindítva / csak betöltve) nem keverhetők össze a beszámolóban. **A kínai szöveg nyelvi átnézése
   ettől külön, kötelező lépés**: a gép nem dönti el, természetes-e egy mondat, vagy helyes-e egyszerre két kvízválasz.
-  Ne indíts localhostot, ne hozz létre `.claude/launch.json`-t.
+- **A böngészős tesztek módszere** (`tests/lib/browser.js`): fej nélküli Chromium a `http://hanziflow.test/HanziFlow/` címen. Szerver és nyitott
+  port nincs: a teszt elfogja a böngésző kéréseit, és a repó fájljait adja vissza; minden más hálózati kérés tiltva, a hiányzó fájl hiba.
+  Az appot `file://` címről ne teszteld: ott a Chromium oldalváltáskor néha elveszíti a frissen írt localStorage-értéket.
+  - **Elkülönített tárolás:** minden feladat új, üres böngésző-környezetet kap, amely a végén megsemmisül; előkészített állapot: `t.seed()`.
+  - **Mentés visszaellenőrzése:** oldalváltás előtt `t.untilStored(kulcs, feltétel)` — egy másik, frissen betöltött lapról olvassa vissza
+    az értéket; ha 3 mp alatt nem ér célba, a tesztnek hibát kell jelentenie. Az önteszt szándékos mentési hibákkal igazolja, hogy el is bukik.
+  - **PDF-készítés:** a `node lektoralas/keszit.js` ugyanezt a `browser.js`-t használja, de a saját ideiglenes HTML-jét `file://` címről nyitja;
+    ez így jó (nem ír tárolót), ezért a `file:` kéréseket a `browser.js`-ben ne tiltsd le. A `browser.js` módosítása után a PDF-készítést is próbáld ki.
 - **A lektor javításait nem építjük be automatikusan** (user-döntés, 2026-12-22): előbb `lektoralas/hibajegyzek.csv` (eredeti, javasolt
   javítás, indoklás), és csak a user által jóváhagyott sor javítható.
 - Kiadásnál a `sw.js` `CACHE_VERSION`-jét léptetni kell. A Service Worker csak a `hanziflow-` kezdetű
