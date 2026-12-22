@@ -19,7 +19,7 @@ Más helyen lévő böngésző: `CHROMIUM_PATH=/út/a/chromium node tests/run.js
 ## Futtatás (a repó gyökeréből)
 
 ```bash
-node tests/run.js                    # minden: kb. 2–3 perc
+node tests/run.js                    # minden: kb. 3–4 perc
 node tests/run.js --static           # böngésző nélkül: néhány másodperc, telepítés sem kell hozzá
 node tests/run.js --lessons=99-102   # csak ezek a leckék (új lecke írásakor)
 node tests/run.js --only=quiz        # csomagok: data, content, quiz, regression, self (vesszővel több is)
@@ -61,10 +61,27 @@ leckénél külön, emberi átnézéssel kell elvégezni.
   lévő haladáshoz nem fér hozzá.
 - Minden hálózati kérés le van tiltva, bejelentkezés nincs: a Firebase-ben tárolt adat nem érhető el. Ha mégis kimenne
   egy kérés, a futás hibát jelez.
-- Az app a helyi fájlokról (`file://`) nyílik, szerver nem indul. A futás elején és végén a futtató összeveti az app
-  fájljainak ujjlenyomatát: a teszt nem írhat beléjük.
+- Az app saját `http://hanziflow.test/HanziFlow/` címről nyílik, de szerver nem indul és port nem nyílik: a böngésző kéréseit
+  a teszt elfogja, és a repó fájljait adja vissza (`lib/browser.js`). A hiányzó fájl hibának számít.
+- A futás elején és végén a futtató összeveti az app fájljainak ujjlenyomatát: a teszt nem írhat beléjük.
 - A tesztkörnyezetben a jó válasz utáni automatikus továbblépés (0,7–1,9 mp) le van rövidítve, hogy a futás gyors
   legyen (`lib/in-page.js`). Más nem változik az app működésében.
+
+## Mentés és oldalváltás
+
+Ami a tárolóba ír, majd oldalt vált, az előbb várja meg, hogy a mentés célba érjen. Ehhez a böngészős feladatok három segédet kapnak:
+
+- `t.untilStored(kulcs, feltétel)`: egy másik, frissen betöltött lapról olvassa vissza az értéket, amíg a feltétel igaz nem lesz;
+  3 mp után `ok: false`, és a feladat ezt hibaként jelenti;
+- `t.seed({ kulcs: érték })`: előkészített állapot az app első betöltése előtt, ellenőrzött írással;
+- `t.stored()`: a tároló teljes tartalma.
+
+A tanulási út térkép-próbái (`regression/path.js`) mind külön, üres környezetben futnak. A `térkép:mentés` az app saját mentését
+nézi végig: szintválasztás, befejezett kör, oldalváltás, folytatás. A `self/self-browser.js` négyféle szándékos mentési hibával
+igazolja, hogy ez a próba tényleg elbukik.
+
+Korábban az app `file://` címről nyílt. Ott a Chromium oldalváltáskor néha elveszíti a frissen kiírt értéket, ezért a
+kezdőlapi próba terhelés alatt véletlenszerűen elbukott; az app nem volt hibás.
 
 ## Új lecke vagy új ellenőrzés
 

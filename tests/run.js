@@ -10,7 +10,7 @@ const STATIC = {                                   // Node-ban futnak, böngész
   quiz: [['Kvíz: kérdések szerkezete', './quiz/static'], ['Kvíz: pinyin-válaszok', './quiz/pinyin-engine']],
   self: [['Önteszt: jeleznek-e az ellenőrzések', './self/self']]
 };
-const BROWSER = {                                  // fej nélküli Chromium, file://
+const BROWSER = {                                  // fej nélküli Chromium, saját http:// eredet, szerver nélkül
   self: [['Önteszt: észreveszik-e a hibát a böngészős próbák', './self/self-browser']],
   quiz: [['Kvíz: lecke-körök', './quiz/play-lessons'], ['Kvíz: gyakorló modulok', './quiz/play-modules'],
          ['Kvíz: dolgozatok és próbavizsgák', './quiz/play-tests']],

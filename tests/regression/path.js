@@ -34,27 +34,63 @@ module.exports = function (D, P, inScope) {
     }
   } });
 
-  // a térkép: minden fejezet kirajzolódik; elvégzett lépések után a folytatás a következő kötelező lépésre mutat
-  jobs.push({ name: 'térkép', async run(page, r, t) {
-    await t.go('index.html');
-    const empty = await page.evaluate(() => ({ units: HANZIFLOW_PATH_UNITS.length, chooser: document.getElementById('homeMain').innerText.length, own: Object.keys(localStorage).filter(k => k === 'hanziflow_sessions_v1' || k === 'hanziflow_srs_v1') }));
-    r.check('térkép:új-tanuló', empty.chooser > 60 && !empty.own.length, JSON.stringify(empty));
-    const need = steps.filter(s => !s.optional);
-    let ok = true;
-    for (const n of [1, 40, need.length - 1]) {
-      const done = {}; need.slice(0, n).forEach(s => { done[s.id] = { done: true, best: 1, ts: 1 }; });
-      await page.evaluate(d => localStorage.setItem('hanziflow_path_v1', JSON.stringify({ level: 'zero', steps: d })), done);
-      await t.go('index.html');
-      const g = await page.evaluate(() => ({ next: (document.querySelector('.continue-btn') || {}).href || '', rows: HanziFlowPath.view().rows.filter(x => x.done).length }));
-      ok = r.check('térkép:folytatás:' + n, g.next.includes('step=' + need[n].id), `várt: ${need[n].id}, kapott: ${g.next.split('/').pop()}`) && ok;
-      ok = r.check('térkép:kész-lépések:' + n, g.rows === n, `${g.rows} kész lépés ${n} helyett`) && ok;
-    }
-    // aki már olvassa a pinyint, annak az előkészítő („zero" szintű) lépések kimaradnak
-    await page.evaluate(() => localStorage.setItem('hanziflow_path_v1', JSON.stringify({ level: 'pinyin', steps: {} })));
-    await t.go('index.html');
-    const skip = await page.evaluate(() => 'step=' + HanziFlowPath.view().next.step.id), firstStep = need.find(s => s.level !== 'zero');
-    ok = r.check('térkép:előkészítő-átugorva', skip === "step=" + firstStep.id, skip.split('/').pop()) && ok;
+  // A térkép. Minden eset külön böngésző-környezetben, üres tárolóval indul, és csak akkor vált oldalt,
+  // amikor a mentett érték egy másik lapról is visszaolvasható.
+  const KEY = 'hanziflow_path_v1', need = steps.filter(s => !s.optional), firstStep = need.find(s => s.level !== 'zero');
+  const map = (name, run) => jobs.push({ name: 'térkép:' + name, async run(page, r, t) {
+    const before = Object.keys(await t.stored());
+    let ok = r.check('térkép:tiszta-indulás:' + name, !before.length, 'a tárolóban már volt: ' + before);
+    ok = await run(page, r, t) && ok;
     r.feature('Kezdőlap', 'folytatás és haladás a tanulási úton', ok ? 'verified' : 'failed');
   } });
+  const home = async (page, t) => {
+    await t.go('index.html');
+    return page.evaluate(async () => {
+      await __T.until(() => document.querySelector('.continue-btn'));
+      const v = HanziFlowPath.view();
+      return { href: (document.querySelector('.continue-btn') || {}).href || '', next: v.next && v.next.step.id, done: v.rows.filter(x => x.done).map(x => x.step.id) };
+    });
+  };
+  const leadsTo = (g, step) => g.next === step.id && g.href.endsWith('step=' + step.id);
+  const got = (g, step) => `várt: ${step.id}, kapott: ${g.next}, gomb: ${g.href.split('/').pop() || 'nincs'}`;
+  const choose = async (page, r, t, level, id) => {
+    await t.go('index.html');
+    await page.click(`.onboard-opt[data-level="${level}"]`);
+    const s = await t.untilStored(KEY, v => v.level === level);
+    return r.check(id, s.ok, s.detail);
+  };
+
+  map('új-tanuló', async (page, r, t) => {
+    await t.go('index.html');
+    const g = await page.evaluate(() => ({ chars: document.getElementById('homeMain').innerText.length, own: Object.keys(localStorage).filter(k => k === 'hanziflow_sessions_v1' || k === 'hanziflow_srs_v1') }));
+    return r.check('térkép:új-tanuló', g.chars > 60 && !g.own.length, JSON.stringify(g));
+  });
+
+  // előkészített haladás: a folytatás a következő kötelező lépésre mutat
+  for (const n of [1, 40, need.length - 1]) map('folytatás-' + n, async (page, r, t) => {
+    const done = {}; need.slice(0, n).forEach(s => { done[s.id] = { done: true, best: 1, ts: 1 }; });
+    await t.seed({ [KEY]: { level: 'zero', steps: done } });
+    const g = await home(page, t);
+    return [r.check('térkép:folytatás:' + n, leadsTo(g, need[n]), got(g, need[n])),
+      r.check('térkép:kész-lépések:' + n, g.done.length === n, `${g.done.length} kész lépés ${n} helyett`)].every(Boolean);
+  });
+
+  // az app saját mentése: szintválasztás, majd egy befejezett lecke-kör eredménye túléli-e az oldalváltást
+  map('mentés', async (page, r, t) => {
+    const step = need[0], ok = [await choose(page, r, t, 'zero', 'térkép:mentés:szint')];
+    await t.go(href(step));
+    await page.evaluate(() => HanziFlowPath.onSession({ module: 'lesson', mode: 'check', questionCount: 10, correctCount: 9 }));
+    const s = await t.untilStored(KEY, v => v.level === 'zero' && v.steps[step.id] && v.steps[step.id].done && v.steps[step.id].best === 0.9);
+    ok.push(r.check('térkép:mentés:lépés', s.ok, s.detail));
+    const g = await home(page, t);
+    ok.push(r.check('térkép:mentés:oldalváltás-után', leadsTo(g, need[1]) && g.done.join() === step.id, got(g, need[1]) + ', kész: ' + g.done));
+    return ok.every(Boolean);
+  });
+
+  // aki már olvassa a pinyint, annak az előkészítő („zero" szintű) lépések kimaradnak
+  map('előkészítő', async (page, r, t) => {
+    const ok = await choose(page, r, t, 'pinyin', 'térkép:mentés:pinyin-szint'), g = await home(page, t);
+    return r.check('térkép:előkészítő-átugorva', leadsTo(g, firstStep), got(g, firstStep)) && ok;
+  });
   return jobs;
 };

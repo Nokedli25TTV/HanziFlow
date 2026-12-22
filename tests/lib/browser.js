@@ -1,10 +1,60 @@
-// Fej nélküli Chromium a helyi fájlokon (file://), szerver nélkül.
+// Fej nélküli Chromium a repó fájljain, saját http:// eredeten. A fájlokat a böngésző kéréseit elfogva mi adjuk oda:
+// szerver nem indul, port nem nyílik. (file:// alatt a Chromium oldalváltáskor néha elveszíti a frissen kiírt
+// localStorage-értéket — ettől terhelés alatt véletlenszerűen elbukott a tanulási út próbája.)
 // ELKÜLÖNÍTÉS: minden feladat új, üres böngésző-környezetben fut (saját localStorage, a végén megsemmisül),
 // minden hálózati kérés le van tiltva, így a Firebase-fiókhoz és a felhőben tárolt haladáshoz nem férhet hozzá.
 const { execFileSync } = require('child_process');
+const fs = require('fs');
 const path = require('path');
 const { ROOT } = require('./load');
-const BASE = 'file://' + ROOT.split(path.sep).map(encodeURIComponent).join('/') + '/';
+const HOST = 'hanziflow.test';                     // a .test végződés fenntartott: ilyen cím az interneten nem létezik
+const BASE = `http://${HOST}/HanziFlow/`;          // ugyanaz az alkönyvtár, mint az élő oldalon
+const WITNESS = '__tanu.html';                     // üres lap ugyanazon az eredeten: innen olvassuk vissza a tárolót
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+
+function serve(route, errors) {
+  const url = new URL(route.request().url());
+  if (url.host !== HOST) return route.abort();
+  const rel = decodeURIComponent(url.pathname).replace('/HanziFlow/', ''), file = path.resolve(ROOT, rel);
+  if (rel === WITNESS) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<!DOCTYPE html><title>tanú</title>' });
+  if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+    errors.push('hiányzó fájl: ' + rel);
+    return route.fulfill({ status: 404, body: '' });
+  }
+  return route.fulfill({ contentType: (TYPES[path.extname(file)] || 'application/octet-stream') + '; charset=utf-8', body: fs.readFileSync(file) });
+}
+
+// A tároló visszaolvasása és feltöltése az app oldalától független lapon.
+//   stored()            minden kulcs, frissen betöltött lapról olvasva
+//   untilStored(k, f)   megvárja, amíg a k kulcs értékére f igaz: a mentés célba ért; ha nem, a határidő után ok: false
+//   seed({ k: érték })  előkészített állapot, még az app első betöltése előtt; csak ellenőrzött írás után tér vissza
+function storageTools(ctx) {
+  let page = null;
+  async function stored() {
+    page = page || await ctx.newPage();
+    await page.goto(BASE + WITNESS);
+    return page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
+  }
+  async function untilStored(key, want, ms) {
+    const end = Date.now() + (ms || 3000);
+    for (;;) {
+      const raw = (await stored())[key];
+      let value = null; try { value = JSON.parse(raw); } catch (e) {}
+      if (value && want(value)) return { ok: true, value };
+      if (Date.now() > end) return { ok: false, value, detail: 'a mentés nem ért célba, a tárolóban: ' + String(raw).slice(0, 120) };
+      await new Promise(f => setTimeout(f, 25));
+    }
+  }
+  async function seed(values) {
+    await stored();
+    await page.evaluate(v => Object.keys(v).forEach(k => localStorage.setItem(k, JSON.stringify(v[k]))), values);
+    for (const k of Object.keys(values)) {
+      const s = await untilStored(k, v => JSON.stringify(v) === JSON.stringify(values[k]));
+      if (!s.ok) throw new Error(k + ': ' + s.detail);
+    }
+  }
+  return { stored, untilStored, seed };
+}
 
 function playwright() {
   try { return require('playwright'); } catch (e) {}
@@ -15,21 +65,23 @@ function playwright() {
 // jobs: [{ name, r, options?, run(page, r, tools) }]
 async function withBrowser(jobs, parallel) {
   const executablePath = process.env.CHROMIUM_PATH || undefined;
-  const browser = await playwright().chromium.launch({ executablePath });
+  // zárt porton lévő proxy: ami az elfogást kikerülné (pl. a böngésző előre nyitott kapcsolata), az sem juthat ki a gépről
+  const browser = await playwright().chromium.launch({ executablePath, proxy: { server: 'http://127.0.0.1:9' } });
   const queue = jobs.slice();
   async function worker() {
     for (let job; (job = queue.shift());) {
       const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }, job.options));
       ctx.setDefaultTimeout(8000);
-      await ctx.route(u => u.protocol !== 'file:', route => route.abort());
+      const errors = [];
+      await ctx.route(u => u.protocol !== 'file:', route => serve(route, errors));
       await ctx.routeWebSocket(/.*/, ws => ws.close());
       await ctx.addInitScript({ path: path.join(__dirname, 'in-page.js') });
-      const page = await ctx.newPage(), errors = [];
+      const page = await ctx.newPage();
       page.on('pageerror', e => errors.push(e.message));
       page.on('dialog', d => d.accept());
-      page.on('requestfinished', q => { if (!/^(file|data|blob):/.test(q.url())) errors.push('hálózati kérés ment ki: ' + q.url()); });
+      page.on('requestfinished', q => { if (!/^(file|data|blob):/.test(q.url()) && !q.url().startsWith(BASE)) errors.push('hálózati kérés ment ki: ' + q.url()); });
       const go = async (url, opt) => { await page.goto(BASE + url, Object.assign({ waitUntil: 'load' }, opt)); };
-      try { await job.run(page, job.r, { go, errors }); }
+      try { await job.run(page, job.r, Object.assign({ go, errors }, storageTools(ctx))); }
       catch (e) { job.r.check('futás:' + job.name, false, 'megszakadt: ' + e.message.split('\n')[0]); }
       job.r.check('js-hiba:' + job.name, !errors.length, errors.join(' | '));
       await ctx.close();

@@ -12,7 +12,46 @@ const CASES = [
   ['rossz vizsga-válasz', '../quiz/play-tests', 'vizsga:hsk3', d => { const it = d.HANZIFLOW_EXAM_ITEMS.find(x => x.lv === 3 && x.t === 'passage'); [it.a, it.w[0]] = [it.w[0], it.a]; }, 'vizsga-kérdések:hsk3:bank'],
   ['elcsúsztatott jegyhatár', '../quiz/play-tests', 'dolgozat:h1a', d => { d.HANZIFLOW_TEST_GRADES[0][0] = 101; }, 'dolgozat-jegy:h1a:jo']
 ];
-module.exports = (D, P) => CASES.map(([name, file, jobName, spoil, expectId]) => ({
+
+// Szándékos mentési hibák: a böngésző tárolóját rontjuk el az app oldalán (az app fájljai érintetlenek).
+// A mentést figyelő térkép-próbának mindegyiknél el KELL buknia; az utolsó kettő ellenpróba: ott nem szabad.
+const KEY = 'hanziflow_path_v1';
+const SAVE_FAULTS = [
+  ['a mentés csendben elvész', 'silent', 'térkép:mentés:szint'],
+  ['a tároló megtelt', 'quota', 'térkép:mentés:szint'],
+  ['csak a lépés eredménye nem mentődik', 'step', 'térkép:mentés:lépés'],
+  ['oldalváltáskor a régi érték jön vissza', 'stale', 'térkép:mentés:oldalváltás-után'],
+  ['késve megérkező mentés', 'late', null],
+  ['hibátlan mentés', 'none', null]
+];
+function breakStorage({ kind, KEY }) {
+  const set = Storage.prototype.setItem, get = Storage.prototype.getItem;
+  // 'stale': az index.html második betöltésekor a lépés mentése előtti állapot áll vissza
+  if (kind === 'stale' && /index\.html/.test(location.pathname)) {
+    const v = JSON.parse(get.call(localStorage, KEY) || 'null');
+    if (v) set.call(localStorage, KEY, JSON.stringify({ level: v.level, steps: {} }));
+  }
+  Storage.prototype.setItem = function (k, v) {
+    if (k !== KEY || kind === 'none' || kind === 'stale') return set.apply(this, arguments);
+    if (kind === 'silent') return;
+    if (kind === 'quota') throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    if (kind === 'step') { if (!Object.keys(JSON.parse(v).steps).length) set.apply(this, arguments); return; }
+    if (kind === 'late') setTimeout(() => set.call(localStorage, k, v), 400);
+  };
+}
+const saveJobs = (D, P) => SAVE_FAULTS.map(([name, kind, expectId]) => ({
+  name: 'önteszt:mentés:' + name,
+  async run(page, r, t) {
+    await page.addInitScript(breakStorage, { kind, KEY });
+    const rep = createReport([]);
+    await require('../regression/path')(D, P, () => true).find(j => j.name === 'térkép:mentés').run(page, rep.scope('x'), t);
+    const ids = rep.failures().map(f => f.id);
+    r.check('önteszt:mentés:' + name, expectId ? ids.includes(expectId) : !ids.length,
+      expectId ? `a próbának el kellett volna buknia (${expectId}), jelzett: ${ids.join(', ') || 'semmi'}` : 'a próbának át kellett volna mennie, jelzett: ' + ids.join(', '));
+  }
+}));
+
+module.exports = (D, P) => saveJobs(D, P).concat(CASES.map(([name, file, jobName, spoil, expectId]) => ({
   name: 'önteszt:' + name,
   async run(page, r, t) {
     const d = loadData(); spoil(d);
@@ -21,4 +60,4 @@ module.exports = (D, P) => CASES.map(([name, file, jobName, spoil, expectId]) =>
     await job.run(page, rep.scope('x'), t);
     r.check('önteszt:' + name, rep.failures().some(f => f.id.startsWith(expectId)), 'a teszt nem vette észre az elrontott válaszkulcsot (' + expectId + ')');
   }
-}));
+})));
