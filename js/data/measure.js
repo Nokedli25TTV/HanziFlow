@@ -225,8 +225,8 @@ const HANZIFLOW_MEASURES = [
     nouns: [['屋子', 'wū·zi', 'szoba', ['个']], ['教室', 'jiào·shì', 'tanterem', ['个']], ['办公室', 'bàn·gōng·shì', 'iroda', ['个']], ['卧室', 'wò·shì', 'hálószoba', ['个']]] },
   /* ── HSK 6 ── */
   { mw: '枚', py: 'méi', level: 6, group: 'shape', short: 'apró, különálló darab',
-    rule: 'Kisebb, önálló, gyakran lapos vagy kerek tárgyak: {一枚硬币|yì méi yìng bì} (egy érme), {一枚邮票|yì méi yóu piào} (egy bélyeg). A hétköznapi {个|gè} némelyik főnévvel szintén előfordulhat, de a 枚 pontosabb.',
-    nouns: [['硬币', 'yìng·bì', 'érme', ['个']], ['邮票', 'yóu·piào', 'bélyeg', ['张']], ['戒指', 'jiè·zhi', 'gyűrű', ['个']]] },
+    rule: 'Kisebb, önálló, gyakran lapos vagy kerek tárgyak: {一枚硬币|yì méi yìng bì} (egy érme), {一枚勋章|yì méi xūn zhāng} (egy kitüntetés). A hétköznapi {个|gè} némelyik főnévvel szintén előfordulhat, de a 枚 pontosabb.',
+    nouns: [['硬币', 'yìng·bì', 'érme', ['个']], ['勋章', 'xūn·zhāng', 'kitüntetés, érdemrend'], ['戒指', 'jiè·zhi', 'gyűrű', ['个']]] },
   { mw: '艘', py: 'sōu', level: 6, group: 'place', short: 'hajó',
     rule: 'Hajók és vízi járművek: {一艘船|yì sōu chuán}, {三艘货轮|sān sōu huò lún}. A {条|tiáo} is használható bizonyos hajónevekkel, de a 艘 a szokásos semleges mérőszó.',
     nouns: [['船', 'chuán', 'hajó', ['条']], ['货轮', 'huò·lún', 'teherhajó'], ['渡船', 'dù·chuán', 'komp']] },
@@ -340,7 +340,7 @@ const HANZIFLOW_MW_SENTENCES = [
   ['{这|zhè}{套|tào}{房子|fáng·zi}{有|yǒu}{三|sān}＿{卧室|wò shì}。', '间', 'Ebben a lakásban három hálószoba van.', ['个']],
   /* HSK 6 */
   ['{他|tā}{从|cóng}{钱包|qián·bāo}{里|li}{拿|ná}{出|chū}{一|yì}＿{硬币|yìng·bì}。', '枚', 'Elővett egy érmét a pénztárcájából.', ['个'], 6],
-  ['{这|zhè}{封|fēng}{信|xìn}{上|shang}{贴|tiē}{着|zhe}{两|liǎng}＿{邮票|yóu·piào}。', '枚', 'Két bélyeg van a levélen.', ['张'], 6],
+  ['{这|zhè}{家|jiā}{博物馆|bó wù guǎn}{收藏|shōu cáng}{着|zhe}{两|liǎng}＿{勋章|xūn·zhāng}。', '枚', 'A múzeum két kitüntetést őriz.', [], 6],
   ['{港口|gǎng·kǒu}{今天|jīn·tiān}{停靠|tíng·kào}{了|le}{三|sān}＿{货轮|huò·lún}。', '艘', 'Ma három teherhajó kötött ki a kikötőben.', [], 6],
   ['{这|zhè}＿{船|chuán}{明天|míng·tiān}{一早|yì zǎo}{出发|chū·fā}。', '艘', 'Ez a hajó holnap kora reggel indul.', ['条'], 6],
   ['{桌子|zhuō·zi}{上|shang}{放|fàng}{着|zhe}{一|yì}＿{新|xīn}{眼镜|yǎn·jìng}。', '副', 'Egy új szemüveg van az asztalon.', [], 6],
