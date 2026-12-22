@@ -16,7 +16,7 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 - **Fiók:** ugyanaz a Firebase-projekt, mint a NihonCore-é (egy belépés mindkettőhöz). A HanziFlow a
   `users/{uid}/apps/hanziflow` dokumentumba ír — a Firestore-szabályokban ezt a helyet engedélyezni kell.
 - **A user nyelve magyar: válaszolj magyarul**, a felület magyar.
-- **Írás:** egyszerűsített (简体). **Cél:** HSK 1–5 kész (91 lecke, l0–l90, próbavizsga, Mérőszavak és Mondat-Mester is); a HSK 6 készül (l91–l110, eddig l100-ig).
+- **Írás:** egyszerűsített (简体). **Cél:** HSK 1–5 kész (91 lecke, l0–l90, próbavizsga, Mérőszavak és Mondat-Mester is); a HSK 6 készül (l91–l110, eddig l102-ig).
 
 ## 2. Munkaszabályok (user-döntések)
 
@@ -39,7 +39,7 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 
 ```
 index.html            kezdőlap: szintválasztó / „Folytatás", napi cél, ismétlés, a tanulási út térképe
-pages/lesson.html     lecke (?id=l0…l100 · l1–l15 HSK 1, l16–l30 HSK 2, l31–l50 HSK 3, l51–l70 HSK 4, l71–l90 HSK 5, l91– HSK 6 · &round=listen | read · ?review=1 = napi ismétlés)
+pages/lesson.html     lecke (?id=l0…l102 · l1–l15 HSK 1, l16–l30 HSK 2, l31–l50 HSK 3, l51–l70 HSK 4, l71–l90 HSK 5, l91– HSK 6 · &round=listen | read · ?review=1 = napi ismétlés)
 pages/tones.html      Tónus-tréner (hallás után · jelölés · szópárok)
 pages/pinyin.html     Pinyin-tábla (a tábla a négy tónussal · beírás és diktálás élő ellenőrzéssel)
 pages/measure.html    Mérőszavak (tábla csoportonként · párosítás · mondatban · számolás)
@@ -105,10 +105,13 @@ Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px;
 - [x] HSK 5: mind a 20 lecke (l71–l90; Anna második sanghaji éve, a végén hazamegy vezetni a budapesti európai irodát).
   Kicker „HSK 5 · N. lecke", kereszthivatkozás „HSK 5 N. lecke". Dolgozatok h5a–h5d + h5z, a pinyin-táblán `hsk5` szint,
   az úton témazáró-fejezetek és szintzáró + próbavizsga.
-- [ ] HSK 6: 20 leckéből 10 kész (l91–l100). Anna a budapesti európai irodát vezeti; Zhou Jie egy évre Budapesten, Péter magyar
+- [ ] HSK 6: 20 leckéből 12 kész (l91–l102). Anna a budapesti európai irodát vezeti; Zhou Jie egy évre Budapesten, Péter magyar
   kolléga, Li professzor és Zsófi az egyetemről; l99–l100 Pekingben (Chen igazgató, Ma igazgatónő a központból, Liu Fang, Wang Ming).
+  l101: látogatás a nyugdíjba készülő Zhang tanárnőnél (归功于, 最…莫过于, 时而…时而, …之余, 而已); l102: videóhívás a
+  csereprogramról (为…起见, 尚未, 加以 · 予以, 得以, 再…不过了) — Li professzor diákjai szeptemberben két hétre Pekingbe mennek,
+  a szállást Chen igazgató cége állja, a program június végén jelenik meg: innen folytatható a történet.
   Kicker „HSK 6 · N. lecke", kereszthivatkozás „HSK 6 N. lecke". Bekötve: h6a (l91–l95) és h6b (l96–l100) dolgozat az úton is,
-  `hsk6` szint a pinyin-táblán (a `sub` mezőben a leckeszámot léptetni kell). **Hátravan:** l101–l110, h6c, h6d, h6z, py-write-h6,
+  `hsk6` szint a pinyin-táblán (a `sub` mezőben a leckeszámot léptetni kell). **Hátravan:** l103–l110, h6c (l101–l105, ha mind az öt kész), h6d, h6z, py-write-h6,
   próbavizsga, Mérőszavak és Mondat-Mester HSK 6-os anyaga; a végén a „HSK 1–5" feliratok átírása.
 - [x] Pinyin-tábla modul (pages/pinyin.html): a szavak a leckék szólistáiból, a hangpélda az írásjegy leggyakoribb olvasata.
 - [x] Mérőszavak modul (pages/measure.html): a rossz válaszok közé nem kerül olyan mérőszó, amely az adott főnévvel
