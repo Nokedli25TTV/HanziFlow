@@ -1315,7 +1315,29 @@ const HANZIFLOW_PATH = [
     module: 'lesson', mode: 'listen', href: 'pages/lesson.html?id=l100&round=listen' },
   { id: 'l100-read', glyph: '读', title: 'Olvasás: Viszontlátás a hutongban',
     desc: 'Rövid szöveg a lecke nyelvtanával, utána négy kérdés.',
-    module: 'lesson', mode: 'read', href: 'pages/lesson.html?id=l100&round=read' }
+    module: 'lesson', mode: 'read', href: 'pages/lesson.html?id=l100&round=read' },
+
+  // ── HSK 6 · 11. lecke ──
+  { id: 'l101-lesson', glyph: '师', title: 'Magyarázat: 归功于, 最…莫过于, 时而…时而, …之余, 而已',
+    desc: 'Hála és szerénység: kinek az érdeme, semmi sem …-bb, hol…, hol…, munka mellett, csupán ennyi.',
+    module: 'lesson', href: 'pages/lesson.html?id=l101' },
+  { id: 'l101-listen', glyph: '听', title: 'Hallás: nézze csak, ki jött!',
+    desc: 'A lecke mondatai hang után: mit jelent, amit hallasz?',
+    module: 'lesson', mode: 'listen', href: 'pages/lesson.html?id=l101&round=listen' },
+  { id: 'l101-read', glyph: '读', title: 'Olvasás: Zhang tanárnő képeslapjai',
+    desc: 'Rövid szöveg a lecke nyelvtanával, utána négy kérdés.',
+    module: 'lesson', mode: 'read', href: 'pages/lesson.html?id=l101&round=read' },
+
+  // ── HSK 6 · 12. lecke ──
+  { id: 'l102-lesson', glyph: '流', title: 'Magyarázat: 为…起见, 尚未, 加以 · 予以, 得以, 再…不过了',
+    desc: 'Csereprogram szervezése: a … kedvéért, még nem, támogatásban részesít, végre lehetővé válik, ennél jobb nem is lehetne.',
+    module: 'lesson', href: 'pages/lesson.html?id=l102' },
+  { id: 'l102-listen', glyph: '听', title: 'Hallás: szeptemberben Pekingben!',
+    desc: 'A lecke mondatai hang után: mit jelent, amit hallasz?',
+    module: 'lesson', mode: 'listen', href: 'pages/lesson.html?id=l102&round=listen' },
+  { id: 'l102-read', glyph: '读', title: 'Olvasás: Felhívás',
+    desc: 'Rövid szöveg a lecke nyelvtanával, utána négy kérdés.',
+    module: 'lesson', mode: 'read', href: 'pages/lesson.html?id=l102&round=read' }
 ];
 
 const HANZIFLOW_PATH_UNITS = [
@@ -1570,5 +1592,9 @@ const HANZIFLOW_PATH_UNITS = [
   { id: 'u-l100', kicker: 'HSK 6 · 10. lecke', title: 'Viszontlátás Pekingben', sub: '恨不得, 犹如, 不愧, 眼看, 索性',
     steps: ['l100-lesson', 'l100-listen', 'l100-read'] },
   { id: 'u-t-h6b', kicker: 'HSK 6 · Dolgozat', title: '2. témazáró', sub: 'A 6–10. lecke anyaga, jegyre — nem kötelező',
-    steps: ['test-h6b'] }
+    steps: ['test-h6b'] },
+  { id: 'u-l101', kicker: 'HSK 6 · 11. lecke', title: 'Látogatás Zhang tanárnőnél', sub: '归功于, 最…莫过于, 时而…时而, …之余, 而已',
+    steps: ['l101-lesson', 'l101-listen', 'l101-read'] },
+  { id: 'u-l102', kicker: 'HSK 6 · 12. lecke', title: 'Csereprogram Budapest és Peking között', sub: '为…起见, 尚未, 加以 · 予以, 得以, 再…不过了',
+    steps: ['l102-lesson', 'l102-listen', 'l102-read'] }
 ];
