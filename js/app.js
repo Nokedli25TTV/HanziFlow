@@ -5023,7 +5023,8 @@ function initMeasurePage() {
     { id: 'hsk2', name: 'HSK 1–2', max: 2 },
     { id: 'all',  name: 'HSK 1–3', max: 3 },
     { id: 'hsk4', name: 'HSK 1–4', max: 4 },
-    { id: 'hsk5', name: 'HSK 1–5', max: 5 }
+    { id: 'hsk5', name: 'HSK 1–5', max: 5 },
+    { id: 'hsk6', name: 'HSK 1–6', max: 6 }
   ];
   const DEFAULT_PRE = ['一', '两', '三', '这', '那', '几'];
   const PRE = { '一': ['', 'egy'], '两': ['liǎng', 'két'], '三': ['sān', 'három'], '这': ['zhè', 'ez a'], '那': ['nà', 'az a'], '几': ['jǐ', 'hány'] };
@@ -5680,7 +5681,7 @@ function initSentencePage() {
     if (!el) return;
     const p = loadProfile();
     const formulaSay = FORMULA.map(f => reading(f[1])).join('');
-    const tabs = [1, 2, 3, 4, 5].map(l => `<button class="py-tab${l === tab ? ' active' : ''}" type="button" data-tab="${l}" aria-pressed="${l === tab}">HSK ${l}</button>`).join('');
+    const tabs = [1, 2, 3, 4, 5, 6].map(l => `<button class="py-tab${l === tab ? ' active' : ''}" type="button" data-tab="${l}" aria-pressed="${l === tab}">HSK ${l}</button>`).join('');
     const cards = RULES.filter(r => r.level === tab).map(r => {
       const st = p.ruleStats[r.key];
       const pct = st && st.attempts ? Math.round(st.correct / st.attempts * 100) : null;
@@ -6848,7 +6849,7 @@ function initExamPage() {
   const settings = {
     level: LEVELS[saved.level] ? saved.level : 'hsk1',
     timer: saved.timer !== false,
-    pinyin: Object.assign({ hsk1: true, hsk2: true, hsk3: false, hsk4: false, hsk5: false }, saved.pinyin || {})
+    pinyin: Object.assign({ hsk1: true, hsk2: true, hsk3: false, hsk4: false, hsk5: false, hsk6: false }, saved.pinyin || {})
   };
   if (window.HanziFlowPath) HanziFlowPath.apply('exam', settings);
   // a tanulási út lépéséről nyitva csak a lépés szintje teljesíti a lépést
@@ -6932,7 +6933,7 @@ function initExamPage() {
         <p class="tone-chart-sub">A feladattípusok a HSK vizsgát követik; a képes feladatok helyett itt szöveges változat áll. Ez gyakorlás, nem hivatalos vizsga.</p>
       </div>
       <dl class="py-tip-list">
-        <div class="py-tip"><dt>Részek</dt><dd>HSK 1 és 2: Hallás és Olvasás. HSK 3–5: Hallás, Olvasás és Írás (sorba rakás, a pinyinhez illő írásjegy). HSK 4-ben a hallásban igaz–hamis állítás, az olvasásban mondatrészek sorba rakása is van. HSK 5-ben négy válasz közül kell választani, a hallásban rövid szövegek is jönnek, az Írásban pedig azt kell eldönteni, melyik mondat helyes.</dd></div>
+        <div class="py-tip"><dt>Részek</dt><dd>HSK 1 és 2: Hallás és Olvasás. HSK 3–4: Hallás, Olvasás és Írás. HSK 5–6: Hallás, Olvasás és Írás, négy válaszlehetőséggel; a HSK 6-os próbában hosszabb párbeszédek, összetettebb olvasmányok, haladó mondatok és helyes mondatválasztás szerepel. Ez az app saját gyakorlóvizsgája, nem hivatalos vizsgasor.</dd></div>
         <div class="py-tip"><dt>Hallás</dt><dd>Minden hanganyag kétszer hallgatható meg. Ha a hang nem szól, a szöveget meg tudod nézni — ezt a pontozás nem bünteti.</dd></div>
         <div class="py-tip"><dt>Menet közben</dt><dd>Nincs visszajelzés, mint a valódi vizsgán. Előre-hátra léphetsz, és a választ a beadásig megváltoztathatod.</dd></div>
         <div class="py-tip"><dt>Pontozás</dt><dd>Minden rész 100 pontot ér. Átmenő: az összpontszám 60%-a (HSK 1–2: 120 / 200, HSK 3–5: 180 / 300). A végén minden választ átnézhetsz magyar fordítással.</dd></div>
