@@ -18902,6 +18902,976 @@ const HANZIFLOW_COURSE = [
     { q: 'Mire mondják: {天下没有不散的筵席|tiānxià méiyǒubúsàndeyánxí}?', a: 'egyszer minden együttlét véget ér', wrong: ['a lakomán illik mindent megenni', 'jó barátnak mindig jut hely', 'a vendég sose siessen haza'], why: '„Nincs a világon lakoma, amely véget ne érne" — búcsúzáskor vigasztal.' },
     { q: 'Mit jelent: {依依不舍|yīyībùshě}?', a: 'nehéz szívvel búcsúzik', wrong: ['örömmel indul útnak', 'késve érkezik', 'feladja félúton'], why: '{舍|shě} „megválik valamitől"; aki {依依不舍|yīyībùshě}, nehezen válik el.' }
   ]
+},
+
+/* ════════════════════════════════════════════════════
+   HSK 6 · 16. LECKE — 误以为, 反倒, 一连, 当场, 意味着
+   ════════════════════════════════════════════════════ */
+{
+  id: 'l106', no: 106, badge: '16', kicker: 'HSK 6 · 16. lecke', label: 'HSK 6 · 16. lecke',
+  title: '„Majd meghívlak!" — Zsófi első napjai Pekingben',
+  lead: 'Elmesélsz egy félreértést: mit hittél tévesen (误以为), mi lett belőle a várttal ellentétben (反倒), hányszor egymás után történt (一连), mi történt ott helyben (当场), és mit jelentett — vagy nem jelentett — valójában (意味着).',
+  cando: [
+    'Elmeséled, mit értettél félre: 我误以为他要请客.',
+    'Elmondod, hogy a várttal ellentétes dolog történt: 他反倒笑了.',
+    'Egymás utáni ismétlődést (一连等了三天) és azonnali reakciót (当场答应) írsz le.',
+    'Elmagyarázod, mit jelent valójában egy gesztus vagy mondat: 笑并不意味着同意.'
+  ],
+  intro: [
+    'Október van, a csoport rég hazaért Pekingből. Li professzor megkéri Zsófit, hogy a tanszéki estén mesélje el az új hallgatóknak, milyenek voltak az első napjai: a megérkezés, a menza és a félreértések.',
+    'Ebben a leckében a félreértések elmesélését tanulod. Közben kiderül, hogy egy udvarias kínai mondat nem mindig azt jelenti, ami szó szerint benne van — és hogy egy jól kezelt félreértésből barátság is lehet.'
+  ],
+  dialogue: {
+    title: 'Három nap a telefon mellett',
+    scene: 'Októberi este, a budapesti egyetem klubja. Li professzor, Zsófi és Anna.',
+    lines: [
+      { who: 'Li professzor', zh: '{今天|jīn·tiān}{我们|wǒ·men}{请|qǐng}{佐菲|Zuǒ fēi}{讲讲|jiǎng·jiang}{她|tā}{刚到|gāng dào}{北京|Běi·jīng}{那|nà}{几|jǐ}{天|tiān}{的|de}{经历|jīng lì}。{大家|dà·jiā}{欢迎|huān·yíng}！', hu: 'Ma Zsófit kértük meg, hogy meséljen az első pekingi napjairól. Fogadjuk szeretettel!' },
+      { who: 'Zsófi', zh: '{谢谢|xiè·xie}！{说实话|shuō shí huà}，{刚到|gāng dào}{北京|Běi·jīng}{的|de}{时候|shí·hou}，{我|wǒ}{闹|nào}{了|le}{不少|bù shǎo}{笑话|xiào·hua}。', hu: 'Köszönöm! Őszintén szólva, amikor megérkeztem Pekingbe, jó párszor nevetségessé tettem magam.' },
+      { who: 'Anna', zh: '{快|kuài}{说说|shuō·shuo}，{出|chū}{了|le}{什么|shén·me}{事|shì}？', hu: 'Na, meséld gyorsan, mi történt?' },
+      { who: 'Zsófi', zh: '{第一|dì yī}{天|tiān}，{一|yí}{位|wèi}{中国|Zhōng·guó}{同学|tóng xué}{对|duì}{我|wǒ}{说|shuō}：“{改天|gǎi tiān}{请|qǐng}{你|nǐ}{吃|chī}{饭|fàn}！”{我|wǒ}{误以为|wù yǐ wéi}{他|tā}{这|zhè}{几|jǐ}{天|tiān}{就|jiù}{要|yào}{请客|qǐng kè}，{一连|yì lián}{等|děng}{了|le}{三|sān}{天|tiān}{电话|diàn huà}。', hu: 'Az első napon egy kínai diáktársam azt mondta: „Majd egyszer meghívlak enni!" Én azt hittem, hogy még azon a héten meg is hív, és három napig vártam a hívását.' },
+      { who: 'Li professzor', zh: '{哈哈|hā·hā}，“{改天|gǎi tiān}”{并|bìng}{不|bú}{意味着|yì wèi·zhe}{有|yǒu}{具体|jù tǐ}{的|de}{时间|shí·jiān}，{有时候|yǒu shí·hou}{只是|zhǐ shì}{一|yí}{句|jù}{客气话|kè·qi huà}。', hu: 'Haha, a „majd egyszer" nem jelent konkrét időpontot, néha csak udvarias fordulat.' },
+      { who: 'Zsófi', zh: '{后来|hòu·lái}{我|wǒ}{把|bǎ}{这|zhè}{件|jiàn}{事|shì}{告诉|gào·su}{了|le}{他|tā}。{他|tā}{没|méi}{笑|xiào}{我|wǒ}，{反倒|fǎn dào}{当场|dāng chǎng}{就|jiù}{带|dài}{我|wǒ}{去|qù}{吃|chī}{了|le}{一|yì}{碗|wǎn}{牛肉面|niú ròu miàn}！', hu: 'Később elmondtam neki a dolgot. Nem nevetett ki, sőt: azon nyomban elvitt egy tál marhahúsos tésztára!' },
+      { who: 'Anna', zh: '{你|nǐ}{看|kàn}，{一|yí}{个|ge}{误会|wù huì}{反倒|fǎn dào}{让|ràng}{你们|nǐ·men}{成|chéng}{了|le}{朋友|péng·you}。', hu: 'Látod, egy félreértés miatt még barátok is lettetek.' }
+    ],
+    notes: [
+      'A {佐菲|Zuǒfēi} Zsófi kínai neve: a hangzását utánozza. Külföldi nevet gyakran így, hasonló hangzású írásjegyekkel írnak át.',
+      'A {闹笑话|nào xiàohua} „nevetségessé teszi magát", rendszerint tudatlanságból vagy félreértésből. Szétválasztható: {闹了不少笑话|nào le bùshǎo xiàohua}.',
+      'A {并不|bìng bù} (HSK 4 4. lecke) a várakozásnak mond ellent: „egyáltalán nem, valójában nem".'
+    ]
+  },
+  points: [
+    {
+      title: '{误以为|wùyǐwéi}', sub: 'tévesen azt hitte, hogy …',
+      pattern: 'A + {误以为|wù yǐ wéi} + téves feltevés (egész mondat)',
+      body: 'A {误以为|wùyǐwéi} <b>kimondja, hogy a feltevés téves volt</b>: {误|wù} „hibásan", {以为|yǐwéi} „azt hiszi". A {以为|yǐwéi} (HSK 3 13. lecke) már maga is sejteti a tévedést; a {误以为|wùyǐwéi} egyértelművé teszi. Elbeszélésben és írásban gyakori.',
+      more: [
+        'Utána egész mondat áll. A folytatásban gyakran jön, mi volt az igazság: {原来…|yuánlái …} „kiderült, hogy …".',
+        'Saját véleményre nem jó: „úgy gondolom" = {我认为|wǒ rènwéi} vagy {我觉得|wǒ juéde}.'
+      ],
+      examples: [
+        { zh: '{他|tā}{误以为|wù yǐ wéi}{今天|jīn·tiān}{放假|fàng jià}，{没|méi}{去|qù}{上班|shàng bān}。', hu: 'Tévesen azt hitte, hogy ma szünnap van, és nem ment be dolgozni.' },
+        { zh: '{我|wǒ}{误以为|wù yǐ wéi}{她|tā}{是|shì}{新|xīn}{来|lái}{的|de}{老师|lǎo·shī}，{原来|yuán·lái}{她|tā}{是|shì}{学生|xué·sheng}。', hu: 'Azt hittem, hogy ő az új tanár, de kiderült, hogy diák.' },
+        { zh: '{很|hěn}{多|duō}{人|rén}{误以为|wù yǐ wéi}{这|zhè}{家|jiā}{店|diàn}{已经|yǐ·jīng}{关门|guān mén}{了|le}。', hu: 'Sokan tévesen azt hiszik, hogy ez az üzlet már bezárt.' }
+      ],
+      mistakes: [
+        { bad: '{我|wǒ}{误以为|wù yǐ wéi}{你|nǐ}{说|shuō}{得|de}{对|duì}，{就|jiù}{这么|zhè·me}{办|bàn}{吧|ba}。', good: '{我|wǒ}{认为|rèn·wéi}{你|nǐ}{说|shuō}{得|de}{对|duì}，{就|jiù}{这么|zhè·me}{办|bàn}{吧|ba}。', why: 'A {误以为|wùyǐwéi} téves hiedelmet jelez; valódi véleményhez {认为|rènwéi} kell.' }
+      ]
+    },
+    {
+      title: '{反倒|fǎndào}', sub: 'épp ellenkezőleg, sőt inkább',
+      pattern: 'helyzet + ，(A) + {反倒|fǎn dào} + a várttal ellentétes eredmény',
+      body: 'A {反倒|fǎndào} azt jelzi, hogy <b>a dolog a várttal ellentétesen alakult</b>. Az első rész felkelt egy várakozást, a második megcáfolja. Az alany után, az ige előtt áll.',
+      more: [
+        'Jelentése azonos a {反而|fǎnér} szóval (HSK 5 14. lecke), csak beszéltebb; az írott szöveg inkább a {反而|fǎnér} alakot kedveli.',
+        'Gyakori páros: {没…，反倒…|méi…， fǎndào …} vagy {不但没…，反倒…|búdàn méi…， fǎndào …} „nemhogy nem …, hanem épp …".'
+      ],
+      examples: [
+        { zh: '{吃|chī}{了|le}{药|yào}，{他|tā}{的|de}{病|bìng}{反倒|fǎn dào}{更|gèng}{重|zhòng}{了|le}。', hu: 'Bevette a gyógyszert, a betegsége mégis inkább rosszabbodott.' },
+        { zh: '{我|wǒ}{帮|bāng}{了|le}{他|tā}{的|de}{忙|máng}，{他|tā}{反倒|fǎn dào}{怪|guài}{我|wǒ}。', hu: 'Segítettem neki, erre ő még engem hibáztat.' },
+        { zh: '{住|zhù}{得|de}{最|zuì}{近|jìn}{的|de}{人|rén}，{反倒|fǎn dào}{来|lái}{得|de}{最|zuì}{晚|wǎn}。', hu: 'Aki a legközelebb lakik, épp az ér ide a legkésőbb.' }
+      ],
+      mistakes: [
+        { bad: '{我|wǒ}{来|lái}{晚|wǎn}{了|le}，{反倒|fǎn dào}{他|tā}{没|méi}{生气|shēng qì}。', good: '{我|wǒ}{来|lái}{晚|wǎn}{了|le}，{他|tā}{反倒|fǎn dào}{没|méi}{生气|shēng qì}。', why: 'A {反倒|fǎndào} határozószó: az alany után, az ige elé kerül.' }
+      ]
+    },
+    {
+      title: '{一连|yìlián}', sub: 'egymás után, egyfolytában',
+      pattern: '{一连|yì lián} + ige + ({了|le}) + szám + számlálószó / idő',
+      body: 'A {一连|yìlián} azt mondja el, hogy valami <b>megszakítás nélkül, egymás után ismétlődött vagy tartott</b>. Mindig van utána mennyiség: hány nap, hányszor, hány darab.',
+      more: [
+        'A {连续|liánxù} (HSK 5 13. lecke) hivatalosabb, és jelzőként is állhat: {连续三天|liánxù sān tiān}. A {一连|yìlián} elbeszélő szó, az ige elé kerül.',
+        'Bizonytalan mennyiséggel is jó: {一连好几天|yìlián hǎojǐ tiān} „napokon át".'
+      ],
+      examples: [
+        { zh: '{这个|zhè·ge}{星期|xīng·qī}{一连|yì lián}{下|xià}{了|le}{四|sì}{天|tiān}{雨|yǔ}。', hu: 'Ezen a héten négy napig egyfolytában esett.' },
+        { zh: '{他|tā}{一连|yì lián}{喝|hē}{了|le}{两|liǎng}{杯|bēi}{水|shuǐ}。', hu: 'Egymás után két pohár vizet ivott meg.' },
+        { zh: '{孩子|hái·zi}{一连|yì lián}{问|wèn}{了|le}{好几|hǎo jǐ}{个|ge}{问题|wèn·tí}。', hu: 'A gyerek egymás után több kérdést is feltett.' }
+      ],
+      mistakes: [
+        { bad: '{这个|zhè·ge}{星期|xīng·qī}{一连|yì lián}{下雨|xià yǔ}。', good: '{这个|zhè·ge}{星期|xīng·qī}{一连|yì lián}{下|xià}{了|le}{四|sì}{天|tiān}{雨|yǔ}。', why: 'A {一连|yìlián} mellett meg kell mondani, mennyi ideig vagy hányszor.' }
+      ]
+    },
+    {
+      title: '{当场|dāngchǎng}', sub: 'ott helyben, azon nyomban',
+      pattern: 'A + {当场|dāng chǎng} + ({就|jiù}) + ige',
+      body: 'A {当场|dāngchǎng} azt jelenti, hogy valami <b>az esemény helyszínén és pillanatában</b> történik: valaki ott helyben dönt, válaszol, elárulja magát. A {当|dāng} itt első tónusú.',
+      more: [
+        'A {马上|mǎshàng} csak azt mondja, hogy hamar; a {当场|dāngchǎng} azt is, hogy <b>ott, mindenki előtt</b>, mielőtt a helyzet véget érne.',
+        'Gyakori társai: {当场答应|dāngchǎng dāying} „ott helyben igent mond", {当场决定|dāngchǎng juédìng} „azon nyomban dönt".'
+      ],
+      examples: [
+        { zh: '{我|wǒ}{一|yì}{说|shuō}，{他|tā}{当场|dāng chǎng}{就|jiù}{答应|dā·ying}{了|le}。', hu: 'Amint szóba hoztam, ott helyben igent mondott.' },
+        { zh: '{老师|lǎo·shī}{当场|dāng chǎng}{回答|huí dá}{了|le}{学生|xué·sheng}{的|de}{问题|wèn·tí}。', hu: 'A tanár ott helyben megválaszolta a diákok kérdéseit.' },
+        { zh: '{小偷|xiǎo tōu}{在|zài}{车|chē}{上|shang}{被|bèi}{当场|dāng chǎng}{抓住|zhuā zhù}{了|le}。', hu: 'A tolvajt ott helyben, a buszon elkapták.' }
+      ],
+      mistakes: [
+        { bad: '{你|nǐ}{到|dào}{家|jiā}{以后|yǐ·hòu}{当场|dāng chǎng}{给|gěi}{我|wǒ}{打|dǎ}{电话|diàn huà}。', good: '{你|nǐ}{到|dào}{家|jiā}{以后|yǐ·hòu}{马上|mǎ shàng}{给|gěi}{我|wǒ}{打|dǎ}{电话|diàn huà}。', why: 'Ha nincs közös helyszín, csak gyorsaságról van szó, {马上|mǎshàng} kell.' }
+      ]
+    },
+    {
+      title: '{意味着|yìwèizhe}', sub: 'azt jelenti, azzal jár',
+      pattern: 'A (tény, helyzet) + ({并|bìng}{不|bù}) {意味着|yì wèi·zhe} + B (következmény, üzenet)',
+      body: 'A {意味着|yìwèizhe} megmondja, <b>mi következik egy helyzetből, vagy mit üzen valójában</b>: „ez azt jelenti, hogy …". Írásban és átgondolt beszédben gyakori. Utána főnév vagy egész mondat is állhat.',
+      more: [
+        'Tagadva {并不意味着|bìng bú yìwèizhe} „nem jelenti azt, hogy": ezzel lehet egy elhamarkodott következtetést udvariasan kijavítani.',
+        'Szó jelentésére nem ezt használjuk, hanem a {意思|yìsi} szót: {这个词是什么意思？|zhè ge cí shì shénme yìsi?}'
+      ],
+      examples: [
+        { zh: '{笑|xiào}{并|bìng}{不|bú}{意味着|yì wèi·zhe}{同意|tóng yì}。', hu: 'A mosoly nem jelenti azt, hogy egyetért.' },
+        { zh: '{毕业|bì yè}{意味着|yì wèi·zhe}{新|xīn}{的|de}{开始|kāi shǐ}。', hu: 'A diploma új kezdetet jelent.' },
+        { zh: '{他|tā}{不|bù}{来|lái}{了|le}，{这|zhè}{意味着|yì wèi·zhe}{我们|wǒ·men}{得|děi}{重新|chóng xīn}{做|zuò}{计划|jì huà}。', hu: 'Mégsem jön, ami azt jelenti, hogy új tervet kell készítenünk.' }
+      ],
+      mistakes: [
+        { bad: '{这|zhè}{个|ge}{词|cí}{意味着|yì wèi·zhe}{是|shì}“{朋友|péng·you}”。', good: '{这|zhè}{个|ge}{词|cí}{的|de}{意思|yì·si}{是|shì}“{朋友|péng·you}”。', why: 'Szó jelentésénél {…的意思是|… de yìsi shì}; a {意味着|yìwèizhe} helyzetek következményéről szól, és mellé nem kell {是|shì}.' }
+      ]
+    }
+  ],
+  phrases: [
+    { zh: '{改天|gǎi tiān}{一起|yì qǐ}{吃|chī}{饭|fàn}{吧|ba}！', hu: 'Majd egyszer együnk együtt! (gyakran csak udvariasság)' },
+    { zh: '{今天|jīn·tiān}{我|wǒ}{请客|qǐng kè}，{别|bié}{客气|kè·qi}。', hu: 'Ma én fizetek, érezd magad otthon.' },
+    { zh: '{我|wǒ}{没|méi}{听|tīng}{明白|míng·bai}，{您|nín}{能|néng}{再|zài}{解释|jiě shì}{一下|yí xià}{吗|ma}？', hu: 'Nem értettem pontosan, elmagyarázná még egyszer?' },
+    { zh: '{不好意思|bù hǎo yì·si}，{是|shì}{我|wǒ}{误会|wù huì}{了|le}。', hu: 'Elnézést, én értettem félre.' }
+  ],
+  words: [
+    { title: 'Szavak',
+      items: [
+        { zh: '{误以为|wù yǐ wéi}', pinyin: 'wùyǐwéi', hu: 'tévesen azt hiszi' },
+        { zh: '{反倒|fǎn dào}', pinyin: 'fǎndào', hu: 'épp ellenkezőleg, sőt inkább' },
+        { zh: '{一连|yì lián}', pinyin: 'yìlián', hu: 'egymás után, egyfolytában' },
+        { zh: '{当场|dāng chǎng}', pinyin: 'dāngchǎng', hu: 'ott helyben, azon nyomban' },
+        { zh: '{意味着|yì wèi·zhe}', pinyin: 'yìwèizhe', hu: 'azt jelenti, azzal jár' },
+        { zh: '{闹笑话|nào xiào·hua}', pinyin: 'nàoxiàohua', hu: 'nevetségessé teszi magát' },
+        { zh: '{客气话|kè·qi huà}', pinyin: 'kèqihuà', hu: 'udvariassági fordulat' },
+        { zh: '{解释|jiě shì}', pinyin: 'jiěshì', hu: 'magyaráz, megmagyaráz' },
+        { zh: '{重新|chóng xīn}', pinyin: 'chóngxīn', hu: 'újra, elölről' },
+        { zh: '{答应|dā·ying}', pinyin: 'dāying', hu: 'igent mond, megígér' },
+        { zh: '{具体|jù tǐ}', pinyin: 'jùtǐ', hu: 'konkrét, részletes' },
+        { zh: '{新鲜|xīn·xiān}', pinyin: 'xīnxiān', hu: 'friss; újszerű, érdekes' }
+      ] },
+    { title: 'Ráadás',
+      items: [
+        { zh: '{小偷|xiǎo tōu}', pinyin: 'xiǎotōu', hu: 'tolvaj' },
+        { zh: '{窗口|chuāng kǒu}', pinyin: 'chuāngkǒu', hu: 'ablak, kiszolgálópult' },
+        { zh: '{酸奶|suān nǎi}', pinyin: 'suānnǎi', hu: 'joghurt' },
+        { zh: '{丢脸|diū liǎn}', pinyin: 'diūliǎn', hu: 'szégyent vall' }
+      ] }
+  ],
+  culture: [
+    { title: 'Mikor meghívás a meghívás?', text: 'A {改天请你吃饭|gǎitiān qǐng nǐ chī fàn} sokszor csak kedves lezárása a beszélgetésnek, mint nálunk a „majd összefutunk". Komoly a meghívás, ha nap, hely vagy kérdés is van mellette: {星期六有空儿吗？|xīngqīliù yǒu kòngr ma?} Ha bizonytalan vagy, bátran felelj így: {好啊，你什么时候方便？|hǎo a, nǐ shénme shíhou fāngbiàn?} — a válaszból kiderül.' },
+    { title: 'Az egyetemi menza', text: 'A kínai egyetemi {食堂|shítáng} külön világ: sok kis pult, mindegyiknél más vidék étele, és szinte mindenhol kártyával vagy telefonnal fizetnek. A pult mögött dolgozó nőt a diákok {阿姨|āyí} „néni" néven szólítják. Csúcsidő dél körül van: aki később megy, annak kevesebb marad.' }
+  ],
+  reading: {
+    title: '{食堂|shí·táng}{里|li}{的|de}{误会|wù huì}', titleHu: 'Félreértés a menzán — Zsófi beszámolójából',
+    text: [
+      { zh: '{刚到|gāng dào}{北京|Běi·jīng}{的|de}{时候|shí·hou}，{一切|yí qiè}{对|duì}{我|wǒ}{来说|lái shuō}{都|dōu}{很|hěn}{新鲜|xīn·xiān}。', hu: 'Amikor megérkeztem Pekingbe, minden újdonság volt számomra.' },
+      { zh: '{学校|xué xiào}{食堂|shí·táng}{有|yǒu}{几十|jǐ shí}{个|ge}{窗口|chuāng kǒu}，{我|wǒ}{一连|yì lián}{去|qù}{了|le}{五|wǔ}{天|tiān}，{每|měi}{天|tiān}{都|dōu}{吃|chī}{不同|bù tóng}{的|de}{菜|cài}。', hu: 'Az egyetemi menzának több tucat pultja van; öt napig egymás után oda jártam, és mindennap mást ettem.' },
+      { zh: '{有|yǒu}{一|yì}{天|tiān}，{打饭|dǎ fàn}{的|de}{阿姨|ā·yí}{问|wèn}{我|wǒ}：“{辣|là}{的|de}{吗|ma}？”{我|wǒ}{误以为|wù yǐ wéi}{她|tā}{问|wèn}{的|de}{是|shì}“{累|lèi}{了|le}{吗|ma}”，{就|jiù}{点|diǎn}{了|le}{点头|diǎn tóu}。', hu: 'Egyik nap a pultos néni megkérdezte: „Csípőset?" Én azt hittem, azt kérdezi: „Elfáradtál?", és bólintottam.', par: true },
+      { zh: '{结果|jié guǒ}，{那|nà}{碗|wǎn}{面|miàn}{辣|là}{得|de}{我|wǒ}{当场|dāng chǎng}{流|liú}{下|xià}{了|le}{眼泪|yǎn lèi}。', hu: 'Az lett a vége, hogy az a tál tészta olyan csípős volt, hogy ott helyben kicsordult a könnyem.' },
+      { zh: '{阿姨|ā·yí}{没|méi}{笑|xiào}{我|wǒ}，{反倒|fǎn dào}{送|sòng}{了|le}{我|wǒ}{一|yì}{杯|bēi}{酸奶|suān nǎi}。', hu: 'A néni nem nevetett ki, sőt még egy pohár joghurttal is megajándékozott.' },
+      { zh: '{从那以后|cóng nà yǐ hòu}{我|wǒ}{明白|míng·bai}{了|le}：{听错|tīng cuò}{一|yí}{个|ge}{词|cí}{并|bìng}{不|bú}{意味着|yì wèi·zhe}{丢脸|diū liǎn}，{有时候|yǒu shí·hou}{还|hái}{能|néng}{多|duō}{交|jiāo}{一|yí}{个|ge}{朋友|péng·you}。', hu: 'Azóta tudom: félrehallani egy szót nem szégyen, néha még egy új barátot is hoz.', par: true }
+    ],
+    words: [ { zh: '{新鲜|xīn·xiān}', hu: 'újszerű, érdekes; friss' }, { zh: '{窗口|chuāng kǒu}', hu: 'pult, ablak' }, { zh: '{打饭|dǎ fàn}', hu: 'ételt oszt / kér a menzán' }, { zh: '{眼泪|yǎn lèi}', hu: 'könny' }, { zh: '{酸奶|suān nǎi}', hu: 'joghurt' }, { zh: '{丢脸|diū liǎn}', hu: 'szégyent vall' } ],
+    questions: [
+      { q: 'Hány napig járt Zsófi egymás után a menzára?', a: 'öt napig', wrong: ['három napig', 'két hétig', 'egyetlen napig'], why: '{一连去了五天|yìlián qù le wǔ tiān}.' },
+      { q: 'Mit értett félre?', a: 'a „csípős" szót „fáradtnak" hallotta', wrong: ['azt hitte, hogy fizetnie kell', 'azt hitte, zárva a menza', 'a joghurtot levesnek nézte'], why: '{辣的吗|là de ma} „csípőset?" — {累了吗|lèi le ma} „elfáradtál?": gyors beszédben könnyű összekeverni.' },
+      { q: 'Mi történt, amikor megkóstolta a tésztát?', a: 'kicsordult a könnye', wrong: ['elnevette magát', 'otthagyta a tányért', 'még egy adagot kért'], why: '{辣得我当场流下了眼泪|là de wǒ dāngchǎng liú xià le yǎnlèi}.' },
+      { q: 'Hogyan reagált a pultos néni?', a: 'adott neki egy joghurtot', wrong: ['kinevette', 'megharagudott rá', 'visszaadta a pénzét'], why: '{反倒送了我一杯酸奶|fǎndào sòng le wǒ yì bēi suānnǎi}.' }
+    ]
+  },
+  quiz: [
+    { q: '„Tévesen azt hitte, hogy ma szünnap van, és nem ment be dolgozni."', a: '{他|tā}{误以为|wù yǐ wéi}{今天|jīn·tiān}{放假|fàng jià}，{没|méi}{去|qù}{上班|shàng bān}。', wrong: ['{他|tā}{今天|jīn·tiān}{误以为|wù yǐ wéi}{没|méi}{去|qù}{上班|shàng bān}，{放假|fàng jià}。', '{误以为|wù yǐ wéi}{他|tā}{放假|fàng jià}{今天|jīn·tiān}，{没|méi}{去|qù}{上班|shàng bān}。', '{他|tā}{今天|jīn·tiān}{放假|fàng jià}，{没|méi}{误以为|wù yǐ wéi}{去|qù}{上班|shàng bān}。'], why: 'A + {误以为|wùyǐwéi} + a téves feltevés.', point: 1 },
+    { q: 'Melyik szó illik valódi véleményhez: „úgy gondolom, igazad van"?', a: '{认为|rènwéi}', wrong: ['{误以为|wùyǐwéi}', '{误会|wùhuì}', '{误解|wùjiě}'], why: 'A többi mind tévedést jelent.', point: 1 },
+    { q: '„Segítettem neki, erre ő még engem hibáztat."', a: '{我|wǒ}{帮|bāng}{了|le}{他|tā}{的|de}{忙|máng}，{他|tā}{反倒|fǎn dào}{怪|guài}{我|wǒ}。', wrong: ['{我|wǒ}{帮|bāng}{了|le}{他|tā}{的|de}{忙|máng}，{他|tā}{怪|guài}{反倒|fǎn dào}{我|wǒ}。', '{反倒|fǎn dào}{我|wǒ}{帮|bāng}{了|le}{他|tā}{的|de}{忙|máng}，{他|tā}{怪|guài}{我|wǒ}。', '{我|wǒ}{反倒|fǎn dào}{怪|guài}{他|tā}，{他|tā}{帮|bāng}{了|le}{我|wǒ}{的|de}{忙|máng}。'], why: 'Helyzet + ，A + {反倒|fǎndào} + a várttal ellentétes eredmény.', point: 2 },
+    { q: 'Melyik szó áll jelentésben a legközelebb a {反倒|fǎndào} szóhoz?', a: '{反而|fǎnér}', wrong: ['{反正|fǎnzhèng}', '{反复|fǎnfù}', '{果然|guǒrán}'], why: 'A {反而|fǎnér} az írottabb párja (HSK 5 14. lecke).', point: 2 },
+    { q: '„Ezen a héten négy napig egyfolytában esett."', a: '{这个|zhè·ge}{星期|xīng·qī}{一连|yì lián}{下|xià}{了|le}{四|sì}{天|tiān}{雨|yǔ}。', wrong: ['{这个|zhè·ge}{星期|xīng·qī}{下|xià}{了|le}{一连|yì lián}{雨|yǔ}{四|sì}{天|tiān}。', '{这个|zhè·ge}{一连|yì lián}{星期|xīng·qī}{四|sì}{天|tiān}{下|xià}{了|le}{雨|yǔ}。', '{一连|yì lián}{雨|yǔ}{这个|zhè·ge}{星期|xīng·qī}{下|xià}{四|sì}{天|tiān}{了|le}。'], why: '{一连|yìlián} + ige + {了|le} + mennyiség.', point: 3 },
+    { q: 'Mi hiányzik: {他一连喝水|tā yìlián hē shuǐ}?', a: 'a mennyiség (hány pohár, hány nap)', wrong: ['a tagadás', 'a kérdőszó', 'a {都|dōu}'], why: 'Helyesen: {他一连喝了两杯水|tā yìlián hē le liǎng bēi shuǐ}.', point: 3 },
+    { q: '„A tanár ott helyben megválaszolta a diákok kérdéseit."', a: '{老师|lǎo·shī}{当场|dāng chǎng}{回答|huí dá}{了|le}{学生|xué·sheng}{的|de}{问题|wèn·tí}。', wrong: ['{老师|lǎo·shī}{回答|huí dá}{当场|dāng chǎng}{了|le}{学生|xué·sheng}{的|de}{问题|wèn·tí}。', '{学生|xué·sheng}{当场|dāng chǎng}{回答|huí dá}{了|le}{老师|lǎo·shī}{的|de}{问题|wèn·tí}。', '{老师|lǎo·shī}{回答|huí dá}{了|le}{学生|xué·sheng}{当场|dāng chǎng}{的|de}{问题|wèn·tí}。'], why: 'A + {当场|dāngchǎng} + ige.', point: 4 },
+    { q: '„Hívj fel, amint hazaértél!" Melyik szó illik ide?', a: '{马上|mǎshàng}', wrong: ['{当场|dāngchǎng}', '{一连|yìlián}', '{反倒|fǎndào}'], why: 'Itt csak a gyorsaság számít; a {当场|dāngchǎng} közös helyszínt feltételez.', point: 4 },
+    { q: '„A mosoly nem jelenti azt, hogy egyetért."', a: '{笑|xiào}{并|bìng}{不|bú}{意味着|yì wèi·zhe}{同意|tóng yì}。', wrong: ['{笑|xiào}{意味着|yì wèi·zhe}{并|bìng}{不|bú}{是|shì}{同意|tóng yì}{的|de}。', '{并|bìng}{不|bú}{笑|xiào}{意味着|yì wèi·zhe}{同意|tóng yì}。', '{同意|tóng yì}{并|bìng}{不|bú}{意味着|yì wèi·zhe}{笑|xiào}。'], why: 'A + {并不意味着|bìng bú yìwèizhe} + B.', point: 5 },
+    { q: 'Hogyan kérdezzük meg egy szó jelentését?', a: '{这个词是什么意思？|zhè ge cí shì shénme yìsi?}', wrong: ['{这个词意味着吗？|zhè ge cí yìwèizhe ma?}', '{这个词怎么误会？|zhè ge cí zěnme wùhuì?}', '{这个词当场是什么？|zhè ge cí dāngchǎng shì shénme?}'], why: 'Szó jelentése: {意思|yìsi}; helyzet következménye: {意味着|yìwèizhe}.', point: 5 },
+    { q: 'Mit jelent: {我闹了不少笑话|wǒ nào le bùshǎo xiàohua}', a: 'Jó párszor nevetségessé tettem magam.', wrong: ['Sok viccet meséltem.', 'Mindenkit megnevettettem a műsorommal.', 'Sokat nevettem másokon.'], why: 'A {闹笑话|nào xiàohua} saját ügyetlenségből fakadó, nevetséges helyzet.' },
+    { q: 'Egy ismerősöd elköszönéskor ezt mondja: {改天请你吃饭！|gǎitiān qǐng nǐ chī fàn!} Mit jelent ez leggyakrabban?', a: 'kedves lezárás, konkrét időpont nélkül', wrong: ['ma este vár vacsorára', 'te hívd meg őt másnap', 'tartozol neki egy ebéddel'], why: 'Komoly meghívásnál időpont vagy hely is elhangzik.' },
+    { q: 'Mit jelent az, hogy valami {客气话|kèqihuà}?', a: 'udvariassági fordulat', wrong: ['éles kritika', 'titok', 'hosszú beszéd'], why: '{客气|kèqi} „udvarias", {话|huà} „beszéd, mondat".' },
+    { q: 'Mit jelent: {重新做计划|chóngxīn zuò jìhuà}', a: 'újratervez', wrong: ['fontos tervet készít', 'elveti a tervet', 'betartja a tervet'], why: 'A {重新|chóngxīn} itt <i>chóngxīn</i>: „újra, elölről".' },
+    { q: 'Hogyan kérsz udvariasan újabb magyarázatot?', a: '{您能再解释一下吗？|nín néng zài jiěshì yíxià ma?}', wrong: ['{今天我请客。|jīntiān wǒ qǐngkè.}', '{改天一起吃饭吧！|gǎitiān yìqǐ chī fàn ba!}', '{您别解释了。|nín bié jiěshì le.}'], why: '{再解释一下|zài jiěshì yíxià} „magyarázza el még egyszer".' },
+    { q: 'Hogyan szólítják a diákok a menzán dolgozó nőt?', a: '{阿姨|āyí}', wrong: ['{老板|lǎobǎn}', '{大爷|dàye}', '{同学|tóngxué}'], why: 'Barátságos megszólítás középkorú nőknek.' }
+  ]
+},
+
+/* ════════════════════════════════════════════════════
+   HSK 6 · 17. LECKE — 针对, 相比之下, 源于, 不乏, 基于
+   ════════════════════════════════════════════════════ */
+{
+  id: 'l107', no: 107, badge: '17', kicker: 'HSK 6 · 17. lecke', label: 'HSK 6 · 17. lecke',
+  title: 'Közös szeminárium Pekinggel — ki mikor kérdez?',
+  lead: 'Egyetemi vitában szólalsz meg: egy adott kérdésre irányítod a figyelmet (针对), összevetsz (相比之下), megnevezed a gyökerét (源于), jelzed, hogy bőven akad ellenpélda (不乏), és megmondod, mire alapozod a következtetésedet (基于).',
+  cando: [
+    'Megnevezed, mire irányul egy vita vagy intézkedés: 针对这个问题.',
+    'Két dolgot vetsz össze egyetlen szóval: 相比之下.',
+    'Elmondod, miből ered egy szokás (源于尊重), és hogy bőven van ellenpélda (不乏).',
+    'Megalapozott következtetést vonsz le: 基于大家的意见.'
+  ],
+  intro: [
+    'Novemberben a két egyetem közös online órát tart. Zhang tanárnő nyugdíjba vonulása óta először tanít: Budapestről Li professzor csoportja, Pekingből néhány kínai diák és Liu Fang kapcsolódik be.',
+    'Ebben a leckében az egyetemi vita nyelvét tanulod: hogyan lehet összehasonlítani, okot keresni és következtetni úgy, hogy közben senkit sem egyszerűsítünk le „a kínaiakra" vagy „a magyarokra".'
+  ],
+  dialogue: {
+    title: 'Kérdezzünk vagy várjunk?',
+    scene: 'Novemberi délután, közös online szeminárium. Zhang tanárnő és Liu Fang Pekingben, Li professzor és Zsófi Budapesten.',
+    lines: [
+      { who: 'Zhang tanárnő', zh: '{同学们|tóng xué·men}{好|hǎo}！{今天|jīn·tiān}{我们|wǒ·men}{针对|zhēn duì}{一|yí}{个|ge}{问题|wèn·tí}{进行|jìn·xíng}{讨论|tǎo lùn}：{课堂|kè táng}{上|shang}，{学生|xué·sheng}{应不应该|yīng bu yīng gāi}{随时|suí shí}{提问|tí wèn}？', hu: 'Üdvözlök mindenkit! Ma egy kérdést járunk körül: kérdezhet-e a diák óra közben bármikor?' },
+      { who: 'Zsófi', zh: '{在|zài}{匈牙利|Xiōng·yá·lì}，{很|hěn}{多|duō}{学生|xué·sheng}{想|xiǎng}{到|dào}{问题|wèn·tí}{就|jiù}{问|wèn}。{相比之下|xiāng bǐ zhī xià}，{我|wǒ}{在|zài}{北京|Běi·jīng}{认识|rèn·shi}{的|de}{同学|tóng xué}{上课|shàng kè}{很|hěn}{少|shǎo}{提问|tí wèn}，{下课|xià kè}{以后|yǐ·hòu}{才|cái}{去|qù}{找|zhǎo}{老师|lǎo·shī}。', hu: 'Magyarországon sok diák rögtön kérdez, amint eszébe jut valami. Ehhez képest azok, akiket Pekingben megismertem, órán ritkán kérdeztek, inkább utána keresték meg a tanárt.' },
+      { who: 'Zhang tanárnő', zh: '{这|zhè}{种|zhǒng}{习惯|xí·guàn}{往往|wǎng wǎng}{源于|yuán yú}{对|duì}{老师|lǎo·shī}{的|de}{尊重|zūn zhòng}：{学生|xué·sheng}{怕|pà}{打断|dǎ duàn}{老师|lǎo·shī}，{也|yě}{怕|pà}{影响|yǐng xiǎng}{别人|bié·rén}。', hu: 'Ez a szokás gyakran a tanár iránti tiszteletből ered: a diák nem akarja félbeszakítani a tanárt, és a többieket sem akarja zavarni.' },
+      { who: 'Liu Fang', zh: '{不过|bú guò}，{每|měi}{个|ge}{人|rén}{都|dōu}{不|bù}{一样|yí yàng}。{现在|xiàn·zài}{的|de}{学生|xué·sheng}{当中|dāng zhōng}，{也|yě}{不乏|bù fá}{喜欢|xǐ·huan}{当场|dāng chǎng}{提问|tí wèn}{的|de}{人|rén}。', hu: 'De nem vagyunk egyformák. A mai diákok között is bőven akad, aki szeret ott helyben kérdezni.' },
+      { who: 'Li professzor', zh: '{基于|jī yú}{大家|dà·jiā}{的|de}{意见|yì·jiàn}，{我|wǒ}{看|kàn}{可以|kě·yǐ}{这样|zhè yàng}：{每节课|měi jié kè}{留|liú}{十|shí}{分钟|fēn zhōng}，{专门|zhuān mén}{回答|huí dá}{问题|wèn·tí}。', hu: 'Az elhangzottak alapján szerintem csinálhatnánk így: minden órán hagyjunk tíz percet kifejezetten a kérdésekre.' },
+      { who: 'Zsófi', zh: '{太|tài}{好|hǎo}{了|le}！{那|nà}{我|wǒ}{现在|xiàn·zài}{就|jiù}{有|yǒu}{一|yí}{个|ge}{问题|wèn·tí}：{今天|jīn·tiān}{有|yǒu}{作业|zuò yè}{吗|ma}？', hu: 'Remek! Akkor nekem máris van egy kérdésem: van mára házi feladat?' },
+      { who: 'Zhang tanárnő', zh: '{哈哈|hā·hā}，{有|yǒu}！{请|qǐng}{大家|dà·jiā}{针对|zhēn duì}{今天|jīn·tiān}{的|de}{内容|nèi róng}{写|xiě}{一|yì}{篇|piān}{小|xiǎo}{文章|wén zhāng}，{下|xià}{周|zhōu}{交|jiāo}{给|gěi}{我|wǒ}。', hu: 'Haha, van! Írjatok egy rövid fogalmazást a mai témáról, és jövő héten adjátok be.' }
+    ],
+    notes: [
+      'A {进行讨论|jìnxíng tǎolùn} „megbeszélést folytat": a {进行|jìnxíng} hivatalos stílusban két szótagos cselekvés elé kerül.',
+      'A {想到…就问|xiǎng dào … jiù wèn} „amint eszébe jut, kérdez": a {就|jiù} a két cselekvés közvetlen egymásutánját jelzi.',
+      'A {…当中|… dāngzhōng} „… között, … körében": {学生当中|xuésheng dāngzhōng} „a diákok között".'
+    ]
+  },
+  points: [
+    {
+      title: '{针对|zhēnduì}', sub: 'valamire irányulva, valamivel kapcsolatban',
+      pattern: '{针对|zhēn duì} + probléma / célcsoport + ，+ ige   ·   A + {是|shì}{针对|zhēn duì} + B + {的|de}',
+      body: 'A {针对|zhēnduì} azt mondja meg, <b>mire vagy kire irányul célzottan egy lépés</b>: egy problémára, egy betegségre, egy korosztályra. Szó szerint: „tűhegyként ráirányul". Szakmai és egyetemi nyelvben nagyon gyakori.',
+      more: [
+        'Személyre is irányulhat, ilyenkor támadó színezete van: {你是不是针对我？|nǐ shì bu shì zhēnduì wǒ?} „Rám célzol?"',
+        'A {对|duì} általánosabb: érzelem és hozzáállás is jöhet vele ({对音乐感兴趣|duì yīnyuè gǎnxìngqù}). A {针对|zhēnduì} után mindig célzott cselekvés áll.'
+      ],
+      examples: [
+        { zh: '{医生|yī·shēng}{针对|zhēn duì}{他|tā}{的|de}{情况|qíng·kuàng}{制定|zhì dìng}{了|le}{治疗|zhì liáo}{计划|jì huà}。', hu: 'Az orvos az ő állapotára szabott kezelési tervet készített.' },
+        { zh: '{公司|gōng·sī}{针对|zhēn duì}{年轻|nián·qīng}{人|rén}{推出|tuī chū}{了|le}{新|xīn}{产品|chǎn pǐn}。', hu: 'A cég a fiataloknak szánt új terméket dobott piacra.' },
+        { zh: '{他|tā}{的|de}{话|huà}{不|bú}{是|shì}{针对|zhēn duì}{你|nǐ}{的|de}，{别|bié}{生气|shēng qì}。', hu: 'Nem rád célzott, ne haragudj meg.' }
+      ],
+      mistakes: [
+        { bad: '{我|wǒ}{针对|zhēn duì}{音乐|yīn yuè}{很|hěn}{感兴趣|gǎn xìng qù}。', good: '{我|wǒ}{对|duì}{音乐|yīn yuè}{很|hěn}{感兴趣|gǎn xìng qù}。', why: 'Érdeklődéshez, érzelemhez {对|duì} kell; a {针对|zhēnduì} célzott lépést vezet be.' }
+      ]
+    },
+    {
+      title: '{相比之下|xiāngbǐzhīxià}', sub: 'ehhez képest, összevetve',
+      pattern: 'A-ról szóló mondat + 。/ ，{相比之下|xiāng bǐ zhī xià} + ，+ B-ről szóló mondat',
+      body: 'A {相比之下|xiāngbǐzhīxià} <b>két már megnevezett dolgot állít szembe</b>: először elmondjuk az egyiket, aztán „ehhez képest" a másikat. Önálló fordulat, vesszővel választjuk el.',
+      more: [
+        'Közvetlenül utána nem állhat az, amihez hasonlítunk; ahhoz a {与…相比|yǔ … xiāngbǐ} kell (HSK 5 18. lecke).',
+        'A {相对而言|xiāngduìéryán} (HSK 6 6. lecke) viszonylagos értékelés („viszonylag"), a {相比之下|xiāngbǐzhīxià} konkrét szembeállítás.'
+      ],
+      examples: [
+        { zh: '{上海|Shàng·hǎi}{的|de}{夏天|xià·tiān}{又|yòu}{热|rè}{又|yòu}{湿|shī}，{相比之下|xiāng bǐ zhī xià}，{昆明|Kūn míng}{舒服|shū·fu}{多|duō}{了|le}。', hu: 'Sanghajban a nyár forró és párás; ehhez képest Kunmingban sokkal kellemesebb.' },
+        { zh: '{坐|zuò}{飞机|fēi·jī}{要|yào}{提前|tí qián}{两|liǎng}{个|ge}{小时|xiǎo·shí}{到|dào}{机场|jī chǎng}。{相比之下|xiāng bǐ zhī xià}，{坐|zuò}{高铁|gāo tiě}{更|gèng}{方便|fāng·biàn}。', hu: 'Repülőhöz két órával előbb ki kell érni a reptérre. Ehhez képest a gyorsvasút kényelmesebb.' },
+        { zh: '{两|liǎng}{家|jiā}{公司|gōng·sī}{都|dōu}{不错|bú cuò}，{相比之下|xiāng bǐ zhī xià}，{我|wǒ}{更|gèng}{喜欢|xǐ·huan}{第一|dì yī}{家|jiā}。', hu: 'Mindkét cég jó, de összevetve nekem az első tetszik jobban.' }
+      ],
+      mistakes: [
+        { bad: '{相比之下|xiāng bǐ zhī xià}{上海|Shàng·hǎi}，{昆明|Kūn míng}{更|gèng}{舒服|shū·fu}。', good: '{与|yǔ}{上海|Shàng·hǎi}{相比|xiāng bǐ}，{昆明|Kūn míng}{更|gèng}{舒服|shū·fu}。', why: 'A {相比之下|xiāngbǐzhīxià} után nem állhat az összehasonlítás alapja; ahhoz {与…相比|yǔ … xiāngbǐ} való.' }
+      ]
+    },
+    {
+      title: '{源于|yuányú}', sub: 'valamiből ered',
+      pattern: 'A (szokás, érzés, jelenség) + {源于|yuán yú} + B (eredet)',
+      body: 'A {源于|yuányú} <b>a gyökerét nevezi meg</b> valaminek: {源|yuán} „forrás", {于|yú} „-ból, -tól". Szokásról, kifejezésről, érzésről, konfliktusról mondjuk, írásban és átgondolt beszédben.',
+      more: [
+        'A {出于|chūyú} (HSK 6 15. lecke) egy konkrét tett indítékát adja meg („udvariasságból tette"), a {源于|yuányú} egy tartós jelenség eredetét.',
+        'Ember származására nem használjuk: arra a {来自|láizì} való.'
+      ],
+      examples: [
+        { zh: '{很|hěn}{多|duō}{成语|chéng yǔ}{源于|yuán yú}{古代|gǔ dài}{的|de}{故事|gù·shi}。', hu: 'Sok négy írásjegyű kifejezés ókori történetekből ered.' },
+        { zh: '{她|tā}{的|de}{自信|zì xìn}{源于|yuán yú}{认真|rèn·zhēn}{的|de}{准备|zhǔn·bèi}。', hu: 'A magabiztossága az alapos felkészülésből fakad.' },
+        { zh: '{误会|wù huì}{往往|wǎng wǎng}{源于|yuán yú}{不|bù}{了解|liǎo·jiě}。', hu: 'A félreértés gyakran abból ered, hogy nem ismerjük egymást.' }
+      ],
+      mistakes: [
+        { bad: '{他|tā}{源于|yuán yú}{匈牙利|Xiōng·yá·lì}。', good: '{他|tā}{来自|lái zì}{匈牙利|Xiōng·yá·lì}。', why: 'Ember származásánál {来自|láizì}; a {源于|yuányú} jelenségek eredetéről szól.' }
+      ]
+    },
+    {
+      title: '{不乏|bùfá}', sub: 'bőven akad, nincs híján',
+      pattern: '(hely / csoport) + {不乏|bù fá} + főnév',
+      body: 'A {不乏|bùfá} <b>tagadással állít</b>: {乏|fá} „hiányzik", vagyis „nem hiányzik belőle, akad bőven". Választékos, írott szó, jó arra, hogy egy általánosítást finomítsunk.',
+      more: [
+        'Ami utána áll, abból több van: egyetlen konkrét tárgyra nem mondható.',
+        'Gyakran előzi meg {…当中|… dāngzhōng} vagy {…中|… zhōng}: {参加比赛的人当中，不乏…|cānjiā bǐsài de rén dāngzhōng, bùfá …}.'
+      ],
+      examples: [
+        { zh: '{这|zhè}{座|zuò}{城市|chéng shì}{不乏|bù fá}{有意思|yǒu yì·si}{的|de}{博物馆|bó·wù·guǎn}。', hu: 'Ebben a városban bőven akad érdekes múzeum.' },
+        { zh: '{参加|cān·jiā}{比赛|bǐ sài}{的|de}{人|rén}{当中|dāng zhōng}，{不乏|bù fá}{高手|gāo shǒu}。', hu: 'A versenyzők között jó néhány igazi mester is van.' },
+        { zh: '{历史|lì shǐ}{上|shang}{不乏|bù fá}{这样|zhè yàng}{的|de}{例子|lì·zi}。', hu: 'A történelemben nem ritkák az ilyen példák.' }
+      ],
+      mistakes: [
+        { bad: '{我|wǒ}{不乏|bù fá}{一|yì}{本|běn}{词典|cí diǎn}。', good: '{我|wǒ}{有|yǒu}{一|yì}{本|běn}{词典|cí diǎn}。', why: 'A {不乏|bùfá} „bőven akad"; egyetlen tárgyhoz az egyszerű {有|yǒu} kell.' }
+      ]
+    },
+    {
+      title: '{基于|jīyú}', sub: 'valami alapján, valamire építve',
+      pattern: '{基于|jī yú} + alap (tény, adat, tapasztalat) + ，+ döntés / következtetés',
+      body: 'A {基于|jīyú} megnevezi, <b>mire épül egy döntés vagy vélemény</b>: tényekre, tapasztalatra, bizalomra. A {基|jī} „alap". Hivatalos és tudományos szövegben mindennapos.',
+      more: [
+        'A {由于|yóuyú} (HSK 4 7. lecke) egyszerű ok, akár egy dugó; a {基于|jīyú} átgondolt alap, amelyből döntés következik.',
+        'A {鉴于|jiànyú} (HSK 6 1. lecke) közel áll hozzá: „tekintettel arra, hogy" — egy körülményt vesz figyelembe, a {基于|jīyú} viszont építkezik rá.'
+      ],
+      examples: [
+        { zh: '{基于|jī yú}{以上|yǐ shàng}{原因|yuán yīn}，{我们|wǒ·men}{决定|jué·dìng}{推迟|tuī·chí}{会议|huì yì}。', hu: 'A fenti okok alapján úgy döntöttünk, hogy elhalasztjuk az értekezletet.' },
+        { zh: '{基于|jī yú}{对|duì}{他|tā}{的|de}{信任|xìn rèn}，{公司|gōng·sī}{把|bǎ}{这|zhè}{个|ge}{项目|xiàng mù}{交|jiāo}{给|gěi}{了|le}{他|tā}。', hu: 'A cég, bízva benne, őrá bízta ezt a projektet.' },
+        { zh: '{这|zhè}{部|bù}{电影|diàn·yǐng}{是|shì}{基于|jī yú}{真实|zhēn shí}{的|de}{故事|gù·shi}{拍|pāi}{的|de}。', hu: 'Ez a film igaz történet alapján készült.' }
+      ],
+      mistakes: [
+        { bad: '{基于|jī yú}{堵车|dǔ chē}，{我|wǒ}{迟到|chí dào}{了|le}。', good: '{由于|yóu yú}{堵车|dǔ chē}，{我|wǒ}{迟到|chí dào}{了|le}。', why: 'A dugó egyszerű külső ok, nem döntés alapja: {由于|yóuyú} kell.' }
+      ]
+    }
+  ],
+  phrases: [
+    { zh: '{不好意思|bù hǎo yì·si}，{打断|dǎ duàn}{一下|yí xià}。', hu: 'Elnézést, hadd szakítsam félbe egy pillanatra.' },
+    { zh: '{我|wǒ}{想|xiǎng}{补充|bǔ chōng}{一|yì}{点|diǎn}。', hu: 'Szeretnék hozzátenni valamit.' },
+    { zh: '{这|zhè}{个|ge}{问题|wèn·tí}{问|wèn}{得|de}{很|hěn}{好|hǎo}！', hu: 'Ez nagyon jó kérdés!' },
+    { zh: '{请|qǐng}{大家|dà·jiā}{自由|zì yóu}{发言|fā yán}。', hu: 'Kérem, szóljanak hozzá szabadon.' }
+  ],
+  words: [
+    { title: 'Szavak',
+      items: [
+        { zh: '{针对|zhēn duì}', pinyin: 'zhēnduì', hu: 'valamire irányulva, célzottan' },
+        { zh: '{相比之下|xiāng bǐ zhī xià}', pinyin: 'xiāngbǐzhīxià', hu: 'ehhez képest, összevetve' },
+        { zh: '{源于|yuán yú}', pinyin: 'yuányú', hu: 'valamiből ered' },
+        { zh: '{不乏|bù fá}', pinyin: 'bùfá', hu: 'bőven akad' },
+        { zh: '{基于|jī yú}', pinyin: 'jīyú', hu: 'valami alapján, valamire építve' },
+        { zh: '{提问|tí wèn}', pinyin: 'tíwèn', hu: 'kérdést tesz fel' },
+        { zh: '{打断|dǎ duàn}', pinyin: 'dǎduàn', hu: 'félbeszakít' },
+        { zh: '{专门|zhuān mén}', pinyin: 'zhuānmén', hu: 'kifejezetten, külön erre a célra' },
+        { zh: '{结论|jié lùn}', pinyin: 'jiélùn', hu: 'következtetés' },
+        { zh: '{判断|pàn duàn}', pinyin: 'pànduàn', hu: 'megítél, eldönt' },
+        { zh: '{课堂|kè táng}', pinyin: 'kètáng', hu: 'tanóra, tanterem' },
+        { zh: '{往往|wǎng wǎng}', pinyin: 'wǎngwǎng', hu: 'gyakran, rendszerint' }
+      ] },
+    { title: 'Ráadás',
+      items: [
+        { zh: '{治疗|zhì liáo}', pinyin: 'zhìliáo', hu: 'kezel, gyógykezelés' },
+        { zh: '{推出|tuī chū}', pinyin: 'tuīchū', hu: 'piacra dob, bemutat' },
+        { zh: '{高手|gāo shǒu}', pinyin: 'gāoshǒu', hu: 'mestere valaminek, profi' },
+        { zh: '{例子|lì·zi}', pinyin: 'lìzi', hu: 'példa' }
+      ] }
+  ],
+  culture: [
+    { title: 'Kérdezni órán vagy óra után?', text: 'Sok kínai iskolában nagy létszámú osztályok vannak, és a kérdező úgy érezheti, mindenki idejét veszi el. Ezért gyakori, hogy óra után sor áll a tanár asztalánál. Ez szokás, nem szabály: egyetemen, kis csoportban sokan bátran közbekérdeznek. Tanárként segít, ha külön időt adsz a kérdésekre.' },
+    { title: 'A tudás: tanulás és kérdés', text: 'A „tudás, műveltség" kínaiul {学问|xuéwen}: {学|xué} „tanul" és {问|wèn} „kérdez". Konfuciusz a {不耻下问|bùchǐxiàwèn} erényét dicséri: nem szégyelli megkérdezni azt sem, aki nála alacsonyabb rangú vagy kevésbé képzett. A kérdezés tehát a kínai hagyományban is a tanulás fele.' }
+  ],
+  reading: {
+    title: '{安静|ān·jìng}{的|de}{课堂|kè táng}', titleHu: 'A csendes óra — Zsófi házi feladata',
+    text: [
+      { zh: '{在|zài}{我们|wǒ·men}{大学|dà xué}{的|de}{课堂|kè táng}{上|shang}，{学生|xué·sheng}{常常|cháng·cháng}{打断|dǎ duàn}{老师|lǎo·shī}{提问|tí wèn}，{总是|zǒng·shì}{很|hěn}{热闹|rè·nao}。', hu: 'A mi egyetemünkön az órákon a diákok gyakran közbekérdeznek, mindig élénk a hangulat.' },
+      { zh: '{相比之下|xiāng bǐ zhī xià}，{我|wǒ}{在|zài}{北京|Běi·jīng}{听|tīng}{的|de}{几|jǐ}{节|jié}{课|kè}{安静|ān·jìng}{得|de}{多|duō}。', hu: 'Ehhez képest az a néhány óra, amelyen Pekingben részt vettem, sokkal csendesebb volt.' },
+      { zh: '{刚|gāng}{开始|kāi shǐ}，{我|wǒ}{误以为|wù yǐ wéi}{那里|nà·lǐ}{的|de}{同学|tóng xué}{对|duì}{课|kè}{没有|méi·yǒu}{兴趣|xìng qù}。', hu: 'Eleinte tévesen azt hittem, hogy az ottani diákokat nem érdekli az óra.', par: true },
+      { zh: '{后来|hòu·lái}{我|wǒ}{发现|fā·xiàn}，{下课|xià kè}{以后|yǐ·hòu}{老师|lǎo·shī}{身边|shēn biān}{总是|zǒng·shì}{围|wéi}{着|zhe}{很|hěn}{多|duō}{人|rén}，{其中|qí zhōng}{不乏|bù fá}{问|wèn}{得|de}{特别|tè bié}{好|hǎo}{的|de}{同学|tóng xué}。', hu: 'Később észrevettem, hogy óra után mindig sokan veszik körül a tanárt, és bőven akad köztük, aki kiváló kérdéseket tesz fel.' },
+      { zh: '{原来|yuán·lái}，{这|zhè}{种|zhǒng}{安静|ān·jìng}{往往|wǎng wǎng}{源于|yuán yú}{尊重|zūn zhòng}，{并|bìng}{不|bú}{意味着|yì wèi·zhe}{没有|méi·yǒu}{想法|xiǎng fǎ}。', hu: 'Kiderült, hogy ez a csend sokszor tiszteletből ered, és nem azt jelenti, hogy nincs gondolatuk.' },
+      { zh: '{基于|jī yú}{这|zhè}{次|cì}{经历|jīng lì}，{我|wǒ}{得出|dé chū}{了|le}{一|yí}{个|ge}{结论|jié lùn}：{不要|bú yào}{急着|jí zhe}{用|yòng}{自己|zì jǐ}{的|de}{习惯|xí·guàn}{去|qù}{判断|pàn duàn}{别人|bié·rén}。', hu: 'E tapasztalat alapján arra jutottam: ne siessünk a saját szokásaink alapján megítélni másokat.', par: true }
+    ],
+    words: [ { zh: '{热闹|rè·nao}', hu: 'élénk, nyüzsgő' }, { zh: '{围|wéi}', hu: 'körbevesz' }, { zh: '{尊重|zūn zhòng}', hu: 'tisztelet; tisztel' }, { zh: '{得出|dé chū}', hu: 'levon (következtetést)' }, { zh: '{结论|jié lùn}', hu: 'következtetés' }, { zh: '{判断|pàn duàn}', hu: 'megítél' } ],
+    questions: [
+      { q: 'Milyenek az órák Zsófi egyetemén?', a: 'élénkek, sok a közbekérdezés', wrong: ['mindig csendesek', 'csak a tanár beszél', 'nagyon rövidek'], why: '{常常打断老师提问，总是很热闹|chángcháng dǎduàn lǎoshī tíwèn, zǒngshì hěn rènao}.' },
+      { q: 'Mit hitt Zsófi eleinte a pekingi diákokról?', a: 'hogy nem érdekli őket az óra', wrong: ['hogy túl sokat kérdeznek', 'hogy nem készültek fel', 'hogy haragszanak rá'], why: '{误以为…对课没有兴趣|wùyǐwéi … duì kè méiyǒu xìngqù}.' },
+      { q: 'Mi történt óra után?', a: 'sokan körbevették a tanárt', wrong: ['mindenki azonnal hazament', 'a tanár dolgozatot íratott', 'a diákok csendben olvastak'], why: '{老师身边总是围着很多人|lǎoshī shēnbiān zǒngshì wéi zhe hěn duō rén}.' },
+      { q: 'Mi Zsófi következtetése?', a: 'ne ítéljünk másokról a saját szokásaink alapján', wrong: ['a csendes óra unalmas', 'mindenhol egyformák a diákok', 'órán tilos kérdezni'], why: '{不要急着用自己的习惯去判断别人|búyào jízhe yòng zìjǐ de xíguàn qù pànduàn biérén}.' }
+    ]
+  },
+  quiz: [
+    { q: '„Az orvos az ő állapotára szabott kezelési tervet készített."', a: '{医生|yī·shēng}{针对|zhēn duì}{他|tā}{的|de}{情况|qíng·kuàng}{制定|zhì dìng}{了|le}{治疗|zhì liáo}{计划|jì huà}。', wrong: ['{医生|yī·shēng}{制定|zhì dìng}{了|le}{针对|zhēn duì}{治疗|zhì liáo}{他|tā}{的|de}{情况|qíng·kuàng}{计划|jì huà}。', '{针对|zhēn duì}{医生|yī·shēng}{他|tā}{的|de}{情况|qíng·kuàng}{制定|zhì dìng}{了|le}{计划|jì huà}{治疗|zhì liáo}。', '{医生|yī·shēng}{他|tā}{的|de}{情况|qíng·kuàng}{针对|zhēn duì}{制定|zhì dìng}{了|le}{治疗|zhì liáo}{计划|jì huà}。'], why: 'A + {针对|zhēnduì} + amire irányul + ige + tárgy.', point: 1 },
+    { q: 'Mit jelent: {他的话不是针对你的|tā de huà bú shì zhēnduì nǐ de}', a: 'Nem rád célzott.', wrong: ['Nem hozzád beszélt a telefonban.', 'Nem érted, amit mond.', 'Nem mondott igazat neked.'], why: 'Személynél a {针对|zhēnduì} „valaki ellen irányul".', point: 1 },
+    { q: 'Melyik mondat helyes?', a: '{与|yǔ}{上海|Shàng·hǎi}{相比|xiāng bǐ}，{昆明|Kūn míng}{更|gèng}{舒服|shū·fu}。', wrong: ['{相比之下|xiāng bǐ zhī xià}{上海|Shàng·hǎi}，{昆明|Kūn míng}{更|gèng}{舒服|shū·fu}。', '{上海|Shàng·hǎi}{与|yǔ}{相比|xiāng bǐ}，{昆明|Kūn míng}{更|gèng}{舒服|shū·fu}。', '{与|yǔ}{相比之下|xiāng bǐ zhī xià}{上海|Shàng·hǎi}，{昆明|Kūn míng}{更|gèng}{舒服|shū·fu}。'], why: 'A {相比之下|xiāngbǐzhīxià} önállóan áll; ha megnevezed az alapot, {与…相比|yǔ … xiāngbǐ} kell.', point: 2 },
+    { q: 'Hol áll a {相比之下|xiāngbǐzhīxià}?', a: 'a két összevetett dolog leírása között', wrong: ['mindig a mondat legvégén', 'közvetlenül a melléknév után', 'csak kérdésben'], why: 'Előbb az egyik, aztán {相比之下|xiāngbǐzhīxià}, aztán a másik.', point: 2 },
+    { q: '„Sok négy írásjegyű kifejezés ókori történetekből ered."', a: '{很|hěn}{多|duō}{成语|chéng yǔ}{源于|yuán yú}{古代|gǔ dài}{的|de}{故事|gù·shi}。', wrong: ['{很|hěn}{多|duō}{古代|gǔ dài}{的|de}{故事|gù·shi}{源于|yuán yú}{成语|chéng yǔ}。', '{源于|yuán yú}{很|hěn}{多|duō}{成语|chéng yǔ}{古代|gǔ dài}{的|de}{故事|gù·shi}。', '{很|hěn}{多|duō}{成语|chéng yǔ}{古代|gǔ dài}{的|de}{故事|gù·shi}{源于|yuán yú}。'], why: 'Jelenség + {源于|yuányú} + eredet.', point: 3 },
+    { q: '„Magyarországról származom." Melyik szó kell?', a: '{来自|láizì}', wrong: ['{源于|yuányú}', '{基于|jīyú}', '{出于|chūyú}'], why: 'Ember származásánál {来自|láizì}.', point: 3 },
+    { q: '„A versenyzők között jó néhány igazi mester is van."', a: '{参加|cān·jiā}{比赛|bǐ sài}{的|de}{人|rén}{当中|dāng zhōng}，{不乏|bù fá}{高手|gāo shǒu}。', wrong: ['{参加|cān·jiā}{比赛|bǐ sài}{的|de}{人|rén}{不乏|bù fá}{当中|dāng zhōng}，{高手|gāo shǒu}。', '{不乏|bù fá}{参加|cān·jiā}{比赛|bǐ sài}，{高手|gāo shǒu}{的|de}{人|rén}{当中|dāng zhōng}。', '{高手|gāo shǒu}{当中|dāng zhōng}，{参加|cān·jiā}{不乏|bù fá}{比赛|bǐ sài}{的|de}{人|rén}。'], why: 'Csoport + {当中|dāngzhōng} + ，{不乏|bùfá} + főnév.', point: 4 },
+    { q: 'Mit jelent a {不乏|bùfá}?', a: 'bőven akad', wrong: ['egyáltalán nincs', 'alig van', 'túl sok van'], why: '{乏|fá} „hiányzik" — „nem hiányzik".', point: 4 },
+    { q: '„A fenti okok alapján úgy döntöttünk, hogy elhalasztjuk az értekezletet."', a: '{基于|jī yú}{以上|yǐ shàng}{原因|yuán yīn}，{我们|wǒ·men}{决定|jué·dìng}{推迟|tuī·chí}{会议|huì yì}。', wrong: ['{以上|yǐ shàng}{原因|yuán yīn}{基于|jī yú}，{我们|wǒ·men}{决定|jué·dìng}{推迟|tuī·chí}{会议|huì yì}。', '{我们|wǒ·men}{基于|jī yú}{推迟|tuī·chí}{会议|huì yì}，{决定|jué·dìng}{以上|yǐ shàng}{原因|yuán yīn}。', '{基于|jī yú}{我们|wǒ·men}，{以上|yǐ shàng}{原因|yuán yīn}{决定|jué·dìng}{推迟|tuī·chí}{会议|huì yì}。'], why: '{基于|jīyú} + alap + ，+ döntés.', point: 5 },
+    { q: '„A dugó miatt elkéstem." Melyik szó illik ide?', a: '{由于|yóuyú}', wrong: ['{基于|jīyú}', '{针对|zhēnduì}', '{源于|yuányú}'], why: 'Egyszerű külső ok: {由于|yóuyú}. A {基于|jīyú} átgondolt döntés alapja.', point: 5 },
+    { q: 'Mit mondasz, ha udvariasan közbeszólnál?', a: '{不好意思，打断一下|bùhǎoyìsi, dǎduàn yíxià}', wrong: ['{请大家自由发言|qǐng dàjiā zìyóu fāyán}', '{这个问题问得很好|zhè ge wèntí wèn de hěn hǎo}', '{下周交给我|xià zhōu jiāo gěi wǒ}'], why: '{打断一下|dǎduàn yíxià} „egy pillanatra félbeszakítom".' },
+    { q: 'Mit jelent: {专门回答问题|zhuānmén huídá wèntí}', a: 'kifejezetten kérdésekre válaszol', wrong: ['szakembereknek válaszol', 'nem válaszol minden kérdésre', 'előbb kérdez, aztán válaszol'], why: '{专门|zhuānmén} „külön erre a célra".' },
+    { q: 'Mit jelent: {得出结论|déchū jiélùn}', a: 'következtetésre jut', wrong: ['befejezi az órát', 'megkapja a jegyét', 'kijelöli a témát'], why: '{结论|jiélùn} „következtetés"; a {得|de} itt <i>dé</i>.' },
+    { q: 'Milyen két írásjegyből áll a „tudás, műveltség" szó ({学问|xuéwen})?', a: 'tanul + kérdez', wrong: ['olvas + ír', 'iskola + tanár', 'hall + ismétel'], why: '{学|xué} „tanul", {问|wèn} „kérdez".' },
+    { q: 'Mit jelent: {不耻下问|bùchǐxiàwèn}?', a: 'nem szégyell megkérdezni nála kevésbé képzettet sem', wrong: ['nem illik lefelé nézni', 'szégyelli, hogy nem tudja a választ', 'csak a főnökét kérdezi'], why: '{不耻|bùchǐ} „nem szégyelli", {下问|xiàwèn} „lefelé kérdez".' },
+    { q: 'Mit jelent: {这种安静并不意味着没有想法|zhè zhǒng ānjìng bìng bú yìwèizhe méiyǒu xiǎngfǎ}', a: 'Ez a csend nem azt jelenti, hogy nincs gondolatuk.', wrong: ['Csendben nem lehet gondolkodni.', 'A csend mindig egyetértést jelent.', 'Csak az szól, akinek van gondolata.'], why: '{并不意味着|bìng bú yìwèizhe} „nem jelenti azt, hogy" (HSK 6 16. lecke).' }
+  ]
+},
+
+/* ════════════════════════════════════════════════════
+   HSK 6 · 18. LECKE — 要不是, 任凭, 况且, 倒不如, 没准儿
+   ════════════════════════════════════════════════════ */
+{
+  id: 'l108', no: 108, badge: '18', kicker: 'HSK 6 · 18. lecke', label: 'HSK 6 · 18. lecke',
+  title: 'Meghívás Budapestre — hiába győzködik?',
+  lead: 'Rábeszélsz valakit, és kifogásokat hárítasz el: mi lett volna nélküle (要不是), hiába minden próbálkozás (任凭), és még egy érv (况且), akkor már inkább (倒不如), és hátha sikerül (没准儿).',
+  cando: [
+    'Elmondod, mi lett volna, ha valami nem történik meg: 要不是你提醒我…',
+    'Kifejezed, hogy hiába minden: 任凭我怎么劝…',
+    'Újabb érvet teszel hozzá (况且…), és jobb ötletet ajánlasz (倒不如…).',
+    'Lazán, bizakodva találgatsz: 没准儿…'
+  ],
+  intro: [
+    'Január van. Anna és Li professzor hivatalos meghívólevelet küldött Zhang tanárnőnek: tavasszal három hétre Budapestre várják. A tanárnő viszont habozik — hosszú az út, és nem akar a terhükre lenni.',
+    'Ebben a leckében a baráti rábeszélés nyelvét tanulod: érveket halmozol, kifogásokat hárítasz el, és közben végig tiszteletteljes maradsz.'
+  ],
+  dialogue: {
+    title: 'Hátha Budapesten születik meg az utolsó lecke',
+    scene: 'Januári este, videóhívás. Zhang tanárnő és Liu Fang a tanárnő pekingi lakásában, Anna Budapesten.',
+    lines: [
+      { who: 'Anna', zh: '{张|Zhāng}{老师|lǎo·shī}，{邀请信|yāo qǐng xìn}{您|nín}{收|shōu}{到|dào}{了|le}{吗|ma}？{四月|sì·yuè}{我们|wǒ·men}{在|zài}{布达佩斯|Bù·dá·pèi·sī}{等|děng}{您|nín}！', hu: 'Tanárnő, megkapta a meghívólevelet? Áprilisban várjuk Budapesten!' },
+      { who: 'Zhang tanárnő', zh: '{收|shōu}{到|dào}{了|le}，{谢谢|xiè·xie}{你们|nǐ·men}。{可是|kě·shì}{我|wǒ}{都|dōu}{这个|zhè·ge}{年纪|nián jì}{了|le}，{坐|zuò}{那么|nà·me}{久|jiǔ}{的|de}{飞机|fēi·jī}，{还是|hái·shi}{算了吧|suàn·le ba}。', hu: 'Megkaptam, köszönöm. De az én koromban ilyen sokat repülni… inkább hagyjuk.' },
+      { who: 'Liu Fang', zh: '{安娜|Ān·nà}，{任凭|rèn píng}{我|wǒ}{怎么|zěn·me}{劝|quàn}，{张|Zhāng}{老师|lǎo·shī}{都|dōu}{说|shuō}{不|bú}{去|qù}。', hu: 'Anna, hiába győzködöm akárhogy, a tanárnő azt mondja, nem megy.' },
+      { who: 'Anna', zh: '{张|Zhāng}{老师|lǎo·shī}，{要不是|yào·bu shì}{您|nín}{当年|dāng nián}{鼓励|gǔ lì}{我|wǒ}，{我|wǒ}{早就|zǎo jiù}{放弃|fàng qì}{汉语|Hàn yǔ}{了|le}。{这|zhè}{次|cì}{请|qǐng}{让|ràng}{我们|wǒ·men}{来|lái}{照顾|zhào·gù}{您|nín}！', hu: 'Tanárnő, ha Ön akkoriban nem biztat, én már rég feladtam volna a kínait. Most engedje meg, hogy mi gondoskodjunk Önről!' },
+      { who: 'Zhang tanárnő', zh: '{你们|nǐ·men}{工作|gōng·zuò}{那么|nà·me}{忙|máng}，{况且|kuàng qiě}{我|wǒ}{又|yòu}{不|bú}{会|huì}{说|shuō}{匈牙利语|Xiōng yá lì yǔ}，{去|qù}{了|le}{只|zhǐ}{会|huì}{给|gěi}{你们|nǐ·men}{添麻烦|tiān má·fan}。', hu: 'Annyi a dolgotok, ráadásul magyarul sem tudok, csak a terhetekre lennék.' },
+      { who: 'Liu Fang', zh: '{您|nín}{一|yí}{个|ge}{人|rén}{在|zài}{家|jiā}{也|yě}{没|méi}{意思|yì·si}，{倒不如|dào bù rú}{出去|chū·qu}{走走|zǒu·zou}。{没准儿|méi zhǔnr}{教材|jiào cái}{的|de}{最后|zuì·hòu}{一课|yí kè}，{您|nín}{在|zài}{布达佩斯|Bù·dá·pèi·sī}{就|jiù}{写|xiě}{出来|chū·lai}{了|le}{呢|ne}！', hu: 'Egyedül otthon sem olyan érdekes, akkor már inkább mozduljon ki. Hátha épp Budapesten írja meg a tankönyv utolsó leckéjét!' },
+      { who: 'Zhang tanárnő', zh: '{你们|nǐ·men}{俩|liǎ}{真|zhēn}{会说话|huì shuō huà}……{好|hǎo}{吧|ba}，{我|wǒ}{去|qù}！{不过|bú guò}，{我|wǒ}{得|děi}{先|xiān}{学|xué}{几|jǐ}{句|jù}{匈牙利语|Xiōng yá lì yǔ}。', hu: 'Ti aztán tudtok beszélni… Jól van, megyek! De előbb meg kell tanulnom néhány mondatot magyarul.' }
+    ],
+    notes: [
+      'A {算了吧|suànleba} „inkább hagyjuk": lemondás vagy enyhe visszautasítás. A {还是…吧|háishi … ba} javaslatot puhít.',
+      'A {添麻烦|tiānmáfan} „gondot okoz, terhére van": udvarias szerénykedés, amelyre a jó válasz: {一点儿也不麻烦|yìdiǎnr yě bù máfan}.',
+      'A {会说话|huìshuōhuà} itt nem azt jelenti, hogy „tud beszélni", hanem hogy „jól forgatja a szót, meggyőző".'
+    ]
+  },
+  points: [
+    {
+      title: '{要不是|yàobushì}', sub: 'ha nem lett volna …',
+      pattern: '{要不是|yào·bu shì} + ami valóban megtörtént，A + ({就|jiù}) + ami másképp lett volna',
+      body: 'A {要不是|yàobushì} <b>a valósággal ellentétes feltételt</b> vezet be: amit utána mondasz, az valóban megtörtént, és épp ezért alakultak jól vagy rosszul a dolgok. Sokszor hálát fejez ki: „ha te nem vagy …".',
+      more: [
+        'A második részben gyakori a {就|jiù}, a {早就|zǎojiù} „már rég" és a mondatvégi {了|le}.',
+        'Jövőbeli, még nyitott feltételhez nem jó: ott a {要是不…|yàoshi bù …} szerkezet kell.'
+      ],
+      examples: [
+        { zh: '{要不是|yào·bu shì}{你|nǐ}{提醒|tí xǐng}{我|wǒ}，{我|wǒ}{就|jiù}{忘|wàng}{了|le}。', hu: 'Ha nem emlékeztetsz, elfelejtettem volna.' },
+        { zh: '{要不是|yào·bu shì}{堵车|dǔ chē}，{我们|wǒ·men}{早就|zǎo jiù}{到|dào}{了|le}。', hu: 'Ha nincs dugó, már rég ott lennénk.' },
+        { zh: '{要不是|yào·bu shì}{亲眼|qīn yǎn}{看见|kàn jiàn}，{我|wǒ}{真|zhēn}{不敢|bù gǎn}{相信|xiāng xìn}。', hu: 'Ha nem a saját szememmel látom, el sem hiszem.' }
+      ],
+      mistakes: [
+        { bad: '{要不是|yào·bu shì}{你|nǐ}{明天|míng·tiān}{来|lái}，{我|wǒ}{就|jiù}{自己|zì jǐ}{去|qù}。', good: '{要是|yào·shi}{你|nǐ}{明天|míng·tiān}{不|bù}{来|lái}，{我|wǒ}{就|jiù}{自己|zì jǐ}{去|qù}。', why: 'A holnapi nap még nyitott feltétel: {要是…不…|yàoshi … bù …}. A {要不是|yàobushì} megtörtént dologról szól.' }
+      ]
+    },
+    {
+      title: '{任凭|rènpíng}', sub: 'hiába, akárhogy / bármennyire is',
+      pattern: '{任凭|rèn píng} + kérdőszós rész ({怎么|zěn·me}、{多|duō}、{什么|shén·me}) + ，A + {都|dōu} / {也|yě} + változatlan eredmény',
+      body: 'A {任凭|rènpíng} azt fejezi ki, hogy <b>bármi történik is, az eredmény nem változik</b>: „hiába …, akárhogyan is …". Nyomatékos, kissé írott.',
+      more: [
+        'Az első részben mindig van kérdőszó: {怎么劝|zěnme quàn} „akárhogy győzködi", {多冷|duō lěng} „bármilyen hideg van".',
+        'A {不管|bùguǎn} és a {无论|wúlùn} (HSK 4 2. lecke) ugyanígy épül fel, és semlegesebb. A {任凭|rènpíng} az ellenállást, a hiábavaló erőfeszítést hangsúlyozza.'
+      ],
+      examples: [
+        { zh: '{任凭|rèn píng}{大家|dà·jiā}{怎么|zěn·me}{劝|quàn}，{他|tā}{都|dōu}{不|bù}{听|tīng}。', hu: 'Hiába győzködi mindenki, nem hallgat senkire.' },
+        { zh: '{任凭|rèn píng}{我|wǒ}{怎么|zěn·me}{敲门|qiāo mén}，{里面|lǐ·miàn}{都|dōu}{没有|méi·yǒu}{人|rén}{回答|huí dá}。', hu: 'Hiába kopogtam, bentről senki sem válaszolt.' },
+        { zh: '{任凭|rèn píng}{天气|tiān·qì}{多|duō}{冷|lěng}，{爷爷|yé·ye}{每|měi}{天|tiān}{都|dōu}{去|qù}{散步|sàn bù}。', hu: 'Bármilyen hideg van is, nagypapa mindennap elmegy sétálni.' }
+      ],
+      mistakes: [
+        { bad: '{任凭|rèn píng}{天气|tiān·qì}{很|hěn}{冷|lěng}，{他|tā}{都|dōu}{去|qù}{散步|sàn bù}。', good: '{任凭|rèn píng}{天气|tiān·qì}{多|duō}{冷|lěng}，{他|tā}{都|dōu}{去|qù}{散步|sàn bù}。', why: 'A {任凭|rènpíng} után kérdőszós rész kell: {多冷|duō lěng}, nem {很冷|hěn lěng}.' }
+      ]
+    },
+    {
+      title: '{况且|kuàngqiě}', sub: 'ráadásul, és hozzá még',
+      pattern: '1. érv + ，{况且|kuàng qiě} + ({又|yòu} / {还|hái} / {也|yě}) + 2. érv',
+      body: 'A {况且|kuàngqiě} <b>újabb, erősítő érvet fűz az előzőhöz</b>: „ráadásul, meg aztán". Indoklásban, rábeszélésben, kifogásban gyakori. A második tagmondat elején áll.',
+      more: [
+        'Ne keverd össze a {何况|hékuàng} szóval (HSK 5 2. lecke): az fokoz és szónokian kérdez („hát még …?"), a {况且|kuàngqiě} egyszerűen hozzátesz még egy érvet.',
+        'Az {而且|érqiě} szintén „ráadásul", de az bármit hozzákapcsolhat, a {况且|kuàngqiě} csak érvet.'
+      ],
+      examples: [
+        { zh: '{这|zhè}{件|jiàn}{衣服|yī·fu}{太|tài}{贵|guì}{了|le}，{况且|kuàng qiě}{你|nǐ}{已经|yǐ·jīng}{有|yǒu}{一|yí}{件|jiàn}{差不多|chà·bu duō}{的|de}。', hu: 'Ez a ruha túl drága, ráadásul már van egy majdnem ugyanilyened.' },
+        { zh: '{时间|shí·jiān}{不|bù}{早|zǎo}{了|le}，{况且|kuàng qiě}{外面|wài·miàn}{还|hái}{在|zài}{下雨|xià yǔ}，{你|nǐ}{就|jiù}{住|zhù}{一晚|yì wǎn}{吧|ba}。', hu: 'Későre jár, ráadásul még esik is, aludj itt ma éjjel.' },
+        { zh: '{他|tā}{还|hái}{年轻|nián·qīng}，{况且|kuàng qiě}{没有|méi·yǒu}{经验|jīng yàn}，{出|chū}{点儿|diǎnr}{错|cuò}{很|hěn}{正常|zhèng cháng}。', hu: 'Még fiatal, és tapasztalata sincs, természetes, hogy hibázik.' }
+      ],
+      mistakes: [
+        { bad: '{连|lián}{老师|lǎo·shī}{都|dōu}{不|bú}{会|huì}，{况且|kuàng qiě}{学生|xué·sheng}{呢|ne}？', good: '{连|lián}{老师|lǎo·shī}{都|dōu}{不|bú}{会|huì}，{何况|hé kuàng}{学生|xué·sheng}{呢|ne}？', why: '„Hát még a diákok!" — ez fokozó, szónoki kérdés: {何况|hékuàng} kell.' }
+      ]
+    },
+    {
+      title: '{倒不如|dàobùrú}', sub: 'akkor már inkább, okosabb lenne',
+      pattern: 'nem túl jó helyzet + ，{倒不如|dào bù rú} + jobb megoldás',
+      body: 'A {倒不如|dàobùrú} <b>egy rosszabb helyzettel szemben ajánl jobb megoldást</b>: „akkor már inkább …". Az első rész megmutatja, miért nem jó az eddigi helyzet, a {倒不如|dàobùrú} után pedig a javaslat jön.',
+      more: [
+        'Erősebb formája a {与其…，倒不如…|yǔqí…， dàobùrú …}: ugyanaz a szerkezet, mint a {与其…不如…|yǔqí … bùrú …} (HSK 5 2. lecke), a {倒|dào} csak nyomatékot ad.',
+        'Állító javaslat, ezért nem zárjuk {吗|ma} szócskával. Ha kérdeznél, használd a {要不…吧|yàobù … ba} vagy a {…，好吗|…, hǎo ma} formát.'
+      ],
+      examples: [
+        { zh: '{堵车|dǔ chē}{堵|dǔ}{得|de}{这么|zhè·me}{厉害|lì·hai}，{倒不如|dào bù rú}{走路|zǒu lù}{去|qù}。', hu: 'Ekkora dugóban már inkább gyalog kellene menni.' },
+        { zh: '{反正|fǎn·zhèng}{睡不着|shuì bu zháo}，{倒不如|dào bù rú}{起来|qǐ·lai}{看|kàn}{书|shū}。', hu: 'Úgysem tudok elaludni, akkor már inkább felkelek olvasni.' },
+        { zh: '{与其|yǔ qí}{在|zài}{家|jiā}{生气|shēng qì}，{倒不如|dào bù rú}{找|zhǎo}{他|tā}{谈谈|tán·tan}。', hu: 'Ahelyett, hogy otthon mérgelődsz, inkább beszélj vele.' }
+      ],
+      mistakes: [
+        { bad: '{我们|wǒ·men}{倒不如|dào bù rú}{走路|zǒu lù}{去|qù}{吗|ma}？', good: '{我们|wǒ·men}{倒不如|dào bù rú}{走路|zǒu lù}{去|qù}。', why: 'A {倒不如|dàobùrú} állítva javasol, nem kérdez: a végére nem kell {吗|ma}.' }
+      ]
+    },
+    {
+      title: '{没准儿|méizhǔnr}', sub: 'lehet, hogy …; hátha',
+      pattern: '{没准儿|méi zhǔnr} + feltételezés   ·   ({这|zhè}{件|jiàn}{事|shì}) + {还|hái}{没准儿|méi zhǔnr}{呢|ne}',
+      body: 'A {没准儿|méizhǔnr} laza, beszélt nyelvi <b>„lehet, hogy …, hátha"</b>. Főleg Észak-Kínában hallod. Szó szerint: „nincs róla biztos". Többnyire a mondat elején vagy az alany után áll.',
+      more: [
+        'Jelentése azonos a {说不定|shuōbudìng} szóéval (HSK 5 9. lecke), amelyet mindenhol használnak.',
+        'Állítmányként azt jelenti, hogy valami még nem dőlt el: {这件事还没准儿呢|zhè jiàn shì hái méizhǔnr ne} „ez még bizonytalan".'
+      ],
+      examples: [
+        { zh: '{没准儿|méi zhǔnr}{他|tā}{已经|yǐ·jīng}{到|dào}{了|le}，{你|nǐ}{打|dǎ}{个|ge}{电话|diàn huà}{问问|wèn·wen}。', hu: 'Lehet, hogy már meg is érkezett, hívd fel, és kérdezd meg.' },
+        { zh: '{你|nǐ}{再|zài}{找找|zhǎo·zhao}，{没准儿|méi zhǔnr}{在|zài}{包|bāo}{里|li}。', hu: 'Keresd csak még egyszer, hátha a táskában van.' },
+        { zh: '{这|zhè}{件|jiàn}{事|shì}{还|hái}{没准儿|méi zhǔnr}{呢|ne}，{先|xiān}{别|bié}{告诉|gào·su}{别人|bié·rén}。', hu: 'Ez még nem biztos, egyelőre ne mondd el senkinek.' }
+      ],
+      mistakes: [
+        { bad: '{没准儿|méi zhǔnr}{他|tā}{一定|yí dìng}{会|huì}{来|lái}。', good: '{没准儿|méi zhǔnr}{他|tā}{会|huì}{来|lái}。', why: 'A {没准儿|méizhǔnr} bizonytalanságot jelez, nem fér össze a biztosat állító {一定|yídìng} szóval.' }
+      ]
+    }
+  ],
+  phrases: [
+    { zh: '{给|gěi}{您|nín}{添麻烦|tiān má·fan}{了|le}。', hu: 'Elnézést, hogy a terhére vagyok. / Köszönöm a fáradozását.' },
+    { zh: '{一点儿|yì diǎnr}{也|yě}{不|bù}{麻烦|má·fan}！', hu: 'Egyáltalán nem teher!' },
+    { zh: '{您|nín}{就|jiù}{放心|fàng xīn}{吧|ba}，{一切|yí qiè}{都|dōu}{安排|ān pái}{好|hǎo}{了|le}。', hu: 'Legyen nyugodt, mindent elintéztünk.' },
+    { zh: '{那|nà}{我|wǒ}{就|jiù}{不客气|bú kè·qi}{了|le}。', hu: 'Akkor elfogadom. (szívélyes kínálásra)' }
+  ],
+  words: [
+    { title: 'Szavak',
+      items: [
+        { zh: '{要不是|yào·bu shì}', pinyin: 'yàobushì', hu: 'ha nem lett volna …' },
+        { zh: '{任凭|rèn píng}', pinyin: 'rènpíng', hu: 'hiába; akárhogy, bármennyire is' },
+        { zh: '{况且|kuàng qiě}', pinyin: 'kuàngqiě', hu: 'ráadásul, és hozzá még' },
+        { zh: '{倒不如|dào bù rú}', pinyin: 'dàobùrú', hu: 'akkor már inkább' },
+        { zh: '{没准儿|méi zhǔnr}', pinyin: 'méizhǔnr', hu: 'lehet, hogy …; hátha' },
+        { zh: '{邀请信|yāo qǐng xìn}', pinyin: 'yāoqǐngxìn', hu: 'meghívólevél' },
+        { zh: '{年纪|nián jì}', pinyin: 'niánjì', hu: 'életkor' },
+        { zh: '{劝|quàn}', pinyin: 'quàn', hu: 'győzköd, tanácsol' },
+        { zh: '{照顾|zhào·gù}', pinyin: 'zhàogù', hu: 'gondoskodik valakiről' },
+        { zh: '{添麻烦|tiān má·fan}', pinyin: 'tiānmáfan', hu: 'gondot okoz, terhére van' },
+        { zh: '{提醒|tí xǐng}', pinyin: 'tíxǐng', hu: 'emlékeztet, figyelmeztet' },
+        { zh: '{放弃|fàng qì}', pinyin: 'fàngqì', hu: 'felad, lemond róla' }
+      ] },
+    { title: 'Ráadás',
+      items: [
+        { zh: '{敲门|qiāo mén}', pinyin: 'qiāomén', hu: 'kopog (az ajtón)' },
+        { zh: '{正常|zhèng cháng}', pinyin: 'zhèngcháng', hu: 'normális, természetes' },
+        { zh: '{亲眼|qīn yǎn}', pinyin: 'qīnyǎn', hu: 'a saját szemével' },
+        { zh: '{俩|liǎ}', pinyin: 'liǎ', hu: 'kettő ember, mindketten (beszélt)' }
+      ] }
+  ],
+  culture: [
+    { title: 'Nyugdíjban, de nem tétlenül', text: 'Kínában a nyugdíjkorhatár sokáig alacsony volt: férfiaknak 60, nőknek 50 vagy 55 év; 2025 óta fokozatosan emelik. A nyugdíjasok közül sokan járnak {老年大学|lǎoniándàxué} „idősek egyetemére": kalligráfiát, éneklést, nyelvet, okostelefon-használatot tanulnak, esténként pedig a parkokban táncolnak.' },
+    { title: 'A hivatalos meghívólevél', text: 'A {邀请信|yāoqǐngxìn} nemcsak udvariasság: kínai látogató vízumkérelméhez sokszor hivatalos irat is. Benne van a meghívott neve, a látogatás célja és ideje, a szállás, és az, hogy ki állja a költségeket. Személyes, meleg hangú levelet emellé külön szokás írni — Anna is így tett.' }
+  ],
+  reading: {
+    title: '{张|Zhāng}{老师|lǎo·shī}{的|de}{回信|huí xìn}', titleHu: 'Zhang tanárnő válasza',
+    text: [
+      { zh: '{亲爱|qīn ài}{的|de}{安娜|Ān·nà}：{你们|nǐ·men}{的|de}{邀请信|yāo qǐng xìn}，{我|wǒ}{看|kàn}{了|le}{好几|hǎo jǐ}{遍|biàn}，{心|xīn}{里|li}{很|hěn}{感动|gǎn dòng}。', hu: 'Kedves Anna! Többször is elolvastam a meghívóleveleteket, nagyon meghatott.' },
+      { zh: '{说实话|shuō shí huà}，{刚|gāng}{开始|kāi·shǐ}{我|wǒ}{不|bù}{想|xiǎng}{去|qù}：{我|wǒ}{年纪|nián jì}{大|dà}{了|le}，{况且|kuàng qiě}{从来|cóng·lái}{没|méi}{去|qù}{过|guo}{欧洲|Ōu zhōu}。', hu: 'Őszintén szólva, eleinte nem akartam menni: idős vagyok már, ráadásul még sosem jártam Európában.' },
+      { zh: '{刘|Liú}{芳|Fāng}{天天|tiān tiān}{来|lái}{劝|quàn}{我|wǒ}，{任凭|rèn píng}{我|wǒ}{说|shuō}{什么|shén·me}，{她|tā}{都|dōu}{不|bú}{放弃|fàng qì}。', hu: 'Liu Fang mindennap eljött győzködni, és bármit mondtam, nem adta fel.', par: true },
+      { zh: '{昨天|zuó·tiān}{晚上|wǎn·shang}{我|wǒ}{睡不着|shuì bu zháo}，{心想|xīn xiǎng}：{与其|yǔ qí}{在|zài}{家|jiā}{担心|dān xīn}，{倒不如|dào bù rú}{亲自|qīn zì}{去|qù}{看看|kàn·kan}。', hu: 'Tegnap este nem tudtam elaludni, és azt gondoltam: ahelyett, hogy itthon aggódom, inkább megnézem magam.' },
+      { zh: '{要不是|yào·bu shì}{你们|nǐ·men}{这么|zhè·me}{热情|rè qíng}，{我|wǒ}{一辈子|yí bèi·zi}{也|yě}{不|bú}{会|huì}{有|yǒu}{这个|zhè·ge}{勇气|yǒng qì}。', hu: 'Ha nem vagytok ilyen szívélyesek, egész életemben nem lett volna hozzá bátorságom.' },
+      { zh: '{我|wǒ}{已经|yǐ·jīng}{开始|kāi·shǐ}{学|xué}{匈牙利语|Xiōng yá lì yǔ}{了|le}，{没准儿|méi zhǔnr}{四月|sì·yuè}{就|jiù}{能|néng}{用|yòng}{匈牙利语|Xiōng yá lì yǔ}{跟|gēn}{你们|nǐ·men}{打招呼|dǎ zhāo·hu}{呢|ne}！', hu: 'Már el is kezdtem magyarul tanulni, hátha áprilisban már magyarul köszönök nektek!', par: true }
+    ],
+    words: [ { zh: '{回信|huí xìn}', hu: 'válaszlevél' }, { zh: '{欧洲|Ōu zhōu}', hu: 'Európa' }, { zh: '{睡不着|shuì bu zháo}', hu: 'nem tud elaludni' }, { zh: '{心想|xīn xiǎng}', hu: 'azt gondolja magában' }, { zh: '{勇气|yǒng qì}', hu: 'bátorság' }, { zh: '{打招呼|dǎ zhāo·hu}', hu: 'köszön, üdvözöl' } ],
+    questions: [
+      { q: 'Miért nem akart eleinte Zhang tanárnő utazni?', a: 'a kora miatt, és mert sosem járt Európában', wrong: ['mert nem kapott meghívót', 'mert sok volt a tanítása', 'mert Liu Fang lebeszélte'], why: '{年纪大了，况且从来没去过欧洲|niánjì dà le, kuàngqiě cónglái méi qù guo Ōuzhōu}.' },
+      { q: 'Mit csinált Liu Fang?', a: 'mindennap győzködte', wrong: ['megvette a repülőjegyet', 'írt Li professzornak', 'magyarul tanította'], why: '{天天来劝我|tiāntiān lái quàn wǒ}.' },
+      { q: 'Mire jutott a tanárnő álmatlan éjszakáján?', a: 'hogy aggódás helyett inkább megnézi maga', wrong: ['hogy inkább otthon marad', 'hogy előbb orvoshoz megy', 'hogy Liu Fang menjen helyette'], why: '{与其在家担心，倒不如亲自去看看|yǔqí zài jiā dānxīn, dàobùrú qīnzì qù kànkan}.' },
+      { q: 'Mit kezdett el tanulni?', a: 'magyarul', wrong: ['angolul', 'németül', 'kalligráfiát'], why: '{已经开始学匈牙利语了|yǐjīng kāishǐ xué Xiōngyálìyǔ le}.' }
+    ]
+  },
+  quiz: [
+    { q: '„Ha nem emlékeztetsz, elfelejtettem volna."', a: '{要不是|yào·bu shì}{你|nǐ}{提醒|tí xǐng}{我|wǒ}，{我|wǒ}{就|jiù}{忘|wàng}{了|le}。', wrong: ['{你|nǐ}{要不是|yào·bu shì}{忘|wàng}{了|le}，{我|wǒ}{就|jiù}{提醒|tí xǐng}{我|wǒ}。', '{要不是|yào·bu shì}{我|wǒ}{忘|wàng}{了|le}，{你|nǐ}{就|jiù}{提醒|tí xǐng}{我|wǒ}。', '{我|wǒ}{就|jiù}{忘|wàng}{了|le}，{你|nǐ}{提醒|tí xǐng}{要不是|yào·bu shì}{我|wǒ}。'], why: '{要不是|yàobushì} + ami megtörtént ({你提醒我|nǐ tíxǐng wǒ}) + ，+ ami különben lett volna.', point: 1 },
+    { q: '{要不是你提醒我，我就忘了|yàobushì nǐ tíxǐng wǒ, wǒ jiù wàng le}: mi történt valójában?', a: 'Emlékeztetett, és nem felejtettem el.', wrong: ['Nem emlékeztetett, és elfelejtettem.', 'Emlékeztetett, de elfelejtettem.', 'Én emlékeztettem őt.'], why: 'A {要不是|yàobushì} után az áll, ami tényleg megtörtént.', point: 1 },
+    { q: '„Hiába győzködi mindenki, nem hallgat senkire."', a: '{任凭|rèn píng}{大家|dà·jiā}{怎么|zěn·me}{劝|quàn}，{他|tā}{都|dōu}{不|bù}{听|tīng}。', wrong: ['{大家|dà·jiā}{任凭|rèn píng}{劝|quàn}{怎么|zěn·me}，{他|tā}{不|bù}{都|dōu}{听|tīng}。', '{他|tā}{任凭|rèn píng}{不|bù}{听|tīng}，{大家|dà·jiā}{怎么|zěn·me}{都|dōu}{劝|quàn}。', '{任凭|rèn píng}{他|tā}{都|dōu}{不|bù}{听|tīng}，{大家|dà·jiā}{劝|quàn}{怎么|zěn·me}。'], why: '{任凭|rènpíng} + kérdőszós rész + ，A + {都|dōu} + eredmény.', point: 2 },
+    { q: 'Melyik folytatás helyes: {任凭天气…，他都去散步|rènpíng tiānqì…， tā dōu qù sànbù}?', a: '{多冷|duō lěng}', wrong: ['{很冷|hěn lěng}', '{非常冷|fēicháng lěng}', '{冷极了|lěng jíle}'], why: 'A {任凭|rènpíng} után kérdőszós rész kell ({多|duō}, {怎么|zěnme}, {什么|shénme}).', point: 2 },
+    { q: '„Ez a ruha túl drága, ráadásul már van egy majdnem ugyanilyened."', a: '{这|zhè}{件|jiàn}{衣服|yī·fu}{太|tài}{贵|guì}{了|le}，{况且|kuàng qiě}{你|nǐ}{已经|yǐ·jīng}{有|yǒu}{一|yí}{件|jiàn}{差不多|chà·bu duō}{的|de}。', wrong: ['{况且|kuàng qiě}{这|zhè}{件|jiàn}{衣服|yī·fu}{太|tài}{贵|guì}，{你|nǐ}{差不多|chà·bu duō}{的|de}{已经|yǐ·jīng}{有|yǒu}{一|yí}{件|jiàn}{了|le}。', '{这|zhè}{件|jiàn}{衣服|yī·fu}{太|tài}{贵|guì}{了|le}，{你|nǐ}{已经|yǐ·jīng}{况且|kuàng qiě}{一|yí}{件|jiàn}{有|yǒu}{差不多|chà·bu duō}{的|de}。', '{这|zhè}{件|jiàn}{衣服|yī·fu}{况且|kuàng qiě}{你|nǐ}{太|tài}{贵|guì}{了|le}，{已经|yǐ·jīng}{有|yǒu}{差不多|chà·bu duō}{一|yí}{件|jiàn}{的|de}。'], why: '1. érv + ，{况且|kuàngqiě} + 2. érv.', point: 3 },
+    { q: '„Még a tanár sem tudja, hát még a diákok!" Melyik szó kell?', a: '{何况|hékuàng}', wrong: ['{况且|kuàngqiě}', '{而且|érqiě}', '{并且|bìngqiě}'], why: 'Fokozó, szónoki kérdés: {何况|hékuàng}. A {况且|kuàngqiě} újabb érvet fűz hozzá.', point: 3 },
+    { q: '„Úgysem tudok elaludni, akkor már inkább felkelek olvasni."', a: '{反正|fǎn·zhèng}{睡不着|shuì bu zháo}，{倒不如|dào bù rú}{起来|qǐ·lai}{看|kàn}{书|shū}。', wrong: ['{倒不如|dào bù rú}{睡不着|shuì bu zháo}，{反正|fǎn·zhèng}{起来|qǐ·lai}{看|kàn}{书|shū}。', '{反正|fǎn·zhèng}{倒不如|dào bù rú}，{睡不着|shuì bu zháo}{起来|qǐ·lai}{看|kàn}{书|shū}。', '{反正|fǎn·zhèng}{起来|qǐ·lai}{看|kàn}{书|shū}，{倒不如|dào bù rú}{睡不着|shuì bu zháo}。'], why: 'Nem jó helyzet + ，{倒不如|dàobùrú} + jobb megoldás.', point: 4 },
+    { q: 'Mi jön a {倒不如|dàobùrú} után?', a: 'a jobbnak tartott megoldás', wrong: ['a rosszabb lehetőség', 'egy személy neve', 'a probléma oka'], why: '„Akkor már inkább …"', point: 4 },
+    { q: '„Keresd csak még egyszer, hátha a táskában van."', a: '{你|nǐ}{再|zài}{找找|zhǎo·zhao}，{没准儿|méi zhǔnr}{在|zài}{包|bāo}{里|li}。', wrong: ['{你|nǐ}{没准儿|méi zhǔnr}{再|zài}，{找找|zhǎo·zhao}{在|zài}{包|bāo}{里|li}。', '{你|nǐ}{再|zài}{找找|zhǎo·zhao}，{在|zài}{没准儿|méi zhǔnr}{里|li}{包|bāo}。', '{没准儿|méi zhǔnr}{你|nǐ}{在|zài}{包|bāo}{里|li}，{再|zài}{找找|zhǎo·zhao}。'], why: '{没准儿|méizhǔnr} + feltételezés.', point: 5 },
+    { q: 'Mit jelent: {这件事还没准儿呢|zhè jiàn shì hái méizhǔnr ne}', a: 'Ez még nem biztos.', wrong: ['Ez már biztos.', 'Ezt nem engedik meg.', 'Ez nem fontos.'], why: 'Állítmányként: „még nem dőlt el".', point: 5 },
+    { q: 'Mit jelent: {还是算了吧|háishi suànleba}', a: 'Inkább hagyjuk.', wrong: ['Számoljuk ki újra!', 'Fizessünk külön!', 'Csináljuk meg gyorsan!'], why: 'A {算了|suànle} „hagyjuk, felejtsük el".' },
+    { q: 'Mi a legjobb udvarias válasz erre: {给您添麻烦了|gěi nín tiānmáfan le}?', a: '{一点儿也不麻烦|yìdiǎnr yě bù máfan}', wrong: ['{还是算了吧|háishi suànleba}', '{是很麻烦|shì hěn máfan}', '{这件事还没准儿呢|zhè jiàn shì hái méizhǔnr ne}'], why: '„Egyáltalán nem teher!"' },
+    { q: 'Mit jelent itt a {会说话|huìshuōhuà}: {你们俩真会说话|nǐmen liǎ zhēn huìshuōhuà}?', a: 'jól tudnak érvelni, meggyőzők', wrong: ['két nyelven beszélnek', 'túl hangosan beszélnek', 'most tanulnak beszélni'], why: '„Tudtok ti beszélni!" — elismerő, kedves megjegyzés.' },
+    { q: 'Mi az a {老年大学|lǎoniándàxué}?', a: 'nyugdíjasoknak tartott tanfolyamok helye', wrong: ['a legrégebbi egyetem', 'öregdiákok találkozója', 'idősek otthona'], why: '„Idősek egyeteme": kalligráfia, ének, nyelvek.' },
+    { q: 'Mikor mondod: {那我就不客气了|nà wǒ jiù búkèqi le}?', a: 'amikor elfogadod a kínálást', wrong: ['amikor visszautasítasz valamit', 'amikor megsértődsz', 'amikor búcsúzol'], why: '„Akkor nem kéretem magam."' },
+    { q: 'Mire való a {邀请信|yāoqǐngxìn} egy kínai látogatónál?', a: 'a vízumkérelemhez is kellhet', wrong: ['helyettesíti az útlevelet', 'repülőjegyként használható', 'csak emléklap'], why: 'Tartalmazza a látogatás célját, idejét és a költségviselőt.' }
+  ]
+},
+
+/* ════════════════════════════════════════════════════
+   HSK 6 · 19. LECKE — 随处, 想必, 尽情, 不约而同, 值得一提的是
+   ════════════════════════════════════════════════════ */
+{
+  id: 'l109', no: 109, badge: '19', kicker: 'HSK 6 · 19. lecke', label: 'HSK 6 · 19. lecke',
+  title: 'Zhang tanárnő Budapesten — amerre csak nézel',
+  lead: 'Várost mutatsz a vendégednek: ami lépten-nyomon ott van (随处), amit biztosra veszel (想必), kedvére élvezhet mindent (尽情), mindenki egyszerre ugyanazt teszi (不约而同), és kiemelsz egy érdekességet (值得一提的是).',
+  cando: [
+    'Leírod, mit látni lépten-nyomon: 老房子随处可见.',
+    'Udvariasan feltételezel valamit a másikról: 您想必很累吧.',
+    'Biztatsz valakit, hogy érezze jól magát: 尽情地玩儿.',
+    'Közös, meg nem beszélt reakciót írsz le (不约而同), és kiemelsz egy részletet (值得一提的是).'
+  ],
+  intro: [
+    'Április, Budapest. Megérkezett Zhang tanárnő: három hétig vendégelőadó az egyetemen. Az első szabadnapján Anna, Zsófi és Anna kollégája, Péter viszik körbe a városban.',
+    'Most fordul a kocka: ezúttal a kínai vendég csodálkozik rá mindenre. Ebben a leckében a városnézés és a vendégfogadás nyelvét tanulod, a figyelmes kérdéstől az érdekes részletek kiemeléséig.'
+  ],
+  dialogue: {
+    title: 'Csípős vagy nem csípős?',
+    scene: 'Áprilisi szombat délelőtt, Budapest belvárosa, majd a vásárcsarnok. Anna, Zhang tanárnő, Péter és Zsófi.',
+    lines: [
+      { who: 'Anna', zh: '{张|Zhāng}{老师|lǎo·shī}，{欢迎|huān·yíng}{来到|lái dào}{布达佩斯|Bù·dá·pèi·sī}！{坐|zuò}{了|le}{十几|shí jǐ}{个|ge}{小时|xiǎo·shí}{的|de}{飞机|fēi·jī}，{您|nín}{想必|xiǎng bì}{很|hěn}{累|lèi}{吧|ba}？', hu: 'Tanárnő, üdvözöljük Budapesten! Több mint tíz óra repülés után bizonyára nagyon elfáradt.' },
+      { who: 'Zhang tanárnő', zh: '{一点儿|yì diǎnr}{也|yě}{不|bú}{累|lèi}！{你们|nǐ·men}{看|kàn}，{漂亮|piào·liang}{的|de}{老房子|lǎo fáng·zi}{随处可见|suí chù kě jiàn}，{我|wǒ}{都|dōu}{看|kàn}{不|bu}{过来|guò·lai}{了|le}。', hu: 'Egy cseppet sem! Nézzétek, lépten-nyomon gyönyörű régi házak — nem győzöm nézni őket.' },
+      { who: 'Péter', zh: '{张|Zhāng}{老师|lǎo·shī}，{您|nín}{好|hǎo}！{我|wǒ}{是|shì}{安娜|Ān·nà}{的|de}{同事|tóng shì}。{今天|jīn·tiān}{我们|wǒ·men}{先|xiān}{去|qù}{老市场|lǎo shì chǎng}，{您|nín}{可以|kě·yǐ}{尽情|jìn qíng}{地|de}{逛|guàng}，{尽情|jìn qíng}{地|de}{尝|cháng}。', hu: 'Jó napot, tanárnő! Anna kollégája vagyok. Ma először a vásárcsarnokba megyünk, ott kedvére nézelődhet és kóstolgathat.' },
+      { who: 'Zhang tanárnő', zh: '{好|hǎo}{啊|a}！{这|zhè}{是|shì}{什么|shén·me}？{红红|hóng hóng}{的|de}，{想必|xiǎng bì}{很|hěn}{辣|là}{吧|ba}？', hu: 'Remek! Ez itt mi? Ilyen piros, ez biztosan nagyon csípős!' },
+      { who: 'Zsófi', zh: '{这|zhè}{是|shì}{匈牙利|Xiōng·yá·lì}{的|de}{红椒粉|hóng jiāo fěn}。{值得一提的是|zhí·de yì tí de shì}，{它|tā}{看|kàn}{起来|qǐ·lai}{很|hěn}{辣|là}，{其实|qí shí}{大多|dà duō}{不|bú}{辣|là}。', hu: 'Ez a magyar fűszerpaprika. Érdekessége, hogy csípősnek látszik, pedig a legtöbb fajtája nem az.' },
+      { who: 'Péter', zh: '{每|měi}{次|cì}{有|yǒu}{中国|Zhōng·guó}{客人|kè·rén}{来|lái}，{大家|dà·jiā}{都|dōu}{会|huì}{不约而同|bù yuē ér tóng}{地|de}{问|wèn}：“{匈牙利|Xiōng·yá·lì}{人|rén}{也|yě}{这么|zhè·me}{爱|ài}{吃|chī}{辣|là}{吗|ma}？”', hu: 'Valahányszor kínai vendég jön, mind ugyanazt kérdezi: „A magyarok is ennyire szeretik a csípőset?"' },
+      { who: 'Zhang tanárnő', zh: '{哈哈|hā·hā}，{我|wǒ}{也|yě}{正|zhèng}{想|xiǎng}{问|wèn}{呢|ne}！', hu: 'Haha, épp én is ezt akartam kérdezni!' }
+    ],
+    notes: [
+      'A {看不过来|kàn bu guòlai} „nem győzi nézni": az ige + {不过来|bu guòlai} azt jelzi, hogy túl sok van valamiből.',
+      'A {红红的|hónghóng de} megkettőzött melléknév, mint a {高高的|gāogāo de} vagy a {大大的|dàdà de}: élénkebb, képszerűbb leírás.',
+      'A {正想…呢|zhèng xiǎng … ne} „épp … akartam": {我也正想问呢|wǒ yě zhèng xiǎng wèn ne}.'
+    ]
+  },
+  points: [
+    {
+      title: '{随处|suíchù}', sub: 'mindenütt, lépten-nyomon',
+      pattern: '(hely) + {随处|suí chù} + {可见|kě jiàn} / {都|dōu}{能|néng} + ige',
+      body: 'A {随处|suíchù} azt mondja, hogy <b>bárhol járunk, valamit mindenütt megtalálunk vagy megtehetünk</b>. Leggyakrabban a {随处可见|suíchùkějiàn} „mindenütt látható" kapcsolatban találkozol vele.',
+      more: [
+        'A dolog, amit látunk, állhat elöl ({老房子随处可见|lǎofángzi suíchùkějiàn}) vagy hátul ({随处可见老房子|suíchùkějiàn lǎofángzi}).',
+        'A {到处|dàochù} hétköznapibb és tágabb: keresgélésre, jövés-menésre is jó ({到处找|dàochù zhǎo}). A {随处|suíchù} inkább azt jelenti: „bármelyik ponton".'
+      ],
+      examples: [
+        { zh: '{春天|chūn·tiān}，{公园|gōng yuán}{里|li}{随处可见|suí chù kě jiàn}{拍照|pāi zhào}{的|de}{人|rén}。', hu: 'Tavasszal a parkban lépten-nyomon fényképező embereket látni.' },
+        { zh: '{现在|xiàn·zài}{随处|suí chù}{都|dōu}{能|néng}{用|yòng}{手机|shǒu·jī}{付钱|fù qián}。', hu: 'Ma már bárhol lehet telefonnal fizetni.' },
+        { zh: '{请|qǐng}{不要|bú yào}{随处|suí chù}{扔|rēng}{垃圾|lā jī}。', hu: 'Kérjük, ne szemeteljenek (ne dobják el a szemetet akárhol).' }
+      ],
+      mistakes: [
+        { bad: '{我|wǒ}{随处|suí chù}{找|zhǎo}{你|nǐ}，{都|dōu}{没|méi}{找|zhǎo}{到|dào}。', good: '{我|wǒ}{到处|dào chù}{找|zhǎo}{你|nǐ}，{都|dōu}{没|méi}{找|zhǎo}{到|dào}。', why: 'Aki egyik helyről a másikra járva keres, a {到处|dàochù} keres.' }
+      ]
+    },
+    {
+      title: '{想必|xiǎngbì}', sub: 'bizonyára, gondolom',
+      pattern: '(megfigyelés) + ，A + {想必|xiǎng bì} + feltételezés + ({吧|ba})',
+      body: 'A {想必|xiǎngbì} <b>magabiztos, udvarias következtetés</b>: a jelek alapján szinte biztosak vagyunk valamiben. Vendégnek, idősebbnek mondva figyelmes: megmutatja, hogy a másik helyzetébe képzeljük magunkat.',
+      more: [
+        'A {莫非|mòfēi} (HSK 6 14. lecke) bizonytalan, kérdő találgatás; a {想必|xiǎngbì} már majdnem állítás.',
+        'Saját magunkról nem mondjuk: a saját fáradtságunkat nem kell kikövetkeztetni.'
+      ],
+      examples: [
+        { zh: '{您|nín}{走|zǒu}{了|le}{一|yì}{天|tiān}，{想必|xiǎng bì}{累|lèi}{了|le}{吧|ba}？', hu: 'Egész nap járt-kelt, bizonyára elfáradt.' },
+        { zh: '{他|tā}{一直|yì zhí}{没|méi}{回信|huí xìn}，{想必|xiǎng bì}{很|hěn}{忙|máng}。', hu: 'Azóta sem válaszolt, bizonyára sok a dolga.' },
+        { zh: '{您|nín}{想必|xiǎng bì}{就|jiù}{是|shì}{王|Wáng}{教授|jiào shòu}{吧|ba}？', hu: 'Ön bizonyára Wang professzor.' }
+      ],
+      mistakes: [
+        { bad: '{我|wǒ}{想必|xiǎng bì}{很|hěn}{累|lèi}。', good: '{我|wǒ}{很|hěn}{累|lèi}。', why: 'Saját állapotunkat tudjuk, nem következtetjük ki.' }
+      ]
+    },
+    {
+      title: '{尽情|jìnqíng}', sub: 'kedvére, szíve szerint',
+      pattern: 'A + {尽情|jìn qíng} + ({地|de}) + ige',
+      body: 'A {尽情|jìnqíng} azt fejezi ki, hogy valaki <b>visszafogás nélkül, szíve szerint</b> tesz valamit: énekel, nevet, élvezi a szabadságát. A {尽|jìn} itt negyedik tónusú: <i>jìnqíng</i>.',
+      more: [
+        'Élvezethez vagy érzelemhez illik: {尽情地玩儿|jìnqíng de wánr}, {尽情地笑|jìnqíng de xiào}, {尽情地哭|jìnqíng de kū}.',
+        'Munkára, kötelességre nem ezt használjuk, hanem például a {努力|nǔlì} szót.'
+      ],
+      examples: [
+        { zh: '{考完|kǎo wán}{试|shì}，{大家|dà·jiā}{尽情|jìn qíng}{地|de}{唱歌|chàng gē}、{跳舞|tiào wǔ}。', hu: 'A vizsga után mindenki kedvére énekelt és táncolt.' },
+        { zh: '{假期|jià qī}{里|li}，{孩子们|hái·zi·men}{可以|kě·yǐ}{尽情|jìn qíng}{地|de}{玩儿|wánr}。', hu: 'A szünetben a gyerekek kedvükre játszhatnak.' },
+        { zh: '{你|nǐ}{想|xiǎng}{哭|kū}{就|jiù}{尽情|jìn qíng}{地|de}{哭|kū}{吧|ba}。', hu: 'Ha sírni szeretnél, sírd ki magad nyugodtan.' }
+      ],
+      mistakes: [
+        { bad: '{为了|wèi·le}{通过|tōng·guò}{考试|kǎo shì}，{他|tā}{尽情|jìn qíng}{地|de}{学习|xué xí}。', good: '{为了|wèi·le}{通过|tōng·guò}{考试|kǎo shì}，{他|tā}{努力|nǔ lì}{地|de}{学习|xué xí}。', why: 'A {尽情|jìnqíng} felszabadult élvezet; a vizsgára készüléshez {努力|nǔlì} illik.' }
+      ]
+    },
+    {
+      title: '{不约而同|bùyuēértóng}', sub: 'megbeszélés nélkül, egyszerre ugyanazt',
+      pattern: 'többes alany + {不约而同|bù yuē ér tóng} + {地|de} + ige',
+      body: 'A {不约而同|bùyuēértóng} négy írásjegyű kifejezés: {不约|bù yuē} „nem beszélték meg", {而同|ér tóng} „mégis azonos". Azt írja le, hogy <b>többen egyszerre, összebeszélés nélkül ugyanazt teszik vagy gondolják</b>.',
+      more: [
+        'Mindig legalább két szereplő kell hozzá, és a cselekvés közös.',
+        'Ha előre megbeszélték, akkor épp az ellenkezője igaz: {约好了一起…|yuēhǎo le yìqǐ …}.'
+      ],
+      examples: [
+        { zh: '{听|tīng}{到|dào}{这|zhè}{句|jù}{话|huà}，{大家|dà·jiā}{不约而同|bù yuē ér tóng}{地|de}{笑|xiào}{了|le}。', hu: 'Erre a mondatra mindenki egyszerre elnevette magát.' },
+        { zh: '{她们|tā·men}{俩|liǎ}{不约而同|bù yuē ér tóng}{地|de}{穿|chuān}{了|le}{一样|yí yàng}{的|de}{衣服|yī·fu}。', hu: 'Mindketten, összebeszélés nélkül, ugyanolyan ruhát vettek fel.' },
+        { zh: '{铃|líng}{一|yì}{响|xiǎng}，{学生们|xué·sheng·men}{不约而同|bù yuē ér tóng}{地|de}{站|zhàn}{了|le}{起来|qǐ·lai}。', hu: 'Ahogy megszólalt a csengő, a diákok egyszerre felálltak.' }
+      ],
+      mistakes: [
+        { bad: '{我们|wǒ·men}{约好|yuē hǎo}{了|le}，{不约而同|bù yuē ér tóng}{地|de}{来|lái}{了|le}。', good: '{我们|wǒ·men}{是|shì}{约好|yuē hǎo}{了|le}{一起|yì qǐ}{来|lái}{的|de}。', why: 'Ami meg volt beszélve, az nem {不约而同|bùyuēértóng}.' }
+      ]
+    },
+    {
+      title: '{值得一提的是|zhídeyìtídeshì}', sub: 'említést érdemel, hogy …',
+      pattern: 'általános ismertetés + 。/ ，{值得一提的是|zhí·de yì tí de shì} + ，+ érdekes részlet',
+      body: 'A {值得一提的是|zhídeyìtídeshì} <b>egy érdekes részletre hívja fel a figyelmet</b>, miután a lényeget már elmondtuk. Ismertetőben, beszámolóban, idegenvezetésben kiváló kötőelem.',
+      more: [
+        'Szó szerint: „ami megér egy említést, az …". A végén a {是|shì} nem hagyható el, utána szünet, írásban vessző áll.',
+        'Ne vezess be vele hétköznapi apróságot: a hallgató valami meglepőt vagy fontosat vár utána.'
+      ],
+      examples: [
+        { zh: '{他|tā}{会|huì}{说|shuō}{五|wǔ}{种|zhǒng}{语言|yǔ yán}。{值得一提的是|zhí·de yì tí de shì}，{他|tā}{都|dōu}{是|shì}{自学|zì xué}{的|de}。', hu: 'Öt nyelven beszél. Említést érdemel, hogy mindet egyedül tanulta meg.' },
+        { zh: '{这|zhè}{家|jiā}{餐厅|cān tīng}{很|hěn}{受|shòu}{欢迎|huān·yíng}，{值得一提的是|zhí·de yì tí de shì}，{老板|lǎo·bǎn}{才|cái}{二十三|èr shí sān}{岁|suì}。', hu: 'Ez az étterem nagyon népszerű, és ami külön érdekes: a tulajdonos mindössze huszonhárom éves.' },
+        { zh: '{值得一提的是|zhí·de yì tí de shì}，{这|zhè}{次|cì}{活动|huó dòng}{的|de}{志愿者|zhì yuàn zhě}{都|dōu}{是|shì}{大学生|dà xué·sheng}。', hu: 'Érdemes megemlíteni, hogy a rendezvény önkéntesei mind egyetemisták.' }
+      ],
+      mistakes: [
+        { bad: '{值得一提|zhí·de yì tí}{他|tā}{都|dōu}{是|shì}{自学|zì xué}{的|de}。', good: '{值得一提的是|zhí·de yì tí de shì}，{他|tā}{都|dōu}{是|shì}{自学|zì xué}{的|de}。', why: 'Kész fordulat: a {的是|de shì} nem hagyható el a végéről.' }
+      ]
+    }
+  ],
+  phrases: [
+    { zh: '{一路|yí lù}{辛苦|xīn kǔ}{了|le}！', hu: 'Biztosan fárasztó volt az út! (érkező vendégnek)' },
+    { zh: '{您|nín}{尝尝|cháng·chang}，{看|kàn}{合|hé}{不|bu}{合|hé}{您|nín}{的|de}{口味|kǒu·wèi}。', hu: 'Kóstolja meg, ízlik-e.' },
+    { zh: '{慢慢|màn màn}{吃|chī}，{别|bié}{着急|zháo jí}。', hu: 'Egyen csak nyugodtan, nem sietünk.' },
+    { zh: '{这里|zhè·lǐ}{的|de}{风景|fēng jǐng}{真|zhēn}{美|měi}！', hu: 'Milyen gyönyörű itt a kilátás!' }
+  ],
+  words: [
+    { title: 'Szavak',
+      items: [
+        { zh: '{随处可见|suí chù kě jiàn}', pinyin: 'suíchùkějiàn', hu: 'mindenütt látható' },
+        { zh: '{想必|xiǎng bì}', pinyin: 'xiǎngbì', hu: 'bizonyára, gondolom' },
+        { zh: '{尽情|jìn qíng}', pinyin: 'jìnqíng', hu: 'kedvére, szíve szerint' },
+        { zh: '{不约而同|bù yuē ér tóng}', pinyin: 'bùyuēértóng', hu: 'összebeszélés nélkül, egyszerre' },
+        { zh: '{值得一提的是|zhí·de yì tí de shì}', pinyin: 'zhídeyìtídeshì', hu: 'említést érdemel, hogy …' },
+        { zh: '{到处|dào chù}', pinyin: 'dàochù', hu: 'mindenfelé' },
+        { zh: '{风景|fēng jǐng}', pinyin: 'fēngjǐng', hu: 'táj, kilátás' },
+        { zh: '{志愿者|zhì yuàn zhě}', pinyin: 'zhìyuànzhě', hu: 'önkéntes' },
+        { zh: '{自学|zì xué}', pinyin: 'zìxué', hu: 'egyedül, önállóan tanul' },
+        { zh: '{付钱|fù qián}', pinyin: 'fùqián', hu: 'fizet' },
+        { zh: '{市场|shì chǎng}', pinyin: 'shìchǎng', hu: 'piac' },
+        { zh: '{其实|qí shí}', pinyin: 'qíshí', hu: 'valójában' }
+      ] },
+    { title: 'Ráadás',
+      items: [
+        { zh: '{红椒粉|hóng jiāo fěn}', pinyin: 'hóngjiāofěn', hu: 'fűszerpaprika, őrölt paprika' },
+        { zh: '{铃|líng}', pinyin: 'líng', hu: 'csengő' },
+        { zh: '{垃圾|lā jī}', pinyin: 'lājī', hu: 'szemét' },
+        { zh: '{跳舞|tiào wǔ}', pinyin: 'tiàowǔ', hu: 'táncol' }
+      ] }
+  ],
+  culture: [
+    { title: 'Egy növény, két konyha', text: 'A paprika Amerikából indult, és nagyjából ugyanakkor, a 16. század körül jutott el Magyarországra és Kínába is. Magyarországon édes őrlemény lett belőle, Szecsuanban és Hunanban csípős alapfűszer. Kínai vendégnek ez hálás téma: ugyanaz a piros szín egészen mást ígér nála.' },
+    { title: 'Mire figyelj, ha kínai vendéged van?', text: 'Sok kínai vendég meleg vagy szobahőmérsékletű vizet kér, a szénsavas víz pedig meglepheti: érdemes megkérdezni. A közös, középre tett tálakat otthonosabbnak érezheti a külön tányéroknál. És ne lepődj meg, ha elsőre azt mondja, nem kér: kínáld meg még egyszer.' }
+  ],
+  reading: {
+    title: '{布达佩斯|Bù·dá·pèi·sī}{日记|rì jì}', titleHu: 'Budapesti napló — Zhang tanárnő feljegyzése',
+    text: [
+      { zh: '{四月|sì·yuè}{的|de}{布达佩斯|Bù·dá·pèi·sī}，{随处|suí chù}{都|dōu}{能|néng}{看|kàn}{到|dào}{花|huā}。', hu: 'Áprilisban Budapesten mindenütt virágot látni.' },
+      { zh: '{早上|zǎo·shang}，{学生们|xué·sheng·men}{带|dài}{我|wǒ}{坐|zuò}{船|chuán}{游|yóu}{多瑙河|Duō nǎo Hé}，{两岸|liǎng àn}{的|de}{风景|fēng jǐng}{美极了|měi jí·le}。', hu: 'Reggel a diákok hajóval vittek a Dunán; a két part látványa csodaszép.' },
+      { zh: '{中午|zhōng·wǔ}{我|wǒ}{喝|hē}{了|le}{一|yì}{碗|wǎn}{红红|hóng hóng}{的|de}{鱼汤|yú tāng}。{我|wǒ}{心想|xīn xiǎng}：“{想必|xiǎng bì}{很|hěn}{辣|là}！”{没想到|méi xiǎng dào}{一点儿|yì diǎnr}{也|yě}{不|bú}{辣|là}。', hu: 'Délben egy tál piros halászlevet ettem. Azt gondoltam magamban: „Ez bizonyára nagyon csípős!" De egyáltalán nem volt az.', par: true },
+      { zh: '{下午|xià·wǔ}，{他们|tā·men}{让|ràng}{我|wǒ}{在|zài}{老城|lǎo chéng}{里|li}{尽情|jìn qíng}{地|de}{逛|guàng}，{不用|bú yòng}{担心|dān xīn}{时间|shí·jiān}。', hu: 'Délután hagyták, hogy kedvemre bóklásszak az óvárosban, az idővel nem kellett törődnöm.' },
+      { zh: '{值得一提的是|zhí·de yì tí de shì}，{一|yí}{位|wèi}{卖花|mài huā}{的|de}{老奶奶|lǎo nǎi·nai}{用|yòng}{汉语|Hàn yǔ}{对|duì}{我|wǒ}{说|shuō}{了|le}{一|yí}{句|jù}“{你|nǐ}{好|hǎo}”。', hu: 'Külön említést érdemel, hogy egy virágárus néni kínaiul köszönt rám: „Nǐ hǎo!"' },
+      { zh: '{我们|wǒ·men}{不约而同|bù yuē ér tóng}{地|de}{笑|xiào}{了|le}。{语言|yǔ yán}{真|zhēn}{的|de}{能|néng}{把|bǎ}{人|rén}{连|lián}{在|zài}{一起|yì qǐ}。', hu: 'Mindannyian egyszerre elnevettük magunkat. A nyelv valóban összeköti az embereket.', par: true }
+    ],
+    words: [ { zh: '{日记|rì jì}', hu: 'napló' }, { zh: '{多瑙河|Duō nǎo Hé}', hu: 'a Duna' }, { zh: '{两岸|liǎng àn}', hu: 'a (folyó) két partja' }, { zh: '{鱼汤|yú tāng}', hu: 'halleves; itt: halászlé' }, { zh: '{老城|lǎo chéng}', hu: 'óváros' }, { zh: '{卖花|mài huā}', hu: 'virágot árul' } ],
+    questions: [
+      { q: 'Hol jártak reggel?', a: 'hajóval a Dunán', wrong: ['a vásárcsarnokban', 'egy múzeumban', 'az egyetemen'], why: '{坐船游多瑙河|zuò chuán yóu Duōnǎo Hé}.' },
+      { q: 'Milyen volt a halászlé?', a: 'piros, de egyáltalán nem csípős', wrong: ['nagyon csípős', 'hideg', 'túl sós'], why: '{没想到一点儿也不辣|méixiǎngdào yìdiǎnr yě bú là}.' },
+      { q: 'Mit csinált a tanárnő délután?', a: 'kedvére bóklászott az óvárosban', wrong: ['órát tartott', 'pihent a szállodában', 'virágot árult'], why: '{在老城里尽情地逛|zài lǎochéng li jìnqíng de guàng}.' },
+      { q: 'Ki köszönt rá kínaiul?', a: 'egy virágárus néni', wrong: ['a hajó kapitánya', 'egy pincér', 'egy kínai turista'], why: '{一位卖花的老奶奶|yí wèi màihuā de lǎonǎinai}.' }
+    ]
+  },
+  quiz: [
+    { q: '„Ma már bárhol lehet telefonnal fizetni."', a: '{现在|xiàn·zài}{随处|suí chù}{都|dōu}{能|néng}{用|yòng}{手机|shǒu·jī}{付钱|fù qián}。', wrong: ['{现在|xiàn·zài}{都|dōu}{能|néng}{随处|suí chù}{手机|shǒu·jī}{用|yòng}{付钱|fù qián}。', '{随处|suí chù}{现在|xiàn·zài}{手机|shǒu·jī}{付钱|fù qián}{都|dōu}{能|néng}{用|yòng}。', '{现在|xiàn·zài}{用|yòng}{手机|shǒu·jī}{能|néng}{都|dōu}{付钱|fù qián}{随处|suí chù}。'], why: '{随处|suíchù} + {都能|dōu néng} + ige.', point: 1 },
+    { q: '„Mindenfelé kerestelek." Melyik szó illik ide?', a: '{到处|dàochù}', wrong: ['{随处|suíchù}', '{随便|suíbiàn}', '{随时|suíshí}'], why: 'Jövés-menéssel keresni: {到处找|dàochù zhǎo}.', point: 1 },
+    { q: '„Azóta sem válaszolt, bizonyára sok a dolga."', a: '{他|tā}{一直|yì zhí}{没|méi}{回信|huí xìn}，{想必|xiǎng bì}{很|hěn}{忙|máng}。', wrong: ['{他|tā}{一直|yì zhí}{想必|xiǎng bì}，{没|méi}{很|hěn}{忙|máng}{回信|huí xìn}。', '{想必|xiǎng bì}{他|tā}{没|méi}{很|hěn}{忙|máng}，{一直|yì zhí}{回信|huí xìn}。', '{他|tā}{没|méi}{一直|yì zhí}{很|hěn}{忙|máng}，{回信|huí xìn}{想必|xiǎng bì}。'], why: 'Megfigyelés + ，{想必|xiǎngbì} + következtetés.', point: 2 },
+    { q: 'Miért furcsa: {我想必很累|wǒ xiǎngbì hěn lèi}?', a: 'mert a saját állapotunkat nem kell kikövetkeztetni', wrong: ['mert hiányzik a {吗|ma}', 'mert a {累|lèi} nem melléknév', 'mert a {想必|xiǎngbì} csak múlt idejű'], why: 'A {想必|xiǎngbì} másokról tett, magabiztos feltevés.', point: 2 },
+    { q: '„A szünetben a gyerekek kedvükre játszhatnak."', a: '{假期|jià qī}{里|li}，{孩子们|hái·zi·men}{可以|kě·yǐ}{尽情|jìn qíng}{地|de}{玩儿|wánr}。', wrong: ['{假期|jià qī}{里|li}，{孩子们|hái·zi·men}{可以|kě·yǐ}{玩儿|wánr}{地|de}{尽情|jìn qíng}。', '{尽情|jìn qíng}{假期|jià qī}{里|li}，{孩子们|hái·zi·men}{玩儿|wánr}{地|de}{可以|kě·yǐ}。', '{假期|jià qī}{里|li}，{可以|kě·yǐ}{孩子们|hái·zi·men}{地|de}{尽情|jìn qíng}{玩儿|wánr}。'], why: 'A + {可以|kěyǐ} + {尽情地|jìnqíng de} + ige.', point: 3 },
+    { q: 'Melyikhez NEM illik a {尽情|jìnqíng}?', a: 'vizsgára készülni', wrong: ['énekelni', 'nevetni', 'bóklászni'], why: 'Felszabadult élvezethez illik; tanuláshoz {努力|nǔlì}.', point: 3 },
+    { q: '„Erre a mondatra mindenki egyszerre elnevette magát."', a: '{听|tīng}{到|dào}{这|zhè}{句|jù}{话|huà}，{大家|dà·jiā}{不约而同|bù yuē ér tóng}{地|de}{笑|xiào}{了|le}。', wrong: ['{不约而同|bù yuē ér tóng}{这|zhè}{句|jù}{话|huà}，{大家|dà·jiā}{听|tīng}{到|dào}{地|de}{笑|xiào}{了|le}。', '{听|tīng}{到|dào}{这|zhè}{句|jù}{话|huà}，{大家|dà·jiā}{笑|xiào}{了|le}{地|de}{不约而同|bù yuē ér tóng}。', '{大家|dà·jiā}{听|tīng}{到|dào}{不约而同|bù yuē ér tóng}，{这|zhè}{句|jù}{话|huà}{笑|xiào}{了|le}。'], why: 'Többes alany + {不约而同地|bùyuēértóng de} + ige.', point: 4 },
+    { q: 'Mi igaz arra, ami {不约而同|bùyuēértóng} történik?', a: 'nem beszélték meg előre', wrong: ['pontosan megbeszélték', 'csak egy ember tette', 'senki sem tette meg'], why: '{不约|bù yuē} „nem beszélték meg", {而同|ér tóng} „mégis azonos".', point: 4 },
+    { q: '„Öt nyelven beszél. Említést érdemel, hogy mindet egyedül tanulta meg."', a: '{他|tā}{会|huì}{说|shuō}{五|wǔ}{种|zhǒng}{语言|yǔ yán}。{值得一提的是|zhí·de yì tí de shì}，{他|tā}{都|dōu}{是|shì}{自学|zì xué}{的|de}。', wrong: ['{他|tā}{会|huì}{说|shuō}{五|wǔ}{种|zhǒng}{语言|yǔ yán}。{他|tā}{值得一提|zhí·de yì tí}，{都|dōu}{自学|zì xué}{是|shì}{的|de}。', '{值得一提的是|zhí·de yì tí de shì}{自学|zì xué}，{他|tā}{语言|yǔ yán}{都|dōu}{会|huì}{说|shuō}{五|wǔ}{种|zhǒng}{的|de}。', '{他|tā}{都|dōu}{是|shì}{自学|zì xué}{的|de}{五|wǔ}{种|zhǒng}。{语言|yǔ yán}{会|huì}{说|shuō}，{值得一提|zhí·de yì tí}。'], why: 'Lényeg + 。{值得一提的是|zhídeyìtídeshì} + ，+ részlet.', point: 5 },
+    { q: 'Mire való a {值得一提的是|zhídeyìtídeshì}?', a: 'egy érdekes részlet kiemelésére', wrong: ['bocsánatkérésre', 'a téma lezárására', 'ellentmondásra'], why: '„Ami megér egy említést, az …"', point: 5 },
+    { q: 'Mit jelent: {我都看不过来了|wǒ dōu kàn bu guòlai le}', a: 'Nem győzöm nézni, annyi minden van.', wrong: ['Nem látok át a túloldalra.', 'Nem akarok többet nézni.', 'Senki sem nézett vissza.'], why: 'Ige + {不过来|bu guòlai}: túl sok ahhoz, hogy győzze.' },
+    { q: 'Mit mondasz a hosszú útról érkező vendégnek?', a: '{一路辛苦了！|yílù xīnkǔ le!}', wrong: ['{恰恰相反！|qiàqià xiāngfǎn!}', '{还是算了吧。|háishi suànleba.}', '{改天再说吧。|gǎitiān zài shuō ba.}'], why: 'Szokásos, figyelmes üdvözlés.' },
+    { q: 'Mit jelent: {看合不合您的口味|kàn hé bu hé nín de kǒuwèi}', a: 'nézze meg, ízlik-e Önnek', wrong: ['nézze meg, elég friss-e', 'mondja meg, mennyibe kerül', 'döntse el, kér-e még'], why: '{合口味|hé kǒuwèi} „ízlésének megfelel".' },
+    { q: 'Mi a {红椒粉|hóngjiāofěn}?', a: 'őrölt fűszerpaprika', wrong: ['piros tea', 'csípős szósz', 'vörösbor'], why: '{红|hóng} „piros", {椒|jiāo} „paprika, bors", {粉|fěn} „por".' },
+    { q: 'Honnan származik eredetileg a paprika?', a: 'Amerikából', wrong: ['Szecsuanból', 'Magyarországról', 'Indiából'], why: 'Magyarországra és Kínába is a 16. század körül jutott el.' },
+    { q: 'Milyen vizet kér gyakran egy kínai vendég?', a: 'meleget vagy szobahőmérsékletűt', wrong: ['jégkockásat', 'szénsavasat', 'sósat'], why: 'A jeges és a szénsavas víz sokaknak szokatlan.' }
+  ]
+},
+
+/* ════════════════════════════════════════════════════
+   HSK 6 · 20. LECKE — 截至, 与此同时, 除此之外, 愈…愈…, 由衷
+   ════════════════════════════════════════════════════ */
+{
+  id: 'l110', no: 110, badge: '20', kicker: 'HSK 6 · 20. lecke', label: 'HSK 6 · 20. lecke',
+  title: 'A tankönyv utolsó leckéje — az út innen egyre szélesebb',
+  lead: 'Ünnepélyesen összegzel: hol tart most valami (截至), mi történik közben (与此同时), mi van még ezen kívül (除此之外), mi erősíti egymást (愈…愈…), és szívből gratulálsz vagy köszönsz meg valamit (由衷).',
+  cando: [
+    'Megmondod, egy adott időpontig meddig jutott valami: 截至今天…',
+    'Két párhuzamos eseményt kötsz össze: 与此同时.',
+    'Újabb elemet teszel hozzá, vagy lezárod a sort: 除此之外.',
+    'Együtt erősödő változást írsz le (愈走愈宽), és szívből jövő köszönetet mondasz (由衷地感谢).'
+  ],
+  intro: [
+    'Április vége: letelt a három hét. Zhang tanárnő utolsó budapesti előadása egyben búcsú is — és kiderül, hogy a tankönyve végre elkészült. Zsófinak szintén van egy nagy híre.',
+    'Ez a HSK 6 utolsó leckéje. Az összegzés és az ünnepi köszönet választékos nyelvét tanulod, amellyel egy hosszú munkát — akár a saját nyelvtanulásodat — méltón lezárhatsz.'
+  ],
+  dialogue: {
+    title: 'A tanár, aki új tanárt nevelt',
+    scene: 'Április végi délután, a budapesti egyetem előadóterme. Li professzor, Zhang tanárnő, Anna és Zsófi.',
+    lines: [
+      { who: 'Li professzor', zh: '{今天|jīn·tiān}{是|shì}{张|Zhāng}{老师|lǎo·shī}{在|zài}{布达佩斯|Bù·dá·pèi·sī}{的|de}{最后|zuì hòu}{一|yí}{次|cì}{讲座|jiǎng zuò}。{截至|jié zhì}{今天|jīn·tiān}，{已经|yǐ·jīng}{有|yǒu}{两百|liǎng bǎi}{多个|duō ge}{人|rén}{听|tīng}{过|guo}{她|tā}{的|de}{课|kè}。', hu: 'Ma tartja Zhang tanárnő az utolsó budapesti előadását. A mai napig már több mint kétszázan hallgatták az óráit.' },
+      { who: 'Zhang tanárnő', zh: '{谢谢|xiè·xie}{大家|dà·jiā}！{这|zhè}{三|sān}{周|zhōu}，{我|wǒ}{愈|yù}{教|jiāo}{愈|yù}{高兴|gāo·xìng}。{与此同时|yǔ cǐ tóng shí}，{我|wǒ}{的|de}{教材|jiào cái}{也|yě}{终于|zhōng yú}{写|xiě}{完|wán}{了|le}！', hu: 'Köszönöm mindenkinek! Ebben a három hétben egyre nagyobb örömmel tanítottam. És közben végre elkészült a tankönyvem is!' },
+      { who: 'Anna', zh: '{恭喜|gōng xǐ}{您|nín}！{最后|zuì hòu}{一课|yí kè}{写|xiě}{的|de}{是|shì}{什么|shén·me}？', hu: 'Gratulálok! Miről szól az utolsó lecke?' },
+      { who: 'Zhang tanárnő', zh: '{写|xiě}{的|de}{是|shì}{你们|nǐ·men}：{一群|yì qún}{匈牙利|Xiōng·yá·lì}{学生|xué·sheng}{去|qù}{北京|Běi·jīng}，{又|yòu}{请|qǐng}{老师|lǎo·shī}{来|lái}{布达佩斯|Bù·dá·pèi·sī}{的|de}{故事|gù·shi}。', hu: 'Rólatok: egy csapat magyar diákról, akik elmentek Pekingbe, aztán meghívták a tanárukat Budapestre.' },
+      { who: 'Zsófi', zh: '{真|zhēn}{的|de}{吗|ma}？{我|wǒ}{也|yě}{有|yǒu}{一|yí}{个|ge}{好消息|hǎo xiāo·xi}：{我|wǒ}{拿|ná}{到|dào}{了|le}{奖学金|jiǎng xué jīn}，{九月|jiǔ yuè}{去|qù}{北京|Běi·jīng}{读|dú}{研究生|yán jiū shēng}！{除此之外|chú cǐ zhī wài}，{我|wǒ}{还|hái}{要|yào}{去|qù}{学校|xué xiào}{实习|shí xí}，{教|jiāo}{汉语|Hàn yǔ}。', hu: 'Tényleg? Nekem is van egy jó hírem: megkaptam az ösztöndíjat, szeptembertől Pekingben tanulok a mesterképzésen! Ezenkívül tanítási gyakorlatra is megyek, kínait fogok tanítani.' },
+      { who: 'Zhang tanárnő', zh: '{我|wǒ}{由衷|yóu zhōng}{地|de}{为|wèi}{你|nǐ}{高兴|gāo·xìng}！{你们|nǐ·men}{看|kàn}，{一|yí}{个|ge}{老师|lǎo·shī}{退休|tuì xiū}{了|le}，{又|yòu}{有|yǒu}{一|yí}{个|ge}{新|xīn}{老师|lǎo·shī}{来|lái}{了|le}。', hu: 'Szívből örülök neked! Látjátok: egy tanár nyugdíjba ment, és máris jön egy új.' },
+      { who: 'Anna', zh: '{汉语|Hàn yǔ}{这|zhè}{条|tiáo}{路|lù}{愈|yù}{走|zǒu}{愈|yù}{宽|kuān}，{咱们|zán·men}{一起|yì qǐ}{走|zǒu}{下去|xià·qu}{吧|ba}！', hu: 'A kínai nyelv útja egyre szélesebb lesz, ahogy haladunk rajta. Menjünk tovább együtt!' }
+    ],
+    notes: [
+      'A {两百多个人|liǎngbǎi duōge rén} „több mint kétszáz ember": a {多|duō} a kerek szám után, a számlálószó előtt áll.',
+      'A {读研究生|dú yánjiūshēng} „mesterképzésen vagy doktori képzésen tanul"; a {读|dú} itt „tanul valahol".',
+      'Az ige + {下去|xiàqu} a folytatást fejezi ki: {走下去|zǒu xiàqu} „megy tovább", {学下去|xué xiàqu} „tovább tanul".'
+    ]
+  },
+  points: [
+    {
+      title: '{截至|jiézhì}', sub: '… állapot szerint, …-ig',
+      pattern: '{截至|jié zhì} + időpont + ，+ addig elért állapot',
+      body: 'A {截至|jiézhì} <b>egy időpontig összegzi, hol tart valami</b>: jelentésben, hírben, beszámolóban számadatok előtt áll. A dolog utána folytatódhat is — csak a pillanatnyi állást adjuk meg.',
+      more: [
+        'Ne keverd össze a {截止|jiézhǐ} szóval: az azt jelenti, hogy valami lezárul, és az időpont <b>után</b> áll: {报名到五月底截止|bàomíng dào wǔyuè dǐ jiézhǐ}.',
+        'A {迄今为止|qìjīnwéizhǐ} (HSK 6 9. lecke) mindig „mostanáig"; a {截至|jiézhì} után bármelyik időpont állhat.'
+      ],
+      examples: [
+        { zh: '{截至|jié zhì}{昨天|zuó·tiān}，{已经|yǐ·jīng}{有|yǒu}{三百|sān bǎi}{人|rén}{报名|bào míng}。', hu: 'Tegnapig háromszázan jelentkeztek.' },
+        { zh: '{截至|jié zhì}{目前|mù qián}，{还|hái}{没有|méi·yǒu}{人|rén}{受伤|shòu shāng}。', hu: 'Eddig senki sem sérült meg.' },
+        { zh: '{截至|jié zhì}{三月|sān·yuè}{底|dǐ}，{公司|gōng·sī}{一共|yí gòng}{卖出|mài chū}{了|le}{一千|yì qiān}{辆|liàng}{车|chē}。', hu: 'Március végéig a cég összesen ezer autót adott el.' }
+      ],
+      mistakes: [
+        { bad: '{报名|bào míng}{五月|wǔ·yuè}{底|dǐ}{截至|jié zhì}。', good: '{报名|bào míng}{到|dào}{五月|wǔ·yuè}{底|dǐ}{截止|jié zhǐ}。', why: 'Ami lezárul, a {截止|jiézhǐ}; a {截至|jiézhì} után az időpont áll, és egy állapotot vezet be.' }
+      ]
+    },
+    {
+      title: '{与此同时|yǔcǐtóngshí}', sub: 'eközben, ezzel egy időben',
+      pattern: '1. esemény + 。/ ，{与此同时|yǔ cǐ tóng shí} + ，+ 2. esemény',
+      body: 'A {与此同时|yǔcǐtóngshí} <b>két párhuzamos folyamatot vagy eseményt köt össze</b>: {与此|yǔ cǐ} „ezzel", {同时|tóngshí} „egyszerre". Írott, elbeszélő és elemző szövegben gyakori, önállóan, vesszővel áll.',
+      more: [
+        'Ha ugyanaz az ember két egyszerű dolgot csinál egyszerre, a {一边…一边…|yìbiān … yìbiān …} (HSK 3 1. lecke) a természetes.',
+        'Ellentétes folyamatokat is összeköthet: „fejlődik, de eközben gondok is jelentkeznek".'
+      ],
+      examples: [
+        { zh: '{城市|chéng shì}{发展|fā zhǎn}{得|de}{很|hěn}{快|kuài}，{与此同时|yǔ cǐ tóng shí}，{也|yě}{出现|chū xiàn}{了|le}{不少|bù shǎo}{问题|wèn·tí}。', hu: 'A város gyorsan fejlődik, eközben azonban jó néhány gond is felmerült.' },
+        { zh: '{他|tā}{在|zài}{公司|gōng·sī}{上班|shàng bān}，{与此同时|yǔ cǐ tóng shí}，{还|hái}{在|zài}{大学|dà xué}{学习|xué xí}{法语|Fǎ yǔ}。', hu: 'Egy cégnél dolgozik, és ezzel egy időben franciául is tanul az egyetemen.' },
+        { zh: '{弟弟|dì·di}{在|zài}{做|zuò}{饭|fàn}，{与此同时|yǔ cǐ tóng shí}，{姐姐|jiě·jie}{在|zài}{打扫|dǎ sǎo}{房间|fáng·jiān}。', hu: 'Az öcsém főz, eközben a nővérem a szobát takarítja.' }
+      ],
+      mistakes: [
+        { bad: '{我|wǒ}{吃|chī}{饭|fàn}{与此同时|yǔ cǐ tóng shí}{看|kàn}{电视|diàn·shì}。', good: '{我|wǒ}{一边|yì biān}{吃|chī}{饭|fàn}，{一边|yì biān}{看|kàn}{电视|diàn·shì}。', why: 'Egy ember két egyszerű, egyidejű cselekvése: {一边…一边…|yìbiān … yìbiān …}.' }
+      ]
+    },
+    {
+      title: '{除此之外|chúcǐzhīwài}', sub: 'ezenkívül',
+      pattern: 'már említett dolog + 。/ ，{除此之外|chú cǐ zhī wài} + ，+ {还|hái} / {也|yě} … vagy {没有|méi·yǒu} …',
+      body: 'A {除此之外|chúcǐzhīwài} <b>visszautal az imént mondottakra</b>, és vagy hozzátesz valamit ({还|hái}, {也|yě}), vagy lezárja a sort ({没有|méiyǒu}, {都不|dōu bù}): „ezenkívül még …", illetve „ezen kívül semmi".',
+      more: [
+        'A {除了…以外|chúle … yǐwài} (HSK 3 10. lecke) szerkezetben meg kell nevezni a dolgot; itt a {此|cǐ} „ez" már helyettesíti.',
+        'Ezért közvetlenül utána nem állhat főnév, csak vessző és új tagmondat.'
+      ],
+      examples: [
+        { zh: '{他|tā}{会|huì}{说|shuō}{英语|Yīng·yǔ}，{除此之外|chú cǐ zhī wài}，{还|hái}{会|huì}{说|shuō}{法语|Fǎ yǔ}。', hu: 'Tud angolul, ezenkívül franciául is beszél.' },
+        { zh: '{这里|zhè·lǐ}{只有|zhǐ yǒu}{一|yì}{家|jiā}{小|xiǎo}{店|diàn}，{除此之外|chú cǐ zhī wài}，{什么|shén·me}{都|dōu}{没有|méi·yǒu}。', hu: 'Itt csak egy kis bolt van, ezen kívül semmi.' },
+        { zh: '{周末|zhōu·mò}{我|wǒ}{要|yào}{打扫|dǎ sǎo}{房间|fáng·jiān}，{除此之外|chú cǐ zhī wài}{没有|méi·yǒu}{别的|bié·de}{安排|ān pái}。', hu: 'Hétvégén ki kell takarítanom, ezen kívül nincs más programom.' }
+      ],
+      mistakes: [
+        { bad: '{除此之外|chú cǐ zhī wài}{英语|Yīng·yǔ}，{他|tā}{还|hái}{会|huì}{说|shuō}{法语|Fǎ yǔ}。', good: '{除了|chú·le}{英语|Yīng·yǔ}{以外|yǐ·wài}，{他|tā}{还|hái}{会|huì}{说|shuō}{法语|Fǎ yǔ}。', why: 'Ha megnevezed a dolgot, {除了…以外|chúle … yǐwài} kell; a {除此之外|chúcǐzhīwài} egymaga visszautal.' }
+      ]
+    },
+    {
+      title: '{愈|yù} … {愈|yù} …', sub: 'minél …, annál … — választékosan',
+      pattern: 'A + {愈|yù} + ige / melléknév 1 + {愈|yù} + melléknév 2   ·   {愈|yù}{来|lái}{愈|yù} + melléknév',
+      body: 'A {愈|yù} <b>a {越|yuè} írott, választékos párja</b>: {愈走愈宽|yù zǒu yù kuān} „ahogy haladunk, egyre szélesebb". Felépítése ugyanaz, mint a {越…越…|yuè … yuè …} szerkezeté (HSK 3 3. lecke). Beszédekben, irodalmi szövegben, szólásokban él.',
+      more: [
+        'Mindkét helyre ugyanaz a szó kerüljön: {愈…愈…|yù … yù …} vagy {越…越…|yuè … yuè …}, ne keverd őket.',
+        'A fokozás már benne van, ezért nem állhat mellette {很|hěn} vagy {非常|fēicháng}.'
+      ],
+      examples: [
+        { zh: '{山路|shān lù}{愈|yù}{走|zǒu}{愈|yù}{窄|zhǎi}。', hu: 'A hegyi út egyre keskenyebb, ahogy haladunk rajta.' },
+        { zh: '{冬天|dōng tiān}{到|dào}{了|le}，{天气|tiān·qì}{愈|yù}{来|lái}{愈|yù}{冷|lěng}。', hu: 'Megjött a tél, egyre hidegebb van.' },
+        { zh: '{问题|wèn·tí}{愈|yù}{复杂|fù zá}，{愈|yù}{要|yào}{冷静|lěng jìng}。', hu: 'Minél bonyolultabb a gond, annál inkább meg kell őrizni a nyugalmat.' }
+      ],
+      mistakes: [
+        { bad: '{天气|tiān·qì}{愈|yù}{来|lái}{愈|yù}{很|hěn}{冷|lěng}。', good: '{天气|tiān·qì}{愈|yù}{来|lái}{愈|yù}{冷|lěng}。', why: 'A {愈来愈|yù lái yù} maga fokoz, nem kell mellé {很|hěn}.' }
+      ]
+    },
+    {
+      title: '{由衷|yóuzhōng}', sub: 'szívből jövő, őszinte',
+      pattern: '{由衷|yóu zhōng} + {地|de} + érzelmi ige   ·   {由衷|yóu zhōng} + {的|de} + főnév',
+      body: 'A {由衷|yóuzhōng} azt jelenti, hogy valami <b>a szív mélyéről jön</b>: {由|yóu} „-ból", {衷|zhōng} „a szív belseje". Köszönethez, örömhöz, csodálathoz, gratulációhoz illik, ünnepélyes hangnemben.',
+      more: [
+        'Jellemző párosítások: {由衷地感谢|yóuzhōng de gǎnxiè}, {由衷地高兴|yóuzhōng de gāoxìng}, {由衷地佩服|yóuzhōng de pèifú}, {由衷的笑容|yóuzhōng de xiàoróng}.',
+        'Hétköznapi vágyra túl ünnepélyes: „nagyon szeretnék egy kávét" = {特别想|tèbié xiǎng}.'
+      ],
+      examples: [
+        { zh: '{我|wǒ}{由衷|yóu zhōng}{地|de}{感谢|gǎn xiè}{大家|dà·jiā}。', hu: 'Szívből köszönöm mindenkinek.' },
+        { zh: '{他|tā}{的|de}{努力|nǔ lì}{让|ràng}{我|wǒ}{由衷|yóu zhōng}{地|de}{佩服|pèi·fú}。', hu: 'A szorgalmát őszintén csodálom.' },
+        { zh: '{她|tā}{脸|liǎn}{上|shang}{露出|lù chū}{了|le}{由衷|yóu zhōng}{的|de}{笑容|xiào róng}。', hu: 'Az arcán őszinte mosoly jelent meg.' }
+      ],
+      mistakes: [
+        { bad: '{我|wǒ}{由衷|yóu zhōng}{地|de}{想|xiǎng}{喝|hē}{咖啡|kā·fēi}。', good: '{我|wǒ}{特别|tè bié}{想|xiǎng}{喝|hē}{咖啡|kā·fēi}。', why: 'Hétköznapi kívánsághoz {特别|tèbié} illik; a {由衷|yóuzhōng} mély, őszinte érzelemé.' }
+      ]
+    }
+  ],
+  phrases: [
+    { zh: '{恭喜|gōng xǐ}{恭喜|gōng xǐ}！', hu: 'Gratulálok!' },
+    { zh: '{祝|zhù}{您|nín}{身体|shēn·tǐ}{健康|jiàn kāng}，{一切|yí qiè}{顺利|shùn lì}！', hu: 'Jó egészséget és minden jót kívánok!' },
+    { zh: '{感谢|gǎn xiè}{您|nín}{一路|yí lù}{的|de}{陪伴|péi bàn}。', hu: 'Köszönöm, hogy végig mellettem volt.' },
+    { zh: '{学无止境|xué wú zhǐ jìng}，{我们|wǒ·men}{继续|jì xù}{努力|nǔ lì}！', hu: 'A tanulásnak nincs vége — folytassuk!' }
+  ],
+  words: [
+    { title: 'Szavak',
+      items: [
+        { zh: '{截至|jié zhì}', pinyin: 'jiézhì', hu: '… állapot szerint, …-ig' },
+        { zh: '{与此同时|yǔ cǐ tóng shí}', pinyin: 'yǔcǐtóngshí', hu: 'eközben, ezzel egy időben' },
+        { zh: '{除此之外|chú cǐ zhī wài}', pinyin: 'chúcǐzhīwài', hu: 'ezenkívül' },
+        { zh: '{愈|yù}', pinyin: 'yù', hu: 'minél / annál (írott)' },
+        { zh: '{由衷|yóu zhōng}', pinyin: 'yóuzhōng', hu: 'szívből jövő, őszinte' },
+        { zh: '{截止|jié zhǐ}', pinyin: 'jiézhǐ', hu: 'lezárul, lejár (határidő)' },
+        { zh: '{奖学金|jiǎng xué jīn}', pinyin: 'jiǎngxuéjīn', hu: 'ösztöndíj' },
+        { zh: '{实习|shí xí}', pinyin: 'shíxí', hu: 'szakmai gyakorlaton van; gyakorlat' },
+        { zh: '{冷静|lěng jìng}', pinyin: 'lěngjìng', hu: 'higgadt, nyugodt' },
+        { zh: '{超过|chāo guò}', pinyin: 'chāoguò', hu: 'meghalad, túllép' },
+        { zh: '{继续|jì xù}', pinyin: 'jìxù', hu: 'folytat' },
+        { zh: '{笑容|xiào róng}', pinyin: 'xiàoróng', hu: 'mosoly (az arcon)' }
+      ] },
+    { title: 'Ráadás',
+      items: [
+        { zh: '{宽|kuān}', pinyin: 'kuān', hu: 'széles' },
+        { zh: '{窄|zhǎi}', pinyin: 'zhǎi', hu: 'keskeny' },
+        { zh: '{受伤|shòu shāng}', pinyin: 'shòushāng', hu: 'megsérül' },
+        { zh: '{恭喜|gōng xǐ}', pinyin: 'gōngxǐ', hu: 'gratulál' }
+      ] }
+  ],
+  culture: [
+    { title: 'A tanulásnak nincs partja', text: 'A {学无止境|xuéwúzhǐjìng} „a tanulásnak nincs határa" iskolák falán, tanárok beszédeiben gyakori mondás. Párja a {活到老学到老|huódàolǎoxuédàolǎo}: „amíg élsz, tanulj". Nem fenyegetés, hanem biztatás: nem kell „kész lenni", elég mindennap menni egy kicsit.' },
+    { title: 'Mi jön a HSK 6 után?', text: 'A 2021-ben bevezetett új szintrendszer kilenc szintet ír le, és a hetedik–kilencedik szintnek közös vizsgája van: fordítás, hosszabb fogalmazás és szóbeli is szerepel benne. A leghasznosabb gyakorlás innen már az igazi kínai szöveg: hírek, podcastok, regények — és persze a beszélgetés.' }
+  ],
+  reading: {
+    title: '{教材|jiào cái}{的|de}{后记|hòu jì}', titleHu: 'Utószó a tankönyvhöz',
+    text: [
+      { zh: '{这|zhè}{本|běn}{教材|jiào cái}，{我|wǒ}{前后|qián hòu}{写|xiě}{了|le}{五|wǔ}{年|nián}。', hu: 'Ezen a tankönyvön összesen öt évig dolgoztam.' },
+      { zh: '{截至|jié zhì}{今天|jīn·tiān}，{我|wǒ}{教|jiāo}{过|guo}{的|de}{学生|xué·sheng}{已经|yǐ·jīng}{超过|chāo guò}{两千|liǎng qiān}{人|rén}，{他们|tā·men}{来自|lái zì}{五十|wǔ shí}{多个|duō ge}{国家|guó jiā}。', hu: 'A mai napig több mint kétezer diákot tanítottam, akik több mint ötven országból jöttek.' },
+      { zh: '{我|wǒ}{教|jiāo}{他们|tā·men}{汉语|Hàn yǔ}，{与此同时|yǔ cǐ tóng shí}，{他们|tā·men}{也|yě}{教会|jiāo huì}{了|le}{我|wǒ}{怎样|zěn yàng}{看|kàn}{世界|shì jiè}。', hu: 'Én kínaira tanítottam őket, ők pedig közben megtanítottak arra, hogyan nézzem a világot.', par: true },
+      { zh: '{有人|yǒu rén}{问|wèn}{我|wǒ}，{学|xué}{汉语|Hàn yǔ}{最|zuì}{难|nán}{的|de}{是|shì}{什么|shén·me}。{我|wǒ}{说|shuō}，{是|shì}{第一步|dì yī bù}。{走|zǒu}{出|chū}{了|le}{第一步|dì yī bù}，{路|lù}{就|jiù}{愈|yù}{走|zǒu}{愈|yù}{宽|kuān}。', hu: 'Egyszer megkérdezték tőlem, mi a legnehezebb a kínaitanulásban. Azt feleltem: az első lépés. Ha azt megtetted, az út egyre szélesebb lesz.' },
+      { zh: '{语法|yǔ fǎ}{和|hé}{生词|shēng cí}，{忘|wàng}{了|le}{可以|kě·yǐ}{再|zài}{学|xué}。{除此之外|chú cǐ zhī wài}，{请|qǐng}{你们|nǐ·men}{记住|jì zhù}{那些|nà·xiē}{帮助|bāng zhù}{过|guo}{你们|nǐ·men}{的|de}{人|rén}。', hu: 'A nyelvtant és a szavakat, ha elfelejtitek, újra megtanulhatjátok. Ezen kívül azt kérem: emlékezzetek azokra, akik segítettek nektek.', par: true },
+      { zh: '{最后|zuì hòu}，{由衷|yóu zhōng}{地|de}{感谢|gǎn xiè}{每|měi}{一|yí}{位|wèi}{学生|xué·sheng}。{没有|méi·yǒu}{你们|nǐ·men}，{就|jiù}{没有|méi·yǒu}{这|zhè}{本|běn}{书|shū}。', hu: 'Végül szívből köszönöm minden egyes diákomnak. Nélkületek ez a könyv nem született volna meg.' }
+    ],
+    words: [ { zh: '{后记|hòu jì}', hu: 'utószó' }, { zh: '{前后|qián hòu}', hu: 'összesen, elejétől a végéig' }, { zh: '{超过|chāo guò}', hu: 'meghalad' }, { zh: '{教会|jiāo huì}', hu: 'megtanít valamire' }, { zh: '{世界|shì jiè}', hu: 'világ' }, { zh: '{生词|shēng cí}', hu: 'új szó' } ],
+    questions: [
+      { q: 'Mennyi ideig írta Zhang tanárnő a tankönyvet?', a: 'öt évig', wrong: ['három hétig', 'ötven évig', 'két évig'], why: '{前后写了五年|qiánhòu xiě le wǔ nián}.' },
+      { q: 'Hány diákot tanított eddig?', a: 'több mint kétezret', wrong: ['pontosan ötvenet', 'kétszázat', 'több mint húszezret'], why: '{已经超过两千人|yǐjīng chāoguò liǎngqiān rén}.' },
+      { q: 'Mi szerinte a legnehezebb a kínaitanulásban?', a: 'az első lépés', wrong: ['az írásjegyek', 'a tónusok', 'a nyelvtan'], why: '{我说，是第一步|wǒ shuō, shì dìyībù}.' },
+      { q: 'Mire kéri a diákokat az utószóban?', a: 'hogy emlékezzenek azokra, akik segítettek nekik', wrong: ['hogy sose felejtsenek el egy szót sem', 'hogy vegyék meg a következő könyvét', 'hogy költözzenek Kínába'], why: '{请你们记住那些帮助过你们的人|qǐng nǐmen jìzhù nàxiē bāngzhù guo nǐmen de rén}.' }
+    ]
+  },
+  quiz: [
+    { q: '„Tegnapig háromszázan jelentkeztek."', a: '{截至|jié zhì}{昨天|zuó·tiān}，{已经|yǐ·jīng}{有|yǒu}{三百|sān bǎi}{人|rén}{报名|bào míng}。', wrong: ['{昨天|zuó·tiān}{截至|jié zhì}，{有|yǒu}{已经|yǐ·jīng}{三百|sān bǎi}{人|rén}{报名|bào míng}。', '{截至|jié zhì}{三百|sān bǎi}{人|rén}，{昨天|zuó·tiān}{报名|bào míng}{有|yǒu}{已经|yǐ·jīng}。', '{已经|yǐ·jīng}{有|yǒu}{三百|sān bǎi}{人|rén}{截至|jié zhì}，{报名|bào míng}{昨天|zuó·tiān}。'], why: '{截至|jiézhì} + időpont + ，+ addig elért állapot.', point: 1 },
+    { q: '„A jelentkezés május végén lezárul." Melyik szó kell?', a: '{截止|jiézhǐ}', wrong: ['{截至|jiézhì}', '{迄今为止|qìjīnwéizhǐ}', '{与此同时|yǔcǐtóngshí}'], why: '{报名到五月底截止|bàomíng dào wǔyuè dǐ jiézhǐ}: a {截止|jiézhǐ} „lezárul".', point: 1 },
+    { q: '„A város gyorsan fejlődik, eközben azonban jó néhány gond is felmerült."', a: '{城市|chéng shì}{发展|fā zhǎn}{得|de}{很|hěn}{快|kuài}，{与此同时|yǔ cǐ tóng shí}，{也|yě}{出现|chū xiàn}{了|le}{不少|bù shǎo}{问题|wèn·tí}。', wrong: ['{与此同时|yǔ cǐ tóng shí}{城市|chéng shì}，{发展|fā zhǎn}{不少|bù shǎo}{问题|wèn·tí}，{也|yě}{出现|chū xiàn}{了|le}{很|hěn}{快|kuài}。', '{城市|chéng shì}{发展|fā zhǎn}{与此同时|yǔ cǐ tóng shí}{得|de}{很|hěn}{快|kuài}，{也|yě}{不少|bù shǎo}{出现|chū xiàn}{了|le}{问题|wèn·tí}。', '{城市|chéng shì}{出现|chū xiàn}{得|de}{很|hěn}{快|kuài}，{也|yě}{与此同时|yǔ cǐ tóng shí}{了|le}{发展|fā zhǎn}{不少|bù shǎo}{问题|wèn·tí}。'], why: '1. esemény + ，{与此同时|yǔcǐtóngshí} + ，+ 2. esemény.', point: 2 },
+    { q: 'Hogyan mondod a legtermészetesebben: „evés közben tévézek"?', a: '{我一边吃饭，一边看电视。|wǒ yìbiān chī fàn, yìbiān kàn diànshì.}', wrong: ['{我吃饭与此同时看电视。|wǒ chī fàn yǔcǐtóngshí kàn diànshì.}', '{与此同时我吃饭电视。|yǔcǐtóngshí wǒ chī fàn diànshì.}', '{我与此同时吃饭和看电视。|wǒ yǔcǐtóngshí chī fàn hé kàn diànshì.}'], why: 'Egy ember két egyszerű, egyidejű cselekvése.', point: 2 },
+    { q: '„Itt csak egy kis bolt van, ezen kívül semmi."', a: '{这里|zhè·lǐ}{只有|zhǐ yǒu}{一|yì}{家|jiā}{小|xiǎo}{店|diàn}，{除此之外|chú cǐ zhī wài}，{什么|shén·me}{都|dōu}{没有|méi·yǒu}。', wrong: ['{这里|zhè·lǐ}{除此之外|chú cǐ zhī wài}{一|yì}{家|jiā}{小|xiǎo}{店|diàn}，{只有|zhǐ yǒu}{什么|shén·me}{都|dōu}{没有|méi·yǒu}。', '{除此之外|chú cǐ zhī wài}{什么|shén·me}，{这里|zhè·lǐ}{都|dōu}{没有|méi·yǒu}{只有|zhǐ yǒu}{一|yì}{家|jiā}{小|xiǎo}{店|diàn}。', '{这里|zhè·lǐ}{只有|zhǐ yǒu}{什么|shén·me}，{一|yì}{家|jiā}{小|xiǎo}{店|diàn}{除此之外|chú cǐ zhī wài}{都|dōu}{没有|méi·yǒu}。'], why: 'Említett dolog + ，{除此之外|chúcǐzhīwài} + ，+ lezárás.', point: 3 },
+    { q: 'Mi állhat közvetlenül a {除此之外|chúcǐzhīwài} után?', a: 'vessző és új tagmondat', wrong: ['egy főnév, amit kiveszünk', 'a {以外|yǐwài} szó', 'egy számlálószó'], why: 'A {此|cǐ} „ez" már helyettesíti a megnevezést.', point: 3 },
+    { q: '„Minél bonyolultabb a gond, annál inkább meg kell őrizni a nyugalmat."', a: '{问题|wèn·tí}{愈|yù}{复杂|fù zá}，{愈|yù}{要|yào}{冷静|lěng jìng}。', wrong: ['{愈|yù}{问题|wèn·tí}{复杂|fù zá}，{要|yào}{愈|yù}{冷静|lěng jìng}。', '{问题|wèn·tí}{复杂|fù zá}{愈|yù}，{冷静|lěng jìng}{要|yào}{愈|yù}。', '{问题|wèn·tí}{愈|yù}{冷静|lěng jìng}，{愈|yù}{要|yào}{复杂|fù zá}。'], why: 'A + {愈|yù} + 1，{愈|yù} + 2.', point: 4 },
+    { q: 'Mi a {愈|yù} hétköznapi párja?', a: '{越|yuè}', wrong: ['{更|gèng}', '{最|zuì}', '{太|tài}'], why: '{越…越…|yuè … yuè …} = {愈…愈…|yù … yù …}, csak az utóbbi írottabb.', point: 4 },
+    { q: '„Szívből köszönöm mindenkinek."', a: '{我|wǒ}{由衷|yóu zhōng}{地|de}{感谢|gǎn xiè}{大家|dà·jiā}。', wrong: ['{我|wǒ}{感谢|gǎn xiè}{由衷|yóu zhōng}{地|de}{大家|dà·jiā}。', '{由衷|yóu zhōng}{我|wǒ}{大家|dà·jiā}{地|de}{感谢|gǎn xiè}。', '{我|wǒ}{大家|dà·jiā}{由衷|yóu zhōng}{的|de}{感谢|gǎn xiè}{地|de}。'], why: '{由衷地|yóuzhōng de} + érzelmi ige.', point: 5 },
+    { q: 'Melyikhez NEM illik a {由衷|yóuzhōng}?', a: '„szeretnék egy kávét"', wrong: ['„köszönöm"', '„gratulálok"', '„csodállak"'], why: 'Mély, őszinte érzelemhez való, hétköznapi kívánsághoz nem.', point: 5 },
+    { q: 'Mit jelent: {咱们一起走下去吧|zánmen yìqǐ zǒu xiàqu ba}', a: 'Menjünk tovább együtt!', wrong: ['Menjünk le együtt a lépcsőn!', 'Szálljunk le itt!', 'Forduljunk vissza!'], why: 'Ige + {下去|xiàqu}: a cselekvés folytatása.' },
+    { q: 'Mit jelent: {读研究生|dú yánjiūshēng}', a: 'mesterképzésen vagy doktori képzésen tanul', wrong: ['kutatókról olvas', 'felolvas a diákoknak', 'kutatóintézetet vezet'], why: 'A {读|dú} itt „tanul valahol".' },
+    { q: 'Mit jelent: {两百多个人|liǎngbǎi duōge rén}', a: 'több mint kétszáz ember', wrong: ['majdnem kétszáz ember', 'pontosan kétszáz ember', 'kétszázszor több ember'], why: 'A szám utáni {多|duō}: „valamivel több, mint".' },
+    { q: 'Mit üzen: {学无止境|xuéwúzhǐjìng}?', a: 'a tanulásnak nincs vége', wrong: ['tanulni határidőre kell', 'a tanulás nehéz', 'aki sokat tanul, elfárad'], why: '{无止境|wú zhǐjìng} „nincs határa".' },
+    { q: 'Mit mondasz annak, aki megkapta az ösztöndíjat?', a: '{恭喜恭喜！|gōngxǐ gōngxǐ!}', wrong: ['{一路辛苦了！|yílù xīnkǔ le!}', '{给您添麻烦了。|gěi nín tiānmáfan le.}', '{慢慢吃，别着急。|mànmàn chī, bié zháojí.}'], why: 'A gratuláció szokásos formája.' },
+    { q: 'Mit jelent: {感谢您一路的陪伴|gǎnxiè nín yílù de péibàn}', a: 'Köszönöm, hogy végig mellettem volt.', wrong: ['Köszönöm, hogy kikísért a reptérre.', 'Köszönöm, hogy megvárt az úton.', 'Köszönöm az útbaigazítást.'], why: '{一路|yílù} „az egész úton", {陪伴|péibàn} „kíséri, mellette van".' }
+  ]
 }
 
 ];

@@ -2,7 +2,7 @@
 
 Kínai (mandarin) nyelvtanuló webapp magyarul, kezdőknek.
 
-- **Tanulási út**: előkészítő fejezet a kiejtésről (pinyin, a négy tónus, semleges tónus), utána leckék a HSK 1–6 szint témái szerint (105 lecke; a HSK 6 készül).
+- **Tanulási út**: előkészítő fejezet a kiejtésről (pinyin, a négy tónus, semleges tónus), utána leckék a HSK 1–6 szint témái szerint (110 lecke; a HSK 6 szintzárója és próbavizsgája készül).
 - **Leckék** lapozós menetben: párbeszéd, nyelvtani pontok saját magyarázattal, példamondatok felolvasással, gyors kérdések, ellenőrző kör, hallás utáni kör, olvasás.
 - **Pinyin a hanzi fölött**, ki- és bekapcsolható; minden kínai mondat meghallgatható.
 - **Tónus-tréner**: a négy tónus hallás után, az ékezetekből és kétszótagú szavakban.
