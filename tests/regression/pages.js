@@ -30,7 +30,7 @@ module.exports = function (D, P, inScope) {
     async run(page, r, t) {
       await t.go('pages/lesson.html?id=' + l.id);
       const s = await page.evaluate(async () => {
-        const L = window._lesson, bad = [];
+        const L = window._lesson, bad = [], reading = n => (n.parentElement.closest('p, li, div') || n.parentElement).textContent.trim().slice(0, 30);
         for (let i = 0; i < L.steps.laps.length; i++) {
           L.showLap(i);
           const els = L.steps.laps[i].els, text = els.map(e => e.innerText).join(' ');
@@ -39,10 +39,21 @@ module.exports = function (D, P, inScope) {
           if (/\{[^}]*\||\|[^{]*\}|undefined|NaN|\[object/.test(text)) bad.push(`${i + 1}. lap: kilátszó jelölés: ` + text.match(/.{0,20}(\{[^}]*\||undefined|NaN|\[object).{0,20}/));
           const over = document.documentElement.scrollWidth - innerWidth;
           if (over > 1) bad.push(`${i + 1}. lap ${over} px-szel túllóg`);
+          // kerül-e írásjel egyedül a sor elejére (a ruby után a böngésző engedné a törést)
+          els.forEach(el => {
+            const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+            while ((n = tw.nextNode())) {
+              const before = n.previousSibling || n.parentElement.previousSibling;
+              if (!/^[，。！？、；：”]/.test(n.data) || !before || before.nodeType !== 1 || !n.parentElement.getClientRects().length) continue;
+              const range = document.createRange(); range.setStart(n, 0); range.setEnd(n, 1);
+              const mark = range.getBoundingClientRect();
+              if (mark.width && mark.top > before.getBoundingClientRect().bottom - 4) bad.push(`${i + 1}. lap: írásjel a sor elején: ` + reading(n));
+            }
+          });
         }
         return { laps: L.steps.laps.length, bad };
       });
-      r.count(s.laps * 4);
+      r.count(s.laps * 5);
       const ok = r.check('leckelapok:' + l.id, s.laps >= 10 && !s.bad.length, `${s.laps} lap; ` + s.bad.slice(0, 4).join(' | '));
       r.feature('Leckék lapjai (minden lap, mobil)', l.id, ok ? 'loaded' : 'failed');
     }

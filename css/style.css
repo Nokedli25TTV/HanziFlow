@@ -188,6 +188,7 @@ rt {
   letter-spacing: 0.01em; line-height: 1;
   padding-bottom: 3px;
 }
+.zh-nb { white-space: nowrap; }   /* írásjegy + a rákövetkező írásjel: nem válhat szét a sor végén */
 .rb-w rt { padding-left: 0.3em; padding-right: 0.3em; }   /* szavakra bontott mondat: a pinyin-szavak közt maradjon szóköz */
 body.helpers-no-pinyin rt { visibility: hidden; }
 

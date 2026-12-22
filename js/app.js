@@ -4982,12 +4982,15 @@ const HanziFlowZh = (function () {
     s.replace(RB, (m, zh, py, at) => { out += wrapZh(s.slice(last, at)) + word(zh, py); last = at + m.length; return m; });
     return out + wrapZh(s.slice(last));
   }
-  const rich = s => markup(s, rubyWord);
+  // Az írásjel az előtte álló írásjeggyel együtt törik: a böngésző a ruby után engedné a sortörést, és a „。"
+  // egyedül kerülne a következő sor elejére.
+  const keepPunct = html => html.replace(/(<ruby[^>]*>(?:(?!<\/ruby>).)*<\/ruby>)((?:<\/span>)?)([，。！？、；：”’）]+)/g, '<span class="zh-nb">$1$3</span>$2');
+  const rich = s => keepPunct(markup(s, rubyWord));
   const prose = s => markup(s, inlineWord);
   const reading = s => String(s).replace(RB, '$1').replace(/[\s　＿…]/g, '');   // felolvasásra: az írásjegyek
   const tok = (zh, py) => '{' + zh + '|' + py + '}';
 
-  return { esc: esc, RB: RB, splitWords: splitWords, rubyWord: rubyWord, inlineWord: inlineWord, rich: rich, prose: prose, reading: reading, tok: tok };
+  return { esc: esc, RB: RB, splitWords: splitWords, keepPunct: keepPunct, rubyWord: rubyWord, inlineWord: inlineWord, rich: rich, prose: prose, reading: reading, tok: tok };
 })();
 
 
@@ -7812,9 +7815,9 @@ function initLessonPage() {
     const words = HanziFlowZh.splitWords(zh, py);          // egész mondat egy jelölésben: szavanként, hogy a sor törhető legyen
     return words ? words.map(w => w.py ? one(w.zh, w.py).replace('<ruby>', '<wbr><ruby class="rb-w">') : w.zh).join('') : one(zh, py);
   };
-  const ruby = s => esc(s).replace(RB, rubyWord);       // képernyőre
+  const ruby = s => HanziFlowZh.keepPunct(esc(s).replace(RB, rubyWord));       // képernyőre
   const reading = s => String(s).replace(RB, '$1').replace(/[\s　＿…]/g, '');  // felolvasásra: az írásjegyek
-  const rubyHtml = s => String(s).replace(RB, rubyWord);   // HTML-es magyarázó szövegbe (body, tip)
+  const rubyHtml = s => HanziFlowZh.keepPunct(String(s).replace(RB, rubyWord));   // HTML-es magyarázó szövegbe (body, tip)
   const hasZh = s => /[\u3400-\u9fff]/.test(s);
   // A pinyin-sor a jelölésből: {我|wǒ}{是|shì}{学生|xuésheng}。 → „Wǒ shì xuésheng." (ha a példának nincs saját pinyin mezője)
   const ZH_PUNCT = { '。': '.', '，': ',', '？': '?', '！': '!', '、': ',', '：': ':', '；': ';', '“': '"', '”': '"', '（': '(', '）': ')', '…': '…', '—': '—', '＿': '＿' };
