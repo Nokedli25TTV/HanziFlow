@@ -1,7 +1,7 @@
 // Adatellenőrzés: a leckék mezői, azonosítói, a pinyin-jelölés, a szótagok és a 不 / 一 tónusváltása.
 const { HANZI, strip, tokens, syllables, flat, hanziOf, toneOf, plain, walk } = require('../lib/text');
 
-// ahol a 一 megtartja az első tónusát: sorszám, dátum, számjegy, 一来 … 二来, 万一, 之一
+// ahol a 一 megtartja az első tónusát: sorszám, dátum, számjegy, 一来 … 二来, 万一, 之一; a hét napja (周一) külön feltétel
 const YI_PREV = '第期之万五二三四六七八九十〇', YI_NEXT = '月号楼来二三四五六七八九十〇';
 // a szándékosan hibás mondatokban a szavak sorrendje rossz: ott a tónusváltás nem vizsgálható
 const JUMBLED = /\.(wrong|mistakes)\b/;
@@ -37,7 +37,7 @@ function checkSandhi(text, where, r) {
     if (c[3] !== null && c[3] !== n[2]) return;  // írásjel vagy magyar szöveg választja el
     const y = c[1].toLowerCase(), t = toneOf(n[1]);
     if (c[0] === '不' && y !== 'bu') r.check(`不:${where}`, y === (t === 4 ? 'bú' : 'bù'), `${strip(text).slice(0, 60)} — ${c[1]} + ${n[1]}`);
-    if (c[0] === '一' && y !== 'yi' && t && !YI_NEXT.includes(n[0]) && !(prev && prev[0] && YI_PREV.includes(prev[0])))
+    if (c[0] === '一' && y !== 'yi' && t && !YI_NEXT.includes(n[0]) && !(prev && prev[0] && YI_PREV.includes(prev[0])) && !(prev && prev[0] === '周' && /\{[下上这]?周一\|/.test(text)))
       r.check(`一:${where}`, y === (t === 4 ? 'yí' : 'yì'), `${strip(text).slice(0, 60)} — ${c[1]} + ${n[1]}`);
   });
 }
@@ -48,6 +48,9 @@ module.exports = function (D, P, r, inScope) {
   C.forEach((l, i) => r.check('lecke:sorszám:' + l.id, l.no === i && l.id === 'l' + i, `no=${l.no}, helye=${i}`));
 
   C.filter(inScope).forEach(l => {
+    // ezeket az oldal nyers szövegként írja ki: a {汉字|pinyin} jelölés kilátszana
+    [['title', [l.title]], ['lead', [l.lead]], ['cando', l.cando || []]].forEach(([k, a]) =>
+      r.check(`nyers-mező:${l.id}.${k}`, !a.some(x => /[{}]/.test(x || '')), 'itt nem lehet {汉字|pinyin} jelölés'));
     ['title', 'lead', 'kicker', 'cando', 'intro', 'points', 'phrases', 'words', 'culture', 'quiz', 'dialogue', 'reading']
       .forEach(k => r.check(`mező:${l.id}.${k}`, l[k] && (!Array.isArray(l[k]) || l[k].length), 'hiányzó mező'));
     const text = (v, w) => r.check('üres:' + w, typeof v === 'string' && v.trim(), 'üres vagy hiányzó szöveg');

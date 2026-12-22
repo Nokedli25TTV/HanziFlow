@@ -674,6 +674,9 @@ const HANZIFLOW_PATH = [
   { id: 'test-h6b', glyph: '测', title: 'Dolgozat: HSK 6, 6–10. lecke',
     desc: 'Témazáró jegyre. Egyetemi előadás, hagyomány, túlhajszoltság, pekingi értekezlet, viszontlátás.',
     module: 'tests', href: 'pages/tests.html?test=h6b', optional: true, preset: { set: { level: 6 } } },
+  { id: 'test-h6c', glyph: '测', title: 'Dolgozat: HSK 6, 11–15. lecke',
+    desc: 'Témazáró jegyre. Látogatás a tanárnőnél, csereprogram, felkészülés, hutong-séta, búcsúest.',
+    module: 'tests', href: 'pages/tests.html?test=h6c', optional: true, preset: { set: { level: 6 } } },
 
   // ── Gyakorló modulok a leckék fejezeteiben: nem kötelező lépések ──
   { id: 'py-dictate', glyph: '拼', title: 'Diktálás: írd le, amit hallasz',
@@ -1337,7 +1340,40 @@ const HANZIFLOW_PATH = [
     module: 'lesson', mode: 'listen', href: 'pages/lesson.html?id=l102&round=listen' },
   { id: 'l102-read', glyph: '读', title: 'Olvasás: Felhívás',
     desc: 'Rövid szöveg a lecke nyelvtanával, utána négy kérdés.',
-    module: 'lesson', mode: 'read', href: 'pages/lesson.html?id=l102&round=read' }
+    module: 'lesson', mode: 'read', href: 'pages/lesson.html?id=l102&round=read' },
+
+  // ── HSK 6 · 13. lecke ──
+  { id: 'l103-lesson', glyph: '行', title: 'Magyarázat: 有助于, 取决于, 善于 · 乐于, …之类, 大不了',
+    desc: 'Felkészítő est indulás előtt: segít valamiben, azon múlik, ügyes benne, meg hasonlók, legfeljebb …',
+    module: 'lesson', href: 'pages/lesson.html?id=l103' },
+  { id: 'l103-listen', glyph: '听', title: 'Hallás: ne felejtsétek otthon az útlevelet!',
+    desc: 'A lecke mondatai hang után: mit jelent, amit hallasz?',
+    module: 'lesson', mode: 'listen', href: 'pages/lesson.html?id=l103&round=listen' },
+  { id: 'l103-read', glyph: '读', title: 'Olvasás: levél a diákoknak',
+    desc: 'Rövid szöveg a lecke nyelvtanával, utána négy kérdés.',
+    module: 'lesson', mode: 'read', href: 'pages/lesson.html?id=l103&round=read' },
+
+  // ── HSK 6 · 14. lecke ──
+  { id: 'l104-lesson', glyph: '巷', title: 'Magyarázat: 特意 · 特地, 顿时, 颇, 莫非, 恰恰',
+    desc: 'Séta egy régi hutongban: külön miattatok, egyszeriben, igencsak, csak nem …?, épp ellenkezőleg.',
+    module: 'lesson', href: 'pages/lesson.html?id=l104' },
+  { id: 'l104-listen', glyph: '听', title: 'Hallás: egy teaház és egy macska',
+    desc: 'A lecke mondatai hang után: mit jelent, amit hallasz?',
+    module: 'lesson', mode: 'listen', href: 'pages/lesson.html?id=l104&round=listen' },
+  { id: 'l104-read', glyph: '读', title: 'Olvasás: délután a hutongban',
+    desc: 'Rövid szöveg a lecke nyelvtanával, utána négy kérdés.',
+    module: 'lesson', mode: 'read', href: 'pages/lesson.html?id=l104&round=read' },
+
+  // ── HSK 6 · 15. lecke ──
+  { id: 'l105-lesson', glyph: '别', title: 'Magyarázat: 无不, 有所, 足以, 出于, 巴不得',
+    desc: 'Búcsúest: kivétel nélkül mindenki, valamelyest, elég ahhoz, kíváncsiságból, alig várom.',
+    module: 'lesson', href: 'pages/lesson.html?id=l105' },
+  { id: 'l105-listen', glyph: '听', title: 'Hallás: az utolsó oklevél',
+    desc: 'A lecke mondatai hang után: mit jelent, amit hallasz?',
+    module: 'lesson', mode: 'listen', href: 'pages/lesson.html?id=l105&round=listen' },
+  { id: 'l105-read', glyph: '读', title: 'Olvasás: két hét Pekingben',
+    desc: 'Rövid szöveg a lecke nyelvtanával, utána négy kérdés.',
+    module: 'lesson', mode: 'read', href: 'pages/lesson.html?id=l105&round=read' }
 ];
 
 const HANZIFLOW_PATH_UNITS = [
@@ -1596,5 +1632,13 @@ const HANZIFLOW_PATH_UNITS = [
   { id: 'u-l101', kicker: 'HSK 6 · 11. lecke', title: 'Látogatás Zhang tanárnőnél', sub: '归功于, 最…莫过于, 时而…时而, …之余, 而已',
     steps: ['l101-lesson', 'l101-listen', 'l101-read'] },
   { id: 'u-l102', kicker: 'HSK 6 · 12. lecke', title: 'Csereprogram Budapest és Peking között', sub: '为…起见, 尚未, 加以 · 予以, 得以, 再…不过了',
-    steps: ['l102-lesson', 'l102-listen', 'l102-read'] }
+    steps: ['l102-lesson', 'l102-listen', 'l102-read'] },
+  { id: 'u-l103', kicker: 'HSK 6 · 13. lecke', title: 'Indulás előtt', sub: '有助于, 取决于, 善于 · 乐于, …之类, 大不了',
+    steps: ['l103-lesson', 'l103-listen', 'l103-read'] },
+  { id: 'u-l104', kicker: 'HSK 6 · 14. lecke', title: 'Hutong-séta Wang Minggel', sub: '特意 · 特地, 顿时, 颇, 莫非, 恰恰',
+    steps: ['l104-lesson', 'l104-listen', 'l104-read'] },
+  { id: 'u-l105', kicker: 'HSK 6 · 15. lecke', title: 'Búcsúest Pekingben', sub: '无不, 有所, 足以, 出于, 巴不得',
+    steps: ['l105-lesson', 'l105-listen', 'l105-read'] },
+  { id: 'u-t-h6c', kicker: 'HSK 6 · Dolgozat', title: '3. témazáró', sub: 'A 11–15. lecke anyaga, jegyre — nem kötelező',
+    steps: ['test-h6c'] }
 ];

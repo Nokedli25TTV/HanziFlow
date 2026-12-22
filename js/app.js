@@ -4316,7 +4316,7 @@ function initPinyinPage() {
     { id: 'hsk3', name: 'HSK 3', sub: '31–50. lecke', from: 31, to: 50 },
     { id: 'hsk4', name: 'HSK 4', sub: '51–70. lecke', from: 51, to: 70 },
     { id: 'hsk5', name: 'HSK 5', sub: '71–90. lecke', from: 71, to: 90 },
-    { id: 'hsk6', name: 'HSK 6', sub: '91–102. lecke', from: 91, to: 110 },
+    { id: 'hsk6', name: 'HSK 6', sub: '91–105. lecke', from: 91, to: 110 },
     { id: 'all',  name: 'Mind',  sub: 'minden lecke szavai', from: 0, to: 9999 }
   ];
   const saved = loadJson(SETTINGS_KEY) || {};

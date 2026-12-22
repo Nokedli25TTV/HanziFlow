@@ -65,7 +65,9 @@ const HANZIFLOW_TESTS = [
   { id: 'h6a', level: 6, title: '1. témazáró', lessons: [91, 92, 93, 94, 95],
     topics: 'Az európai iroda, Zhou Jie Budapesten, tárgyalás, egy félreértett e-mail, újévi est.' },
   { id: 'h6b', level: 6, title: '2. témazáró', lessons: [96, 97, 98, 99, 100],
-    topics: 'Előadás az egyetemen, hagyomány és modern élet, túl sok munka, értekezlet Pekingben, viszontlátás.' }
+    topics: 'Előadás az egyetemen, hagyomány és modern élet, túl sok munka, értekezlet Pekingben, viszontlátás.' },
+  { id: 'h6c', level: 6, title: '3. témazáró', lessons: [101, 102, 103, 104, 105],
+    topics: 'Látogatás a tanárnőnél, csereprogram, felkészülés az útra, hutong-séta, búcsúest Pekingben.' }
 ];
 
 const HANZIFLOW_TEST_PARTS = [

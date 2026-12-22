@@ -13,6 +13,7 @@ const CASES = [
   ['rossz 不-tónusváltás', 'lessons', d => { d.HANZIFLOW_COURSE[20].phrases[0].zh = '{不|bù}{是|shì}'; }, '不:l20.phrases[0].zh'],
   ['rossz 一-tónusváltás', 'lessons', d => { d.HANZIFLOW_COURSE[20].phrases[0].zh = '{一|yī}{次|cì}'; }, '一:l20.phrases[0].zh'],
   ['pinyin nélküli írásjegy', 'lessons', d => { d.HANZIFLOW_COURSE[20].points[0].body = 'Ez a 我 szó.'; }, 'jelöletlen:l20.points[0].body'],
+  ['jelölés nyersen kiírt mezőben', 'lessons', d => { d.HANZIFLOW_COURSE[20].cando[0] = 'Használod: {我|wǒ}'; }, 'nyers-mező:l20.cando'],
   ['fejezet nélküli lépés', 'path', d => { d.HANZIFLOW_PATH_UNITS[3].steps.pop(); }, 'út:fejezetben:'],
   ['lépés nem létező leckére', 'path', d => { d.HANZIFLOW_PATH.find(s => s.module === 'lesson').href = 'pages/lesson.html?id=l999'; }, 'út:lecke:'],
   ['hibás más-sorrend', 'banks', d => { d.HANZIFLOW_SM_BUILD.find(b => b[5] && b[5].length)[5][0] = '0 0 1'; }, 'sorba-rakás:'],
