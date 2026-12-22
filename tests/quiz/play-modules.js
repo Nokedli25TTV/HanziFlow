@@ -88,16 +88,26 @@ module.exports = function (D, P, inScope) {
   });
 
   // A HSK 6 külön út-lépése valóban a 91–110. leckék szóanyagát nyissa meg.
-  const words6 = {};
-  D.HANZIFLOW_COURSE.filter(l => l.no >= 91 && l.no <= 110).forEach(l => l.words.forEach(g => g.items.forEach(w => {
-    const k = strip(w.zh); if (!words6[k]) words6[k] = w;
-  })));
+  const words6 = {}, seenBefore = new Set();
+  const addPinyinWords = (l, target) => l.words.forEach(g => g.items.forEach(w => {
+    const k = strip(w.zh), expected = tokens(w.zh).map(x => x.py).join(' ');
+    if (!k || target[k] || P.parse(expected).length !== [...k].length) return;
+    target[k] = w;
+  }));
+  D.HANZIFLOW_COURSE.filter(l => l.no < 91).forEach(l => {
+    const prior = {}; addPinyinWords(l, prior); Object.keys(prior).forEach(k => seenBefore.add(k));
+  });
+  D.HANZIFLOW_COURSE.filter(l => l.no >= 91 && l.no <= 110).forEach(l => {
+    const current = {}; addPinyinWords(l, current);
+    Object.keys(current).forEach(k => { if (!seenBefore.has(k)) { words6[k] = current[k]; seenBefore.add(k); } });
+  });
   const list6 = Object.keys(words6).filter((k, i) => i % 6 === 0);
   jobs.push({ name: 'pinyin:write-h6', async run(page, r, t) {
     await t.go('pages/pinyin.html?fresh=1');
     const plans = list6.map(word => ({ word, kind: 'jeles' }));
     const res = await page.evaluate(typing, { mode: 'write', level: 'hsk6', plans });
     const bad = [];
+    if (res.items.length !== plans.length + 1) bad.push(`A HSK 6 választékból csak ${res.items.length - 1} / ${plans.length} egyedi szó érhető el.`);
     for (const it of res.items) {
       const own = words6[it.zh] && tokens(words6[it.zh].zh).map(x => x.py).join(' ');
       if (!own) { bad.push(it.zh + ': nincs benne a HSK 6 leckék szóanyagában'); continue; }
@@ -200,7 +210,7 @@ function typing({ mode, level, plans }) {
   document.getElementById('pyStart').click();
   const items = plans.map(p => ({ p, w: M.WORDS.find(w => w.zh === p.word) })).filter(x => x.w);
   run.cards = [run.cards[0]].concat(items.map(x => ({ item: x.w })));
-  return { items: [{ zh: run.cards[0].item.zh, kind: 'jeles', py: run.cards[0].item.expected }].concat(items.map(x => ({ zh: x.w.zh, kind: x.p.kind, py: x.w.expected }))) };
+  return { missing: plans.length - items.length, items: [{ zh: run.cards[0].item.zh, kind: 'jeles', py: run.cards[0].item.expected }].concat(items.map(x => ({ zh: x.w.zh, kind: x.p.kind, py: x.w.expected }))) };
 }
 async function typeOne(typed) {
   const T = window.__T, run = window._pinyin.run, i = run.cardIdx, zh = run.cards[i].item.zh;
