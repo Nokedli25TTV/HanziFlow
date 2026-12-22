@@ -680,6 +680,12 @@ const HANZIFLOW_PATH = [
   { id: 'test-h6d', glyph: '测', title: 'Dolgozat: HSK 6, 16–20. lecke',
     desc: 'Témazáró jegyre. Zsófi első napjai, közös szeminárium, meghívás Budapestre, városnézés, a tankönyv utolsó leckéje.',
     module: 'tests', href: 'pages/tests.html?test=h6d', optional: true, preset: { set: { level: 6 } } },
+  { id: 'test-h6z', glyph: '测', title: 'Szintzáró: HSK 6',
+    desc: 'A teljes HSK 6: mind a húsz lecke szókincse, mondatai, nyelvtana és olvasmányai.',
+    module: 'tests', href: 'pages/tests.html?test=h6z', optional: true, preset: { set: { level: 6 } } },
+  { id: 'exam-hsk6', glyph: '考', title: 'Próbavizsga: HSK 6',
+    desc: 'Emelt szintű kínai gyakorlóvizsga: hallás, olvasás és írás, időre, négy válaszlehetőséggel.',
+    module: 'exam', href: 'pages/exam.html', optional: true, preset: { set: { level: 'hsk6' } } },
 
   // ── Gyakorló modulok a leckék fejezeteiben: nem kötelező lépések ──
   { id: 'py-dictate', glyph: '拼', title: 'Diktálás: írd le, amit hallasz',
@@ -775,6 +781,18 @@ const HANZIFLOW_PATH = [
   { id: 'mw-sent-l84', glyph: '套', title: 'Mérőszavak mondatban: HSK 1–5',
     desc: 'Melyik mérőszó illik a mondatba? Lakás, szoba, csapat, olimpia — az új HSK 5-ös mérőszavakkal.',
     module: 'measure', href: 'pages/measure.html', optional: true, preset: { set: { mode: 'sentence', level: 'hsk5' } } },
+  { id: 'mw-pick-h6', glyph: '枚', title: 'Mérőszavak: HSK 1–6',
+    desc: 'Haladó mérőszavak: 枚, 艘, 副, 尊, 盏, 滴, 缕 és 轮.',
+    module: 'measure', href: 'pages/measure.html', optional: true, preset: { set: { mode: 'pick', level: 'hsk6' } } },
+  { id: 'mw-sent-h6', glyph: '艘', title: 'Mérőszavak mondatban: HSK 6',
+    desc: 'Válaszd ki a pontos mérőszót összetettebb mondatokban.',
+    module: 'measure', href: 'pages/measure.html', optional: true, preset: { set: { mode: 'sentence', level: 'hsk6' } } },
+  { id: 'sm-build-h6', glyph: '句', title: 'Mondat-Mester: HSK 6 szórend',
+    desc: 'Haladó kötőszók és mondatkeretek: rakd helyes sorrendbe a részeket.',
+    module: 'sentence', href: 'pages/sentence.html', optional: true, preset: { set: { mode: 'build', level: 'hsk6' } } },
+  { id: 'sm-fill-h6', glyph: '而', title: 'Mondat-Mester: HSK 6 szócskák',
+    desc: '归功于, 为…起见, 要不是, 截至 és más haladó szerkezetek.',
+    module: 'sentence', href: 'pages/sentence.html', optional: true, preset: { set: { mode: 'fill', level: 'hsk6' } } },
 
   // ── HSK 4 · 1. lecke ──
   { id: 'l51-lesson', glyph: '新', title: 'Magyarázat: 不仅…而且, 既…又, 尤其, 挺…的, 之一',
@@ -1703,5 +1721,9 @@ const HANZIFLOW_PATH_UNITS = [
   { id: 'u-l110', kicker: 'HSK 6 · 20. lecke', title: 'A tankönyv utolsó leckéje', sub: '截至, 与此同时, 除此之外, 愈…愈…, 由衷',
     steps: ['l110-lesson', 'l110-listen', 'l110-read'] },
   { id: 'u-t-h6d', kicker: 'HSK 6 · Dolgozat', title: '4. témazáró', sub: 'A 16–20. lecke anyaga, jegyre — nem kötelező',
-    steps: ['test-h6d'] }
+    steps: ['test-h6d'] },
+  { id: 'u-z-h6', kicker: 'HSK 6 · Szintzáró', title: 'A HSK 6 vége', sub: 'Szintzáró dolgozat, pinyin-beírás és próbavizsga — nem kötelező',
+    steps: ['test-h6z', 'py-write-h6', 'exam-hsk6'] },
+  { id: 'u-practice-h6', kicker: 'HSK 6 · Gyakorlás', title: 'Haladó nyelvtani és mérőszógyakorlás', sub: 'Mérőszavak, mondatszerkezetek és szórend — kiegészítő gyakorlás',
+    steps: ['mw-pick-h6', 'mw-sent-h6', 'sm-build-h6', 'sm-fill-h6'] }
 ];
