@@ -7,7 +7,8 @@
                           key = rövid név a statisztikához; a text-ben lehet jelölés
    HANZIFLOW_SM_FORMULA   a szórend-képlet a lap tetején: [kérdés, jelölés]
    HANZIFLOW_SM_PARTICLES a szócskák: { zh, py, level, family, rule, short }
-                          family: q (mondatvégi), de (的 / 得 / 地), asp (了 / 过 / 着), lit (之 / 所 / 而 / 以 — csak egymás rossz válaszai)
+                          family: q (mondatvégi), de (的 / 得 / 地), asp (了 / 过 / 着), lit (之 / 所 / 而 / 以 — csak egymás rossz válaszai),
+                          conn (HSK 6: 归功于, 截至, 要不是… — csak egymás rossz válaszai)
    HANZIFLOW_SM_BUILD     Sorba rakás: [magyar, [kártyák a helyes sorrendben], írásjel, szabály, szint, [más jó sorrendek]?]
                           a más jó sorrend a kártyák sorszámaiból áll: '1 0 2 3'
    HANZIFLOW_SM_FILL      Szócskák: [mondat ＿ hellyel, szócska, magyar, [más jó szócskák]?, szabály, szint]
@@ -127,10 +128,10 @@ const HANZIFLOW_SM_RULES = [
     text: 'A keret: {为|wèi} + rövid cél vagy szempont + {起见|qǐ jiàn}. A középső rész rendszerint főnévi vagy rövid igei kifejezés, nem tetszőleges teljes tagmondat: {为安全起见|wèi ān quán qǐ jiàn} (a biztonság kedvéért), {为方便起见|wèi fāng biàn qǐ jiàn} (a kényelem kedvéért).',
     ex: [['{为|wèi}{安全|ān quán}{起见|qǐ jiàn}，{请|qǐng}{不要|bú yào}{使用|shǐ yòng}{闪光灯|shǎn guāng dēng}。', 'A biztonság kedvéért kérjük, ne használjatok vakut.'], ['{为|wèi}{节省|jié shěng}{时间|shí jiān}{起见|qǐ jiàn}，{我们|wǒ men}{提前|tí qián}{准备|zhǔn bèi}{了|le}{材料|cái liào}。', 'Az időmegtakarítás érdekében előre elkészítettük az anyagokat.']] },
   { id: 'counter6', key: '要不是…', level: 6, title: '要不是…（的话），就…: ha nem lett volna…',
-    text: 'A {要不是|yào bú shì} egy meg nem történt vagy ellenkező feltételt vezet be. A második tagmondat gyakran {就|jiù} vagy {也|yě} elemmel mutatja a következményt: {要不是你提醒我，我就忘了|yào bú shì nǐ tí xǐng wǒ, wǒ jiù wàng le}. Beszédben a {的话|de huà} elmaradhat.',
-    ex: [['{要不是|yào bú shì}{你|nǐ}{提醒|tí xǐng}{我|wǒ}，{我|wǒ}{就|jiù}{忘|wàng}{了|le}。', 'Ha nem figyelmeztettél volna, elfelejtettem volna.'], ['{要不是|yào bú shì}{提前|tí qián}{出发|chū fā}，{我们|wǒ men}{就|jiù}{赶不上|gǎn bú shàng}{火车|huǒ chē}{了|le}。', 'Ha nem indultunk volna el korábban, lekéstük volna a vonatot.']] },
+    text: 'A {要不是|yào bu shì} egy meg nem történt vagy ellenkező feltételt vezet be. A második tagmondat gyakran {就|jiù} vagy {也|yě} elemmel mutatja a következményt: {要不是你提醒我，我就忘了|yào bu shì nǐ tí xǐng wǒ, wǒ jiù wàng le}. Beszédben a {的话|de huà} elmaradhat.',
+    ex: [['{要不是|yào bu shì}{你|nǐ}{提醒|tí xǐng}{我|wǒ}，{我|wǒ}{就|jiù}{忘|wàng}{了|le}。', 'Ha nem figyelmeztettél volna, elfelejtettem volna.'], ['{要不是|yào bu shì}{提前|tí qián}{出发|chū fā}，{我们|wǒ men}{就|jiù}{赶不上|gǎn bú shàng}{火车|huǒ chē}{了|le}。', 'Ha nem indultunk volna el korábban, lekéstük volna a vonatot.']] },
   { id: 'date6', key: '截至', level: 6, title: '截至 + időpont: eddig az időpontig',
-    text: 'A {截至|jié zhì} egy konkrét határidőig vagy időpontig összesíti az állapotot. Gyakran a mondat elején áll: {截至目前|jié zhì mù qián} (a jelenlegi állás szerint), {截至去年年底|jié zhì qù nián nián dǐ} (a tavalyi év végéig). Nem azonos az eseménnyel egy időben történő cselekvést jelölő 与此同时 alakjával.',
+    text: 'A {截至|jié zhì} egy konkrét határidőig vagy időpontig összesíti az állapotot. Gyakran a mondat elején áll: {截至目前|jié zhì mù qián} (a jelenlegi állás szerint), {截至去年年底|jié zhì qù nián nián dǐ} (a tavalyi év végéig). Nem azonos az eseménnyel egy időben történő cselekvést jelölő {与此同时|yǔ cǐ tóng shí} szerkezettel.',
     ex: [['{截至目前|jié zhì mù qián}，{报名人数|bào míng rén shù}{已经|yǐ jīng}{超过|chāo guò}{三百|sān bǎi}{人|rén}。', 'A jelenlegi állás szerint a jelentkezők száma már meghaladja a háromszázat.'], ['{截至去年年底|jié zhì qù nián nián dǐ}，{项目|xiàng mù}{已经|yǐ jīng}{完成|wán chéng}{了|le}{大部分|dà bù fen}{工作|gōng zuò}。', 'A tavalyi év végéig a projekt munkájának nagy része már elkészült.']] },
   { id: 'parallel6', key: '与此同时', level: 6, title: '与此同时: eközben, ugyanakkor',
     text: 'A {与此同时|yǔ cǐ tóng shí} két egyidejű folyamatot kapcsol össze. Többnyire a második tagmondat elején, vessző előtt áll: {一组在准备材料，与此同时，另一组在联系嘉宾|yì zǔ zài zhǔn bèi cái liào, yǔ cǐ tóng shí, lìng yì zǔ zài lián xì jiā bīn}.',
@@ -164,16 +165,16 @@ const HANZIFLOW_SM_PARTICLES = [
   { zh: '之', py: 'zhī', level: 5, family: 'lit', rule: 'lit',   short: 'a 的 írott párja: 之一, 之前, 之后' },
   { zh: '所', py: 'suǒ', level: 5, family: 'lit', rule: 'lit',   short: '所 + ige: 被 … 所, 所 + ige + 的' },
   { zh: '而', py: 'ér',  level: 5, family: 'lit', rule: 'lit',   short: 'összeköt, szembeállít: 而是, 而言' },
-  { zh: '以', py: 'yǐ',  level: 5, family: 'lit', rule: 'lit',   short: 'eszköz és cél: 以 … 为, 以免, 难以' }
-  ,{ zh: '归功于', py: 'guī gōng yú', level: 6, family: 'lit', rule: 'attrib6', short: 'pozitív eredmény oka' }
-  ,{ zh: '归咎于', py: 'guī jiù yú', level: 6, family: 'lit', rule: 'attrib6', short: 'hiba oka, felelősség' }
-  ,{ zh: '为', py: 'wèi', level: 6, family: 'lit', rule: 'purpose6', short: '…起见: valami érdekében' }
-  ,{ zh: '要不是', py: 'yào bú shì', level: 6, family: 'lit', rule: 'counter6', short: 'ellenkező feltétel' }
-  ,{ zh: '截至', py: 'jié zhì', level: 6, family: 'lit', rule: 'date6', short: 'időpontig összesítve' }
-  ,{ zh: '与此同时', py: 'yǔ cǐ tóng shí', level: 6, family: 'lit', rule: 'parallel6', short: 'egyidejű folyamat' }
-  ,{ zh: '除此之外', py: 'chú cǐ zhī wài', level: 6, family: 'lit', rule: 'addition6', short: 'további információ' }
-  ,{ zh: '再好不过', py: 'zài hǎo bú guò', level: 6, family: 'lit', rule: 'super6', short: 'ennél jobb nem is lehetne' }
-  ,{ zh: '时而', py: 'shí ér', level: 6, family: 'lit', rule: 'alternation6', short: 'váltakozást jelöl' }
+  { zh: '以', py: 'yǐ',  level: 5, family: 'lit', rule: 'lit',   short: 'eszköz és cél: 以 … 为, 以免, 难以' },
+  { zh: '归功于', py: 'guī gōng yú', level: 6, family: 'conn', rule: 'attrib6', short: 'pozitív eredmény oka' },
+  { zh: '归咎于', py: 'guī jiù yú', level: 6, family: 'conn', rule: 'attrib6', short: 'hiba oka, felelősség' },
+  { zh: '为', py: 'wèi', level: 6, family: 'conn', rule: 'purpose6', short: '…起见: valami érdekében' },
+  { zh: '要不是', py: 'yào bu shì', level: 6, family: 'conn', rule: 'counter6', short: 'ellenkező feltétel' },
+  { zh: '截至', py: 'jié zhì', level: 6, family: 'conn', rule: 'date6', short: 'időpontig összesítve' },
+  { zh: '与此同时', py: 'yǔ cǐ tóng shí', level: 6, family: 'conn', rule: 'parallel6', short: 'egyidejű folyamat' },
+  { zh: '除此之外', py: 'chú cǐ zhī wài', level: 6, family: 'conn', rule: 'addition6', short: 'további információ' },
+  { zh: '再好不过', py: 'zài hǎo bú guò', level: 6, family: 'conn', rule: 'super6', short: 'ennél jobb nem is lehetne' },
+  { zh: '时而', py: 'shí ér', level: 6, family: 'conn', rule: 'alternation6', short: 'váltakozást jelöl' }
 ];
 
 const HANZIFLOW_SM_BUILD = [
@@ -256,15 +257,20 @@ const HANZIFLOW_SM_BUILD = [
   ['Ez nem a vég, hanem egy új kezdet.', ['{这|zhè}', '{不|bú}{是|shì}{结束|jié shù}', '{而|ér}{是|shì}', '{新|xīn}{的|de}{开始|kāi·shǐ}'], '。', 'lit', 5],
   /* HSK 6 */
   ['A rendezvény sikere mindenki közös erőfeszítésének köszönhető.', ['{这次活动的成功|zhè cì huó dòng de chéng gōng}', '{归功于|guī gōng yú}', '{大家的共同努力|dà jiā de gòng tóng nǔ lì}'], '。', 'attrib6', 6],
-  ['A biztonság kedvéért kérjük, ne használjatok vakut.', ['{为安全起见|wèi ān quán qǐ jiàn}', '{请|qǐng}', '{不要使用|bú yào shǐ yòng}', '{闪光灯|shǎn guāng dēng}'], '。', 'purpose6', 6],
-  ['Ha nem figyelmeztettél volna, elfelejtettem volna.', ['{要不是你提醒我|yào bú shì nǐ tí xǐng wǒ}', '{我|wǒ}', '{就|jiù}', '{忘了|wàng le}'], '。', 'counter6', 6],
-  ['A jelenlegi állás szerint már több mint háromszázan jelentkeztek.', ['{截至目前|jié zhì mù qián}', '{报名人数|bào míng rén shù}', '{已经|yǐ jīng}', '{超过三百人|chāo guò sān bǎi rén}'], '。', 'date6', 6],
-  ['Az egyik csoport anyagokat készít elő, eközben a másik a vendégekkel egyeztet.', ['{一组|yì zǔ}', '{在准备材料|zài zhǔn bèi cái liào}', '{与此同时|yǔ cǐ tóng shí}', '{另一组|lìng yì zǔ}', '{在联系嘉宾|zài lián xì jiā bīn}'], '。', 'parallel6', 6],
-  ['A helyszínt és az eszközöket már megerősítettük; ezen kívül önkénteseket is kell szerveznünk.', ['{场地和设备|chǎng dì hé shè bèi}', '{都已经确认|dōu yǐ jīng què rèn}', '{除此之外|chú cǐ zhī wài}', '{我们|wǒ men}', '{还需要安排志愿者|hái xū yào ān pái zhì yuàn zhě}'], '。', 'addition6', 6],
-  ['Az utazás során az a régi utca maradt meg bennem a leginkább.', ['{这次旅行中|zhè cì lǚ xíng zhōng}', '{最让我难忘的|zuì ràng wǒ nán wàng de}', '{莫过于|mò guò yú}', '{那条老街|nà tiáo lǎo jiē}'], '。', 'super6', 6],
+  ['A biztonság kedvéért kérjük, ne használjatok vakut.', ['{为安全起见|wèi ān quán qǐ jiàn}，', '{请|qǐng}', '{不要使用|bú yào shǐ yòng}', '{闪光灯|shǎn guāng dēng}'], '。', 'purpose6', 6],
+  ['Ha nem figyelmeztettél volna, elfelejtettem volna.', ['{要不是你提醒我|yào bu shì nǐ tí xǐng wǒ}，', '{我|wǒ}', '{就|jiù}', '{忘了|wàng le}'], '。', 'counter6', 6],
+  ['A jelenlegi állás szerint már több mint háromszázan jelentkeztek.', ['{截至目前|jié zhì mù qián}', '{报名人数|bào míng rén shù}', '{已经|yǐ jīng}', '{超过三百人|chāo guò sān bǎi rén}'], '。', 'date6', 6, ['1 0 2 3']],
+  ['Az egyik csoport anyagokat készít elő, eközben a másik a vendégekkel egyeztet.', ['{一组|yì zǔ}', '{在准备材料|zài zhǔn bèi cái liào}，', '{与此同时|yǔ cǐ tóng shí}，', '{另一组|lìng yì zǔ}', '{在联系嘉宾|zài lián xì jiā bīn}'], '。', 'parallel6', 6],
+  ['A helyszínt és az eszközöket már megerősítettük; ezen kívül önkénteseket is kell szerveznünk.', ['{场地和设备|chǎng dì hé shè bèi}', '{都已经确认|dōu yǐ jīng què rèn}，', '{除此之外|chú cǐ zhī wài}，', '{我们|wǒ men}', '{还需要安排志愿者|hái xū yào ān pái zhì yuàn zhě}'], '。', 'addition6', 6],
+  ['Az utazás során az a régi utca maradt meg bennem a leginkább.', ['{这次旅行中|zhè cì lǚ xíng zhōng}，', '{最让我难忘的|zuì ràng wǒ nán wàng de}', '{莫过于|mò guò yú}', '{那条老街|nà tiáo lǎo jiē}'], '。', 'super6', 6],
   ['Ennél megfelelőbb megoldás aligha lehetne.', ['{这个安排|zhè ge ān pái}', '{再|zài}', '{合适|hé shì}', '{不过了|bú guò le}'], '。', 'super6', 6],
-  ['Tanítás közben hol példákat hoz, hol kérdéseket tesz fel.', ['{他讲课时|tā jiǎng kè shí}', '{时而举例|shí ér jǔ lì}', '{时而提问|shí ér tí wèn}'], '。', 'alternation6', 6],
-  ['A kudarcot az elégtelen felkészülésnek tulajdonította.', ['{他|tā}', '{把这次失败|bǎ zhè cì shī bài}', '{归咎于|guī jiù yú}', '{准备不足|zhǔn bèi bù zú}'], '。', 'attrib6', 6]
+  ['Tanítás közben hol példákat hoz, hol kérdéseket tesz fel.', ['{他讲课时|tā jiǎng kè shí}，', '{时而举例|shí ér jǔ lì}，', '{时而提问|shí ér tí wèn}'], '。', 'alternation6', 6],
+  ['A kudarcot az elégtelen felkészülésnek tulajdonította.', ['{他|tā}', '{把这次失败|bǎ zhè cì shī bài}', '{归咎于|guī jiù yú}', '{准备不足|zhǔn bèi bù zú}'], '。', 'attrib6', 6],
+  ['Ezen kívül két fényképet is elő kell készítened.', ['{除此之外|chú cǐ zhī wài}，', '{你|nǐ}', '{还|hái}{需要|xū yào}', '{准备|zhǔn bèi}', '{两|liǎng}{张|zhāng}{照片|zhào piàn}'], '。', 'addition6', 6, ['1 0 2 3 4']],
+  ['Az időmegtakarítás érdekében úgy döntöttünk, hogy repülővel megyünk.', ['{为|wèi}{节省|jié shěng}{时间|shí jiān}{起见|qǐ jiàn}，', '{我们|wǒ men}', '{决定|jué dìng}', '{坐|zuò}{飞机|fēi jī}{去|qù}'], '。', 'purpose6', 6, ['1 0 2 3']],
+  ['Ha nem lett volna dugó az úton, már rég megérkeztem volna.', ['{要不是|yào bu shì}', '{路上|lù shang}{堵车|dǔ chē}，', '{我|wǒ}', '{早就|zǎo jiù}', '{到|dào}{了|le}'], '。', 'counter6', 6],
+  ['Tegnapig ebből a könyvből már ötezer példányt adtak el.', ['{截至|jié zhì}{昨天|zuó tiān}', '{这|zhè}{本|běn}{书|shū}', '{已经|yǐ jīng}', '{卖出|mài chū}{了|le}', '{五千|wǔ qiān}{本|běn}'], '。', 'date6', 6, ['1 0 2 3 4']],
+  ['Egész nap esett, hol erősebben, hol gyengébben.', ['{雨|yǔ}', '{时而|shí ér}{大|dà}，', '{时而|shí ér}{小|xiǎo}，', '{下|xià}{了|le}', '{一整天|yì zhěng tiān}'], '。', 'alternation6', 6, ['0 2 1 3 4']]
 ];
 
 const HANZIFLOW_SM_FILL = [
@@ -336,12 +342,20 @@ const HANZIFLOW_SM_FILL = [
   ['{他|tā}{气|qì}＿{说|shuō}{不|bu}{出|chū}{话|huà}{来|lái}。', '得', 'Annyira dühös volt, hogy szólni sem tudott.', [], 'deg', 5],
   ['{难道|nán·dào}{你|nǐ}{连|lián}{这|zhè}{个|ge}{都|dōu}{不|bù}{知道|zhī·dào}＿？', '吗', 'Csak nem tudod még ezt sem?', ['呢'], 'rhet', 5],
   /* HSK 6 */
-  ['{这次活动的成功|zhè cì huó dòng de chéng gōng}＿{大家|dà jiā}{的|de}{共同努力|gòng tóng nǔ lì}。', '归功于', 'A rendezvény sikere mindenki közös erőfeszítésének köszönhető.', ['归咎于', '截至', '除此之外'], 'attrib6', 6],
-  ['＿{安全|ān quán}{起见|qǐ jiàn}，{请|qǐng}{不要|bú yào}{在|zài}{展厅|zhǎn tīng}{里|li}{使用|shǐ yòng}{闪光灯|shǎn guāng dēng}。', '为', 'A biztonság kedvéért kérjük, ne használjatok vakut a kiállítóteremben.', ['截至', '与此同时', '归功于'], 'purpose6', 6],
-  ['＿{你|nǐ}{及时|jí shí}{提醒|tí xǐng}{我|wǒ}，{我|wǒ}{差点儿|chà diǎnr}{错过|cuò guò}{会议|huì yì}。', '要不是', 'Ha nem figyelmeztettél volna időben, majdnem lekéstem az értekezletet.', ['截至', '除此之外', '归咎于'], 'counter6', 6],
-  ['＿{目前|mù qián}，{报名|bào míng}{人数|rén shù}{已经|yǐ jīng}{超过|chāo guò}{三百|sān bǎi}{人|rén}。', '截至', 'A jelenlegi állás szerint a jelentkezők száma már meghaladja a háromszázat.', ['与此同时', '归功于', '要不是'], 'date6', 6],
-  ['{一组|yì zǔ}{正在|zhèng zài}{准备|zhǔn bèi}{材料|cái liào}，＿，{另一组|lìng yì zǔ}{已经|yǐ jīng}{开始|kāi shǐ}{联系|lián xì}{嘉宾|jiā bīn}。', '与此同时', 'Az egyik csoport éppen anyagokat készít elő, eközben a másik már megkezdte a vendégekkel való egyeztetést.', ['截至', '归咎于', '要不是'], 'parallel6', 6],
-  ['{场地|chǎng dì}{和|hé}{设备|shè bèi}{都|dōu}{已经|yǐ jīng}{确认|què rèn}。＿，{我们|wǒ men}{还|hái}{需要|xū yào}{安排|ān pái}{志愿者|zhì yuàn zhě}。', '除此之外', 'A helyszínt és az eszközöket már megerősítettük. Ezen kívül önkénteseket is kell szerveznünk.', ['截至', '归咎于', '要不是'], 'addition6', 6],
-  ['{这个|zhè ge}{安排|ān pái}＿{了|le}。', '再好不过', 'Ennél megfelelőbb megoldás aligha lehetne.', ['归功于', '截至', '与此同时'], 'super6', 6],
-  ['{他|tā}{讲课|jiǎng kè}{时|shí}，＿{举例|jǔ lì}，{时而|shí ér}{提问|tí wèn}。', '时而', 'Tanítás közben hol példákat hoz, hol kérdéseket tesz fel.', ['截至', '归咎于', '除此之外'], 'alternation6', 6]
+  ['{这次活动的成功|zhè cì huó dòng de chéng gōng}＿{大家|dà jiā}{的|de}{共同努力|gòng tóng nǔ lì}。', '归功于', 'A rendezvény sikere mindenki közös erőfeszítésének köszönhető.', [], 'attrib6', 6],
+  ['＿{安全|ān quán}{起见|qǐ jiàn}，{请|qǐng}{不要|bú yào}{在|zài}{展厅|zhǎn tīng}{里|li}{使用|shǐ yòng}{闪光灯|shǎn guāng dēng}。', '为', 'A biztonság kedvéért kérjük, ne használjatok vakut a kiállítóteremben.', [], 'purpose6', 6],
+  ['＿{目前|mù qián}，{报名|bào míng}{人数|rén shù}{已经|yǐ jīng}{超过|chāo guò}{三百|sān bǎi}{人|rén}。', '截至', 'A jelenlegi állás szerint a jelentkezők száma már meghaladja a háromszázat.', [], 'date6', 6],
+  ['{一组|yì zǔ}{正在|zhèng zài}{准备|zhǔn bèi}{材料|cái liào}，＿，{另一组|lìng yì zǔ}{已经|yǐ jīng}{开始|kāi shǐ}{联系|lián xì}{嘉宾|jiā bīn}。', '与此同时', 'Az egyik csoport éppen anyagokat készít elő, eközben a másik már megkezdte a vendégekkel való egyeztetést.', ['除此之外'], 'parallel6', 6],
+  ['{场地|chǎng dì}{和|hé}{设备|shè bèi}{都|dōu}{已经|yǐ jīng}{确认|què rèn}。＿，{我们|wǒ men}{还|hái}{需要|xū yào}{安排|ān pái}{志愿者|zhì yuàn zhě}。', '除此之外', 'A helyszínt és az eszközöket már megerősítettük. Ezen kívül önkénteseket is kell szerveznünk.', ['与此同时'], 'addition6', 6],
+  ['{这个|zhè ge}{安排|ān pái}＿{了|le}。', '再好不过', 'Ennél megfelelőbb megoldás aligha lehetne.', [], 'super6', 6],
+  ['{他|tā}{讲课|jiǎng kè}{时|shí}，＿{举例|jǔ lì}，{时而|shí ér}{提问|tí wèn}。', '时而', 'Tanítás közben hol példákat hoz, hol kérdéseket tesz fel.', [], 'alternation6', 6],
+  ['＿{你|nǐ}{及时|jí shí}{提醒|tí xǐng}{我|wǒ}，{我|wǒ}{就|jiù}{错过|cuò guò}{会议|huì yì}{了|le}。', '要不是', 'Ha nem figyelmeztetsz időben, lekéstem volna az értekezletet.', [], 'counter6', 6],
+  ['{他|tā}{把|bǎ}{比赛|bǐ sài}{的|de}{失败|shī bài}＿{准备|zhǔn bèi}{不足|bù zú}。', '归咎于', 'A vereséget az elégtelen felkészülésnek tulajdonította.', [], 'attrib6', 6],
+  ['{不能|bù néng}{把|bǎ}{所有|suǒ yǒu}{的|de}{问题|wèn tí}{都|dōu}＿{别人|bié rén}。', '归咎于', 'Nem lehet minden bajért másokat okolni.', [], 'attrib6', 6],
+  ['＿{方便|fāng biàn}{起见|qǐ jiàn}，{我们|wǒ men}{把|bǎ}{见面|jiàn miàn}{的|de}{地点|dì diǎn}{改|gǎi}{到|dào}{了|le}{地铁站|dì tiě zhàn}{门口|mén kǒu}。', '为', 'A kényelem kedvéért a találkozóhelyet a metróállomás bejáratához tettük át.', [], 'purpose6', 6],
+  ['＿{朋友|péng you}{来|lái}{帮忙|bāng máng}，{我|wǒ}{一|yí}{个|ge}{人|rén}{肯定|kěn dìng}{搬不完|bān bu wán}。', '要不是', 'Ha nem jönnek segíteni a barátaim, egyedül biztosan nem végzek a költözködéssel.', ['为'], 'counter6', 6],
+  ['＿{昨天|zuó tiān}{下午|xià wǔ}{五|wǔ}{点|diǎn}，{我们|wǒ men}{一共|yí gòng}{收到|shōu dào}{了|le}{两百|liǎng bǎi}{封|fēng}{来信|lái xìn}。', '截至', 'Tegnap délután ötig összesen kétszáz levelet kaptunk.', [], 'date6', 6],
+  ['{这|zhè}{几|jǐ}{天|tiān}{天气|tiān qì}{变化|biàn huà}{很|hěn}{大|dà}，＿{下雨|xià yǔ}，{时而|shí ér}{出|chū}{太阳|tài yáng}。', '时而', 'Ezekben a napokban nagyon változékony az idő: hol esik, hol kisüt a nap.', [], 'alternation6', 6],
+  ['{你|nǐ}{愿意|yuàn yì}{来|lái}{帮忙|bāng máng}，{那|nà}{真|zhēn}{是|shì}＿{了|le}。', '再好不过', 'Ha hajlandó vagy segíteni, annál jobb nem is kell.', [], 'super6', 6],
+  ['{他|tā}{能|néng}{取得|qǔ dé}{今天|jīn tiān}{的|de}{成绩|chéng jì}，{应该|yīng gāi}＿{他|tā}{多年|duō nián}{的|de}{坚持|jiān chí}。', '归功于', 'A mai eredményeit a sokéves kitartásának köszönheti.', [], 'attrib6', 6]
 ];

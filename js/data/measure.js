@@ -7,7 +7,7 @@
    HANZIFLOW_MEASURES    mérőszavak:
      mw, py          az írásjegy és a pinyinje (szótárban)
      pyIn            ha szókapcsolatban másképp ejtjük (个 → ge)
-     level           1 = HSK 1, 2 = HSK 2, 3 = HSK 3, 4 = HSK 4, 5 = HSK 5
+     level           1 = HSK 1, 2 = HSK 2, 3 = HSK 3, 4 = HSK 4, 5 = HSK 5, 6 = HSK 6
      group           HANZIFLOW_MW_GROUPS id
      short, rule     rövid címke és magyarázat (a rule-ban lehet jelölés)
      nouns           [írásjegy, pinyin, magyar egység, más jó mérőszavak?]
@@ -226,28 +226,28 @@ const HANZIFLOW_MEASURES = [
   /* ── HSK 6 ── */
   { mw: '枚', py: 'méi', level: 6, group: 'shape', short: 'apró, különálló darab',
     rule: 'Kisebb, önálló, gyakran lapos vagy kerek tárgyak: {一枚硬币|yì méi yìng bì} (egy érme), {一枚勋章|yì méi xūn zhāng} (egy kitüntetés). A hétköznapi {个|gè} némelyik főnévvel szintén előfordulhat, de a 枚 pontosabb.',
-    nouns: [['硬币', 'yìng·bì', 'érme', ['个']], ['勋章', 'xūn·zhāng', 'kitüntetés, érdemrend'], ['戒指', 'jiè·zhi', 'gyűrű', ['个']]] },
+    nouns: [['硬币', 'yìng·bì', 'érme', ['个', '把']], ['勋章', 'xūn·zhāng', 'kitüntetés, érdemrend', ['个', '块', '套']], ['戒指', 'jiè·zhi', 'gyűrű', ['个', '只']]] },
   { mw: '艘', py: 'sōu', level: 6, group: 'place', short: 'hajó',
     rule: 'Hajók és vízi járművek: {一艘船|yì sōu chuán}, {三艘货轮|sān sōu huò lún}. A {条|tiáo} is használható bizonyos hajónevekkel, de a 艘 a szokásos semleges mérőszó.',
-    nouns: [['船', 'chuán', 'hajó', ['条']], ['货轮', 'huò·lún', 'teherhajó'], ['渡船', 'dù·chuán', 'komp']] },
+    nouns: [['船', 'chuán', 'hajó', ['条', '只', '个']], ['货轮', 'huò·lún', 'teherhajó', ['条', '只', '个']], ['渡船', 'dù·chuán', 'komp', ['条', '只', '个']]] },
   { mw: '副', py: 'fù', level: 6, group: 'living', short: 'pár, összeillő készlet',
-    rule: 'Két összetartozó részből álló tárgyak és bizonyos arckifejezések: {一副眼镜|yí fù yǎn jìng} (egy szemüveg), {一副手套|yì fù shǒu tào} (egy pár kesztyű). A kesztyűnél a {双|shuāng} is természetes.',
-    nouns: [['眼镜', 'yǎn·jìng', 'szemüveg'], ['手套', 'shǒu·tào', 'pár kesztyű', ['双']], ['扑克牌', 'pū·kè·pái', 'pakli francia kártya']] },
+    rule: 'Két összetartozó részből álló tárgyak és bizonyos arckifejezések: {一副眼镜|yí fù yǎn jìng} (egy szemüveg), {一副手套|yí fù shǒu tào} (egy pár kesztyű). A kesztyűnél a {双|shuāng} is természetes.',
+    nouns: [['眼镜', 'yǎn·jìng', 'szemüveg', ['个', '架']], ['手套', 'shǒu·tào', 'pár kesztyű', ['双', '只', '套', '个']], ['扑克牌', 'pū·kè·pái', 'pakli francia kártya', ['张', '套', '把']]] },
   { mw: '尊', py: 'zūn', level: 6, group: 'place', short: 'szobor, szent alak',
     rule: 'Tisztelettel említett szobrok és istenszobrok mérőszava: {一尊佛像|yì zūn fó xiàng} (egy Buddha-szobor), {一尊铜像|yì zūn tóng xiàng} (egy bronzszobor).',
-    nouns: [['佛像', 'fó·xiàng', 'Buddha-szobor', ['座']], ['铜像', 'tóng·xiàng', 'bronzszobor', ['座']], ['雕像', 'diāo·xiàng', 'szobor', ['座']]] },
+    nouns: [['佛像', 'fó·xiàng', 'Buddha-szobor', ['座', '个', '幅', '张', '件']], ['铜像', 'tóng·xiàng', 'bronzszobor', ['座', '个', '件']], ['雕像', 'diāo·xiàng', 'szobor', ['座', '个', '件']]] },
   { mw: '盏', py: 'zhǎn', level: 6, group: 'vessel', short: 'lámpa, kis mécses',
     rule: 'Elsősorban lámpák és fényforrások mérőszava: {一盏灯|yì zhǎn dēng} (egy lámpa), {一盏台灯|yì zhǎn tái dēng} (egy asztali lámpa).',
-    nouns: [['灯', 'dēng', 'lámpa'], ['台灯', 'tái·dēng', 'asztali lámpa'], ['路灯', 'lù·dēng', 'utcai lámpa']] },
-  { mw: '滴', py: 'dī', level: 6, group: 'action', short: 'csepp folyadék',
+    nouns: [['灯', 'dēng', 'lámpa', ['个', '串']], ['台灯', 'tái·dēng', 'asztali lámpa', ['个', '台']], ['路灯', 'lù·dēng', 'utcai lámpa', ['个']]] },
+  { mw: '滴', py: 'dī', level: 6, group: 'shape', short: 'csepp folyadék',
     rule: 'Nagyon kis folyadékmennyiség: {一滴水|yì dī shuǐ} (egy csepp víz), {几滴眼泪|jǐ dī yǎn lèi} (néhány könnycsepp). Nem az egész edényt, csak a folyadék egy cseppjét számolja.',
-    nouns: [['水', 'shuǐ', 'csepp víz'], ['眼泪', 'yǎn·lèi', 'könnycsepp'], ['汗', 'hàn', 'izzadságcsepp']] },
+    nouns: [['水', 'shuǐ', 'csepp víz', ['层', '片', '道']], ['眼泪', 'yǎn·lèi', 'könnycsepp', ['串', '把', '颗', '道']], ['汗', 'hàn', 'izzadságcsepp', ['层', '把', '颗', '串']]] },
   { mw: '缕', py: 'lǚ', level: 6, group: 'shape', short: 'vékony szál, foszlány',
     rule: 'Vékony, elnyúló vagy alig érzékelhető jelenségek, gyakran képszerű megfogalmazásban: {一缕阳光|yì lǚ yáng guāng} (egy sugár napsütés), {一缕青烟|yì lǚ qīng yān} (egy vékony füstfoszlány).',
-    nouns: [['阳光', 'yáng·guāng', 'napsugár'], ['青烟', 'qīng·yān', 'füstfoszlány'], ['头发', 'tóu·fa', 'hajszál', ['根']]] },
+    nouns: [['阳光', 'yáng·guāng', 'napsugár', ['道', '片', '层']], ['青烟', 'qīng·yān', 'füstfoszlány', ['道', '阵', '片', '层', '条']], ['头发', 'tóu·fa', 'hajtincs', ['根', '把']]] },
   { mw: '轮', py: 'lún', level: 6, group: 'action', short: 'forduló, kör',
     rule: 'Egymást követő fordulók, tárgyalási körök vagy versenyszakaszok: {新一轮谈判|xīn yì lún tán pàn} (újabb tárgyalási forduló), {最后一轮比赛|zuì hòu yì lún bǐ sài} (az utolsó versenykör).',
-    nouns: [['谈判', 'tán·pàn', 'tárgyalási forduló'], ['比赛', 'bǐ·sài', 'versenykör', ['场', '次']], ['选拔', 'xuǎn·bá', 'kiválasztási forduló']] }
+    nouns: [['谈判', 'tán·pàn', 'tárgyalási forduló', ['场', '次', '项', '届', '个']], ['比赛', 'bǐ·sài', 'versenykör', ['场', '次', '项', '届', '节', '个']], ['选拔', 'xuǎn·bá', 'kiválasztási forduló', ['场', '次', '项', '届', '个']]] }
 ];
 
 const HANZIFLOW_MW_SENTENCES = [
@@ -339,22 +339,22 @@ const HANZIFLOW_MW_SENTENCES = [
   ['{他|tā}{会|huì}{说|shuō}{四|sì}＿{外语|wài yǔ}。', '门', 'Négy idegen nyelven beszél.', ['种']],
   ['{这|zhè}{套|tào}{房子|fáng·zi}{有|yǒu}{三|sān}＿{卧室|wò shì}。', '间', 'Ebben a lakásban három hálószoba van.', ['个']],
   /* HSK 6 */
-  ['{他|tā}{从|cóng}{钱包|qián·bāo}{里|li}{拿|ná}{出|chū}{一|yì}＿{硬币|yìng·bì}。', '枚', 'Elővett egy érmét a pénztárcájából.', ['个'], 6],
-  ['{这|zhè}{家|jiā}{博物馆|bó wù guǎn}{收藏|shōu cáng}{着|zhe}{两|liǎng}＿{勋章|xūn·zhāng}。', '枚', 'A múzeum két kitüntetést őriz.', [], 6],
-  ['{港口|gǎng·kǒu}{今天|jīn·tiān}{停靠|tíng·kào}{了|le}{三|sān}＿{货轮|huò·lún}。', '艘', 'Ma három teherhajó kötött ki a kikötőben.', [], 6],
-  ['{这|zhè}＿{船|chuán}{明天|míng·tiān}{一早|yì zǎo}{出发|chū·fā}。', '艘', 'Ez a hajó holnap kora reggel indul.', ['条'], 6],
-  ['{桌子|zhuō·zi}{上|shang}{放|fàng}{着|zhe}{一|yì}＿{新|xīn}{眼镜|yǎn·jìng}。', '副', 'Egy új szemüveg van az asztalon.', [], 6],
-  ['{门口|mén·kǒu}{挂|guà}{着|zhe}{两|liǎng}＿{手套|shǒu·tào}。', '副', 'Két pár kesztyű lóg az ajtónál.', ['双'], 6],
-  ['{寺庙|sì·miào}{里|li}{供奉|gòng·fèng}{着|zhe}{一|yì}＿{佛像|fó·xiàng}。', '尊', 'A templomban egy Buddha-szobrot tisztelnek.', ['座'], 6],
-  ['{广场|guǎng·chǎng}{中央|zhōng·yāng}{立|lì}{着|zhe}{一|yì}＿{铜像|tóng·xiàng}。', '尊', 'A tér közepén egy bronzszobor áll.', ['座'], 6],
-  ['{房间|fáng·jiān}{里|li}{亮|liàng}{着|zhe}{一|yì}＿{灯|dēng}。', '盏', 'A szobában egy lámpa világít.', [], 6],
-  ['{窗边|chuāng·biān}{还|hái}{放|fàng}{着|zhe}{一|yì}＿{台灯|tái·dēng}。', '盏', 'Az ablak mellett még egy asztali lámpa is áll.', [], 6],
-  ['{杯子|bēi·zi}{里|li}{只|zhǐ}{剩|shèng}{下|xià}{一|yì}＿{水|shuǐ}。', '滴', 'Már csak egy csepp víz maradt a pohárban.', [], 6],
-  ['{她|tā}{的|de}{脸颊|liǎn·jiá}{上|shang}{滑|huá}{下|xià}{一|yì}＿{眼泪|yǎn·lèi}。', '滴', 'Egy könnycsepp gördült végig az arcán.', [], 6],
-  ['{清晨|qīng·chén}，{一|yì}＿{阳光|yáng·guāng}{照|zhào}{进|jìn}{房间|fáng·jiān}。', '缕', 'Kora reggel egy napsugár világított be a szobába.', [], 6],
-  ['{远处|yuǎn·chù}{升起|shēng·qǐ}{一|yì}＿{青烟|qīng·yān}。', '缕', 'A távolban egy vékony füstfoszlány emelkedett fel.', [], 6],
-  ['{双方|shuāng·fāng}{进行|jìn·xíng}{了|le}{新|xīn}{一|yì}＿{谈判|tán·pàn}。', '轮', 'A két fél újabb tárgyalási fordulót tartott.', [], 6],
-  ['{比赛|bǐ·sài}{进入|jìn·rù}{最后|zuì·hòu}{一|yì}＿，{现场|xiàn·chǎng}{气氛|qì·fēn}{更加|gèng·jiā}{紧张|jǐn·zhāng}。', '轮', 'A verseny az utolsó fordulóba lépett, a hangulat még feszültebbé vált.', [], 6]
+  ['{他|tā}{从|cóng}{钱包|qián·bāo}{里|li}{拿|ná}{出|chū}{一|yì}＿{硬币|yìng·bì}。', '枚', 'Elővett egy érmét a pénztárcájából.', ['个', '把'], 6],
+  ['{这|zhè}{家|jiā}{博物馆|bó wù guǎn}{收藏|shōu cáng}{着|zhe}{两|liǎng}＿{勋章|xūn·zhāng}。', '枚', 'A múzeum két kitüntetést őriz.', ['个', '块', '套'], 6],
+  ['{港口|gǎng·kǒu}{今天|jīn·tiān}{停靠|tíng·kào}{了|le}{三|sān}＿{货轮|huò·lún}。', '艘', 'Ma három teherhajó kötött ki a kikötőben.', ['条', '只', '个'], 6],
+  ['{这|zhè}＿{船|chuán}{明天|míng·tiān}{一早|yì zǎo}{出发|chū·fā}。', '艘', 'Ez a hajó holnap kora reggel indul.', ['条', '只', '个'], 6],
+  ['{桌子|zhuō·zi}{上|shang}{放|fàng}{着|zhe}{一|yí}＿{新|xīn}{眼镜|yǎn·jìng}。', '副', 'Egy új szemüveg van az asztalon.', ['个', '架'], 6],
+  ['{门口|mén·kǒu}{挂|guà}{着|zhe}{两|liǎng}＿{手套|shǒu·tào}。', '副', 'Két pár kesztyű lóg az ajtónál.', ['双', '只', '套', '个'], 6],
+  ['{寺庙|sì·miào}{里|li}{供奉|gòng·fèng}{着|zhe}{一|yì}＿{佛像|fó·xiàng}。', '尊', 'A templomban egy Buddha-szobrot tisztelnek.', ['座', '个', '幅', '张', '件'], 6],
+  ['{广场|guǎng·chǎng}{中央|zhōng·yāng}{立|lì}{着|zhe}{一|yì}＿{铜像|tóng·xiàng}。', '尊', 'A tér közepén egy bronzszobor áll.', ['座', '个', '件'], 6],
+  ['{房间|fáng·jiān}{里|li}{亮|liàng}{着|zhe}{一|yì}＿{灯|dēng}。', '盏', 'A szobában egy lámpa világít.', ['个', '串'], 6],
+  ['{窗边|chuāng·biān}{还|hái}{放|fàng}{着|zhe}{一|yì}＿{台灯|tái·dēng}。', '盏', 'Az ablak mellett még egy asztali lámpa is áll.', ['个', '台'], 6],
+  ['{杯子|bēi·zi}{里|li}{只|zhǐ}{剩|shèng}{下|xià}{一|yì}＿{水|shuǐ}。', '滴', 'Már csak egy csepp víz maradt a pohárban.', ['层', '片', '道'], 6],
+  ['{她|tā}{的|de}{脸颊|liǎn·jiá}{上|shang}{滑|huá}{下|xià}{一|yì}＿{眼泪|yǎn·lèi}。', '滴', 'Egy könnycsepp gördült végig az arcán.', ['串', '把', '颗', '道'], 6],
+  ['{清晨|qīng·chén}，{一|yì}＿{阳光|yáng·guāng}{照|zhào}{进|jìn}{房间|fáng·jiān}。', '缕', 'Kora reggel egy napsugár világított be a szobába.', ['道', '片', '层'], 6],
+  ['{远处|yuǎn·chù}{升起|shēng·qǐ}{一|yì}＿{青烟|qīng·yān}。', '缕', 'A távolban egy vékony füstfoszlány emelkedett fel.', ['道', '阵', '片', '层', '条'], 6],
+  ['{双方|shuāng·fāng}{进行|jìn·xíng}{了|le}{新|xīn}{一|yì}＿{谈判|tán·pàn}。', '轮', 'A két fél újabb tárgyalási fordulót tartott.', ['场', '次', '项', '届', '个'], 6],
+  ['{比赛|bǐ·sài}{进入|jìn·rù}{最后|zuì·hòu}{一|yì}＿，{现场|xiàn·chǎng}{气氛|qì·fēn}{更加|gèng·jiā}{紧张|jǐn·zhāng}。', '轮', 'A verseny az utolsó fordulóba lépett, a hangulat még feszültebbé vált.', ['场', '次', '节', '届'], 6]
 ];
 
 const HANZIFLOW_MW_RULES = [
@@ -393,7 +393,7 @@ const HANZIFLOW_MW_RULES = [
   ['枚, 艘, 尊: pontosabb tárgymérők',
    'A {枚|méi} kisebb, önálló tárgyakhoz ({一枚硬币|yì méi yìng bì}), a {艘|sōu} hajókhoz ({一艘货轮|yì sōu huò lún}), a {尊|zūn} szobrokhoz ({一尊佛像|yì zūn fó xiàng}) illik. A mindenes {个|gè} helyett ezek pontosabban nevezik meg a tárgy típusát.'],
   ['副 és 双: összeillő párok',
-   'A {副|fù} többek között a szemüveg és bizonyos készletek mérőszava: {一副眼镜|yí fù yǎn jìng}. A kesztyűnél a {一副手套|yì fù shǒu tào} és a {一双手套|yì shuāng shǒu tào} is természetes; a két alakot nem kell minden főnévnél felcserélhetőnek tekinteni.'],
+   'A {副|fù} többek között a szemüveg és bizonyos készletek mérőszava: {一副眼镜|yí fù yǎn jìng}. A kesztyűnél a {一副手套|yí fù shǒu tào} és a {一双手套|yì shuāng shǒu tào} is természetes; a két alakot nem kell minden főnévnél felcserélhetőnek tekinteni.'],
   ['盏, 滴, 缕: fény, folyadék, foszlány',
    'A {盏|zhǎn} a lámpát ({一盏灯|yì zhǎn dēng}), a {滴|dī} a folyadék egy cseppjét ({一滴水|yì dī shuǐ}), a {缕|lǚ} pedig a vékony, elnyúló jelenséget ({一缕阳光|yì lǚ yáng guāng}) számolja.'],
   ['轮: egy sorozat fordulója',

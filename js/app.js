@@ -5572,7 +5572,8 @@ function initSentencePage() {
     { id: 'hsk2', name: 'HSK 1–2', max: 2 },
     { id: 'all',  name: 'HSK 1–3', max: 3 },
     { id: 'hsk4', name: 'HSK 1–4', max: 4 },
-    { id: 'hsk5', name: 'HSK 1–5', max: 5 }
+    { id: 'hsk5', name: 'HSK 1–5', max: 5 },
+    { id: 'hsk6', name: 'HSK 1–6', max: 6 }
   ];
   const RULE = {};
   RULES.forEach(r => { RULE[r.id] = r; });
@@ -5623,12 +5624,14 @@ function initSentencePage() {
   }
   // Szócskák: előbb a „rokonok" (的 – 得 – 地, 了 – 过 – 着, 吗 – 呢 – 吧), aztán a többi.
   // Az írott szócskák (之, 所, 而, 以) csak egymásnak rossz válaszai: a 之 sok helyen a 的 írott párja lehetne.
+  // A HSK 6-os kötőszavak (归功于, 截至, 要不是…) teljesen zárt család: egy 的 vagy 了 mellettük túl könnyű volna.
+  const CLOSED = ['lit', 'conn'];
   function particleDistractors(f) {
     const block = {};
     block[f.p.zh] = true;
     f.also.forEach(x => { block[x] = true; });
     const lv = Math.max(levelMax(), f.level);
-    const fits = p => p.family !== 'lit' || f.p.family === 'lit';
+    const fits = p => p.family === f.p.family || (CLOSED.indexOf(p.family) < 0 && f.p.family !== 'conn');
     const pool = PARTS.filter(p => !block[p.zh] && p.level <= lv && fits(p));
     const fam = shuffle(pool.filter(p => p.family === f.p.family));
     const out = fam.slice(0, 2).concat(shuffle(pool.filter(p => p.family !== f.p.family)), fam.slice(2)).slice(0, 3);
@@ -6796,12 +6799,12 @@ function initNumbersPage() {
    9c6. HSK PRÓBAVIZSGA (pages/exam.html)
    ----------------------------------------------------
    Adatok: js/data/exam.js (HANZIFLOW_EXAM_LEVELS, HANZIFLOW_EXAM_ITEMS).
-   Vizsgaszerű kör: a részek (Hallás, Olvasás, HSK 3–4-ben Írás) sorban jönnek, menet közben nincs
+   Vizsgaszerű kör: a részek (Hallás, Olvasás, HSK 3-tól Írás) sorban jönnek, menet közben nincs
    visszajelzés, előre-hátra lehet lépni, és a végén jön a pontszám (részenként 100 pont, 60% az átmenő)
    meg a válaszok átnézése. A hallás feladatai kétszer hallgathatók meg; ha a hang nem szól,
-   a szöveg megmutatható. A pinyin HSK 1–2-ben alapból látszik, HSK 3–5-ben rejtve van.
+   a szöveg megmutatható. A pinyin HSK 1–2-ben alapból látszik, HSK 3–6-ban rejtve van.
    HSK 4-ben két további típus: hallás utáni igaz–hamis (hearJudge) és mondatrészek sorba rakása (sort).
-   HSK 5-ben négy válaszlehetőség van, és az Írásban új típus: melyik mondat helyes (correct).
+   HSK 5–6-ban négy válaszlehetőség van, és az Írásban új típus: melyik mondat helyes (correct).
    ==================================================== */
 function initExamPage() {
   const PROFILE_KEY  = 'hanziflow_exam_profile_v1';
@@ -6933,10 +6936,10 @@ function initExamPage() {
         <p class="tone-chart-sub">A feladattípusok a HSK vizsgát követik; a képes feladatok helyett itt szöveges változat áll. Ez gyakorlás, nem hivatalos vizsga.</p>
       </div>
       <dl class="py-tip-list">
-        <div class="py-tip"><dt>Részek</dt><dd>HSK 1 és 2: Hallás és Olvasás. HSK 3–4: Hallás, Olvasás és Írás. HSK 5–6: Hallás, Olvasás és Írás, négy válaszlehetőséggel; a HSK 6-os próbában hosszabb párbeszédek, összetettebb olvasmányok, haladó mondatok és helyes mondatválasztás szerepel. Ez az app saját gyakorlóvizsgája, nem hivatalos vizsgasor.</dd></div>
+        <div class="py-tip"><dt>Részek</dt><dd>HSK 1 és 2: Hallás és Olvasás. HSK 3–6: Hallás, Olvasás és Írás (sorba rakás, HSK 3–4-ben a pinyinhez illő írásjegy is). HSK 4-ben a hallásban igaz–hamis állítás, az olvasásban mondatrészek sorba rakása is van. HSK 5–6-ban négy válasz közül kell választani, a hallásban rövid szövegek is jönnek, az Írásban pedig azt kell eldönteni, melyik mondat helyes. HSK 6-ban a párbeszédek és az olvasmányok hosszabbak, és igaz–hamis állítás is van.</dd></div>
         <div class="py-tip"><dt>Hallás</dt><dd>Minden hanganyag kétszer hallgatható meg. Ha a hang nem szól, a szöveget meg tudod nézni — ezt a pontozás nem bünteti.</dd></div>
         <div class="py-tip"><dt>Menet közben</dt><dd>Nincs visszajelzés, mint a valódi vizsgán. Előre-hátra léphetsz, és a választ a beadásig megváltoztathatod.</dd></div>
-        <div class="py-tip"><dt>Pontozás</dt><dd>Minden rész 100 pontot ér. Átmenő: az összpontszám 60%-a (HSK 1–2: 120 / 200, HSK 3–5: 180 / 300). A végén minden választ átnézhetsz magyar fordítással.</dd></div>
+        <div class="py-tip"><dt>Pontozás</dt><dd>Minden rész 100 pontot ér. Átmenő: az összpontszám 60%-a (HSK 1–2: 120 / 200, HSK 3–6: 180 / 300). A végén minden választ átnézhetsz magyar fordítással.</dd></div>
       </dl>`;
   }
 
