@@ -17610,6 +17610,322 @@ const HANZIFLOW_COURSE = [
     { q: 'Mi a „996" munkarend?', a: '9-től 9-ig, heti hat nap', wrong: ['heti négy nap, napi 8 óra', 'csak éjszakai műszak', 'részmunkaidő otthonról'], why: 'Reggel 9-től este 9-ig, heti hat napon át.' },
     { q: 'Mit jelent a {失眠|shīmián}?', a: 'álmatlanság', wrong: ['fejfájás', 'láz', 'hányinger'], why: '{失|shī} „elveszít", {眠|mián} „alvás".' }
   ]
+},
+
+/* ════════════════════════════════════════════════════
+   HSK 6 · 9. LECKE — 旨在, 致力于, 迄今为止, 日益, 有待
+   ════════════════════════════════════════════════════ */
+{
+  id: 'l99', no: 99, badge: '9', kicker: 'HSK 6 · 9. lecke', label: 'HSK 6 · 9. lecke',
+  title: 'Értekezlet Pekingben — van még mit javítani',
+  lead: 'Beszámolót tartasz: megmondod, mi egy rendezvény célja (旨在), min dolgoztok kitartóan (致力于), meddig jutottatok eddig (迄今为止), mi erősödik napról napra (日益), és mi az, amin még javítani kell (有待).',
+  cando: [
+    'Hivatalosan megfogalmazod egy értekezlet vagy terv célját: 旨在….',
+    'Elmondod, minek szenteli magát egy cég vagy egy ember: 致力于….',
+    'Összegzed az eddigi eredményeket: 迄今为止….',
+    'Leírod egy folyamat erősödését (日益), és tapintatosan megnevezed a hiányosságot (有待提高).'
+  ],
+  intro: [
+    'Eljött a pekingi értekezlet napja, amelyre Anna olyan sokat készült. Chen igazgató vezeti az ülést, és ott van Ma igazgatónő is a központból, aki híres a kényes kérdéseiről.',
+    'Ebben a leckében a beszámolók és a sajtóközlemények nyelvét tanulod: célt, eredményt, folyamatot és hiányosságot megnevezni — pontosan és udvariasan.'
+  ],
+  dialogue: {
+    title: 'Az európai iroda beszámolója',
+    scene: 'Péntek délelőtt, egy pekingi konferenciateremben. Chen igazgató, Anna és Ma igazgatónő.',
+    lines: [
+      { who: 'Chen', zh: '{各位|gè wèi}，{今天|jīn·tiān}{的|de}{会议|huì yì}{旨在|zhǐ zài}{总结|zǒng jié}{第一|dì yī}{季度|jì dù}{的|de}{工作|gōng·zuò}，{讨论|tǎo lùn}{下|xià}{一|yí}{步|bù}{的|de}{计划|jì huà}。{先|xiān}{请|qǐng}{安娜|Ān·nà}{发言|fā yán}。', hu: 'Hölgyeim és uraim, a mai értekezlet célja, hogy összegezzük az első negyedév munkáját, és megvitassuk a következő lépések tervét. Elsőként Annát kérem, hogy szóljon.' },
+      { who: 'Anna', zh: '{谢谢|xiè·xie}{陈|Chén}{经理|jīng·lǐ}。{欧洲|Ōu zhōu}{办公室|bàn gōng shì}{一直|yì zhí}{致力于|zhì lì yú}{为|wèi}{当地|dāng dì}{客户|kè hù}{提供|tí gōng}{更|gèng}{好|hǎo}{的|de}{服务|fú wù}。{迄今为止|qì jīn wéi zhǐ}，{我们|wǒ·men}{已经|yǐ·jīng}{跟|gēn}{三十|sān shí}{多|duō}{家|jiā}{公司|gōng sī}{建立|jiàn lì}{了|le}{合作|hé zuò}{关系|guān·xi}。', hu: 'Köszönöm, Chen úr. Az európai iroda kezdettől azon dolgozik, hogy minél jobb szolgáltatást nyújtson a helyi ügyfeleknek. Mostanáig több mint harminc céggel építettünk ki együttműködést.' },
+      { who: 'Ma igazgatónő', zh: '{成绩|chéng jì}{不错|bú cuò}。{不过|bú guò}，{欧洲|Ōu zhōu}{市场|shì chǎng}{的|de}{竞争|jìng zhēng}{日益|rì yì}{激烈|jī liè}，{你们|nǐ·men}{打算|dǎ·suàn}{怎么|zěn·me}{办|bàn}？', hu: 'Szép eredmény. Az európai piacon azonban egyre élesebb a verseny — mit terveznek tenni?' },
+      { who: 'Anna', zh: '{价格|jià gé}{上|shang}{我们|wǒ·men}{很|hěn}{难|nán}{跟|gēn}{别人|bié·rén}{比|bǐ}，{所以|suǒ yǐ}{把|bǎ}{重点|zhòng diǎn}{放|fàng}{在|zài}{服务|fú wù}{上|shang}。{当然|dāng rán}，{物流|wù liú}{速度|sù dù}{还|hái}{有待|yǒu dài}{提高|tí gāo}。', hu: 'Árban nehezen versenyzünk másokkal, ezért a szolgáltatásra helyezzük a hangsúlyt. Persze a szállítás gyorsaságán van még mit javítani.' },
+      { who: 'Ma igazgatónő', zh: '{客户|kè hù}{满意|mǎn yì}{吗|ma}？', hu: 'Elégedettek az ügyfelek?' },
+      { who: 'Anna', zh: '{上|shàng}{个|ge}{月|yuè}{的|de}{调查|diào chá}{显示|xiǎn shì}，{百分之九十|bǎi fēn zhī jiǔ shí}{的|de}{客户|kè hù}{表示|biǎo shì}{满意|mǎn yì}。', hu: 'A múlt havi felmérés szerint az ügyfelek kilencven százaléka elégedett.' },
+      { who: 'Chen', zh: '{有|yǒu}{成绩|chéng jì}，{也|yě}{不|bú}{怕|pà}{谈|tán}{问题|wèn·tí}，{说|shuō}{得|de}{很|hěn}{实在|shí zài}。{大家|dà·jiā}{鼓掌|gǔ zhǎng}！', hu: 'Van eredmény, és a gondokról sem fél beszélni — őszinte beszámoló volt. Tapsoljuk meg!' }
+    ],
+    notes: [
+      'A {各位|gè wèi} („mindannyian, tisztelt jelenlévők") udvarias megszólítás beszéd elején; bővebben {各位同事|gè wèi tóngshì} „kedves kollégák".',
+      'A {把重点放在…上|bǎ zhòngdiǎn fàng zài … shang} „a hangsúlyt valamire helyezi" — a {把|bǎ} … {在|zài} + hely szerkezet (HSK 3 8. lecke) átvitt értelemben.',
+      'A {调查显示|diàochá xiǎnshì} „a felmérés azt mutatja, hogy…" a hírek és beszámolók szokásos bevezetője.'
+    ]
+  },
+  points: [
+    {
+      title: '{旨在|zhǐzài}', sub: 'célja, hogy…',
+      pattern: 'rendezvény / terv / szabály + {旨在|zhǐ zài} + ige + tárgy',
+      body: 'A {旨在|zhǐzài} írott, hivatalos szó: <b>„az a célja, hogy…"</b>. A {旨|zhǐ} jelentése „szándék, cél". Az alany mindig egy <b>dolog</b> — értekezlet, program, törvény, intézkedés —, sosem személy. Utána legalább két szótagos ige áll a tárgyával. Beszédben ugyanezt így mondjuk: {目的是|mùdì shì}….',
+      examples: [
+        { zh: '{这|zhè}{次|cì}{活动|huó dòng}{旨在|zhǐ zài}{帮助|bāng zhù}{留学生|liú xué shēng}{了解|liǎo jiě}{中国|Zhōng·guó}{文化|wén huà}。', hu: 'A rendezvény célja, hogy segítsen a külföldi diákoknak megismerni a kínai kultúrát.' },
+        { zh: '{新|xīn}{规定|guī dìng}{旨在|zhǐ zài}{减少|jiǎn shǎo}{塑料袋|sù liào dài}{的|de}{使用|shǐ yòng}。', hu: 'Az új szabályozás célja a műanyag zacskók használatának visszaszorítása.' }
+      ],
+      mistakes: [
+        { bad: '{我|wǒ}{旨在|zhǐ zài}{学习|xué xí}{汉语|Hàn yǔ}。', good: '{我|wǒ}{的|de}{目的|mù dì}{是|shì}{学习|xué xí}{汉语|Hàn yǔ}。', why: 'A {旨在|zhǐzài} alanya nem lehet személy, csak rendezvény, terv, szabály és hasonló.' }
+      ]
+    },
+    {
+      title: '{致力于|zhìlìyú}', sub: 'valaminek szenteli magát',
+      pattern: 'A + ({一直|yì zhí} / {长期|cháng qī}) + {致力于|zhì lì yú} + ügy / ige + tárgy',
+      body: 'A {致力于|zhìlìyú} annyi, mint <b>„valaminek szenteli az erejét, kitartóan dolgozik valamin"</b>: {致|zhì} „odaad", {力|lì} „erő", {于|yú} „-nak/-ban". Az alany lehet ember, cég vagy szervezet, a cél pedig mindig komoly, hosszú távú ügy — takarításra vagy bevásárlásra nem mondjuk.',
+      examples: [
+        { zh: '{她|tā}{一生|yì shēng}{致力于|zhì lì yú}{教育|jiào yù}{事业|shì yè}。', hu: 'Egész életét az oktatás ügyének szentelte.' },
+        { zh: '{这|zhè}{家|jiā}{公司|gōng sī}{长期|cháng qī}{致力于|zhì lì yú}{开发|kāi fā}{环保|huán bǎo}{材料|cái liào}。', hu: 'Ez a cég régóta környezetbarát anyagok fejlesztésén dolgozik.' }
+      ]
+    },
+    {
+      title: '{迄今为止|qìjīn wéizhǐ}', sub: 'mostanáig, a mai napig',
+      pattern: '{迄今为止|qì jīn wéi zhǐ}，+ mondat',
+      body: 'A {迄今为止|qìjīn wéizhǐ} összegző időkifejezés: <b>„mostanáig, a mai napig"</b>. Rendszerint a <b>mondat elején</b> áll, utána az eddigi eredmény vagy állapot következik, gyakran {已经|yǐjīng} vagy {还没|hái méi} kíséretében. A HSK 5 6. leckében tanult {至今|zhìjīn} ugyanezt jelenti, de az az ige elé kerül: {他至今没来|tā zhìjīn méi lái} „a mai napig nem jött el".',
+      examples: [
+        { zh: '{迄今为止|qì jīn wéi zhǐ}，{这|zhè}{是|shì}{我们|wǒ·men}{收到|shōu dào}{的|de}{最|zuì}{大|dà}{的|de}{订单|dìng dān}。', hu: 'Mostanáig ez a legnagyobb megrendelés, amit kaptunk.' },
+        { zh: '{迄今为止|qì jīn wéi zhǐ}，{还|hái}{没|méi}{有|yǒu}{人|rén}{找到|zhǎo dào}{更|gèng}{好|hǎo}{的|de}{办法|bàn fǎ}。', hu: 'Mostanáig még senki sem talált jobb megoldást.' }
+      ]
+    },
+    {
+      title: '{日益|rìyì}', sub: 'napról napra, egyre inkább',
+      pattern: 'A + {日益|rì yì} + két szótagos melléknév / ige',
+      body: 'A {日益|rìyì} az {越来越|yuè lái yuè} (HSK 3 3. lecke) írott párja: <b>„napról napra, egyre inkább"</b>. Fokozatos, hosszú folyamatot ír le, és <b>két szótagos</b> szó követi: {日益激烈|rìyì jīliè} „egyre élesebb", {日益增加|rìyì zēngjiā} „egyre növekszik". Az {越来越|yuè lái yuè} rövid szóval is jó ({越来越好|yuè lái yuè hǎo}), a {日益|rìyì} nem.',
+      examples: [
+        { zh: '{人们|rén·men}{日益|rì yì}{重视|zhòng shì}{自己|zì jǐ}{的|de}{健康|jiàn kāng}。', hu: 'Az emberek egyre nagyobb figyelmet fordítanak az egészségükre.' },
+        { zh: '{两|liǎng}{国|guó}{之间|zhī jiān}{的|de}{关系|guān·xi}{日益|rì yì}{密切|mì qiè}。', hu: 'A két ország kapcsolata napról napra szorosabb.' }
+      ],
+      mistakes: [
+        { bad: '{天气|tiān qì}{日益|rì yì}{热|rè}。', good: '{天气|tiān qì}{越来越|yuè lái yuè}{热|rè}。', why: 'A {日益|rìyì} után nem állhat egy szótagos melléknév, és a hétköznapi időjárásra túl ünnepélyes.' }
+      ]
+    },
+    {
+      title: '{有待|yǒudài}', sub: 'még hátravan, még szükség van rá',
+      pattern: 'A + ({还|hái}) + {有待|yǒu dài} + két szótagos ige',
+      body: 'A {有待|yǒudài} szó szerint „várni való van rajta": <b>valami még nincs kész, még elvégzésre vár</b>. Két szótagos ige követi, tárgy nélkül: {有待提高|yǒudài tígāo} „van még mit javítani rajta", {有待解决|yǒudài jiějué} „megoldásra vár", {有待研究|yǒudài yánjiū} „további vizsgálatot igényel". Tapintatos bírálat: nem azt mondja, hogy rossz, hanem hogy lehet még jobb.',
+      examples: [
+        { zh: '{这|zhè}{个|ge}{问题|wèn·tí}{还|hái}{有待|yǒu dài}{进一步|jìn yí bù}{研究|yán jiū}。', hu: 'Ez a kérdés még további vizsgálatot igényel.' },
+        { zh: '{我|wǒ}{的|de}{汉语|Hàn yǔ}{水平|shuǐ píng}{还|hái}{有待|yǒu dài}{提高|tí gāo}。', hu: 'A kínaitudásomon van még mit javítani.' }
+      ]
+    }
+  ],
+  phrases: [
+    { zh: '{各位|gè wèi}，{我们|wǒ·men}{开始|kāi·shǐ}{吧|ba}。', hu: 'Tisztelt jelenlévők, kezdjük el!' },
+    { zh: '{我|wǒ}{简单|jiǎn dān}{汇报|huì bào}{一下|yí xià}。', hu: 'Röviden beszámolok.' },
+    { zh: '{请|qǐng}{大家|dà·jiā}{多|duō}{提|tí}{意见|yì·jiàn}。', hu: 'Várom mindenkitől az észrevételeket.' },
+    { zh: '{还|hái}{有|yǒu}{很|hěn}{大|dà}{的|de}{进步|jìn bù}{空间|kōng jiān}。', hu: 'Van még hová fejlődni.' }
+  ],
+  words: [
+    { title: 'Szavak',
+      items: [
+        { zh: '{旨在|zhǐ zài}', pinyin: 'zhǐzài', hu: 'célja, hogy…' },
+        { zh: '{致力于|zhì lì yú}', pinyin: 'zhìlìyú', hu: 'valaminek szenteli magát' },
+        { zh: '{迄今为止|qì jīn wéi zhǐ}', pinyin: 'qìjīn wéizhǐ', hu: 'mostanáig, a mai napig' },
+        { zh: '{日益|rì yì}', pinyin: 'rìyì', hu: 'napról napra, egyre inkább' },
+        { zh: '{有待|yǒu dài}', pinyin: 'yǒudài', hu: 'még elvégzésre vár' },
+        { zh: '{总结|zǒng jié}', pinyin: 'zǒngjié', hu: 'összegez; összegzés' },
+        { zh: '{竞争|jìng zhēng}', pinyin: 'jìngzhēng', hu: 'verseny; versenyez' },
+        { zh: '{激烈|jī liè}', pinyin: 'jīliè', hu: 'heves, éles' },
+        { zh: '{显示|xiǎn shì}', pinyin: 'xiǎnshì', hu: 'mutat, jelez' },
+        { zh: '{物流|wù liú}', pinyin: 'wùliú', hu: 'logisztika, áruszállítás' },
+        { zh: '{建立|jiàn lì}', pinyin: 'jiànlì', hu: 'létrehoz, kiépít' },
+        { zh: '{重点|zhòng diǎn}', pinyin: 'zhòngdiǎn', hu: 'súlypont, hangsúly' }
+      ] },
+    { title: 'Ráadás',
+      items: [
+        { zh: '{发言|fā yán}', pinyin: 'fāyán', hu: 'felszólal' },
+        { zh: '{汇报|huì bào}', pinyin: 'huìbào', hu: 'beszámol, jelentést tesz' },
+        { zh: '{季度|jì dù}', pinyin: 'jìdù', hu: 'negyedév' },
+        { zh: '{鼓掌|gǔ zhǎng}', pinyin: 'gǔzhǎng', hu: 'tapsol' }
+      ] }
+  ],
+  culture: [
+    { title: 'Ki hová ül?', text: 'Hivatalos kínai értekezleten az ülésrend rangot jelez. A legfontosabb hely általában az ajtóval szemben, középen van, és gyakran névtábla mutatja, ki hová üljön. Vendégként ne foglalj helyet magadtól: várd meg, amíg a házigazda hellyel kínál — {请坐|qǐng zuò}!' },
+    { title: 'Bírálat csomagolva', text: 'A nyilvános bírálat mindenkinek kínos, ezért a hiányosságot finoman fogalmazzák meg. A {有待提高|yǒudài tígāo} („van még mit javítani") vagy a {还有进步空间|hái yǒu jìnbù kōngjiān} („van még hová fejlődni") udvariasan hangzik, de érdemes komolyan venni: sokszor ez azt jelenti, hogy sürgősen változtatni kell.' }
+  ],
+  reading: {
+    title: '{北京|Běi·jīng}{的|de}{会议|huì yì}', titleHu: 'A pekingi értekezlet',
+    text: [
+      { zh: '{上|shàng}{周|zhōu}{五|wǔ}，{公司|gōng sī}{在|zài}{北京|Běi·jīng}{开|kāi}{了|le}{一|yí}{次|cì}{会议|huì yì}，{旨在|zhǐ zài}{讨论|tǎo lùn}{海外|hǎi wài}{市场|shì chǎng}{的|de}{发展|fā zhǎn}。', hu: 'Múlt pénteken a cég értekezletet tartott Pekingben, hogy megvitassa a külföldi piacok fejlesztését.' },
+      { zh: '{轮到|lún dào}{安娜|Ān·nà}{发言|fā yán}{时|shí}，{她|tā}{有点儿|yǒu diǎnr}{紧张|jǐn zhāng}，{但|dàn}{很|hěn}{快|kuài}{就|jiù}{平静|píng jìng}{下来|xià·lai}{了|le}。', hu: 'Amikor Annára került a sor, kicsit izgult, de hamar megnyugodott.' },
+      { zh: '{她|tā}{说|shuō}，{欧洲|Ōu zhōu}{办公室|bàn gōng shì}{致力于|zhì lì yú}{提供|tí gōng}{最|zuì}{好|hǎo}{的|de}{服务|fú wù}，{迄今为止|qì jīn wéi zhǐ}{已经|yǐ·jīng}{有|yǒu}{三十|sān shí}{多|duō}{家|jiā}{客户|kè hù}。', hu: 'Elmondta, hogy az európai iroda a lehető legjobb szolgáltatás nyújtásán dolgozik, és mostanáig több mint harminc ügyfelük van.', par: true },
+      { zh: '{不过|bú guò}，{她|tā}{也|yě}{坦率|tǎn shuài}{地|de}{承认|chéng rèn}：{市场|shì chǎng}{竞争|jìng zhēng}{日益|rì yì}{激烈|jī liè}，{物流|wù liú}{速度|sù dù}{有待|yǒu dài}{提高|tí gāo}。', hu: 'Ugyanakkor nyíltan elismerte: a piaci verseny egyre élesebb, és a szállítás gyorsaságán van még mit javítani.' },
+      { zh: '{会|huì}{后|hòu}，{马|Mǎ}{总|zǒng}{对|duì}{她|tā}{说|shuō}：“{敢|gǎn}{说|shuō}{问题|wèn·tí}{的|de}{人|rén}，{才|cái}{能|néng}{解决|jiě jué}{问题|wèn·tí}。”', hu: 'Az értekezlet után Ma igazgatónő ezt mondta neki: „Csak az tudja megoldani a gondokat, aki beszélni is mer róluk."', par: true }
+    ],
+    words: [ { zh: '{海外|hǎi wài}', hu: 'tengerentúli, külföldi' }, { zh: '{坦率|tǎn shuài}', hu: 'nyílt, őszinte' }, { zh: '{承认|chéng rèn}', hu: 'elismer, beismer' } ],
+    questions: [
+      { q: 'Mi volt az értekezlet célja?', a: 'megvitatni a külföldi piacok fejlesztését', wrong: ['új vezetőt választani', 'megünnepelni a cég születésnapját', 'bezárni az európai irodát'], why: '{旨在讨论海外市场的发展|zhǐzài tǎolùn hǎiwài shìchǎng de fāzhǎn}.' },
+      { q: 'Hogy érezte magát Anna, amikor rá került a sor?', a: 'először izgult, aztán megnyugodott', wrong: ['végig nagyon félt', 'unatkozott', 'dühös volt'], why: '{有点儿紧张，但很快就平静下来了|yǒudiǎnr jǐnzhāng, dàn hěn kuài jiù píngjìng xiàlai le}.' },
+      { q: 'Hány ügyfele van az európai irodának?', a: 'több mint harminc', wrong: ['pontosan tizenhárom', 'több mint háromszáz', 'még egy sincs'], why: '{已经有三十多家客户|yǐjīng yǒu sānshí duō jiā kèhù}.' },
+      { q: 'Mit ismert el Anna nyíltan?', a: 'hogy a szállításnak gyorsabbnak kellene lennie', wrong: ['hogy túl drága az iroda', 'hogy nem beszél elég jól kínaiul', 'hogy elégedetlenek az ügyfelek'], why: '{物流速度有待提高|wùliú sùdù yǒudài tígāo}.' }
+    ]
+  },
+  quiz: [
+    { q: '„A rendezvény célja, hogy segítsen a külföldi diákoknak."', a: '{这|zhè}{次|cì}{活动|huó dòng}{旨在|zhǐ zài}{帮助|bāng zhù}{留学生|liú xué shēng}。', wrong: ['{旨在|zhǐ zài}{这|zhè}{次|cì}{活动|huó dòng}{帮助|bāng zhù}{留学生|liú xué shēng}。', '{这|zhè}{次|cì}{活动|huó dòng}{帮助|bāng zhù}{旨在|zhǐ zài}{留学生|liú xué shēng}。', '{这|zhè}{次|cì}{活动|huó dòng}{帮助|bāng zhù}{留学生|liú xué shēng}{旨在|zhǐ zài}。'], why: 'Rendezvény + {旨在|zhǐzài} + ige + tárgy.', point: 1 },
+    { q: 'Mi NEM lehet a {旨在|zhǐzài} alanya?', a: 'egy személy', wrong: ['egy értekezlet', 'egy új szabály', 'egy terv'], why: 'A {旨在|zhǐzài} dolgok célját nevezi meg; személynél: {我的目的是|wǒ de mùdì shì}….', point: 1 },
+    { q: '„Egész életét az oktatás ügyének szentelte."', a: '{她|tā}{一生|yì shēng}{致力于|zhì lì yú}{教育|jiào yù}{事业|shì yè}。', wrong: ['{她|tā}{致力于|zhì lì yú}{一生|yì shēng}{教育|jiào yù}{事业|shì yè}。', '{她|tā}{一生|yì shēng}{教育|jiào yù}{事业|shì yè}{致力于|zhì lì yú}。', '{致力于|zhì lì yú}{她|tā}{教育|jiào yù}{事业|shì yè}{一生|yì shēng}。'], why: 'A + időtartam + {致力于|zhìlìyú} + ügy.', point: 2 },
+    { q: 'Melyikre illik a {致力于|zhìlìyú}?', a: 'környezetbarát anyagok fejlesztésére', wrong: ['a reggeli elmosogatására', 'egy kávé megvételére', 'a buszra várásra'], why: 'Csak komoly, hosszú távú célra mondjuk.', point: 2 },
+    { q: '„Mostanáig még senki sem talált jobb megoldást."', a: '{迄今为止|qì jīn wéi zhǐ}，{还|hái}{没|méi}{有|yǒu}{人|rén}{找到|zhǎo dào}{更|gèng}{好|hǎo}{的|de}{办法|bàn fǎ}。', wrong: ['{还|hái}{没|méi}{有|yǒu}{人|rén}{找到|zhǎo dào}{更|gèng}{好|hǎo}{的|de}{迄今为止|qì jīn wéi zhǐ}{办法|bàn fǎ}。', '{迄今为止|qì jīn wéi zhǐ}，{人|rén}{还|hái}{没|méi}{有|yǒu}{更|gèng}{好|hǎo}{找到|zhǎo dào}{的|de}{办法|bàn fǎ}。', '{还|hái}{没|méi}{有|yǒu}{迄今为止|qì jīn wéi zhǐ}{人|rén}{找到|zhǎo dào}{更|gèng}{好|hǎo}{的|de}{办法|bàn fǎ}。'], why: 'A {迄今为止|qìjīn wéizhǐ} a mondat elején áll.', point: 3 },
+    { q: 'Melyik HSK 5-ös szó jelenti ugyanezt: {迄今为止|qìjīn wéizhǐ}?', a: '{至今|zhìjīn}', wrong: ['{至于|zhìyú}', '{从此|cóngcǐ}', '{随时|suíshí}'], why: 'Mindkettő: „a mai napig".', point: 3 },
+    { q: '„A piaci verseny napról napra élesebb."', a: '{市场|shì chǎng}{竞争|jìng zhēng}{日益|rì yì}{激烈|jī liè}。', wrong: ['{市场|shì chǎng}{激烈|jī liè}{日益|rì yì}{竞争|jìng zhēng}。', '{日益|rì yì}{市场|shì chǎng}{竞争|jìng zhēng}{激烈|jī liè}。', '{市场|shì chǎng}{竞争|jìng zhēng}{激烈|jī liè}{日益|rì yì}。'], why: 'A + {日益|rìyì} + két szótagos melléknév.', point: 4 },
+    { q: 'Melyik szó kerülhet a {日益|rìyì} után?', a: '{密切|mìqiè}', wrong: ['{好|hǎo}', '{热|rè}', '{贵|guì}'], why: 'A {日益|rìyì} két szótagos szót kíván.', point: 4 },
+    { q: '„A kínaitudásomon van még mit javítani."', a: '{我|wǒ}{的|de}{汉语|Hàn yǔ}{水平|shuǐ píng}{还|hái}{有待|yǒu dài}{提高|tí gāo}。', wrong: ['{我|wǒ}{的|de}{汉语|Hàn yǔ}{水平|shuǐ píng}{提高|tí gāo}{还|hái}{有待|yǒu dài}。', '{我|wǒ}{还|hái}{有待|yǒu dài}{的|de}{汉语|Hàn yǔ}{水平|shuǐ píng}{提高|tí gāo}。', '{有待|yǒu dài}{我|wǒ}{的|de}{汉语|Hàn yǔ}{水平|shuǐ píng}{还|hái}{提高|tí gāo}。'], why: 'A + {还|hái} + {有待|yǒudài} + két szótagos ige.', point: 5 },
+    { q: 'Mit jelent: {这个问题有待解决|zhège wèntí yǒudài jiějué}', a: 'A gond még megoldásra vár.', wrong: ['A gond már megoldódott.', 'A gondot nem lehet megoldani.', 'Nincs semmi gond.'], why: '{有待|yǒudài} + ige: „még elvégzésre vár".', point: 5 },
+    { q: 'Mit jelent a {竞争|jìngzhēng}?', a: 'verseny', wrong: ['együttműködés', 'háború', 'megbeszélés'], why: '{市场竞争|shìchǎng jìngzhēng} „piaci verseny".' },
+    { q: 'Mit jelent: {把重点放在服务上|bǎ zhòngdiǎn fàng zài fúwù shang}', a: 'a szolgáltatásra helyezi a hangsúlyt', wrong: ['felhagy a szolgáltatással', 'panaszkodik a szolgáltatásra', 'drágábbá teszi a szolgáltatást'], why: '{重点|zhòngdiǎn} „súlypont, hangsúly".' },
+    { q: 'Mit jelent: {调查显示|diàochá xiǎnshì}', a: 'a felmérés azt mutatja', wrong: ['a felmérés elmaradt', 'a kérdőív megtelt', 'a kijelző elromlott'], why: '{调查|diàochá} „felmérés", {显示|xiǎnshì} „mutat".' },
+    { q: 'Mit jelent a {季度|jìdù}?', a: 'negyedév', wrong: ['hőmérséklet', 'félév', 'évszázad'], why: '{第一季度|dì yī jìdù} „első negyedév".' },
+    { q: 'Hogyan érdemes helyet foglalni egy hivatalos kínai értekezleten?', a: 'Megvárom, amíg hellyel kínálnak.', wrong: ['Leülök az ajtóval szemben, középre.', 'Oda ülök, ahol kényelmes.', 'Állva maradok végig.'], why: 'Az ülésrend rangot jelez, a középső hely a legfontosabb vendégé vagy vezetőé.' },
+    { q: 'Mit üzen valójában gyakran a {还有进步空间|hái yǒu jìnbù kōngjiān}?', a: 'hogy javítani kell a dolgon', wrong: ['hogy minden tökéletes', 'hogy nagyobb terem kell', 'hogy vége a munkának'], why: 'Udvariasan csomagolt bírálat: „van még hová fejlődni".' }
+  ]
+},
+
+/* ════════════════════════════════════════════════════
+   HSK 6 · 10. LECKE — 恨不得, 犹如, 不愧, 眼看, 索性
+   ════════════════════════════════════════════════════ */
+{
+  id: 'l100', no: 100, badge: '10', kicker: 'HSK 6 · 10. lecke', label: 'HSK 6 · 10. lecke',
+  title: 'Viszontlátás Pekingben — legszívesebben megállítanám az időt',
+  lead: 'Régi barátokkal találkozol: elmondod, mit tennél legszívesebben (恨不得), hasonlatot mondasz (犹如), elismered valakinek a hírnevét (不愧), érzed, hogy mindjárt vége (眼看), és hirtelen eldöntöd: akkor már inkább maradsz (索性).',
+  cando: [
+    'Túlzó vágyat fejezel ki: 恨不得….',
+    'Választékos hasonlatot mondasz: 犹如….',
+    'Elismered, hogy valaki méltó a hírnevére: 不愧是….',
+    'Jelzed, hogy valami mindjárt bekövetkezik (眼看…了), és egy huszárvágással döntesz (索性).'
+  ],
+  intro: [
+    'Az értekezlet véget ért. Anna még aznap este találkozik két régi pekingi barátjával, Liu Fanggal és Wang Minggel — az egyetemi évek óta nem ültek így együtt, egy régi udvarház vendéglőjében.',
+    'Ez a századik lecke. Nem hivatalos fordulatokról szól, hanem érzelmekről: sóvárgásról, elismerésről, búcsúzásról és hirtelen döntésekről — ahogy barátok beszélnek egymással.'
+  ],
+  dialogue: {
+    title: 'Az udvarház vendéglőjében',
+    scene: 'Péntek este, egy pekingi hutong udvarházában. Liu Fang, Anna és Wang Ming.',
+    lines: [
+      { who: 'Liu Fang', zh: '{安娜|Ān·nà}！{听说|tīng shuō}{你|nǐ}{来|lái}{北京|Běi·jīng}，{我|wǒ}{恨不得|hèn·bu·de}{马上|mǎ shàng}{飞|fēi}{到|dào}{你|nǐ}{那儿|nàr}{去|qù}！', hu: 'Anna! Amikor meghallottam, hogy Pekingbe jössz, legszívesebben azonnal odarepültem volna hozzád!' },
+      { who: 'Anna', zh: '{我|wǒ}{也|yě}{特别|tè bié}{想|xiǎng}{你们|nǐ·men}！{坐|zuò}{在|zài}{这|zhè}{个|ge}{四合院|sì hé yuàn}{里|li}，{犹如|yóu rú}{回到|huí dào}{了|le}{大学|dà xué}{时代|shí dài}。', hu: 'Nekem is rettentően hiányoztatok! Itt ülni ebben az udvarházban olyan, mintha visszatértem volna az egyetemi évekbe.' },
+      { who: 'Wang Ming', zh: '{烤鸭|kǎo yā}{和|hé}{炸酱面|zhá jiàng miàn}{我|wǒ}{都|dōu}{点|diǎn}{好|hǎo}{了|le}，{都|dōu}{是|shì}{你|nǐ}{爱|ài}{吃|chī}{的|de}。', hu: 'Már megrendeltem a pekingi kacsát és a szójapasztás tésztát — a kedvenceidet.' },
+      { who: 'Anna', zh: '{不愧|bú kuì}{是|shì}{老|lǎo}{朋友|péng·you}，{什么|shén·me}{都|dōu}{记得|jì·de}！', hu: 'Hiába, a régi barát az régi barát, mindenre emlékszel!' },
+      { who: 'Liu Fang', zh: '{对|duì}{了|le}，{你|nǐ}{什么|shén·me}{时候|shí·hou}{回|huí}{布达佩斯|Bù dá pèi sī}？', hu: 'Apropó, mikor mész vissza Budapestre?' },
+      { who: 'Anna', zh: '{明天|míng·tiān}{一|yì}{早|zǎo}{的|de}{飞机|fēi jī}。{眼看|yǎn kàn}{就|jiù}{十|shí}{点|diǎn}{了|le}，{我|wǒ}{得|děi}{回|huí}{酒店|jiǔ diàn}{收拾|shōu·shi}{行李|xíng·li}{了|le}。', hu: 'Holnap kora reggel megy a gépem. Mindjárt tíz óra, vissza kell mennem a szállodába csomagolni.' },
+      { who: 'Wang Ming', zh: '{这么|zhè·me}{急|jí}？{反正|fǎn·zhèng}{周末|zhōu mò}{不|bú}{上班|shàng bān}，{你|nǐ}{索性|suǒ xìng}{改签|gǎi qiān}，{多|duō}{住|zhù}{一|yì}{天|tiān}{吧|ba}！', hu: 'Ilyen sürgős? Hétvégén úgysem dolgozol — akkor már inkább foglald át a jegyet, és maradj még egy napot!' },
+      { who: 'Anna', zh: '{你|nǐ}{说|shuō}{得|de}{对|duì}，{我|wǒ}{这|zhè}{就|jiù}{改签|gǎi qiān}。{今晚|jīn wǎn}{咱们|zán·men}{好好儿|hǎo hāor}{聊聊|liáo·liao}！', hu: 'Igazad van, máris átfoglalom. Ma este jól kibeszélgetjük magunkat!' }
+    ],
+    notes: [
+      'A {点好了|diǎn hǎo le} „már megrendelte (és kész)": ige + {好|hǎo} mint eredmény.',
+      'A {对了|duì le} témaváltáskor: „apropó, jut eszembe".',
+      'A {我这就…|wǒ zhè jiù} „máris, rögtön…": a {这就|zhè jiù} azonnali cselekvést ígér.'
+    ]
+  },
+  points: [
+    {
+      title: '{恨不得|hènbude}', sub: 'legszívesebben (de nem lehet)',
+      pattern: 'A + {恨不得|hèn·bu·de} + ({马上|mǎ shàng} / {立刻|lì kè}) + ige',
+      body: 'A {恨不得|hènbude} erős, türelmetlen vágyat fejez ki valami iránt, ami <b>nem lehetséges vagy túlzás</b>: „legszívesebben…", „alig várja, hogy…". A {恨|hèn} „gyűlöl, bánkódik": az ember szinte haragszik, hogy nem teheti meg. Beszélt nyelvi, gyakran {马上|mǎshàng} vagy {立刻|lìkè} áll utána. Reális, hétköznapi szándékra az {想|xiǎng} való, nem ez.',
+      examples: [
+        { zh: '{他|tā}{恨不得|hèn·bu·de}{马上|mǎ shàng}{把|bǎ}{好|hǎo}{消息|xiāo·xi}{告诉|gào·su}{所有|suǒ yǒu}{人|rén}。', hu: 'Legszívesebben azonnal mindenkinek elmondaná a jó hírt.' },
+        { zh: '{我|wǒ}{困|kùn}{得|de}{恨不得|hèn·bu·de}{站|zhàn}{着|zhe}{睡觉|shuì jiào}。', hu: 'Olyan álmos vagyok, hogy legszívesebben állva aludnék.' }
+      ],
+      mistakes: [
+        { bad: '{我|wǒ}{恨不得|hèn·bu·de}{喝|hē}{一|yì}{杯|bēi}{茶|chá}。', good: '{我|wǒ}{想|xiǎng}{喝|hē}{一|yì}{杯|bēi}{茶|chá}。', why: 'Teát inni könnyen teljesíthető kívánság; a {恨不得|hènbude} túlzó, lehetetlen vágyhoz illik.' }
+      ]
+    },
+    {
+      title: '{犹如|yóurú}', sub: 'olyan, akár a… — irodalmi hasonlat',
+      pattern: 'A + {犹如|yóu rú} + B (főnév / mondat)',
+      body: 'A {犹如|yóurú} írott, választékos szó: <b>„olyan, mint; akárha"</b>. Főnév vagy egész mondat állhat utána. A beszélt nyelvi {好像|hǎoxiàng} (HSK 3 19. lecke) és a HSK 5 3. leckében tanult {仿佛|fǎngfú} rokona; a {犹如|yóurú} viszont <b>mindig hasonlat</b>, nem jelent bizonytalan „úgy tűnik"-et.',
+      examples: [
+        { zh: '{夜晚|yè wǎn}{的|de}{城市|chéng shì}{犹如|yóu rú}{一|yí}{片|piàn}{灯海|dēng hǎi}。', hu: 'Az éjszakai város olyan, akár a fények tengere.' },
+        { zh: '{老师|lǎo shī}{的|de}{鼓励|gǔ lì}{犹如|yóu rú}{冬天|dōng tiān}{里|li}{的|de}{阳光|yáng guāng}。', hu: 'A tanár bátorítása olyan volt, mint télen a napsütés.' }
+      ]
+    },
+    {
+      title: '{不愧|búkuì}', sub: 'méltó a hírnevére, hiába, ő…',
+      pattern: 'A + {不愧|bú kuì} + {是|shì} / {为|wéi} + (elismerő) főnév',
+      body: 'A {不愧|búkuì} szó szerint „nem kell szégyenkeznie": <b>valaki vagy valami tényleg rászolgál a nevére</b>. Mindig dicséret. Beszédben {不愧是|búkuì shì}, írásban {不愧为|búkuì wéi}; utána elismerő cím vagy szerep áll. A következő tagmondat gyakran megmondja, miért: {不愧是冠军，跑得真快|búkuì shì guànjūn, pǎo de zhēn kuài}. Rokona a {名副其实|míng fù qí shí} (HSK 5 15. lecke).',
+      examples: [
+        { zh: '{他|tā}{不愧|bú kuì}{是|shì}{冠军|guàn jūn}，{跑|pǎo}{得|de}{真|zhēn}{快|kuài}！', hu: 'Hiába, bajnok — micsoda tempóban fut!' },
+        { zh: '{长城|Cháng chéng}{不愧|bú kuì}{为|wéi}{世界|shì jiè}{奇迹|qí jì}。', hu: 'A Nagy Fal méltán viseli a világcsoda nevet.' }
+      ]
+    },
+    {
+      title: '{眼看|yǎnkàn}', sub: 'mindjárt, a szemünk láttára',
+      pattern: '{眼看|yǎn kàn} + ({就|jiù}) ({要|yào}) + … + {了|le}',
+      body: 'A {眼看|yǎnkàn} („szemmel látva") azt jelzi, hogy valami <b>mindjárt bekövetkezik</b>, és már látszik is a közeledte. A mondat végén {了|le} áll, középen rendszerint {就|jiù} vagy {就要|jiù yào} — a HSK 2-ből ismert {就要…了|jiù yào … le} sürgetőbb, élénkebb változata. Az alany előtt és után is állhat: {眼看比赛就要结束了|yǎnkàn bǐsài jiù yào jiéshù le} · {比赛眼看就要结束了|bǐsài yǎnkàn jiù yào jiéshù le}.',
+      examples: [
+        { zh: '{眼看|yǎn kàn}{就|jiù}{要|yào}{下|xià}{雨|yǔ}{了|le}，{快|kuài}{把|bǎ}{衣服|yī·fu}{收|shōu}{进来|jìn·lai}。', hu: 'Mindjárt esni fog, gyorsan szedd be a ruhákat!' },
+        { zh: '{比赛|bǐ sài}{眼看|yǎn kàn}{就|jiù}{要|yào}{结束|jié shù}{了|le}，{他|tā}{突然|tū rán}{进|jìn}{了|le}{一|yí}{个|ge}{球|qiú}。', hu: 'Már majdnem vége volt a meccsnek, amikor hirtelen gólt lőtt.' }
+      ]
+    },
+    {
+      title: '{索性|suǒxìng}', sub: 'akkor már inkább, egyszerűen',
+      pattern: 'helyzet，A + {索性|suǒ xìng} + határozott lépés',
+      body: 'A {索性|suǒxìng} hirtelen, határozott döntést vezet be: a helyzet úgyis olyan, <b>„akkor már inkább, egyszerűen…"</b> megteszünk valami gyökeresebbet. Az alany után, az ige előtt áll, és előtte rendszerint ott a kiváltó ok, sokszor {既然|jìrán} vagy {反正|fǎnzhèng} (HSK 5 14. lecke) szóval. Beszédben ugyanígy használják a {干脆|gāncuì} szót.',
+      examples: [
+        { zh: '{雨|yǔ}{越|yuè}{下|xià}{越|yuè}{大|dà}，{我们|wǒ·men}{索性|suǒ xìng}{不|bù}{走|zǒu}{了|le}。', hu: 'Egyre jobban esett, úgyhogy inkább el sem indultunk.' },
+        { zh: '{既然|jì rán}{睡|shuì}{不|bu}{着|zháo}，{他|tā}{索性|suǒ xìng}{起来|qǐ·lai}{看|kàn}{书|shū}。', hu: 'Ha már nem tudott elaludni, inkább felkelt olvasni.' }
+      ]
+    }
+  ],
+  phrases: [
+    { zh: '{好|hǎo}{久|jiǔ}{不|bú}{见|jiàn}，{你|nǐ}{一点儿|yì diǎnr}{都|dōu}{没|méi}{变|biàn}！', hu: 'De rég láttalak, semmit sem változtál!' },
+    { zh: '{还|hái}{是|shì}{老样子|lǎo yàng·zi}。', hu: 'Minden a régi.' },
+    { zh: '{我|wǒ}{这|zhè}{就|jiù}{去|qù}。', hu: 'Máris megyek.' },
+    { zh: '{下|xià}{次|cì}{来|lái}，{一定|yí dìng}{提前|tí qián}{告诉|gào·su}{我们|wǒ·men}！', hu: 'Ha legközelebb jössz, feltétlenül szólj előre!' }
+  ],
+  words: [
+    { title: 'Szavak',
+      items: [
+        { zh: '{恨不得|hèn·bu·de}', pinyin: 'hènbude', hu: 'legszívesebben (túlzó vágy)' },
+        { zh: '{犹如|yóu rú}', pinyin: 'yóurú', hu: 'olyan, mint (irodalmi)' },
+        { zh: '{不愧|bú kuì}', pinyin: 'búkuì', hu: 'méltó a nevére' },
+        { zh: '{眼看|yǎn kàn}', pinyin: 'yǎnkàn', hu: 'mindjárt, szemlátomást' },
+        { zh: '{索性|suǒ xìng}', pinyin: 'suǒxìng', hu: 'akkor már inkább, egyszerűen' },
+        { zh: '{四合院|sì hé yuàn}', pinyin: 'sìhéyuàn', hu: 'hagyományos pekingi udvarház' },
+        { zh: '{改签|gǎi qiān}', pinyin: 'gǎiqiān', hu: 'átfoglalja a jegyet' },
+        { zh: '{收拾|shōu·shi}', pinyin: 'shōushi', hu: 'összepakol, rendet rak' },
+        { zh: '{冠军|guàn jūn}', pinyin: 'guànjūn', hu: 'bajnok' },
+        { zh: '{奇迹|qí jì}', pinyin: 'qíjì', hu: 'csoda' },
+        { zh: '{重逢|chóng féng}', pinyin: 'chóngféng', hu: 'viszontlátás; újra találkozik' },
+        { zh: '{老样子|lǎo yàng·zi}', pinyin: 'lǎoyàngzi', hu: 'a régi, a megszokott' }
+      ] },
+    { title: 'Ráadás',
+      items: [
+        { zh: '{叙旧|xù jiù}', pinyin: 'xùjiù', hu: 'régi időkről beszélget' },
+        { zh: '{干脆|gān cuì}', pinyin: 'gāncuì', hu: 'inkább rögtön; egyenes, határozott' },
+        { zh: '{炸酱面|zhá jiàng miàn}', pinyin: 'zhájiàngmiàn', hu: 'pekingi szójapasztás tészta' },
+        { zh: '{怀念|huái niàn}', pinyin: 'huáiniàn', hu: 'visszavágyik, nosztalgiával gondol rá' }
+      ] }
+  ],
+  culture: [
+    { title: 'Hutong és udvarház', text: 'A {胡同|hútòng} Peking régi, szűk utcácskája, a {四合院|sìhéyuàn} pedig a hagyományos lakóház: négy épület fog közre egy belső udvart. A huszadik század második felétől sokat lebontottak közülük; a megmaradt negyedek egy részét ma védik, és sok udvarházban étterem, teaház vagy kis szálloda működik.' },
+    { title: 'Barát a messzeségből', text: 'Konfuciusz beszélgetéseinek elején áll a híres mondat: {有朋自远方来，不亦乐乎|yǒu péng zì yuǎnfāng lái, bú yì lè hū}？ — „Ha barát érkezik a messzeségből, hát nem öröm az?" Ma is ezzel köszöntik a távolról jött vendéget. A 6. leckében tanult {亦|yì} („is") itt a régi nyelvben látható.' }
+  ],
+  reading: {
+    title: '{胡同|hú tòng}{里|li}{的|de}{重逢|chóng féng}', titleHu: 'Viszontlátás a hutongban',
+    text: [
+      { zh: '{会议|huì yì}{结束|jié shù}{的|de}{当天|dàng tiān}{晚上|wǎn·shang}，{安娜|Ān·nà}{去|qù}{见|jiàn}{了|le}{大学|dà xué}{时代|shí dài}{的|de}{老|lǎo}{朋友|péng·you}{刘芳|Liú Fāng}{和|hé}{王明|Wáng Míng}。', hu: 'Még az értekezlet estéjén Anna találkozott egyetemi éveinek régi barátaival, Liu Fanggal és Wang Minggel.' },
+      { zh: '{他们|tā·men}{约|yuē}{在|zài}{一|yì}{条|tiáo}{老|lǎo}{胡同|hú tòng}{里|li}，{那里|nà·li}{安静|ān jìng}{得|de}{犹如|yóu rú}{另|lìng}{一|yí}{个|ge}{世界|shì jiè}。', hu: 'Egy régi hutongban beszéltek meg találkozót, ahol olyan csend volt, mint egy másik világban.' },
+      { zh: '{王明|Wáng Míng}{点|diǎn}{的|de}{每|měi}{道|dào}{菜|cài}{都|dōu}{很|hěn}{好吃|hǎo chī}，{安娜|Ān·nà}{说|shuō}{他|tā}{不愧|bú kuì}{是|shì}{北京|Běi·jīng}{通|tōng}。', hu: 'Wang Ming minden fogást remekül választott; Anna azt mondta, hiába, ő Peking igazi szakértője.', par: true },
+      { zh: '{眼看|yǎn kàn}{就|jiù}{要|yào}{分别|fēn bié}{了|le}，{安娜|Ān·nà}{舍不得|shě·bu·de}{走|zǒu}，{索性|suǒ xìng}{改签|gǎi qiān}{了|le}{机票|jī piào}，{多|duō}{住|zhù}{了|le}{一|yì}{天|tiān}。', hu: 'Már majdnem elbúcsúztak, de Anna nem akart elválni tőlük, ezért inkább átfoglalta a repülőjegyét, és maradt még egy napot.' },
+      { zh: '{在|zài}{回|huí}{家|jiā}{的|de}{飞机|fēi jī}{上|shang}，{她|tā}{写|xiě}{道|dào}：“{那|nà}{天|tiān}{晚上|wǎn·shang}，{我|wǒ}{真|zhēn}{恨不得|hèn·bu·de}{让|ràng}{时间|shí jiān}{停|tíng}{下来|xià·lai}。”', hu: 'A hazafelé tartó repülőn ezt írta: „Azon az estén legszívesebben megállítottam volna az időt."', par: true }
+    ],
+    words: [ { zh: '{当天|dàng tiān}', hu: 'aznap, még ugyanazon a napon' }, { zh: '{北京通|Běi jīng tōng}', hu: 'Peking jó ismerője' }, { zh: '{写道|xiě dào}', hu: 'ezt írta: …' } ],
+    questions: [
+      { q: 'Mikor találkozott Anna a barátaival?', a: 'még az értekezlet estéjén', wrong: ['egy héttel az értekezlet előtt', 'a repülőn', 'másnap reggel'], why: '{会议结束的当天晚上|huìyì jiéshù de dàngtiān wǎnshang}.' },
+      { q: 'Milyen volt a hely, ahol találkoztak?', a: 'csendes, akár egy másik világ', wrong: ['zajos és zsúfolt', 'egy modern bevásárlóközpont', 'egy repülőtéri étterem'], why: '{安静得犹如另一个世界|ānjìng de yóurú lìng yí ge shìjiè}.' },
+      { q: 'Miért nevezte Anna Peking szakértőjének Wang Minget?', a: 'mert minden fogást jól választott', wrong: ['mert taxisofőr', 'mert könyvet írt a városról', 'mert ő tervezte az éttermet'], why: '{点的每道菜都很好吃|diǎn de měi dào cài dōu hěn hǎochī}.' },
+      { q: 'Mit tett Anna a búcsú előtt?', a: 'átfoglalta a repülőjegyét', wrong: ['elveszítette a repülőjegyét', 'azonnal kiment a reptérre', 'lakást bérelt'], why: '{索性改签了机票|suǒxìng gǎiqiān le jīpiào}.' }
+    ]
+  },
+  quiz: [
+    { q: '„Legszívesebben azonnal mindenkinek elmondaná a jó hírt."', a: '{他|tā}{恨不得|hèn·bu·de}{马上|mǎ shàng}{把|bǎ}{好|hǎo}{消息|xiāo·xi}{告诉|gào·su}{所有|suǒ yǒu}{人|rén}。', wrong: ['{他|tā}{马上|mǎ shàng}{把|bǎ}{恨不得|hèn·bu·de}{好|hǎo}{消息|xiāo·xi}{告诉|gào·su}{所有|suǒ yǒu}{人|rén}。', '{恨不得|hèn·bu·de}{把|bǎ}{他|tā}{好|hǎo}{消息|xiāo·xi}{马上|mǎ shàng}{告诉|gào·su}{所有|suǒ yǒu}{人|rén}。', '{他|tā}{把|bǎ}{好|hǎo}{消息|xiāo·xi}{告诉|gào·su}{所有|suǒ yǒu}{人|rén}{恨不得|hèn·bu·de}{马上|mǎ shàng}。'], why: 'A + {恨不得|hènbude} + {马上|mǎshàng} + ige.', point: 1 },
+    { q: 'Milyen kívánsághoz illik a {恨不得|hènbude}?', a: 'túlzó, lehetetlen vágyhoz', wrong: ['hétköznapi tervhez', 'udvarias kéréshez', 'szabályhoz, tilalomhoz'], why: 'Pl. {恨不得站着睡觉|hènbude zhànzhe shuìjiào} „legszívesebben állva aludna".', point: 1 },
+    { q: '„Az éjszakai város olyan, akár a fények tengere."', a: '{夜晚|yè wǎn}{的|de}{城市|chéng shì}{犹如|yóu rú}{一|yí}{片|piàn}{灯海|dēng hǎi}。', wrong: ['{夜晚|yè wǎn}{的|de}{犹如|yóu rú}{一|yí}{片|piàn}{城市|chéng shì}{灯海|dēng hǎi}。', '{夜晚|yè wǎn}{的|de}{城市|chéng shì}{一|yí}{片|piàn}{灯海|dēng hǎi}{犹如|yóu rú}。', '{夜晚|yè wǎn}{犹如|yóu rú}{的|de}{城市|chéng shì}{一|yí}{片|piàn}{灯海|dēng hǎi}。'], why: 'A + {犹如|yóurú} + B.', point: 2 },
+    { q: 'Melyik szó rokona a {犹如|yóurú}?', a: '{仿佛|fǎngfú}', wrong: ['{果然|guǒrán}', '{始终|shǐzhōng}', '{尽量|jǐnliàng}'], why: 'Mindkettő hasonlít: „mintha, olyan, mint".', point: 2 },
+    { q: '„Hiába, bajnok — micsoda tempóban fut!"', a: '{他|tā}{不愧|bú kuì}{是|shì}{冠军|guàn jūn}，{跑|pǎo}{得|de}{真|zhēn}{快|kuài}！', wrong: ['{他|tā}{是|shì}{不愧|bú kuì}{冠军|guàn jūn}，{跑|pǎo}{得|de}{真|zhēn}{快|kuài}！', '{他|tā}{是|shì}{冠军|guàn jūn}{不愧|bú kuì}，{跑|pǎo}{得|de}{真|zhēn}{快|kuài}！', '{他|tā}{不愧|bú kuì}{跑|pǎo}{得|de}{是|shì}{冠军|guàn jūn}{真|zhēn}{快|kuài}！'], why: 'A + {不愧是|búkuì shì} + elismerő főnév.', point: 3 },
+    { q: 'Mit fejez ki a {不愧|búkuì}?', a: 'elismerést', wrong: ['csalódottságot', 'szégyent', 'bizonytalanságot'], why: 'Szó szerint „nem kell szégyenkeznie": tényleg rászolgál a nevére.', point: 3 },
+    { q: '„Mindjárt esni fog."', a: '{眼看|yǎn kàn}{就|jiù}{要|yào}{下|xià}{雨|yǔ}{了|le}。', wrong: ['{就|jiù}{要|yào}{眼看|yǎn kàn}{了|le}{下|xià}{雨|yǔ}。', '{下|xià}{雨|yǔ}{就|jiù}{要|yào}{眼看|yǎn kàn}{了|le}。', '{眼看|yǎn kàn}{下|xià}{雨|yǔ}{就|jiù}{了|le}{要|yào}。'], why: '{眼看|yǎnkàn} + {就要|jiù yào} … {了|le}.', point: 4 },
+    { q: 'Mit jelent: {眼看就十点了|yǎnkàn jiù shí diǎn le}', a: 'Mindjárt tíz óra.', wrong: ['Már rég elmúlt tíz.', 'Tízkor láttam.', 'Pontosan tíz perce.'], why: 'A {眼看|yǎnkàn} a közeledő időpontot jelzi.', point: 4 },
+    { q: '„Ha már nem tudott elaludni, inkább felkelt olvasni."', a: '{既然|jì rán}{睡|shuì}{不|bu}{着|zháo}，{他|tā}{索性|suǒ xìng}{起来|qǐ·lai}{看|kàn}{书|shū}。', wrong: ['{既然|jì rán}{睡|shuì}{不|bu}{着|zháo}，{他|tā}{起来|qǐ·lai}{看|kàn}{书|shū}{索性|suǒ xìng}。', '{索性|suǒ xìng}{既然|jì rán}{睡|shuì}{不|bu}{着|zháo}，{他|tā}{看|kàn}{书|shū}{起来|qǐ·lai}。', '{既然|jì rán}{索性|suǒ xìng}{睡|shuì}{不|bu}{着|zháo}，{起来|qǐ·lai}{他|tā}{看|kàn}{书|shū}。'], why: 'Ok, A + {索性|suǒxìng} + határozott lépés.', point: 5 },
+    { q: 'Melyik beszélt nyelvi szó jelenti ugyanezt: {索性|suǒxìng}?', a: '{干脆|gāncuì}', wrong: ['{恐怕|kǒngpà}', '{差点儿|chàdiǎnr}', '{偶尔|ǒu\'ěr}'], why: 'Mindkettő hirtelen, határozott döntést vezet be.', point: 5 },
+    { q: 'Mit jelent a {改签|gǎiqiān}?', a: 'átfoglalja a jegyet', wrong: ['aláírja a szerződést', 'lemondja az állását', 'átöltözik'], why: '{改|gǎi} „megváltoztat": a megvett jegyet másik időpontra íratja át.' },
+    { q: 'Mit jelent a {四合院|sìhéyuàn}?', a: 'hagyományos udvarház', wrong: ['négysávos út', 'egyetemi kollégium', 'bevásárlóközpont'], why: 'Négy épület fog közre egy belső udvart.' },
+    { q: 'Mit jelent: {我这就去|wǒ zhè jiù qù}', a: 'Máris megyek.', wrong: ['Ide jöttem.', 'Nem megyek sehová.', 'Holnap megyek.'], why: 'A {这就|zhè jiù} azonnali cselekvést ígér.' },
+    { q: 'Mit jelent a {重逢|chóngféng}?', a: 'viszontlátás', wrong: ['súlyos szél', 'végső búcsú', 'első találkozás'], why: 'Itt a {重|chóng} „újra", nem zhòng „nehéz".' },
+    { q: 'Mivel köszöntik ma is a messziről jött barátot?', a: '{有朋自远方来，不亦乐乎|yǒu péng zì yuǎnfāng lái, bú yì lè hū}？', wrong: ['{身体是革命的本钱|shēntǐ shì gémìng de běnqián}。', '{万事开头难|wànshì kāitóu nán}。', '{时间就是金钱|shíjiān jiù shì jīnqián}。'], why: 'Konfuciusz mondata: „Ha barát érkezik a messzeségből, hát nem öröm az?"' },
+    { q: 'Mit jelent: {还是老样子|háishi lǎoyàngzi}', a: 'Minden a régi.', wrong: ['Nagyon megöregedett.', 'Ez egy régi ruha.', 'Teljesen megváltozott.'], why: '{老样子|lǎoyàngzi} „a régi, megszokott állapot".' }
+  ]
 }
 
 ];

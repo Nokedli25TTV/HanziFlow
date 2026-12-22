@@ -668,6 +668,12 @@ const HANZIFLOW_PATH = [
   { id: 'exam-hsk5', glyph: '考', title: 'Próbavizsga: HSK 5',
     desc: 'A HSK 5 vizsga mintájára: hallás, olvasás és írás, négy válaszlehetőséggel, időre.',
     module: 'exam', href: 'pages/exam.html', optional: true, preset: { set: { level: 'hsk5' } } },
+  { id: 'test-h6a', glyph: '测', title: 'Dolgozat: HSK 6, 1–5. lecke',
+    desc: 'Témazáró jegyre. Európai iroda, termálfürdő, tárgyalás, félreértett e-mail, újévi est.',
+    module: 'tests', href: 'pages/tests.html?test=h6a', optional: true, preset: { set: { level: 6 } } },
+  { id: 'test-h6b', glyph: '测', title: 'Dolgozat: HSK 6, 6–10. lecke',
+    desc: 'Témazáró jegyre. Egyetemi előadás, hagyomány, túlhajszoltság, pekingi értekezlet, viszontlátás.',
+    module: 'tests', href: 'pages/tests.html?test=h6b', optional: true, preset: { set: { level: 6 } } },
 
   // ── Gyakorló modulok a leckék fejezeteiben: nem kötelező lépések ──
   { id: 'py-dictate', glyph: '拼', title: 'Diktálás: írd le, amit hallasz',
@@ -1287,7 +1293,29 @@ const HANZIFLOW_PATH = [
     module: 'lesson', mode: 'listen', href: 'pages/lesson.html?id=l98&round=listen' },
   { id: 'l98-read', glyph: '读', title: 'Olvasás: A túlhajszolt fiatalok',
     desc: 'Rövid szöveg a lecke nyelvtanával, utána négy kérdés.',
-    module: 'lesson', mode: 'read', href: 'pages/lesson.html?id=l98&round=read' }
+    module: 'lesson', mode: 'read', href: 'pages/lesson.html?id=l98&round=read' },
+
+  // ── HSK 6 · 9. lecke ──
+  { id: 'l99-lesson', glyph: '议', title: 'Magyarázat: 旨在, 致力于, 迄今为止, 日益, 有待',
+    desc: 'Értekezlet Pekingben: a célja az, hogy…; valaminek szenteli magát; mostanáig; napról napra; van még mit javítani.',
+    module: 'lesson', href: 'pages/lesson.html?id=l99' },
+  { id: 'l99-listen', glyph: '听', title: 'Hallás: az európai iroda beszámolója',
+    desc: 'A lecke mondatai hang után: mit jelent, amit hallasz?',
+    module: 'lesson', mode: 'listen', href: 'pages/lesson.html?id=l99&round=listen' },
+  { id: 'l99-read', glyph: '读', title: 'Olvasás: A pekingi értekezlet',
+    desc: 'Rövid szöveg a lecke nyelvtanával, utána négy kérdés.',
+    module: 'lesson', mode: 'read', href: 'pages/lesson.html?id=l99&round=read' },
+
+  // ── HSK 6 · 10. lecke ──
+  { id: 'l100-lesson', glyph: '逢', title: 'Magyarázat: 恨不得, 犹如, 不愧, 眼看, 索性',
+    desc: 'Viszontlátás régi barátokkal: legszívesebben, akár a…, hiába ő…, mindjárt, akkor már inkább.',
+    module: 'lesson', href: 'pages/lesson.html?id=l100' },
+  { id: 'l100-listen', glyph: '听', title: 'Hallás: az udvarház vendéglőjében',
+    desc: 'A lecke mondatai hang után: mit jelent, amit hallasz?',
+    module: 'lesson', mode: 'listen', href: 'pages/lesson.html?id=l100&round=listen' },
+  { id: 'l100-read', glyph: '读', title: 'Olvasás: Viszontlátás a hutongban',
+    desc: 'Rövid szöveg a lecke nyelvtanával, utána négy kérdés.',
+    module: 'lesson', mode: 'read', href: 'pages/lesson.html?id=l100&round=read' }
 ];
 
 const HANZIFLOW_PATH_UNITS = [
@@ -1529,10 +1557,18 @@ const HANZIFLOW_PATH_UNITS = [
     steps: ['l94-lesson', 'l94-listen', 'l94-read'] },
   { id: 'u-l95', kicker: 'HSK 6 · 5. lecke', title: 'Újévi est Budapesten', sub: '毫不, 毫无, 丝毫, 再三, 一度',
     steps: ['l95-lesson', 'l95-listen', 'l95-read'] },
+  { id: 'u-t-h6a', kicker: 'HSK 6 · Dolgozat', title: '1. témazáró', sub: 'Az 1–5. lecke anyaga, jegyre — nem kötelező',
+    steps: ['test-h6a'] },
   { id: 'u-l96', kicker: 'HSK 6 · 6. lecke', title: 'Előadás az egyetemen', sub: '以…为例, 乃至, 亦, 相对而言, 归根到底',
     steps: ['l96-lesson', 'l96-listen', 'l96-read'] },
   { id: 'u-l97', kicker: 'HSK 6 · 7. lecke', title: 'Hagyomány és modern élet', sub: '历来, 不惜, 不顾, 一概, 动不动就',
     steps: ['l97-lesson', 'l97-listen', 'l97-read'] },
   { id: 'u-l98', kicker: 'HSK 6 · 8. lecke', title: 'Túl sok munka', sub: '不堪, 迫不得已, 何苦, 免不了, 时不时',
-    steps: ['l98-lesson', 'l98-listen', 'l98-read'] }
+    steps: ['l98-lesson', 'l98-listen', 'l98-read'] },
+  { id: 'u-l99', kicker: 'HSK 6 · 9. lecke', title: 'Értekezlet Pekingben', sub: '旨在, 致力于, 迄今为止, 日益, 有待',
+    steps: ['l99-lesson', 'l99-listen', 'l99-read'] },
+  { id: 'u-l100', kicker: 'HSK 6 · 10. lecke', title: 'Viszontlátás Pekingben', sub: '恨不得, 犹如, 不愧, 眼看, 索性',
+    steps: ['l100-lesson', 'l100-listen', 'l100-read'] },
+  { id: 'u-t-h6b', kicker: 'HSK 6 · Dolgozat', title: '2. témazáró', sub: 'A 6–10. lecke anyaga, jegyre — nem kötelező',
+    steps: ['test-h6b'] }
 ];

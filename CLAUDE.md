@@ -1,12 +1,12 @@
 # HanziFlow — Claude projekt-kontextus
 
 > Rövid, aktuális leírás: mi a projekt, hol mi van, milyen szabályok szerint dolgozunk.
-> Utoljára rendbe téve: 2026-10-19.
+> Utoljára rendbe téve: 2026-12-22.
 
 ## 1. Mi a projekt
 
 **HanziFlow** — magyar nyelvű kínai (mandarin) nyelvtanuló webapp kezdőknek. A kezdőlapon vezetett
-**tanulási út** áll (előkészítő fejezet: pinyin és tónusok, utána a HSK 1–5 szint témái leckénként),
+**tanulási út** áll (előkészítő fejezet: pinyin és tónusok, utána a HSK 1–6 szint témái leckénként),
 mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 
 - **Alap:** a NihonCore (japán testvér-app) váza — kör-keret, lobbi, tanulási út, lecke-oldal, ismétlés-ütemező,
@@ -16,7 +16,7 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 - **Fiók:** ugyanaz a Firebase-projekt, mint a NihonCore-é (egy belépés mindkettőhöz). A HanziFlow a
   `users/{uid}/apps/hanziflow` dokumentumba ír — a Firestore-szabályokban ezt a helyet engedélyezni kell.
 - **A user nyelve magyar: válaszolj magyarul**, a felület magyar.
-- **Írás:** egyszerűsített (简体). **Cél:** HSK 1–5 kész (91 lecke, l0–l90, próbavizsga, Mérőszavak és Mondat-Mester is).
+- **Írás:** egyszerűsített (简体). **Cél:** HSK 1–5 kész (91 lecke, l0–l90, próbavizsga, Mérőszavak és Mondat-Mester is); a HSK 6 készül (l91–l110, eddig l100-ig).
 
 ## 2. Munkaszabályok (user-döntések)
 
@@ -39,14 +39,14 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 
 ```
 index.html            kezdőlap: szintválasztó / „Folytatás", napi cél, ismétlés, a tanulási út térképe
-pages/lesson.html     lecke (?id=l0…l90 · l1–l15 HSK 1, l16–l30 HSK 2, l31–l50 HSK 3, l51–l70 HSK 4, l71–l90 HSK 5 · &round=listen | read · ?review=1 = napi ismétlés)
+pages/lesson.html     lecke (?id=l0…l100 · l1–l15 HSK 1, l16–l30 HSK 2, l31–l50 HSK 3, l51–l70 HSK 4, l71–l90 HSK 5, l91– HSK 6 · &round=listen | read · ?review=1 = napi ismétlés)
 pages/tones.html      Tónus-tréner (hallás után · jelölés · szópárok)
 pages/pinyin.html     Pinyin-tábla (a tábla a négy tónussal · beírás és diktálás élő ellenőrzéssel)
 pages/measure.html    Mérőszavak (tábla csoportonként · párosítás · mondatban · számolás)
 pages/sentence.html   Mondat-Mester (szórend-szabályok szintenként · sorba rakás · szócskák)
 pages/numbers.html    Dátum, idő, pénz (tudnivalók + „Próbáld ki" · olvasás · kimondás · hallás után)
 pages/exam.html       HSK 1–5 próbavizsga (hallás · olvasás · HSK 3–5-ben írás; időre, a végén pontszám és átnézés)
-pages/tests.html      Dolgozatok: 18 témazáró (öt-öt lecke) + 5 szintzáró (HSK 1–5), jegy 1–5, átnézés
+pages/tests.html      Dolgozatok: 20 témazáró (öt-öt lecke, HSK 1–6) + 5 szintzáró (HSK 1–5), jegy 1–5, átnézés
 pages/modules.html    a modulok kártyái („Szabad gyakorlás")
 pages/stats.html      statisztika · login.html · register.html
 css/style.css         a teljes stíluslap (tokenek → váz → kezdőlap → kör-keret → statisztika → lecke → tónusok)
@@ -105,6 +105,11 @@ Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px;
 - [x] HSK 5: mind a 20 lecke (l71–l90; Anna második sanghaji éve, a végén hazamegy vezetni a budapesti európai irodát).
   Kicker „HSK 5 · N. lecke", kereszthivatkozás „HSK 5 N. lecke". Dolgozatok h5a–h5d + h5z, a pinyin-táblán `hsk5` szint,
   az úton témazáró-fejezetek és szintzáró + próbavizsga.
+- [ ] HSK 6: 20 leckéből 10 kész (l91–l100). Anna a budapesti európai irodát vezeti; Zhou Jie egy évre Budapesten, Péter magyar
+  kolléga, Li professzor és Zsófi az egyetemről; l99–l100 Pekingben (Chen igazgató, Ma igazgatónő a központból, Liu Fang, Wang Ming).
+  Kicker „HSK 6 · N. lecke", kereszthivatkozás „HSK 6 N. lecke". Bekötve: h6a (l91–l95) és h6b (l96–l100) dolgozat az úton is,
+  `hsk6` szint a pinyin-táblán (a `sub` mezőben a leckeszámot léptetni kell). **Hátravan:** l101–l110, h6c, h6d, h6z, py-write-h6,
+  próbavizsga, Mérőszavak és Mondat-Mester HSK 6-os anyaga; a végén a „HSK 1–5" feliratok átírása.
 - [x] Pinyin-tábla modul (pages/pinyin.html): a szavak a leckék szólistáiból, a hangpélda az írásjegy leggyakoribb olvasata.
 - [x] Mérőszavak modul (pages/measure.html): a rossz válaszok közé nem kerül olyan mérőszó, amely az adott főnévvel
   szintén helyes lehet (a főnév saját listája, a közös főnevek, a `free` / `any` jelű mérőszavak — lásd a measure.js fejét).

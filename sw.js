@@ -14,7 +14,7 @@
    ==================================================== */
 
 const CACHE_PREFIX  = 'hanziflow-';
-const CACHE_VERSION = CACHE_PREFIX + 'v57-2026-10-19-hsk6-l97-98';
+const CACHE_VERSION = CACHE_PREFIX + 'v58-2026-12-22-hsk6-l99-100';
 const APP_SHELL_CACHE = CACHE_VERSION + '-shell';
 const RUNTIME_CACHE   = CACHE_VERSION + '-runtime';
 

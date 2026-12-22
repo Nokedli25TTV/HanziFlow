@@ -60,7 +60,12 @@ const HANZIFLOW_TESTS = [
   { id: 'h5d', level: 5, title: '4. témazáró', lessons: [86, 87, 88, 89, 90],
     topics: 'Önkéntes hétvége, egy írónő estje, mesterséges intelligencia, vendégség, búcsú Sanghajtól.' },
   { id: 'h5z', level: 5, title: 'Szintzáró: HSK 5', lessons: [71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90], final: true,
-    topics: 'A HSK 5 mind a húsz leckéje egy nagyobb dolgozatban.' }
+    topics: 'A HSK 5 mind a húsz leckéje egy nagyobb dolgozatban.' },
+
+  { id: 'h6a', level: 6, title: '1. témazáró', lessons: [91, 92, 93, 94, 95],
+    topics: 'Az európai iroda, Zhou Jie Budapesten, tárgyalás, egy félreértett e-mail, újévi est.' },
+  { id: 'h6b', level: 6, title: '2. témazáró', lessons: [96, 97, 98, 99, 100],
+    topics: 'Előadás az egyetemen, hagyomány és modern élet, túl sok munka, értekezlet Pekingben, viszontlátás.' }
 ];
 
 const HANZIFLOW_TEST_PARTS = [
