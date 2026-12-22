@@ -165,7 +165,7 @@ h3{font-size:10.5pt;margin:5mm 0 0;padding:1.2mm 2mm;background:#e9e9e9;break-af
 .row{display:grid;grid-template-columns:22mm 1fr 52mm;border-bottom:.5pt solid #999;break-inside:avoid;min-height:15mm}
 .row.sm{min-height:9.5mm}
 .id{font:700 7.6pt "Noto Sans";padding:1.6mm 1mm 1mm 0}.ok{font-weight:400;font-size:6.8pt;line-height:1.65;margin-top:1mm;color:#444;white-space:nowrap}
-.sm .ok br{display:none}.sm .ok{margin-top:.4mm;letter-spacing:-.1pt}.sm .id{padding-top:1mm}
+.sm .ok{margin-top:0;line-height:1.45}.sm .id{padding-top:.8mm}
 .c{padding:1.4mm 3mm 1.8mm 1mm}.n{border-left:.5pt solid #999}
 .bx{display:inline-block;width:2.5mm;height:2.5mm;border:.6pt solid #333;margin-right:1mm;vertical-align:-.3mm;background:#fff}
 .lab{font-size:7pt;color:#666;margin-bottom:.5mm}
