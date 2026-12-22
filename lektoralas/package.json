@@ -1,0 +1,10 @@
+{
+  "name": "hanziflow-lektoralas",
+  "private": true,
+  "description": "A nyomtatható lektori anyag készítője. Az app nem tölti be.",
+  "scripts": { "pdf": "node keszit.js" },
+  "dependencies": {
+    "@fontsource/noto-sans": "5.2.10",
+    "@fontsource/noto-sans-sc": "5.2.9"
+  }
+}

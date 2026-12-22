@@ -7,3 +7,7 @@ KINAI_APP_TERV.md
 # Tesztek: függőségek és a futás jelentése
 tests/node_modules/
 tests/report/
+
+# Lektori anyag: függőségek és az elkészült PDF (újra előállítható: node lektoralas/keszit.js)
+lektoralas/node_modules/
+lektoralas/*.pdf

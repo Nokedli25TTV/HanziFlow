@@ -36,6 +36,8 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
   A jelentés szintjei (ellenőrizve / elindítva / csak betöltve) nem keverhetők össze a beszámolóban. **A kínai szöveg nyelvi átnézése
   ettől külön, kötelező lépés**: a gép nem dönti el, természetes-e egy mondat, vagy helyes-e egyszerre két kvízválasz.
   Ne indíts localhostot, ne hozz létre `.claude/launch.json`-t.
+- **A lektor javításait nem építjük be automatikusan** (user-döntés, 2026-12-22): előbb `lektoralas/hibajegyzek.csv` (eredeti, javasolt
+  javítás, indoklás), és csak a user által jóváhagyott sor javítható.
 - Kiadásnál a `sw.js` `CACHE_VERSION`-jét léptetni kell. A Service Worker csak a `hanziflow-` kezdetű
   tárakat törli (a NihonCore ugyanazon a címen fut).
 
@@ -68,6 +70,7 @@ js/data/exam.js       a próbavizsga részei szintenként és a saját feladatba
 js/data/tests.js      a dolgozatok listája, részei és a jegyhatárok; a kérdések a course.js leckéiből jönnek
 sw.js · manifest.webmanifest · img/ (ikonok)
 tests/                a tesztek (az app nem tölti be; leírás: tests/README.md)
+lektoralas/           nyomtatható lektori anyag készítője, hivatkozási tábla, hibajegyzék (leírás: lektoralas/README.md)
 ```
 
 Oldal-felismerő (`initCurrentPage`, az `app.js` végén) a `<main>` azonosítója szerint: `statsMain`,
@@ -126,7 +129,7 @@ Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px;
   Kicker „HSK 6 · N. lecke", kereszthivatkozás „HSK 6 N. lecke". Bekötve: h6a–h6d témazáró az úton is, `hsk6` szint a pinyin-táblán.
   **Hátravan** (user-döntés: csak a teljes tananyag után): h6z szintzáró, próbavizsga, py-write-h6, Mérőszavak és Mondat-Mester HSK 6-os anyaga;
   a végén a „HSK 1–5" feliratok átírása.
-- [ ] A HSK 6 leckéit (különösen l99–l110) külső, magas szinten beszélő lektor nem látta; a user a `main`-be olvasztást ez utánra tette.
+- [ ] A HSK 6 leckéit külső lektor nem látta. A lektori anyag l99–l110-ről kész (`node lektoralas/keszit.js`), a szintzáró és a próbavizsga ez után jön; a user a `main`-be olvasztást ez utánra tette.
 - [x] Pinyin-tábla modul (pages/pinyin.html): a szavak a leckék szólistáiból, a hangpélda az írásjegy leggyakoribb olvasata.
 - [x] Mérőszavak modul (pages/measure.html): a rossz válaszok közé nem kerül olyan mérőszó, amely az adott főnévvel
   szintén helyes lehet (a főnév saját listája, a közös főnevek, a `free` / `any` jelű mérőszavak — lásd a measure.js fejét).
