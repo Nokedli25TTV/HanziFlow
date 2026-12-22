@@ -87,6 +87,33 @@ module.exports = function (D, P, inScope) {
     } });
   });
 
+  // A HSK 6 külön út-lépése valóban a 91–110. leckék szóanyagát nyissa meg.
+  const words6 = {};
+  D.HANZIFLOW_COURSE.filter(l => l.no >= 91 && l.no <= 110).forEach(l => l.words.forEach(g => g.items.forEach(w => {
+    const k = strip(w.zh); if (!words6[k]) words6[k] = w;
+  })));
+  const list6 = Object.keys(words6).filter((k, i) => i % 6 === 0);
+  jobs.push({ name: 'pinyin:write-h6', async run(page, r, t) {
+    await t.go('pages/pinyin.html?fresh=1');
+    const plans = list6.map(word => ({ word, kind: 'jeles' }));
+    const res = await page.evaluate(typing, { mode: 'write', level: 'hsk6', plans });
+    const bad = [];
+    for (const it of res.items) {
+      const own = words6[it.zh] && tokens(words6[it.zh].zh).map(x => x.py).join(' ');
+      if (!own) { bad.push(it.zh + ': nincs benne a HSK 6 leckék szóanyagában'); continue; }
+      if (P.toNumbered(own).replace(/\\W/g, '') !== P.toNumbered(it.py).replace(/\\W/g, '')) bad.push(it.zh + ': eltérő elvárt Pinyin');
+      const got = await page.evaluate(typeOne, it.py);
+      if (!got.ok) bad.push(it.zh + ': a helyes HSK 6 Pinyint elutasította');
+      if (!got.shown) bad.push(it.zh + ': hiányzik a visszajelzés');
+    }
+    const end = await page.evaluate(() => ({ s: __T.last(__T.json('sessions_v1')), text: document.getElementById('pySummary').innerText }));
+    const right = res.items.length;
+    r.count(res.items.length * 2);
+    const ok = r.check('modul-kártyák:pinyin:write-h6', !bad.length, bad.slice(0, 5).join(' | '))
+      && r.check('modul-pont:pinyin:write-h6', end.s && end.s.correctCount === right && end.s.questionCount === right && end.text.includes(`${right} / ${right}`), JSON.stringify(end));
+    r.feature('Gyakorló modulok', 'Pinyin-beírás: HSK 6 (91–110. lecke)', ok ? 'verified' : 'failed');
+  } });
+
   // Dátum, idő, pénz: a feladatot az app generátora állítja elő, független válaszkulcs nincs — csak azt nézzük, hogy végigvihető
   ['read', 'say', 'hear'].forEach(m => jobs.push({ name: 'számok:' + m, async run(page, r, t) {
     await t.go('pages/numbers.html?fresh=1');
@@ -166,9 +193,10 @@ async function play({ x, mode, level, plans }) {
   }
   return { bad, asserts, done: T.seen($('Summary')), right, total: todo.length, score: run.score, session: T.last(T.json('sessions_v1')), summary: $('Summary').innerText };
 }
-function typing({ mode, plans }) {
+function typing({ mode, level, plans }) {
   const M = window._pinyin, run = M.run;
   document.querySelector(`#pyLobby [data-mode="${mode}"]`).click();
+  if (level) document.querySelector(`#pyLobby [data-level="${level}"]`).click();
   document.getElementById('pyStart').click();
   const items = plans.map(p => ({ p, w: M.WORDS.find(w => w.zh === p.word) })).filter(x => x.w);
   run.cards = [run.cards[0]].concat(items.map(x => ({ item: x.w })));
