@@ -10,6 +10,17 @@ module.exports = function (D, P, r) {
    ['sorba-rakás', D.HANZIFLOW_SM_BUILD], ['szócska', D.HANZIFLOW_SM_FILL], ['vizsga', D.HANZIFLOW_EXAM_ITEMS]]
     .forEach(([n, bank]) => walk(bank, n, (s, p) => { if (/[{}]/.test(s)) checkMarkup(s, p, r, P); }));
 
+  const h6Measures = D.HANZIFLOW_MEASURES.filter(m => m.level === 6);
+  const h6MwSentences = D.HANZIFLOW_MW_SENTENCES.filter(s => s[4] === 6);
+  const h6SmRules = D.HANZIFLOW_SM_RULES.filter(x => x.level === 6);
+  const h6SmBuild = D.HANZIFLOW_SM_BUILD.filter(x => x[4] === 6);
+  const h6SmFill = D.HANZIFLOW_SM_FILL.filter(x => x[5] === 6);
+  r.check('HSK 6 mérőszókészlet', h6Measures.length >= 8, String(h6Measures.length));
+  r.check('HSK 6 mérőszó-mondatok', h6MwSentences.length >= 16, String(h6MwSentences.length));
+  r.check('HSK 6 Mondat-Mester szabályok', h6SmRules.length >= 8, String(h6SmRules.length));
+  r.check('HSK 6 Mondat-Mester sorba rakás', h6SmBuild.length >= 10, String(h6SmBuild.length));
+  r.check('HSK 6 Mondat-Mester szócskák', h6SmFill.length >= 8, String(h6SmFill.length));
+
   const mws = new Set(D.HANZIFLOW_MEASURES.map(m => m.mw));
   D.HANZIFLOW_MW_SENTENCES.forEach((s, i) => {
     r.check(`mérőszó-mondat:${i}:hely`, oneBlank(s[0]), strip(s[0]));
@@ -35,7 +46,7 @@ module.exports = function (D, P, r) {
     if (it.tiles) (it.alts || []).forEach(a => r.check(at + ':más-sorrend', isPermutation(a, it.tiles.length), a));
     else if ('ok' in it) r.check(at + ':állítás', typeof it.ok === 'boolean' && it.s && it.text, '');
     else {
-      const need = it.lv === 5 || it.t === 'hanzi' ? 3 : 2, opts = [it.a].concat(it.w || []);
+      const need = it.lv >= 5 || it.t === 'hanzi' ? 3 : 2, opts = [it.a].concat(it.w || []);
       r.check(at + ':válaszok', opts.length === need + 1 && new Set(opts.map(norm)).size === opts.length, opts.map(strip).join(' / '));
     }
     if (it.zh && it.zh.includes('＿')) r.check(at + ':hely', oneBlank(it.zh), '');
