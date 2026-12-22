@@ -31,6 +31,10 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
   Próba (scratchpad): `test-pinyin.js` (ASCII-próbajelek) és `test-pinyin-real.js` (valódi tábla + a leckék
   összes `{汉字|pinyin}` jelölése: szótagszám és oda-vissza alakítás).
 - Ellenőrzés **szerver nélkül**: fej nélküli Chrome a helyi fájlokon (`file://`), `node --check`.
+- **Tesztek a repóban** (`tests/`, user-kérés 2026-12-22): `node tests/run.js` (minden) · `--static` · `--lessons=103-105` · `--only=quiz`.
+  Új lecke után a saját leckéire, kiadás előtt egyszer teljesen. Szándékos eltérés → `tests/known.js` indoklással; valódi hibát javítani kell.
+  A jelentés szintjei (ellenőrizve / elindítva / csak betöltve) nem keverhetők össze a beszámolóban. **A kínai szöveg nyelvi átnézése
+  ettől külön, kötelező lépés**: a gép nem dönti el, természetes-e egy mondat, vagy helyes-e egyszerre két kvízválasz.
   Ne indíts localhostot, ne hozz létre `.claude/launch.json`-t.
 - Kiadásnál a `sw.js` `CACHE_VERSION`-jét léptetni kell. A Service Worker csak a `hanziflow-` kezdetű
   tárakat törli (a NihonCore ugyanazon a címen fut).
@@ -63,6 +67,7 @@ js/data/numbers.js    a Dátum, idő, pénz alapelemei és szabályai; a kínai 
 js/data/exam.js       a próbavizsga részei szintenként és a saját feladatbank (356 feladat, 11 típus; séma a fájl elején)
 js/data/tests.js      a dolgozatok listája, részei és a jegyhatárok; a kérdések a course.js leckéiből jönnek
 sw.js · manifest.webmanifest · img/ (ikonok)
+tests/                a tesztek (az app nem tölti be; leírás: tests/README.md)
 ```
 
 Oldal-felismerő (`initCurrentPage`, az `app.js` végén) a `<main>` azonosítója szerint: `statsMain`,
@@ -75,6 +80,7 @@ a szó után, folyó szövegben; `reading`: felolvasáshoz).
 - Jelölés: `{我|wǒ}{是|shì}{学生|xué·sheng}。` — a hanzi fölé a pinyin kerül. Ha a pinyin szótagjai
   (szóköz vagy `·`) annyian vannak, ahány írásjegy, **írásjegyenként** áll fölötte; a `·` a kiírt
   pinyinből eltűnik (xuésheng). A felolvasás az írásjegyeket kapja (Google TTS `zh-CN`, tartalék: a böngésző hangja).
+- Ha egy jelölésben egész mondat áll (`{我是学生|wǒ shì xuésheng}`), a `HanziFlowZh.splitWords` szavakra bontja, hogy telefonon törhető legyen.
 - Minden kínai szöveg `lang="zh-CN"` (különben japán írásjegy-változat jelenhet meg). Betű: Noto Sans SC.
 - A `不` és `一` tónusváltását a pinyin a ténylegesen ejtett tónussal írja (bú kèqi), a 3+3 változást nem (nǐ hǎo).
 - 🔴 A lecke `quiz` tömbjének sorrendje azonosító (ismétlés-ütemező kulcs: `lesson:<id>:<sorszám>`): új kérdés a végére.

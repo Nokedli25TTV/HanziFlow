@@ -18,3 +18,8 @@ Kínai (mandarin) nyelvtanuló webapp magyarul, kezdőknek.
 Sima HTML / CSS / JavaScript, keretrendszer és build nélkül. Élő változat: GitHub Pages.
 
 A tananyag (magyarázatok, párbeszédek, példamondatok, kérdések) saját szöveg.
+
+## Tesztek
+
+A leckék, a kvízek és a felület ellenőrzései a `tests/` mappában vannak: `node tests/run.js`
+(böngésző nélkül: `node tests/run.js --static`). Telepítés és leírás: [tests/README.md](tests/README.md).

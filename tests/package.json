@@ -1,0 +1,12 @@
+{
+  "name": "hanziflow-tests",
+  "private": true,
+  "description": "A HanziFlow tesztjei. Az apphoz nem kell: az továbbra is build és függőség nélkül fut.",
+  "scripts": {
+    "test": "node run.js",
+    "static": "node run.js --static",
+    "quiz": "node run.js --only=quiz",
+    "regression": "node run.js --only=regression"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}

@@ -1,0 +1,63 @@
+// Minden oldal megnyitása mobil és asztali méretben, világos és sötét témában: betöltődik-e, van-e JS-hiba,
+// kilátszó {汉字|pinyin} jelölés, „undefined" vagy vízszintes túllógás. Ez CSAK betöltés: a működést a kvíztesztek nézik.
+const { read } = require('../lib/load');
+const VIEWS = [['mobil', { width: 360, height: 760 }], ['asztali', { width: 1280, height: 800 }]];
+const PAGES = [['index.html', 'homeMain'], ['pages/lesson.html?id=l1', 'lessonMain'], ['pages/tones.html', 'tonesMain'], ['pages/pinyin.html', 'pinyinMain'],
+  ['pages/measure.html', 'measureMain'], ['pages/sentence.html', 'sentenceMain'], ['pages/numbers.html', 'numbersMain'], ['pages/exam.html', 'examMain'],
+  ['pages/tests.html', 'testsMain'], ['pages/stats.html', 'statsMain'], ['pages/modules.html', null], ['pages/login.html', null], ['pages/register.html', null]];
+
+module.exports = function (D, P, inScope) {
+  const jobs = [];
+  VIEWS.forEach(([vn, viewport]) => ['light', 'ink'].forEach(theme => jobs.push({
+    name: `oldalak:${vn}:${theme}`, options: { viewport },
+    async run(page, r, t) {
+      await page.addInitScript(th => localStorage.setItem('hanziflow_theme', th), theme);
+      for (const [url, main] of PAGES) {
+        await t.go(url);
+        const s = await page.evaluate(look, main);
+        const id = `${url}:${vn}:${theme}`;
+        const ok = [r.check('oldal-tartalom:' + id, s.main && s.chars > 60, `${s.chars} betű, fő rész: ${s.main}`),
+          r.check('oldal-jelölés:' + id, !s.raw, s.raw), r.check('oldal-túllógás:' + id, s.over <= 1, s.over + ' px'),
+          r.check('oldal-téma:' + id, s.ink === (theme === 'ink'), 'nem a kért téma látszik')].every(Boolean);
+        r.feature('Oldalak', `${url.split('?')[0]} (${vn}, ${theme === 'ink' ? 'sötét' : 'világos'})`, ok ? 'loaded' : 'failed');
+      }
+    }
+  })));
+
+  // a leckék minden lapja, mobil méretben: látszik-e, és nem lóg-e túl
+  D.HANZIFLOW_COURSE.filter(inScope).forEach((l, i) => jobs.push({
+    name: 'leckelapok:' + l.id, options: { viewport: i % 2 ? VIEWS[0][1] : { width: 390, height: 844 } },
+    async run(page, r, t) {
+      await t.go('pages/lesson.html?id=' + l.id);
+      const s = await page.evaluate(async () => {
+        const L = window._lesson, bad = [];
+        for (let i = 0; i < L.steps.laps.length; i++) {
+          L.showLap(i);
+          const els = L.steps.laps[i].els, text = els.map(e => e.innerText).join(' ');
+          if (!els.every(e => e.getClientRects().length)) bad.push(`${i + 1}. lap nem látszik`);
+          if (text.trim().length < 15) bad.push(`${i + 1}. lap üres`);
+          if (/\{[^}]*\||\|[^{]*\}|undefined|NaN|\[object/.test(text)) bad.push(`${i + 1}. lap: kilátszó jelölés: ` + text.match(/.{0,20}(\{[^}]*\||undefined|NaN|\[object).{0,20}/));
+          const over = document.documentElement.scrollWidth - innerWidth;
+          if (over > 1) bad.push(`${i + 1}. lap ${over} px-szel túllóg`);
+        }
+        return { laps: L.steps.laps.length, bad };
+      });
+      r.count(s.laps * 4);
+      const ok = r.check('leckelapok:' + l.id, s.laps >= 10 && !s.bad.length, `${s.laps} lap; ` + s.bad.slice(0, 4).join(' | '));
+      r.feature('Leckék lapjai (minden lap, mobil)', l.id, ok ? 'loaded' : 'failed');
+    }
+  }));
+
+  // a Service Worker futását nem próbáljuk, csak azt, hogy a gyorsítótárba szánt fájlok léteznek-e
+  jobs.push({ name: 'sw-lista', async run(page, r) {
+    const src = read('sw.js'), list = (src.match(/['"](?:\.\/)?((?:pages|js|css|img)\/[\w./-]+|index\.html|manifest\.webmanifest)['"]/g) || []).map(x => x.slice(1, -1).replace(/^\.\//, ''));
+    r.check('sw:lista', list.length > 10, 'nem találtam fájllistát a sw.js-ben');
+    list.forEach(f => { let ok = true; try { read(f); } catch (e) { ok = false; } r.check('sw:fájl:' + f, ok, 'nincs ilyen fájl'); });
+  } });
+  return jobs;
+};
+function look(main) {
+  const m = main ? document.getElementById(main) : document.querySelector('main, .auth-card');
+  const text = document.body.innerText, raw = text.match(/.{0,20}(\{[^}\n]*\|[^}\n]*\}|undefined|\bNaN\b|\[object).{0,20}/);
+  return { main: !!m && m.getClientRects().length > 0, chars: text.trim().length, raw: raw ? raw[0] : '', over: document.documentElement.scrollWidth - innerWidth, ink: document.documentElement.classList.contains('theme-ink') };
+}

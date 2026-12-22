@@ -1,0 +1,76 @@
+# HanziFlow — tesztek
+
+Reprodukálható ellenőrzések a leckékhez, a kvízekhez és a felülethez. Az apphoz nem kellenek: az továbbra is build és
+függőség nélkül fut, a GitHub Pages-en ez a mappa csak ott van, de semmi nem tölti be.
+
+## Telepítés
+
+Kell hozzá Node.js 20 vagy újabb.
+
+```bash
+cd tests
+npm install                          # a Playwright (rögzített verzió) a tests/node_modules mappába
+npx playwright install chromium      # a hozzá tartozó böngésző letöltése (egyszer kell)
+```
+
+Ha a gépen globálisan már van Playwright és Chromium, mindkét lépés kihagyható: a futtató azt is megtalálja.
+Más helyen lévő böngésző: `CHROMIUM_PATH=/út/a/chromium node tests/run.js`.
+
+## Futtatás (a repó gyökeréből)
+
+```bash
+node tests/run.js                    # minden: kb. 2–3 perc
+node tests/run.js --static           # böngésző nélkül: néhány másodperc, telepítés sem kell hozzá
+node tests/run.js --lessons=99-102   # csak ezek a leckék (új lecke írásakor)
+node tests/run.js --only=quiz        # csomagok: data, content, quiz, regression, self (vesszővel több is)
+```
+
+Kilépési kód: `0` nincs hiba · `1` van hiba · `2` a futás megszakadt. A jelentés a konzolon és a
+`tests/report/report.md` fájlban van (géppel olvasható változata: `report.json`); ezek nem kerülnek a repóba.
+
+## Mi hol van
+
+| Mappa | Mit néz |
+|---|---|
+| `data/` | leckeazonosítók, sorszámok, hiányzó mezők, a `{汉字\|pinyin}` jelölés, létező szótagok, szótagszám, a 不 / 一 tónusváltása; az út lépései és fejezetei, a dolgozatok leckéi; a gyakorló modulok és a próbavizsga feladatbankja |
+| `content/` | a példamondatokban tényleg benne van-e a tanított szerkezet; a „HSK 5 11. lecke" alakú hivatkozás olyan leckére mutat-e, ahol a szó szerepel |
+| `quiz/` | `static.js`, `pinyin-engine.js`: egyedi válaszok, indoklás, elfogadott és elutasított pinyin-alakok · `play-*.js`: böngészőben végigjátszott körök jó és rossz válasszal, elfogadott alternatívákkal, pontszámmal, indoklással, ismétlés-ütemezővel |
+| `regression/` | minden oldal mobil és asztali méretben, világos és sötét témában; a leckék minden lapja; a tanulási út lépései; az elkülönítés |
+| `self/` | önteszt: szándékosan elrontott másolatokon jeleznek-e az ellenőrzések |
+| `lib/`, `known.js`, `run.js` | közös segédek, az elfogadott eltérések listája, a futtató |
+
+## Hogyan olvasd a jelentést
+
+A böngészős rész három szintet különböztet meg, és ezek **nem** ugyanazt jelentik:
+
+- **ellenőrizve** — válaszok mentek be, és az eredmény egyezett azzal, amit az adatfájlokból számoltunk ki;
+- **elindítva** — a kör elindult vagy végigvihető, de azt nem vizsgáltuk, helyesen értékel-e;
+- **csak betöltve** — az oldal hiba nélkül megnyílt, ennyi.
+
+A válaszkulcs mindig a `js/data/` fájlokból készül, nem az app futásidejű állapotából; így az is kiderül, ha az app rossz
+választ fogad el. Kivétel a Dátum, idő, pénz modul: ott a feladatot az app generátora állítja elő, független kulcs nincs,
+ezért csak „elindítva" szintet kap.
+
+A 3. rész felsorolja, amit a futás **nem** igazol. A legfontosabb: **a gép nem tudja eldönteni, hogy egy kínai mondat
+természetes-e, vagy hogy két kvízválasz egyszerre helyes-e.** A zöld eredmény nem nyelvi lektorálás; azt minden új
+leckénél külön, emberi átnézéssel kell elvégezni.
+
+## A tanulói adatok biztonsága
+
+- Minden próba új, üres böngésző-környezetben fut, saját tárolóval, amely a próba végén megsemmisül. A saját böngésződben
+  lévő haladáshoz nem fér hozzá.
+- Minden hálózati kérés le van tiltva, bejelentkezés nincs: a Firebase-ben tárolt adat nem érhető el. Ha mégis kimenne
+  egy kérés, a futás hibát jelez.
+- Az app a helyi fájlokról (`file://`) nyílik, szerver nem indul. A futás elején és végén a futtató összeveti az app
+  fájljainak ujjlenyomatát: a teszt nem írhat beléjük.
+- A tesztkörnyezetben a jó válasz utáni automatikus továbblépés (0,7–1,9 mp) le van rövidítve, hogy a futás gyors
+  legyen (`lib/in-page.js`). Más nem változik az app működésében.
+
+## Új lecke vagy új ellenőrzés
+
+1. Új lecke után: `node tests/run.js --lessons=103-105`, a végén egyszer a teljes futás.
+2. Ha egy jelzés valódi hiba, **javítsd az adatot**. Ha átnézted, és szándékos (pl. ellenpélda), vedd fel a `known.js`-be az
+   azonosítóját és az okát. A már fölösleges sorokra a teljes futás figyelmeztet.
+3. Statikus ellenőrzés: `module.exports = (D, P, r, inScope) => { r.check('azonosító', feltétel, 'részlet'); }`. Böngészős:
+   feladatok listáját adja vissza, `{ name, run(page, r, tools) }` alakban. Mindkettőt a `run.js` elején kell felsorolni.
+4. Új ellenőrzéshez tegyél esetet a `self/` mappába is: egy elrontott másolatot, amelyre jeleznie kell.

@@ -3,3 +3,7 @@
 Tananyagok/
 # A tervezési jegyzet helyi munkaanyag
 KINAI_APP_TERV.md
+
+# Tesztek: függőségek és a futás jelentése
+tests/node_modules/
+tests/report/
