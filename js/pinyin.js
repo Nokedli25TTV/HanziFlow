@@ -156,6 +156,7 @@ window.HanziFlowPinyin = (function () {
       let result = null;
       for (let len = Math.min(MAX_SYL, letters.length - i); len >= 1 && !result; len--) {
         const piece = letters.substr(i, len);
+        if (piece === 'ng' && i > 0) continue;       // önálló „ng" szó belsejében nincs: ban + gong, nem bang + o + ng
         if (valid(piece, i + len)) {
           const rest = from(i + len);
           if (rest) result = [piece].concat(rest);
@@ -175,8 +176,10 @@ window.HanziFlowPinyin = (function () {
   //   { text: ' ' }                          — minden más (szóköz, írásjel), változatlanul
   // Elfogadott alakok: számos (ni3hao3, ni3 hao3), jeles (nǐ hǎo, ha a tábla ki van
   // töltve), tónus nélküli (nihao), vegyes; ü = v vagy u: (lv3, lu:3).
-  function parseText(text) {
+  // split (nem kötelező): saját bontás — (betűsor, hányadik szótagtól) → szótagok vagy null.
+  function parseText(text, split) {
     text = String(text || '');
+    let seen = 0;          // az eddig lezárt szótagok száma
     const items = [];
     let word = null;       // a készülő szó
     let chunk = [];        // a készülő betűsor: [{ key, tone }]
@@ -185,7 +188,8 @@ window.HanziFlowPinyin = (function () {
     function flushChunk(digitTone) {
       if (!chunk.length) return;
       const letters = chunk.map(function (c) { return c.key; }).join('');
-      const parts = segment(letters);
+      const parts = (split && split(letters, seen)) || segment(letters);
+      seen += parts.length;
       let pos = 0;
       parts.forEach(function (part, idx) {
         let tone = 0;
@@ -244,9 +248,9 @@ window.HanziFlowPinyin = (function () {
   }
 
   // Csak a szótagok, laposan: [{ base, tone }, …]
-  function parse(text) {
+  function parse(text, split) {
     const out = [];
-    parseText(text).forEach(function (item) {
+    parseText(text, split).forEach(function (item) {
       if (item.syls) item.syls.forEach(function (s) { out.push({ base: s.base, tone: s.tone }); });
     });
     return out;
@@ -327,8 +331,20 @@ window.HanziFlowPinyin = (function () {
   //           'wrong'   — a betűk (vagy a szótagok száma) nem egyeznek
   //   syllables: [{ expected, given, base: bool, tone: bool }] — a színezéshez
   function check(input, expected) {
-    const given = parse(input);
     const want = parse(expected);
+    let given = parse(input);
+    // Egybeírva a szótaghatár kétértelmű lehet (kěnéng: ke + neng vagy ken + eng). Ha a betűk
+    // egyeznek, az elvárt szó határai szerint bontunk: a helyes válasz ne a bontáson bukjon el.
+    const bases = list => list.map(s => s.base);
+    if (bases(given).join('') === bases(want).join('') && bases(given).join(' ') !== bases(want).join(' ')) {
+      given = parse(input, function (letters, from) {
+        for (let to = from + 1; to <= want.length; to++) {
+          const part = bases(want.slice(from, to));
+          if (part.join('') === letters) return part;
+        }
+        return null;
+      });
+    }
     const n = Math.max(given.length, want.length);
     const rows = [];
     let baseOk = given.length === want.length;

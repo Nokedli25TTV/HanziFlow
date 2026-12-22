@@ -1562,7 +1562,7 @@ const HANZIFLOW_COURSE = [
     }
   ],
   phrases: [
-    { zh: '{今天|jīn·tiān}{几|jǐ}{号|hào}？', hu: 'Hányadika van ma?' },
+    { zh: '{你|nǐ}{的|de}{生日|shēng·rì}{是|shì}{几|jǐ}{月|yuè}{几|jǐ}{号|hào}？', hu: 'Mikor van a születésnapod?' },
     { zh: '{今天|jīn·tiān}{星期|xīng·qī}{几|jǐ}？', hu: 'Milyen nap van ma?' },
     { zh: '{明天|míng·tiān}{见|jiàn}！', hu: 'Holnap találkozunk!' },
     { zh: '{星期一|xīng·qī·yī}{见|jiàn}！', hu: 'Hétfőn találkozunk!' }
@@ -6915,7 +6915,9 @@ const HANZIFLOW_COURSE = [
           ] }
       ],
       examples: [
-        { zh: '{你|nǐ}{听|tīng}{得|de}{懂|dǒng}{听|tīng}{不|bu}{懂|dǒng}？——{听|tīng}{得|de}{懂|dǒng}。', hu: 'Érted? — Értem.' }
+        { zh: '{你|nǐ}{听|tīng}{得|de}{懂|dǒng}{听|tīng}{不|bu}{懂|dǒng}？——{听|tīng}{得|de}{懂|dǒng}。', hu: 'Érted? — Értem.' },
+        { zh: '{门|mén}{关|guān}{着|zhe}，{我|wǒ}{进|jìn}{不|bu}{去|qù}。', hu: 'Zárva van az ajtó, nem tudok bemenni.' },
+        { zh: '{这里|zhè·lǐ}{不|bù}{能|néng}{停车|tíng chē}。', hu: 'Itt nem szabad parkolni.' }
       ]
     },
     {
@@ -7492,7 +7494,7 @@ const HANZIFLOW_COURSE = [
   ],
   phrases: [
     { zh: '{你|nǐ}{长|zhǎng}{得|de}{像|xiàng}{你|nǐ}{妈妈|mā·ma}。', hu: 'Az anyukádra hasonlítasz.' },
-    { zh: '{他|tā}{有|yǒu}{你|nǐ}{这么|zhè·me}{高|gāo}{吗|ma}？', hu: 'Olyan magas, mint te?' },
+    { zh: '{你|nǐ}{有|yǒu}{他|tā}{那么|nà·me}{高|gāo}{吗|ma}？', hu: 'Te is vagy olyan magas, mint ő?' },
     { zh: '{我|wǒ}{不如|bù·rú}{你|nǐ}。', hu: 'Nem érek fel veled.' },
     { zh: '{比较|bǐ·jiào}{好|hǎo}。', hu: 'Elég jó, viszonylag jó.' }
   ],

@@ -4944,11 +4944,34 @@ const HanziFlowZh = (function () {
   const RB = /\{([^|{}]+)\|([^|{}]+)\}/g;
   const rubyWord = (zh, py) => {
     const chars = Array.from(zh), parts = py.trim().split(/[\s·]+/);
+    const one = (z, p) => '<ruby>' + esc(z) + '<rt>' + esc(p.replace(/·/g, '')) + '</rt></ruby>';
+    const words = chars.length > 1 && parts.length === chars.length ? null : splitWords(zh, py);
     const inner = (chars.length > 1 && parts.length === chars.length)
-      ? chars.map((c, i) => '<ruby>' + esc(c) + '<rt>' + esc(parts[i]) + '</rt></ruby>').join('')
-      : '<ruby>' + esc(zh) + '<rt>' + esc(py.replace(/·/g, '')) + '</rt></ruby>';
+      ? chars.map((c, i) => one(c, parts[i])).join('')
+      : words ? words.map(w => w.py ? one(w.zh, w.py).replace('<ruby>', '<wbr><ruby class="rb-w">') : esc(w.zh)).join('') : one(zh, py);
     return '<span lang="zh-CN">' + inner + '</span>';
   };
+  // Egész mondat egyetlen jelölésben ({我是学生|wǒ shì xuésheng}): szavakra bontjuk, hogy a sor a szavak közt
+  // törhető legyen (egyetlen ruby nem törik, és telefonon kilógna). Egy pinyin-szó annyi írásjegy, ahány
+  // magánhangzó-csoport van benne (a szótagokat az aposztróf és a · is elválasztja); az erhua 儿 a szóhoz tartozik.
+  // Ha a végén nem jön ki pontosan, null: marad egyben.
+  const VOWELS = /[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+/gi;
+  function splitWords(zh, py) {
+    if (!/\s/.test(py.trim())) return null;
+    const chars = Array.from(zh), isZh = c => /[\u3400-\u9fff〇]/.test(c || ''), out = [];
+    let i = 0;
+    const punct = () => { while (i < chars.length && !isZh(chars[i])) { if (/[\p{L}\p{N}&]/u.test(chars[i])) return false; out.push({ zh: chars[i++] }); } return true; };
+    for (const raw of py.trim().split(/\s+/)) {
+      const w = raw.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+      if (!w) continue;
+      if (!punct()) return null;
+      let n = (w.match(VOWELS) || [w]).length, z = '';
+      while (n-- > 0) { if (!isZh(chars[i])) return null; z += chars[i++]; }
+      if (/r$/i.test(w) && chars[i] === '儿') z += chars[i++];
+      out.push({ zh: z, py: w });
+    }
+    return punct() && i === chars.length ? out : null;
+  }
   const wrapZh = t => esc(t).replace(/[\u3400-\u9fff]+/g, m => '<span lang="zh-CN">' + m + '</span>');
   // A folyó szövegben (szabály, magyarázat) a pinyin a szó után áll, nem fölötte: így nem szakadnak szét a sorok.
   const inlineWord = (zh, py) => '<span lang="zh-CN">' + esc(zh) + '</span> <span class="zh-pyi">' + esc(py.replace(/·/g, '')) + '</span>';
@@ -4964,7 +4987,7 @@ const HanziFlowZh = (function () {
   const reading = s => String(s).replace(RB, '$1').replace(/[\s　＿…]/g, '');   // felolvasásra: az írásjegyek
   const tok = (zh, py) => '{' + zh + '|' + py + '}';
 
-  return { esc: esc, RB: RB, rubyWord: rubyWord, inlineWord: inlineWord, rich: rich, prose: prose, reading: reading, tok: tok };
+  return { esc: esc, RB: RB, splitWords: splitWords, rubyWord: rubyWord, inlineWord: inlineWord, rich: rich, prose: prose, reading: reading, tok: tok };
 })();
 
 
@@ -7785,7 +7808,9 @@ function initLessonPage() {
   const rubyWord = (m, zh, py) => {
     const chars = Array.from(zh), parts = py.trim().split(/[\s·]+/);
     if (chars.length > 1 && parts.length === chars.length) return chars.map((c, i) => '<ruby>' + c + '<rt>' + parts[i] + '</rt></ruby>').join('');
-    return '<ruby>' + zh + '<rt>' + py.replace(/·/g, '') + '</rt></ruby>';
+    const one = (z, p) => '<ruby>' + z + '<rt>' + p.replace(/·/g, '') + '</rt></ruby>';
+    const words = HanziFlowZh.splitWords(zh, py);          // egész mondat egy jelölésben: szavanként, hogy a sor törhető legyen
+    return words ? words.map(w => w.py ? one(w.zh, w.py).replace('<ruby>', '<wbr><ruby class="rb-w">') : w.zh).join('') : one(zh, py);
   };
   const ruby = s => esc(s).replace(RB, rubyWord);       // képernyőre
   const reading = s => String(s).replace(RB, '$1').replace(/[\s　＿…]/g, '');  // felolvasásra: az írásjegyek
@@ -8521,9 +8546,14 @@ function initLessonPage() {
   (lesson.phrases || []).forEach(e => allExamples.push({ ex: e, point: 'phrases' }));
 
   // elterelő válaszok: előbb ugyanabból a pontból (hasonlóbbak), aztán a lecke többi példájából
+  // — olyan nem lehet köztük, amelyik szintén helyes: ugyanaz a mondat más fordítással, vagy ugyanaz a jelentés
+  // más mondattal (a lecke példái és hasznos kifejezései közt van ilyen ismétlődés)
+  const bare = s => reading(String(s)).replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+  const alsoRight = (x, item) => bare(x.ex.zh) === bare(item.ex.zh) || bare(x.ex.hu) === bare(item.ex.hu);
   function pickOthers(item, field) {
-    const same = shuffle(allExamples.filter(x => x !== item && x.point === item.point));
-    const rest = shuffle(allExamples.filter(x => x.point !== item.point));
+    const usable = allExamples.filter(x => x !== item && !alsoRight(x, item));
+    const same = shuffle(usable.filter(x => x.point === item.point));
+    const rest = shuffle(usable.filter(x => x.point !== item.point));
     const out = [];
     same.concat(rest).forEach(x => {
       const v = x.ex[field];
