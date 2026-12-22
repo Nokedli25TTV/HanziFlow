@@ -14999,9 +14999,9 @@ const HANZIFLOW_COURSE = [
   },
   points: [
     {
-      title: '{就|jiù} … {而言|ér\'yán}', sub: '… -t illetően, … szempontjából',
+      title: '{就|jiù} … {而言|éryán}', sub: '… -t illetően, … szempontjából',
       pattern: '{就|jiù} + szempont + {而言|ér yán}，…',
-      body: 'A {就|jiù}…{而言|ér\'yán} írott szerkezet megadja, <b>melyik szempontból</b> igaz az állítás: {就空气而言，变化确实很大|jiù kōngqì ér\'yán, biànhuà quèshí hěn dà} „ami a levegőt illeti, nagy a változás", {就我而言|jiù wǒ ér\'yán} „ami engem illet". Jó két szempont szembeállítására is. Beszéltebb párja a {对|duì}…{来说|lái shuō}.',
+      body: 'A {就|jiù}…{而言|éryán} írott szerkezet megadja, <b>melyik szempontból</b> igaz az állítás: {就空气而言，变化确实很大|jiù kōngqì éryán, biànhuà quèshí hěn dà} „ami a levegőt illeti, nagy a változás", {就我而言|jiù wǒ éryán} „ami engem illet". Jó két szempont szembeállítására is. Beszéltebb párja a {对|duì}…{来说|lái shuō}.',
       examples: [
         { zh: '{就|jiù}{空气|kōng qì}{而言|ér yán}，{变化|biàn·huà}{确实|què·shí}{很|hěn}{大|dà}。', hu: 'Ami a levegőt illeti, valóban nagy a változás.' },
         { zh: '{就|jiù}{价格|jià·gé}{而言|ér yán}，{这|zhè}{家|jiā}{比|bǐ}{那|nà}{家|jiā}{便宜|pián·yi}；{就|jiù}{质量|zhì·liàng}{而言|ér yán}，{那|nà}{家|jiā}{更|gèng}{好|hǎo}。', hu: 'Árban ez a bolt olcsóbb, minőségben az a jobb.' }
@@ -15053,7 +15053,7 @@ const HANZIFLOW_COURSE = [
   words: [
     { title: 'Szavak',
       items: [
-        { zh: '{而言|ér yán}', pinyin: 'ér\'yán', hu: '(jiù … ér\'yán) …-t illetően' },
+        { zh: '{而言|ér yán}', pinyin: 'éryán', hu: '(jiù … éryán) …-t illetően' },
         { zh: '{可见|kě jiàn}', pinyin: 'kějiàn', hu: 'látható tehát' },
         { zh: '{以至于|yǐ zhì yú}', pinyin: 'yǐzhìyú', hu: 'olyannyira, hogy' },
         { zh: '{除非|chú fēi}', pinyin: 'chúfēi', hu: 'csak ha, hacsak nem' },
@@ -15096,8 +15096,8 @@ const HANZIFLOW_COURSE = [
     ]
   },
   quiz: [
-    { q: '„Ami a levegőt illeti, nagy a változás."', a: '{就|jiù}{空气|kōng qì}{而言|ér yán}，{变化|biàn·huà}{很|hěn}{大|dà}。', wrong: ['{而言|ér yán}{空气|kōng qì}{就|jiù}，{变化|biàn·huà}{很|hěn}{大|dà}。', '{就|jiù}{而言|ér yán}{空气|kōng qì}，{很|hěn}{大|dà}{变化|biàn·huà}。', '{空气|kōng qì}{就|jiù}{变化|biàn·huà}{而言|ér yán}{很|hěn}{大|dà}{吗|ma}。'], why: '{就|jiù} + szempont + {而言|ér\'yán}.', point: 1 },
-    { q: 'Melyik a {就|jiù}…{而言|ér\'yán} beszéltebb párja?', a: '{对|duì}…{来说|lái shuō}', wrong: ['{一|yī}…{就|jiù}', '{越|yuè}…{越|yuè}', '{先|xiān}…{再|zài}'], why: 'Mindkettő „… szempontjából".', point: 1 },
+    { q: '„Ami a levegőt illeti, nagy a változás."', a: '{就|jiù}{空气|kōng qì}{而言|ér yán}，{变化|biàn·huà}{很|hěn}{大|dà}。', wrong: ['{而言|ér yán}{空气|kōng qì}{就|jiù}，{变化|biàn·huà}{很|hěn}{大|dà}。', '{就|jiù}{而言|ér yán}{空气|kōng qì}，{很|hěn}{大|dà}{变化|biàn·huà}。', '{空气|kōng qì}{就|jiù}{变化|biàn·huà}{而言|ér yán}{很|hěn}{大|dà}{吗|ma}。'], why: '{就|jiù} + szempont + {而言|éryán}.', point: 1 },
+    { q: 'Melyik a {就|jiù}…{而言|éryán} beszéltebb párja?', a: '{对|duì}…{来说|lái shuō}', wrong: ['{一|yī}…{就|jiù}', '{越|yuè}…{越|yuè}', '{先|xiān}…{再|zài}'], why: 'Mindkettő „… szempontjából".', point: 1 },
     { q: '„Még enni is elfelejtett — látható tehát, mennyire elfoglalt."', a: '{他|tā}{连|lián}{饭|fàn}{都|dōu}{忘|wàng}{了|le}{吃|chī}，{可见|kě jiàn}{有|yǒu}{多|duō}{忙|máng}。', wrong: ['{可见|kě jiàn}{他|tā}{连|lián}{饭|fàn}{都|dōu}{忘|wàng}{了|le}{吃|chī}，{有|yǒu}{多|duō}{忙|máng}{可见|kě jiàn}。', '{他|tā}{连|lián}{饭|fàn}{可见|kě jiàn}{都|dōu}{忘|wàng}{了|le}，{吃|chī}{多|duō}{忙|máng}。', '{他|tā}{可见|kě jiàn}{连|lián}{忙|máng}{都|dōu}{忘|wàng}{了|le}{吃|chī}{饭|fàn}。'], why: 'Tény, {可见|kějiàn} + következtetés.', point: 2 },
     { q: '„Annyira elfoglalt volt, hogy elfelejtett ebédelni."', a: '{他|tā}{太|tài}{忙|máng}{了|le}，{以至于|yǐ zhì yú}{忘|wàng}{了|le}{吃|chī}{午饭|wǔ fàn}。', wrong: ['{以至于|yǐ zhì yú}{他|tā}{太|tài}{忙|máng}{了|le}，{忘|wàng}{了|le}{吃|chī}{午饭|wǔ fàn}。', '{他|tā}{太|tài}{忙|máng}{以至于|yǐ zhì yú}{了|le}，{午饭|wǔ fàn}{吃|chī}{忘|wàng}。', '{他|tā}{以至于|yǐ zhì yú}{太|tài}{忙|máng}，{忘|wàng}{了|le}{午饭|wǔ fàn}{吃|chī}{了|le}。'], why: 'Állapot, {以至于|yǐzhìyú} + következmény.', point: 3 },
     { q: 'Mit vezet be az {以至于|yǐzhìyú}?', a: 'a súlyos következményt', wrong: ['egy feltételt', 'egy elérendő célt', 'egy ellentétet'], why: '„Olyannyira, hogy…".', point: 3 },
@@ -18962,7 +18962,7 @@ const HANZIFLOW_COURSE = [
       pattern: 'helyzet + ，(A) + {反倒|fǎn dào} + a várttal ellentétes eredmény',
       body: 'A {反倒|fǎndào} azt jelzi, hogy <b>a dolog a várttal ellentétesen alakult</b>. Az első rész felkelt egy várakozást, a második megcáfolja. Az alany után, az ige előtt áll.',
       more: [
-        'Jelentése azonos a {反而|fǎnér} szóval (HSK 5 14. lecke), csak beszéltebb; az írott szöveg inkább a {反而|fǎnér} alakot kedveli.',
+        'Jelentése azonos a {反而|fǎn\'ér} szóval (HSK 5 14. lecke), csak beszéltebb; az írott szöveg inkább a {反而|fǎn\'ér} alakot kedveli.',
         'Gyakori páros: {没…，反倒…|méi…， fǎndào …} vagy {不但没…，反倒…|búdàn méi…， fǎndào …} „nemhogy nem …, hanem épp …".'
       ],
       examples: [
@@ -19082,7 +19082,7 @@ const HANZIFLOW_COURSE = [
     { q: '„Tévesen azt hitte, hogy ma szünnap van, és nem ment be dolgozni."', a: '{他|tā}{误以为|wù yǐ wéi}{今天|jīn·tiān}{放假|fàng jià}，{没|méi}{去|qù}{上班|shàng bān}。', wrong: ['{他|tā}{今天|jīn·tiān}{误以为|wù yǐ wéi}{没|méi}{去|qù}{上班|shàng bān}，{放假|fàng jià}。', '{误以为|wù yǐ wéi}{他|tā}{放假|fàng jià}{今天|jīn·tiān}，{没|méi}{去|qù}{上班|shàng bān}。', '{他|tā}{今天|jīn·tiān}{放假|fàng jià}，{没|méi}{误以为|wù yǐ wéi}{去|qù}{上班|shàng bān}。'], why: 'A + {误以为|wùyǐwéi} + a téves feltevés.', point: 1 },
     { q: 'Melyik szó illik valódi véleményhez: „úgy gondolom, igazad van"?', a: '{认为|rènwéi}', wrong: ['{误以为|wùyǐwéi}', '{误会|wùhuì}', '{误解|wùjiě}'], why: 'A többi mind tévedést jelent.', point: 1 },
     { q: '„Segítettem neki, erre ő még engem hibáztat."', a: '{我|wǒ}{帮|bāng}{了|le}{他|tā}{的|de}{忙|máng}，{他|tā}{反倒|fǎn dào}{怪|guài}{我|wǒ}。', wrong: ['{我|wǒ}{帮|bāng}{了|le}{他|tā}{的|de}{忙|máng}，{他|tā}{怪|guài}{反倒|fǎn dào}{我|wǒ}。', '{反倒|fǎn dào}{我|wǒ}{帮|bāng}{了|le}{他|tā}{的|de}{忙|máng}，{他|tā}{怪|guài}{我|wǒ}。', '{我|wǒ}{反倒|fǎn dào}{怪|guài}{他|tā}，{他|tā}{帮|bāng}{了|le}{我|wǒ}{的|de}{忙|máng}。'], why: 'Helyzet + ，A + {反倒|fǎndào} + a várttal ellentétes eredmény.', point: 2 },
-    { q: 'Melyik szó áll jelentésben a legközelebb a {反倒|fǎndào} szóhoz?', a: '{反而|fǎnér}', wrong: ['{反正|fǎnzhèng}', '{反复|fǎnfù}', '{果然|guǒrán}'], why: 'A {反而|fǎnér} az írottabb párja (HSK 5 14. lecke).', point: 2 },
+    { q: 'Melyik szó áll jelentésben a legközelebb a {反倒|fǎndào} szóhoz?', a: '{反而|fǎn\'ér}', wrong: ['{反正|fǎnzhèng}', '{反复|fǎnfù}', '{果然|guǒrán}'], why: 'A {反而|fǎn\'ér} az írottabb párja (HSK 5 14. lecke).', point: 2 },
     { q: '„Ezen a héten négy napig egyfolytában esett."', a: '{这个|zhè·ge}{星期|xīng·qī}{一连|yì lián}{下|xià}{了|le}{四|sì}{天|tiān}{雨|yǔ}。', wrong: ['{这个|zhè·ge}{星期|xīng·qī}{下|xià}{了|le}{一连|yì lián}{雨|yǔ}{四|sì}{天|tiān}。', '{这个|zhè·ge}{一连|yì lián}{星期|xīng·qī}{四|sì}{天|tiān}{下|xià}{了|le}{雨|yǔ}。', '{一连|yì lián}{雨|yǔ}{这个|zhè·ge}{星期|xīng·qī}{下|xià}{四|sì}{天|tiān}{了|le}。'], why: '{一连|yìlián} + ige + {了|le} + mennyiség.', point: 3 },
     { q: 'Mi hiányzik: {他一连喝水|tā yìlián hē shuǐ}?', a: 'a mennyiség (hány pohár, hány nap)', wrong: ['a tagadás', 'a kérdőszó', 'a {都|dōu}'], why: 'Helyesen: {他一连喝了两杯水|tā yìlián hē le liǎng bēi shuǐ}.', point: 3 },
     { q: '„A tanár ott helyben megválaszolta a diákok kérdéseit."', a: '{老师|lǎo·shī}{当场|dāng chǎng}{回答|huí dá}{了|le}{学生|xué·sheng}{的|de}{问题|wèn·tí}。', wrong: ['{老师|lǎo·shī}{回答|huí dá}{当场|dāng chǎng}{了|le}{学生|xué·sheng}{的|de}{问题|wèn·tí}。', '{学生|xué·sheng}{当场|dāng chǎng}{回答|huí dá}{了|le}{老师|lǎo·shī}{的|de}{问题|wèn·tí}。', '{老师|lǎo·shī}{回答|huí dá}{了|le}{学生|xué·sheng}{当场|dāng chǎng}{的|de}{问题|wèn·tí}。'], why: 'A + {当场|dāngchǎng} + ige.', point: 4 },
@@ -19157,7 +19157,7 @@ const HANZIFLOW_COURSE = [
       body: 'A {相比之下|xiāngbǐzhīxià} <b>két már megnevezett dolgot állít szembe</b>: először elmondjuk az egyiket, aztán „ehhez képest" a másikat. Önálló fordulat, vesszővel választjuk el.',
       more: [
         'Közvetlenül utána nem állhat az, amihez hasonlítunk; ahhoz a {与…相比|yǔ … xiāngbǐ} kell (HSK 5 18. lecke).',
-        'A {相对而言|xiāngduìéryán} (HSK 6 6. lecke) viszonylagos értékelés („viszonylag"), a {相比之下|xiāngbǐzhīxià} konkrét szembeállítás.'
+        'A {相对而言|xiāngduì ér yán} (HSK 6 6. lecke) viszonylagos értékelés („viszonylag"), a {相比之下|xiāngbǐzhīxià} konkrét szembeállítás.'
       ],
       examples: [
         { zh: '{上海|Shàng·hǎi}{的|de}{夏天|xià·tiān}{又|yòu}{热|rè}{又|yòu}{湿|shī}，{相比之下|xiāng bǐ zhī xià}，{昆明|Kūn míng}{舒服|shū·fu}{多|duō}{了|le}。', hu: 'Sanghajban a nyár forró és párás; ehhez képest Kunmingban sokkal kellemesebb.' },
@@ -19574,9 +19574,9 @@ const HANZIFLOW_COURSE = [
       ]
     },
     {
-      title: '{不约而同|bùyuēértóng}', sub: 'megbeszélés nélkül, egyszerre ugyanazt',
+      title: '{不约而同|bùyuē\'értóng}', sub: 'megbeszélés nélkül, egyszerre ugyanazt',
       pattern: 'többes alany + {不约而同|bù yuē ér tóng} + {地|de} + ige',
-      body: 'A {不约而同|bùyuēértóng} négy írásjegyű kifejezés: {不约|bù yuē} „nem beszélték meg", {而同|ér tóng} „mégis azonos". Azt írja le, hogy <b>többen egyszerre, összebeszélés nélkül ugyanazt teszik vagy gondolják</b>.',
+      body: 'A {不约而同|bùyuē\'értóng} négy írásjegyű kifejezés: {不约|bù yuē} „nem beszélték meg", {而同|ér tóng} „mégis azonos". Azt írja le, hogy <b>többen egyszerre, összebeszélés nélkül ugyanazt teszik vagy gondolják</b>.',
       more: [
         'Mindig legalább két szereplő kell hozzá, és a cselekvés közös.',
         'Ha előre megbeszélték, akkor épp az ellenkezője igaz: {约好了一起…|yuēhǎo le yìqǐ …}.'
@@ -19587,7 +19587,7 @@ const HANZIFLOW_COURSE = [
         { zh: '{铃|líng}{一|yì}{响|xiǎng}，{学生们|xué·sheng·men}{不约而同|bù yuē ér tóng}{地|de}{站|zhàn}{了|le}{起来|qǐ·lai}。', hu: 'Ahogy megszólalt a csengő, a diákok egyszerre felálltak.' }
       ],
       mistakes: [
-        { bad: '{我们|wǒ·men}{约好|yuē hǎo}{了|le}，{不约而同|bù yuē ér tóng}{地|de}{来|lái}{了|le}。', good: '{我们|wǒ·men}{是|shì}{约好|yuē hǎo}{了|le}{一起|yì qǐ}{来|lái}{的|de}。', why: 'Ami meg volt beszélve, az nem {不约而同|bùyuēértóng}.' }
+        { bad: '{我们|wǒ·men}{约好|yuē hǎo}{了|le}，{不约而同|bù yuē ér tóng}{地|de}{来|lái}{了|le}。', good: '{我们|wǒ·men}{是|shì}{约好|yuē hǎo}{了|le}{一起|yì qǐ}{来|lái}{的|de}。', why: 'Ami meg volt beszélve, az nem {不约而同|bùyuē\'értóng}.' }
       ]
     },
     {
@@ -19620,7 +19620,7 @@ const HANZIFLOW_COURSE = [
         { zh: '{随处可见|suí chù kě jiàn}', pinyin: 'suíchùkějiàn', hu: 'mindenütt látható' },
         { zh: '{想必|xiǎng bì}', pinyin: 'xiǎngbì', hu: 'bizonyára, gondolom' },
         { zh: '{尽情|jìn qíng}', pinyin: 'jìnqíng', hu: 'kedvére, szíve szerint' },
-        { zh: '{不约而同|bù yuē ér tóng}', pinyin: 'bùyuēértóng', hu: 'összebeszélés nélkül, egyszerre' },
+        { zh: '{不约而同|bù yuē ér tóng}', pinyin: 'bùyuē\'értóng', hu: 'összebeszélés nélkül, egyszerre' },
         { zh: '{值得一提的是|zhí·de yì tí de shì}', pinyin: 'zhídeyìtídeshì', hu: 'említést érdemel, hogy …' },
         { zh: '{到处|dào chù}', pinyin: 'dàochù', hu: 'mindenfelé' },
         { zh: '{风景|fēng jǐng}', pinyin: 'fēngjǐng', hu: 'táj, kilátás' },
@@ -19667,8 +19667,8 @@ const HANZIFLOW_COURSE = [
     { q: 'Miért furcsa: {我想必很累|wǒ xiǎngbì hěn lèi}?', a: 'mert a saját állapotunkat nem kell kikövetkeztetni', wrong: ['mert hiányzik a {吗|ma}', 'mert a {累|lèi} nem melléknév', 'mert a {想必|xiǎngbì} csak múlt idejű'], why: 'A {想必|xiǎngbì} másokról tett, magabiztos feltevés.', point: 2 },
     { q: '„A szünetben a gyerekek kedvükre játszhatnak."', a: '{假期|jià qī}{里|li}，{孩子们|hái·zi·men}{可以|kě·yǐ}{尽情|jìn qíng}{地|de}{玩儿|wánr}。', wrong: ['{假期|jià qī}{里|li}，{孩子们|hái·zi·men}{可以|kě·yǐ}{玩儿|wánr}{地|de}{尽情|jìn qíng}。', '{尽情|jìn qíng}{假期|jià qī}{里|li}，{孩子们|hái·zi·men}{玩儿|wánr}{地|de}{可以|kě·yǐ}。', '{假期|jià qī}{里|li}，{可以|kě·yǐ}{孩子们|hái·zi·men}{地|de}{尽情|jìn qíng}{玩儿|wánr}。'], why: 'A + {可以|kěyǐ} + {尽情地|jìnqíng de} + ige.', point: 3 },
     { q: 'Melyikhez NEM illik a {尽情|jìnqíng}?', a: 'vizsgára készülni', wrong: ['énekelni', 'nevetni', 'bóklászni'], why: 'Felszabadult élvezethez illik; tanuláshoz {努力|nǔlì}.', point: 3 },
-    { q: '„Erre a mondatra mindenki egyszerre elnevette magát."', a: '{听|tīng}{到|dào}{这|zhè}{句|jù}{话|huà}，{大家|dà·jiā}{不约而同|bù yuē ér tóng}{地|de}{笑|xiào}{了|le}。', wrong: ['{不约而同|bù yuē ér tóng}{这|zhè}{句|jù}{话|huà}，{大家|dà·jiā}{听|tīng}{到|dào}{地|de}{笑|xiào}{了|le}。', '{听|tīng}{到|dào}{这|zhè}{句|jù}{话|huà}，{大家|dà·jiā}{笑|xiào}{了|le}{地|de}{不约而同|bù yuē ér tóng}。', '{大家|dà·jiā}{听|tīng}{到|dào}{不约而同|bù yuē ér tóng}，{这|zhè}{句|jù}{话|huà}{笑|xiào}{了|le}。'], why: 'Többes alany + {不约而同地|bùyuēértóng de} + ige.', point: 4 },
-    { q: 'Mi igaz arra, ami {不约而同|bùyuēértóng} történik?', a: 'nem beszélték meg előre', wrong: ['pontosan megbeszélték', 'csak egy ember tette', 'senki sem tette meg'], why: '{不约|bù yuē} „nem beszélték meg", {而同|ér tóng} „mégis azonos".', point: 4 },
+    { q: '„Erre a mondatra mindenki egyszerre elnevette magát."', a: '{听|tīng}{到|dào}{这|zhè}{句|jù}{话|huà}，{大家|dà·jiā}{不约而同|bù yuē ér tóng}{地|de}{笑|xiào}{了|le}。', wrong: ['{不约而同|bù yuē ér tóng}{这|zhè}{句|jù}{话|huà}，{大家|dà·jiā}{听|tīng}{到|dào}{地|de}{笑|xiào}{了|le}。', '{听|tīng}{到|dào}{这|zhè}{句|jù}{话|huà}，{大家|dà·jiā}{笑|xiào}{了|le}{地|de}{不约而同|bù yuē ér tóng}。', '{大家|dà·jiā}{听|tīng}{到|dào}{不约而同|bù yuē ér tóng}，{这|zhè}{句|jù}{话|huà}{笑|xiào}{了|le}。'], why: 'Többes alany + {不约而同地|bùyuē\'értóng de} + ige.', point: 4 },
+    { q: 'Mi igaz arra, ami {不约而同|bùyuē\'értóng} történik?', a: 'nem beszélték meg előre', wrong: ['pontosan megbeszélték', 'csak egy ember tette', 'senki sem tette meg'], why: '{不约|bù yuē} „nem beszélték meg", {而同|ér tóng} „mégis azonos".', point: 4 },
     { q: '„Öt nyelven beszél. Említést érdemel, hogy mindet egyedül tanulta meg."', a: '{他|tā}{会|huì}{说|shuō}{五|wǔ}{种|zhǒng}{语言|yǔ yán}。{值得一提的是|zhí·de yì tí de shì}，{他|tā}{都|dōu}{是|shì}{自学|zì xué}{的|de}。', wrong: ['{他|tā}{会|huì}{说|shuō}{五|wǔ}{种|zhǒng}{语言|yǔ yán}。{他|tā}{值得一提|zhí·de yì tí}，{都|dōu}{自学|zì xué}{是|shì}{的|de}。', '{值得一提的是|zhí·de yì tí de shì}{自学|zì xué}，{他|tā}{语言|yǔ yán}{都|dōu}{会|huì}{说|shuō}{五|wǔ}{种|zhǒng}{的|de}。', '{他|tā}{都|dōu}{是|shì}{自学|zì xué}{的|de}{五|wǔ}{种|zhǒng}。{语言|yǔ yán}{会|huì}{说|shuō}，{值得一提|zhí·de yì tí}。'], why: 'Lényeg + 。{值得一提的是|zhídeyìtídeshì} + ，+ részlet.', point: 5 },
     { q: 'Mire való a {值得一提的是|zhídeyìtídeshì}?', a: 'egy érdekes részlet kiemelésére', wrong: ['bocsánatkérésre', 'a téma lezárására', 'ellentmondásra'], why: '„Ami megér egy említést, az …"', point: 5 },
     { q: 'Mit jelent: {我都看不过来了|wǒ dōu kàn bu guòlai le}', a: 'Nem győzöm nézni, annyi minden van.', wrong: ['Nem látok át a túloldalra.', 'Nem akarok többet nézni.', 'Senki sem nézett vissza.'], why: 'Ige + {不过来|bu guòlai}: túl sok ahhoz, hogy győzze.' },
