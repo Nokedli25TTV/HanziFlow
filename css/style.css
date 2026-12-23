@@ -458,8 +458,8 @@ body.round-active .site-footer { display: none; }
 @keyframes hf-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* kobalt felület porcelán-hullámmal: a „Folytatás", a bemutatkozás és a statisztika fejléce */
-.continue, .home-hero, .st-hero, .lesson-hero, .vc-hero { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-xl); color: #FFFFFF; background-color: var(--brand); }
-.continue::before, .home-hero::before, .st-hero::before, .lesson-hero::before, .vc-hero::before {
+.continue, .home-hero, .st-hero, .lesson-hero, .vc-hero, .pr-hero { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-xl); color: #FFFFFF; background-color: var(--brand); }
+.continue::before, .home-hero::before, .st-hero::before, .lesson-hero::before, .vc-hero::before, .pr-hero::before {
   content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 140px;
   background: linear-gradient(var(--brand), rgb(0 0 0 / 0)) 0 0 / 100% 100%, var(--wave-img) 50% 100% / 56px 28px;
 }
@@ -2282,3 +2282,107 @@ button.vc-word:hover { background: var(--brand-soft); }
 .vc-sheet-s .vc-tag { margin-right: 8px; color: var(--ink); }
 .vc-sheet-acts { display: flex; gap: 10px; width: 100%; }
 .vc-sheet-acts .btn { flex: 1; }
+
+/* ═══ GYAKORLÓ OLDALAK közös kerete (main.practice) ═════ */
+/* fejléc: kobalt felület, a modul írásjegye gyakorlólapon */
+.module-hero.pr-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; align-items: center; margin-bottom: 24px; padding: 18px 20px 26px; border-radius: var(--radius-xl); }
+.module-hero.pr-hero.hidden { display: none; }
+.pr-hero-text { display: contents; }
+.pr-hero-text > p { grid-column: 1 / -1; }
+.pr-hero .module-page-title { grid-area: 1 / 1; margin: 0; font-size: var(--fs-2xl); color: #FFFFFF; }
+.pr-hero-desc { max-width: 38em; color: var(--brand-pale); font-size: var(--fs-sm); line-height: 1.5; }
+.pr-hero-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: var(--fs-sm); color: var(--brand-pale); font-variant-numeric: tabular-nums; }
+.pr-hero-stats:empty { display: none; }
+.pr-hero-stats strong { font-size: var(--fs-md); font-weight: 700; color: #FFFFFF; }
+.pr-hero-zh {
+  grid-area: 1 / 2; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 16px;
+  font-family: var(--font-zh); font-size: 38px; font-weight: 500; line-height: 1; color: #12267A;
+  background: linear-gradient(#D8E0F8, #D8E0F8) 50% 50% / 1px 100% no-repeat, linear-gradient(#D8E0F8, #D8E0F8) 50% 50% / 100% 1px no-repeat, #FFFFFF;
+}
+@media (min-width: 600px) {
+  .module-hero.pr-hero { gap: 32px; margin-bottom: 32px; padding: 32px 36px 38px; }
+  .pr-hero-text { display: flex; flex-direction: column; gap: 12px; }
+  .pr-hero-desc { font-size: var(--fs-base); }
+  .pr-hero-zh { width: 132px; height: 132px; border-radius: 26px; font-size: 82px; }
+}
+
+/* indító: a cím az alapon, kártya csak a módok listájáé */
+.practice .conj-lobby { margin-bottom: 40px; padding: 0; border-radius: 0; gap: 16px; }
+.practice .lobby-title { margin: 0; }
+.practice .lobby-section { gap: 8px; }
+.practice .lobby-section-label { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-soft); }
+.practice .pr-list { grid-template-columns: 1fr; gap: 0; overflow: hidden; border-radius: var(--radius-lg); background: var(--card-bg); }
+.pr-list > .cj-mode-btn { position: relative; min-height: 64px; padding: 10px 18px 10px 54px; border: 0; border-radius: 0; background: none; }
+.pr-list > .cj-mode-btn + .cj-mode-btn::after { content: ''; position: absolute; left: 54px; right: 0; top: 0; height: 1px; background: var(--line); }
+.pr-list > .cj-mode-btn::before { content: ''; position: absolute; left: 18px; top: calc(50% - 11px); width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); }
+.pr-list > .cj-mode-btn:hover, .pr-list > .cj-mode-btn.active { background: var(--brand-soft); }
+.pr-list > .cj-mode-btn.active::before { border: 7px solid var(--brand-mark); }
+.pr-list > .cj-mode-btn:focus-visible { outline-offset: -3px; border-radius: var(--radius-lg); }
+.pr-list .cj-m-sub { font-size: var(--fs-sm); color: var(--ink-soft); }
+@media (min-width: 760px) {
+  .practice .pr-list { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  .pr-list > .cj-mode-btn { min-height: 92px; justify-content: flex-start; padding: 18px 18px 18px 54px; }
+  .pr-list > .cj-mode-btn::before { top: 20px; }
+  .pr-list > .cj-mode-btn + .cj-mode-btn::after { left: 0; right: auto; top: 16px; bottom: 16px; width: 1px; height: auto; }
+}
+.practice .pr-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.practice .pr-chips[data-n="7"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.practice .pr-chips[data-n="7"] > :last-child { grid-column: span 2; }
+.practice .pr-chips[data-n="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pr-chips[data-n="5"] > * { grid-column: span 2; }
+.pr-chips[data-n="5"] > :nth-child(n+4) { grid-column: span 3; }
+.pr-chips > .cj-mode-btn { min-height: 46px; padding: 0 8px; align-items: center; border-radius: 12px; text-align: center; }
+.pr-chips .cj-m-name { font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
+.pr-chips > .cj-mode-btn.active { background: var(--brand); border-color: var(--brand); }
+.pr-chips > .cj-mode-btn.active .cj-m-name { color: var(--on-brand); }
+@media (min-width: 760px) {
+  .practice .pr-chips[data-n] { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .practice .pr-chips[data-n] > * { grid-column: auto; }
+}
+.practice .lobby-section-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.pr-note { font-weight: 500; }
+.practice .ml-count-btn { min-height: var(--touch); border-radius: 12px; font-weight: 600; }
+.practice .lobby-custom { border: 0; border-radius: var(--radius-lg); background: var(--card-bg); }
+.practice .lobby-custom-summary { min-height: 60px; padding: 10px 20px; border-radius: inherit; }
+.practice .lcs-sub { font-size: var(--fs-sm); color: var(--ink-soft); }
+.practice .lobby-custom-body { gap: 16px; padding: 4px 20px 20px; }
+.practice .lobby-custom-body .lobby-section { padding: 0; border: 0; background: none; }
+@media (min-width: 760px) { .practice .ml-start { align-self: flex-start; width: auto; min-width: 320px; } }
+
+/* tudnivalók: a fejezet az alapon áll, a kártyák egy szinten */
+.practice .tone-chart { margin-bottom: 44px; padding: 0; border-radius: 0; }
+.practice .tone-chart-sub { max-width: 44em; margin-top: 6px; font-size: var(--fs-base); line-height: 1.55; }
+.practice .py-tabs { margin-bottom: 16px; }
+@media (max-width: 759px) {
+  .practice .py-tabs { flex-wrap: nowrap; margin-left: calc(-1 * var(--page-pad)); margin-right: calc(-1 * var(--page-pad)); padding: 2px var(--page-pad); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .practice .py-tabs::-webkit-scrollbar { display: none; }
+  .practice .py-tab { flex: none; }
+}
+.practice .py-tab { border-radius: 12px; font-weight: 600; color: var(--ink); }
+.practice .py-tab.active { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.practice .tone-card, .practice .mw-card, .practice .sm-rule, .practice .py-tip, .practice .py-detail { padding: 18px; border: 0; border-radius: var(--radius-lg); background: var(--card-bg); }
+.practice .tone-card-tip, .practice .mw-card-rule, .practice .sm-rule-text, .practice .py-tip dd, .practice .tone-chart-note { font-size: var(--fs-base); line-height: 1.6; }
+.practice .mw-ex-btn { border: 0; border-radius: 14px; padding: 8px 14px; }
+.practice .mw-ex-btn:hover { background: var(--brand-soft); }
+.practice .mw-ex-hu { font-size: var(--fs-sm); }
+.practice rt { padding: 0 0.14em; }
+.pr-hero-desc [lang="zh-CN"] { white-space: nowrap; }
+.practice .helpers-bar { margin: 14px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.practice .ht-btn { min-height: var(--touch); padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface); }
+.practice .ht-btn.active { border-color: var(--brand-mark); background: var(--brand-soft); }
+
+/* kivételek az oldalak saját elemein: egy réteg, színes felső csík nélkül */
+.practice .tone-card-ex { border: 0; border-radius: 14px; min-height: 56px; }
+.practice .tone-card-ex:hover { background: var(--brand-soft); }
+.practice .tone-curve { flex: none; }
+.practice .py-corner, .practice .py-ini { background: var(--paper); }
+.practice .py-cell { border-color: transparent; background: var(--card-bg); }
+.practice .py-cell.is-selected { border: 0; background: var(--brand); color: var(--on-brand); }
+.practice .py-tones { gap: 8px; }
+.practice .py-tone { min-height: 76px; border: 0; border-radius: 14px; background: var(--surface); }
+.practice .py-tone:hover:not(:disabled) { background: var(--brand-soft); }
+.practice .sm-formula { gap: 8px; }
+.practice .sm-formula-item { border: 0; border-radius: 14px; background: var(--card-bg); }
+.practice .nm-try { padding: 18px; border: 0; border-radius: var(--radius-lg); }
+.practice .nm-try-say { border: 0; border-radius: 14px; }
+.practice .mw-glyph { border: 0; border-radius: 14px; background: var(--surface); }

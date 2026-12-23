@@ -722,7 +722,7 @@ window.HanziFlowPrefs = (function () {
     details.innerHTML =
       '<summary class="lobby-custom-summary">' +
         '<span class="lcs-text"><span class="lcs-title">Testreszabás</span>' +
-        '<span class="lcs-sub">szűrők, kártyaszám, haladó beállítások</span></span>' + CHEVRON +
+        '<span class="lcs-sub">' + (lobby.dataset.now || 'szűrők, kártyaszám, haladó beállítások') + '</span></span>' + CHEVRON +
       '</summary><div class="lobby-custom-body"></div>';
     details.addEventListener('toggle', () => {
       try { localStorage.setItem(OPEN_KEY, details.open ? '1' : '0'); } catch (e) {}
@@ -4090,18 +4090,12 @@ function initTonesPage() {
 
   /* ── C) Fejléc-statisztika + tónus-tábla ───────── */
   function renderStatsBar() {
-    const el = document.getElementById('tonesStatsBar');
-    if (!el) return;
-    const p = loadProfile();
-    const acc = p.totalAttempts ? Math.round((p.totalCorrect / p.totalAttempts) * 100) : 0;
-    el.innerHTML = `
-      <div class="conj-stat-chip"><span class="csc-num">${p.totalAttempts}</span><span class="csc-label">válasz</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${acc}%</span><span class="csc-label">pontosság</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${p.bestStreak || 0} 🔥</span><span class="csc-label">legjobb sorozat</span></div>`;
+    const p = loadProfile(), n = p.totalAttempts;
+    HanziFlowPractice.stats('tonesStatsBar', [[n, 'válasz'], [n && Math.round(p.totalCorrect / n * 100) + '%', 'pontosság'], [p.bestStreak, 'a leghosszabb hibátlan sorozat']]);
   }
 
   function renderChart() {
-    const el = document.getElementById('tonesChart');
+    const el = document.getElementById('tonesChart'), helpers = document.getElementById('helpersBar');
     if (!el) return;
     const p = loadProfile();
     const ma = SETS[0].items;
@@ -4134,6 +4128,7 @@ function initTonesPage() {
         }).join('')}
       </div>
       <p class="tone-chart-note"><strong>Semleges tónus:</strong> egyes szótagok röviden, hangsúly nélkül hangzanak, ékezet nélkül írjuk őket (pl. <span lang="zh-CN">妈妈</span> māma, <span lang="zh-CN">吗</span> ma).</p>`;
+    if (helpers) el.querySelector('.tone-chart-head').append(helpers);      // a „Magyar jelentés" kapcsoló a táblához tartozik
     el.querySelectorAll('[data-say]').forEach(btn => btn.addEventListener('click', () => {
       btn.classList.add('is-playing');
       setTimeout(() => btn.classList.remove('is-playing'), 1400);
@@ -4143,55 +4138,14 @@ function initTonesPage() {
 
   /* ── D) Lobbi ──────────────────────────────────── */
   function renderLobby() {
-    const el = document.getElementById('tonesLobby');
-    const modes = [
-      { id: 'hear',  name: 'Hallás után', sub: 'egy szótag szól: melyik tónus?' },
-      { id: 'see',   name: 'Jelölés',     sub: 'az ékezetből: melyik tónus?' },
-      { id: 'pairs', name: 'Szópárok',    sub: 'kétszótagú szavak dallama' }
-    ].map(m => `
-      <button class="cj-mode-btn ${drillSettings.mode === m.id ? 'active' : ''}" data-mode="${m.id}" type="button">
-        <span class="cj-m-name">${m.name}</span>
-        <span class="cj-m-sub">${m.sub}</span>
-      </button>`).join('');
-    const presets = [10, 20, 40].map(n => `
-      <button class="ml-count-btn ${drillSettings.cardCount === n ? 'active' : ''}" data-count="${n}" type="button">${n}</button>`).join('');
-
-    el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Tónusok</div>
-        <h2 class="lobby-title">Mit gyakorolnál?</h2>
-      </div>
-
-      <div class="lobby-section">
-        <div class="lobby-section-label">Mód</div>
-        <div class="cj-mode-row tones-mode-row">${modes}</div>
-      </div>
-
-      <div class="lobby-section">
-        <div class="lobby-section-label">Kártyák száma</div>
-        <div class="ml-count-row">
-          <div class="ml-count-presets">${presets}</div>
-        </div>
-      </div>
-
-      <button class="btn btn-primary ml-start" id="tonesStart" type="button">Indítás</button>`;
-
-    el.querySelectorAll('.cj-mode-btn').forEach(btn => btn.addEventListener('click', () => {
-      drillSettings.mode = btn.dataset.mode;
-      el.querySelectorAll('.cj-mode-btn').forEach(b => b.classList.toggle('active', b === btn));
-      saveSettings(); updateStartBtn();
-    }));
-    el.querySelectorAll('.ml-count-btn').forEach(btn => btn.addEventListener('click', () => {
-      drillSettings.cardCount = parseInt(btn.dataset.count, 10);
-      el.querySelectorAll('.ml-count-btn').forEach(b => b.classList.toggle('active', b === btn));
-      saveSettings(); updateStartBtn();
-    }));
-    document.getElementById('tonesStart').addEventListener('click', startRound);
-    updateStartBtn();
-  }
-  function updateStartBtn() {
-    const btn = document.getElementById('tonesStart');
-    if (btn) btn.textContent = 'Indítás — ' + drillSettings.cardCount + ' kártya';
+    HanziFlowPractice.lobby(document.getElementById('tonesLobby'), {
+      startId: 'tonesStart',
+      count: drillSettings.cardCount, pickCount: n => { drillSettings.cardCount = n; }, save: saveSettings, start: startRound,
+      groups: [{ attr: 'mode', label: 'Mód', kind: 'list', value: drillSettings.mode, pick: v => { drillSettings.mode = v; }, items: [
+        { id: 'hear',  name: 'Hallás után', sub: 'egy szótag szól: melyik tónus?' },
+        { id: 'see',   name: 'Jelölés',     sub: 'az ékezetből: melyik tónus?' },
+        { id: 'pairs', name: 'Szópárok',    sub: 'kétszótagú szavak dallama' }] }]
+    });
   }
 
   /* ── E) Kör ────────────────────────────────────── */
@@ -4418,7 +4372,7 @@ function initTonesPage() {
     document.getElementById('tonesRuntime').classList.add('hidden');
     document.getElementById('tonesLobby').classList.remove('hidden');
     document.getElementById('tonesChart').classList.remove('hidden');
-    renderStatsBar(); renderChart(); updateStartBtn();
+    renderStatsBar(); renderChart();
   }
 
   /* ── G) Init ───────────────────────────────────── */
@@ -4726,81 +4680,25 @@ function initPinyinPage() {
 
   /* ── D) Fejléc-statisztika + lobbi ─────────────── */
   function renderStatsBar() {
-    const el = document.getElementById('pyStatsBar');
-    if (!el || !window.HanziFlowStats) return;
+    if (!window.HanziFlowStats) return;
     const sess = HanziFlowStats.getSessions().filter(s => s.module === 'pinyin');
-    const Q = sess.reduce((n, s) => n + (s.questionCount || 0), 0);
-    const C = sess.reduce((n, s) => n + (s.correctCount || 0), 0);
-    el.innerHTML = `
-      <div class="conj-stat-chip"><span class="csc-num">${WORDS.length}</span><span class="csc-label">szó a leckékből</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${Q}</span><span class="csc-label">beírás</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${Q ? Math.round(C / Q * 100) : 0}%</span><span class="csc-label">pontosság</span></div>`;
+    const n = sess.reduce((k, s) => k + (s.questionCount || 0), 0), good = sess.reduce((k, s) => k + (s.correctCount || 0), 0);
+    HanziFlowPractice.stats('pyStatsBar', [[n, 'beírás'], [n && Math.round(good / n * 100) + '%', 'pontosság']]);
   }
 
   function renderLobby() {
-    const el = document.getElementById('pyLobby');
-    const modes = [
-      { id: 'write',   name: 'Beírás',   sub: 'látod az írásjegyet: írd be a pinyint' },
-      { id: 'dictate', name: 'Diktálás', sub: 'hallod a szót: írd le pinyinnel' }
-    ].map(m => `
-      <button class="cj-mode-btn ${settings.mode === m.id ? 'active' : ''}" data-mode="${m.id}" type="button">
-        <span class="cj-m-name">${m.name}</span>
-        <span class="cj-m-sub">${m.sub}</span>
-      </button>`).join('');
-    const levels = LEVELS.map(l => `
-      <button class="cj-mode-btn ${settings.level === l.id ? 'active' : ''}" data-level="${l.id}" type="button">
-        <span class="cj-m-name">${l.name}</span>
-        <span class="cj-m-sub">${l.sub} · ${poolFor(l.id).length} szó</span>
-      </button>`).join('');
-    const tones = [
-      { v: true,  name: 'Tónussal',     sub: 'a tónus is számít' },
-      { v: false, name: 'Tónus nélkül', sub: 'elég, ha a betűk jók' }
-    ].map(t => `
-      <button class="cj-mode-btn ${settings.tones === t.v ? 'active' : ''}" data-tones="${t.v ? 1 : 0}" type="button">
-        <span class="cj-m-name">${t.name}</span>
-        <span class="cj-m-sub">${t.sub}</span>
-      </button>`).join('');
-    const presets = [10, 20, 40].map(n => `
-      <button class="ml-count-btn ${settings.cardCount === n ? 'active' : ''}" data-count="${n}" type="button">${n}</button>`).join('');
-
-    el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Pinyin</div>
-        <h2 class="lobby-title">Mit gyakorolnál?</h2>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Mód</div>
-        <div class="cj-mode-row py-mode-row">${modes}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Szavak</div>
-        <div class="cj-mode-row py-level-row">${levels}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Tónusok</div>
-        <div class="cj-mode-row py-mode-row">${tones}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Kártyák száma</div>
-        <div class="ml-count-row"><div class="ml-count-presets">${presets}</div></div>
-      </div>
-      <button class="btn btn-primary ml-start" id="pyStart" type="button">Indítás</button>`;
-
-    const pick = (sel, apply) => el.querySelectorAll(sel).forEach(btn => btn.addEventListener('click', () => {
-      apply(btn);
-      el.querySelectorAll(sel).forEach(b => b.classList.toggle('active', b === btn));
-      saveSettings(); updateStartBtn();
-    }));
-    pick('[data-mode]',   b => { settings.mode = b.dataset.mode; });
-    pick('[data-level]',  b => { settings.level = b.dataset.level; });
-    pick('[data-tones]',  b => { settings.tones = b.dataset.tones === '1'; });
-    pick('[data-count]',  b => { settings.cardCount = parseInt(b.dataset.count, 10); });
-    document.getElementById('pyStart').addEventListener('click', startRound);
-    updateStartBtn();
-  }
-  function updateStartBtn() {
-    const btn = document.getElementById('pyStart');
-    if (btn) btn.textContent = 'Indítás — ' + settings.cardCount + ' kártya';
+    HanziFlowPractice.lobby(document.getElementById('pyLobby'), {
+      startId: 'pyStart',
+      count: settings.cardCount, pickCount: n => { settings.cardCount = n; }, save: saveSettings, start: startRound,
+      groups: [
+        { attr: 'mode', label: 'Mód', kind: 'list', value: settings.mode, pick: v => { settings.mode = v; }, items: [
+          { id: 'write',   name: 'Beírás',   sub: 'látod az írásjegyet: írd be a pinyint' },
+          { id: 'dictate', name: 'Diktálás', sub: 'hallod a szót: írd le pinyinnel' }] },
+        { attr: 'level', label: 'Szavak', kind: 'chips', value: settings.level, pick: v => { settings.level = v; },
+          items: LEVELS.map(l => ({ id: l.id, name: l.name, sub: l.sub + ' · ' + poolFor(l.id).length + ' szó' })) },
+        { attr: 'tones', label: 'Számítson a tónus?', kind: 'custom', value: settings.tones ? '1' : '0', pick: v => { settings.tones = v === '1'; }, items: [
+          { id: '1', name: 'Tónussal' }, { id: '0', name: 'Tónus nélkül' }] }]
+    });
   }
 
   /* ── E) Kör ────────────────────────────────────── */
@@ -5149,6 +5047,62 @@ const HanziFlowZh = (function () {
   const tok = (zh, py) => '{' + zh + '|' + py + '}';
 
   return { esc: esc, RB: RB, splitWords: splitWords, keepPunct: keepPunct, rubyWord: rubyWord, inlineWord: inlineWord, rich: rich, prose: prose, reading: reading, tok: tok };
+})();
+
+
+/* ====================================================
+   A gyakorló oldalak közös kerete (Tónus-tréner, Pinyin-tábla, Mérőszavak, Mondat-Mester, Dátum/idő/pénz)
+   ----------------------------------------------------
+     stats(id, [[szám, felirat], …])   a fejléc alsó sora; a 0 értékű tagok kimaradnak
+     lobby(el, o)                      módválasztó + szint vagy téma + indítás; a többi az „enhance" révén a Testreszabásba kerül
+       o.groups: [{ attr, label, kind: 'list' | 'chips' | 'custom', items: [{ id, name, sub? }], value, pick(id) }]
+         list = soronként egy mód leírással · chips = tömör választó, a felirata mellett a kiválasztott leírása · custom = a Testreszabásban
+       o.count, o.pickCount(n), o.startId, o.start(), o.save()
+   A gombok data-<attr> azonosítója és „active" osztálya szerződés: az út lépései és a tesztek erre épülnek.
+   ==================================================== */
+const HanziFlowPractice = (function () {
+  const { esc, prose } = HanziFlowZh;
+  function stats(id, parts) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = parts.filter(p => p[0]).map(p => `<span><strong>${esc(p[0])}</strong> ${esc(p[1])}</span>`).join('');
+  }
+  function lobby(el, o) {
+    const button = (g, x) => {
+      const on = x.id === g.value;
+      return g.kind === 'custom'
+        ? `<button class="ml-count-btn${on ? ' active' : ''}" data-${g.attr}="${esc(x.id)}" aria-pressed="${on}" type="button">${esc(x.name)}</button>`
+        : `<button class="cj-mode-btn${on ? ' active' : ''}" data-${g.attr}="${esc(x.id)}" aria-pressed="${on}" type="button"><span class="cj-m-name">${esc(x.name)}</span>${g.kind === 'list' ? `<span class="cj-m-sub">${prose(x.sub)}</span>` : ''}</button>`;
+    };
+    const now = g => g.items.find(x => x.id === g.value) || g.items[0];
+    const groups = o.groups.concat({ attr: 'count', label: 'Kártyák száma', kind: 'custom', value: String(o.count), items: [10, 20, 40].map(n => ({ id: String(n), name: String(n) })), pick: v => o.pickCount(+v) });
+    el.innerHTML = `
+      <h2 class="lobby-title">Mit gyakorolnál?</h2>
+      ${groups.map(g => `
+      <div class="lobby-section">
+        ${g.kind === 'list' ? '' : `<div class="lobby-section-label">${esc(g.label)}${g.kind === 'chips' && g.items[0].sub ? `<span class="pr-note" data-note="${g.attr}" aria-live="polite"></span>` : ''}</div>`}
+        <div class="${g.kind === 'custom' ? 'ml-count-presets' : 'cj-mode-row pr-' + g.kind}" data-n="${g.items.length}" role="group" aria-label="${esc(g.label)}">${g.items.map(x => button(g, x)).join('')}</div>
+      </div>`).join('')}
+      <button class="btn btn-primary ml-start" id="${o.startId}" type="button"></button>`;
+    const refresh = () => {
+      const count = groups[groups.length - 1].value;
+      document.getElementById(o.startId).textContent = `Indítás — ${count} kártya`;
+      groups.forEach(g => { const note = el.querySelector(`[data-note="${g.attr}"]`); if (note) note.innerHTML = prose(now(g).sub); });
+      el.dataset.now = [count + ' kártya'].concat(groups.filter(g => g.kind === 'custom' && g.attr !== 'count').map(g => now(g).name.toLowerCase())).join(' · ');
+      const sub = el.querySelector('.lcs-sub');
+      if (sub) sub.textContent = el.dataset.now;
+    };
+    groups.forEach(g => {
+      const all = el.querySelectorAll(`[data-${g.attr}]`);
+      all.forEach(btn => btn.addEventListener('click', () => {
+        g.value = btn.dataset[g.attr]; g.pick(g.value);
+        all.forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', b === btn); });
+        o.save(); refresh();
+      }));
+    });
+    document.getElementById(o.startId).addEventListener('click', o.start);
+    refresh();
+  }
+  return { stats: stats, lobby: lobby };
 })();
 
 
@@ -5682,14 +5636,8 @@ function initMeasurePage() {
 
   /* ── D) Fejléc, tábla, szabályok ───────────────── */
   function renderStatsBar() {
-    const el = document.getElementById('mwStatsBar');
-    if (!el) return;
-    const p = loadProfile();
-    const acc = p.totalAttempts ? Math.round((p.totalCorrect / p.totalAttempts) * 100) : 0;
-    el.innerHTML = `
-      <div class="conj-stat-chip"><span class="csc-num">${MW.length}</span><span class="csc-label">mérőszó</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${p.totalAttempts}</span><span class="csc-label">válasz</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${acc}%</span><span class="csc-label">pontosság</span></div>`;
+    const p = loadProfile(), n = p.totalAttempts;
+    HanziFlowPractice.stats('mwStatsBar', [[n, 'válasz'], [n && Math.round(p.totalCorrect / n * 100) + '%', 'pontosság']]);
   }
 
   let tab = GROUPS.length ? GROUPS[0].id : '';
@@ -5762,57 +5710,17 @@ function initMeasurePage() {
 
   /* ── E) Lobbi ──────────────────────────────────── */
   function renderLobby() {
-    const el = document.getElementById('mwLobby');
-    const modes = [
-      { id: 'pick',     name: 'Párosítás', sub: 'szókapcsolat: melyik mérőszó illik?' },
-      { id: 'sentence', name: 'Mondatban', sub: 'a mondatból hiányzik a mérőszó' },
-      { id: 'count',    name: 'Számolás',  sub: 'magyarból: melyik a helyes kínai alak?' }
-    ].map(m => `
-      <button class="cj-mode-btn ${settings.mode === m.id ? 'active' : ''}" data-mode="${m.id}" type="button">
-        <span class="cj-m-name">${m.name}</span>
-        <span class="cj-m-sub">${m.sub}</span>
-      </button>`).join('');
-    const levels = LEVELS.map(l => `
-      <button class="cj-mode-btn ${settings.level === l.id ? 'active' : ''}" data-level="${l.id}" type="button">
-        <span class="cj-m-name">${l.name}</span>
-        <span class="cj-m-sub">${MW.filter(m => m.level <= l.max).length} mérőszó</span>
-      </button>`).join('');
-    const presets = [10, 20, 40].map(n => `
-      <button class="ml-count-btn ${settings.cardCount === n ? 'active' : ''}" data-count="${n}" type="button">${n}</button>`).join('');
-
-    el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Mérőszavak</div>
-        <h2 class="lobby-title">Mit gyakorolnál?</h2>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Mód</div>
-        <div class="cj-mode-row tones-mode-row">${modes}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Szint</div>
-        <div class="cj-mode-row mw-level-row">${levels}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Kártyák száma</div>
-        <div class="ml-count-row"><div class="ml-count-presets">${presets}</div></div>
-      </div>
-      <button class="btn btn-primary ml-start" id="mwStart" type="button">Indítás</button>`;
-
-    const pick = (sel, apply) => el.querySelectorAll(sel).forEach(btn => btn.addEventListener('click', () => {
-      apply(btn);
-      el.querySelectorAll(sel).forEach(b => b.classList.toggle('active', b === btn));
-      saveSettings(); updateStartBtn();
-    }));
-    pick('[data-mode]',  b => { settings.mode = b.dataset.mode; });
-    pick('[data-level]', b => { settings.level = b.dataset.level; });
-    pick('[data-count]', b => { settings.cardCount = parseInt(b.dataset.count, 10); });
-    document.getElementById('mwStart').addEventListener('click', startRound);
-    updateStartBtn();
-  }
-  function updateStartBtn() {
-    const btn = document.getElementById('mwStart');
-    if (btn) btn.textContent = 'Indítás — ' + settings.cardCount + ' kártya';
+    HanziFlowPractice.lobby(document.getElementById('mwLobby'), {
+      startId: 'mwStart',
+      count: settings.cardCount, pickCount: n => { settings.cardCount = n; }, save: saveSettings, start: startRound,
+      groups: [
+        { attr: 'mode', label: 'Mód', kind: 'list', value: settings.mode, pick: v => { settings.mode = v; }, items: [
+          { id: 'pick',     name: 'Párosítás', sub: 'szókapcsolat: melyik mérőszó illik?' },
+          { id: 'sentence', name: 'Mondatban', sub: 'a mondatból hiányzik a mérőszó' },
+          { id: 'count',    name: 'Számolás',  sub: 'magyarból: melyik a helyes kínai alak?' }] },
+        { attr: 'level', label: 'Szint', kind: 'chips', value: settings.level, pick: v => { settings.level = v; },
+          items: LEVELS.map(l => ({ id: l.id, name: l.name, sub: MW.filter(m => m.level <= l.max).length + ' mérőszó' })) }]
+    });
   }
 
   /* ── F) Kör ────────────────────────────────────── */
@@ -6035,7 +5943,7 @@ function initMeasurePage() {
     document.querySelector('.module-hero')?.classList.remove('hidden');   // → a kör-őr elmenti a részeredményt
     document.getElementById('mwRuntime').classList.add('hidden');
     ['mwLobby', 'mwChart', 'mwRules'].forEach(id => document.getElementById(id).classList.remove('hidden'));
-    renderStatsBar(); renderChart(); updateStartBtn();
+    renderStatsBar(); renderChart();
   }
 
   /* ── H) Init ───────────────────────────────────── */
@@ -6179,14 +6087,8 @@ function initSentencePage() {
 
   /* ── D) Fejléc, szabályok ──────────────────────── */
   function renderStatsBar() {
-    const el = document.getElementById('smStatsBar');
-    if (!el) return;
-    const p = loadProfile();
-    const acc = p.totalAttempts ? Math.round((p.totalCorrect / p.totalAttempts) * 100) : 0;
-    el.innerHTML = `
-      <div class="conj-stat-chip"><span class="csc-num">${BUILDS.length + FILLS.length}</span><span class="csc-label">mondat</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${p.totalAttempts}</span><span class="csc-label">válasz</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${acc}%</span><span class="csc-label">pontosság</span></div>`;
+    const p = loadProfile(), n = p.totalAttempts;
+    HanziFlowPractice.stats('smStatsBar', [[n, 'válasz'], [n && Math.round(p.totalCorrect / n * 100) + '%', 'pontosság']]);
   }
 
   let tab = 1;
@@ -6236,56 +6138,16 @@ function initSentencePage() {
 
   /* ── E) Lobbi ──────────────────────────────────── */
   function renderLobby() {
-    const el = document.getElementById('smLobby');
-    const modes = [
-      { id: 'build', name: 'Sorba rakás', sub: 'rakd a szavakat a helyes sorrendbe' },
-      { id: 'fill',  name: 'Szócskák',    sub: '吗, 呢, 的, 了, 得…: melyik hiányzik?' }
-    ].map(m => `
-      <button class="cj-mode-btn ${settings.mode === m.id ? 'active' : ''}" data-mode="${m.id}" type="button">
-        <span class="cj-m-name">${m.name}</span>
-        <span class="cj-m-sub">${prose(m.sub)}</span>
-      </button>`).join('');
-    const levels = LEVELS.map(l => `
-      <button class="cj-mode-btn ${settings.level === l.id ? 'active' : ''}" data-level="${l.id}" type="button">
-        <span class="cj-m-name">${l.name}</span>
-        <span class="cj-m-sub">${RULES.filter(r => r.level <= l.max).length} szabály</span>
-      </button>`).join('');
-    const presets = [10, 20, 40].map(n => `
-      <button class="ml-count-btn ${settings.cardCount === n ? 'active' : ''}" data-count="${n}" type="button">${n}</button>`).join('');
-
-    el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Mondat-Mester</div>
-        <h2 class="lobby-title">Mit gyakorolnál?</h2>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Mód</div>
-        <div class="cj-mode-row py-mode-row">${modes}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Szint</div>
-        <div class="cj-mode-row mw-level-row">${levels}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Kártyák száma</div>
-        <div class="ml-count-row"><div class="ml-count-presets">${presets}</div></div>
-      </div>
-      <button class="btn btn-primary ml-start" id="smStart" type="button">Indítás</button>`;
-
-    const pick = (sel, apply) => el.querySelectorAll(sel).forEach(btn => btn.addEventListener('click', () => {
-      apply(btn);
-      el.querySelectorAll(sel).forEach(b => b.classList.toggle('active', b === btn));
-      saveSettings(); updateStartBtn();
-    }));
-    pick('[data-mode]',  b => { settings.mode = b.dataset.mode; });
-    pick('[data-level]', b => { settings.level = b.dataset.level; });
-    pick('[data-count]', b => { settings.cardCount = parseInt(b.dataset.count, 10); });
-    document.getElementById('smStart').addEventListener('click', startRound);
-    updateStartBtn();
-  }
-  function updateStartBtn() {
-    const btn = document.getElementById('smStart');
-    if (btn) btn.textContent = 'Indítás — ' + settings.cardCount + ' kártya';
+    HanziFlowPractice.lobby(document.getElementById('smLobby'), {
+      startId: 'smStart',
+      count: settings.cardCount, pickCount: n => { settings.cardCount = n; }, save: saveSettings, start: startRound,
+      groups: [
+        { attr: 'mode', label: 'Mód', kind: 'list', value: settings.mode, pick: v => { settings.mode = v; }, items: [
+          { id: 'build', name: 'Sorba rakás', sub: 'rakd a szavakat a helyes sorrendbe' },
+          { id: 'fill',  name: 'Szócskák',    sub: '吗, 呢, 的, 了, 得…: melyik hiányzik?' }] },
+        { attr: 'level', label: 'Szint', kind: 'chips', value: settings.level, pick: v => { settings.level = v; },
+          items: LEVELS.map(l => ({ id: l.id, name: l.name, sub: RULES.filter(r => r.level <= l.max).length + ' szabály' })) }]
+    });
   }
 
   /* ── F) Kör ────────────────────────────────────── */
@@ -6565,7 +6427,7 @@ function initSentencePage() {
     document.querySelector('.module-hero')?.classList.remove('hidden');   // → a kör-őr elmenti a részeredményt
     document.getElementById('smRuntime').classList.add('hidden');
     ['smLobby', 'smRules'].forEach(id => document.getElementById(id).classList.remove('hidden'));
-    renderStatsBar(); renderRules(); updateStartBtn();
+    renderStatsBar(); renderRules();
   }
 
   /* ── H) Init ───────────────────────────────────── */
@@ -6928,14 +6790,8 @@ function initNumbersPage() {
 
   /* ── E) Fejléc, tudnivalók, „Próbáld ki" ───────── */
   function renderStatsBar() {
-    const el = document.getElementById('nmStatsBar');
-    if (!el) return;
-    const p = loadProfile();
-    const acc = p.totalAttempts ? Math.round((p.totalCorrect / p.totalAttempts) * 100) : 0;
-    el.innerHTML = `
-      <div class="conj-stat-chip"><span class="csc-num">4</span><span class="csc-label">téma</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${p.totalAttempts}</span><span class="csc-label">válasz</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${acc}%</span><span class="csc-label">pontosság</span></div>`;
+    const p = loadProfile(), n = p.totalAttempts;
+    HanziFlowPractice.stats('nmStatsBar', [[n, 'válasz'], [n && Math.round(p.totalCorrect / n * 100) + '%', 'pontosság']]);
   }
 
   function exampleOf(e) {
@@ -7024,54 +6880,16 @@ function initNumbersPage() {
 
   /* ── F) Lobbi ──────────────────────────────────── */
   function renderLobby() {
-    const el = document.getElementById('nmLobby');
-    const modes = [
-      { id: 'read', name: 'Olvasás',     sub: 'kínaiul látod: melyik érték?' },
-      { id: 'say',  name: 'Kimondás',    sub: 'az értéket látod: hogy mondod?' },
-      { id: 'hear', name: 'Hallás után', sub: 'hallod: melyik érték?' }
-    ].map(m => `
-      <button class="cj-mode-btn ${settings.mode === m.id ? 'active' : ''}" data-mode="${m.id}" type="button">
-        <span class="cj-m-name">${m.name}</span>
-        <span class="cj-m-sub">${m.sub}</span>
-      </button>`).join('');
-    const topics = TOPICS.map(t => `
-      <button class="cj-mode-btn ${settings.topic === t.id ? 'active' : ''}" data-topic="${t.id}" type="button">
-        <span class="cj-m-name">${t.name}</span>
-      </button>`).join('');
-    const presets = [10, 20, 40].map(n => `
-      <button class="ml-count-btn ${settings.cardCount === n ? 'active' : ''}" data-count="${n}" type="button">${n}</button>`).join('');
-    el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Dátum, idő, pénz</div>
-        <h2 class="lobby-title">Mit gyakorolnál?</h2>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Mód</div>
-        <div class="cj-mode-row tones-mode-row">${modes}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Téma</div>
-        <div class="cj-mode-row nm-topic-row">${topics}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Kártyák száma</div>
-        <div class="ml-count-row"><div class="ml-count-presets">${presets}</div></div>
-      </div>
-      <button class="btn btn-primary ml-start" id="nmStart" type="button">Indítás</button>`;
-    const sel = (q, apply) => el.querySelectorAll(q).forEach(btn => btn.addEventListener('click', () => {
-      apply(btn);
-      el.querySelectorAll(q).forEach(b => b.classList.toggle('active', b === btn));
-      saveSettings(); updateStartBtn();
-    }));
-    sel('[data-mode]',  b => { settings.mode = b.dataset.mode; });
-    sel('[data-topic]', b => { settings.topic = b.dataset.topic; });
-    sel('[data-count]', b => { settings.cardCount = parseInt(b.dataset.count, 10); });
-    document.getElementById('nmStart').addEventListener('click', startRound);
-    updateStartBtn();
-  }
-  function updateStartBtn() {
-    const btn = document.getElementById('nmStart');
-    if (btn) btn.textContent = 'Indítás — ' + settings.cardCount + ' kártya';
+    HanziFlowPractice.lobby(document.getElementById('nmLobby'), {
+      startId: 'nmStart',
+      count: settings.cardCount, pickCount: n => { settings.cardCount = n; }, save: saveSettings, start: startRound,
+      groups: [
+        { attr: 'mode', label: 'Mód', kind: 'list', value: settings.mode, pick: v => { settings.mode = v; }, items: [
+          { id: 'read', name: 'Olvasás',     sub: 'kínaiul látod: melyik érték?' },
+          { id: 'say',  name: 'Kimondás',    sub: 'az értéket látod: hogy mondod?' },
+          { id: 'hear', name: 'Hallás után', sub: 'hallod: melyik érték?' }] },
+        { attr: 'topic', label: 'Téma', kind: 'chips', value: settings.topic, pick: v => { settings.topic = v; }, items: TOPICS.map(t => ({ id: t.id, name: t.name })) }]
+    });
   }
 
   /* ── G) Kör ────────────────────────────────────── */
@@ -7287,7 +7105,7 @@ function initNumbersPage() {
     document.querySelector('.module-hero')?.classList.remove('hidden');   // → a kör-őr elmenti a részeredményt
     document.getElementById('nmRuntime').classList.add('hidden');
     ['nmLobby', 'nmRef'].forEach(id => document.getElementById(id).classList.remove('hidden'));
-    renderStatsBar(); renderRef(); updateStartBtn();
+    renderStatsBar(); renderRef();
   }
 
   /* ── I) Init ───────────────────────────────────── */
