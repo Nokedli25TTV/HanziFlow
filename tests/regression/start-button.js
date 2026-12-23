@@ -1,7 +1,7 @@
 // Az indítógomb elérhetősége: a gyakorlóoldalakon a legkisebb telefonon is, görgetés nélkül, teljes egészében látszik, nem takarja
 // semmi (az alsó menü sem), és valódi érintésre elindul a kör. A legalsó beállítás a gomb alól kigörgethető.
 const PAGES = [['tones', 'tones', '[data-mode]'], ['pinyin', 'py', '[data-level]'], ['measure', 'mw', '[data-level]'], ['sentence', 'sm', '[data-level]'],
-  ['numbers', 'nm', '[data-topic]']];
+  ['numbers', 'nm', '[data-topic]'], ['exam', 'ex', '[data-level]']];
 const VIEWS = [[320, 568], [360, 640], [375, 667], [390, 844], [844, 390], [820, 1100], [1280, 800]];
 
 // a gomb öt pontja a képernyőn van-e, és tényleg a gomb áll-e legfelül

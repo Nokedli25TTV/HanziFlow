@@ -390,9 +390,10 @@ window.HanziFlowRound = (function () {
     try { el.querySelector('.hf-exit-no').focus(); } catch (err) {}
   }
   function confirmExit(onYes) {
+    var own = document.querySelector('.round-exit[data-exit-title]');       // a vizsgaoldalak saját szövege
     confirmSheet({
-      title: 'Kilépsz a körből?',
-      text: 'A kört nem fejezed be, de az eddigi válaszaid elmentődnek a statisztikába.',
+      title: own ? own.dataset.exitTitle : 'Kilépsz a körből?',
+      text: own ? own.dataset.exitText : 'A kört nem fejezed be, de az eddigi válaszaid elmentődnek a statisztikába.',
       yes: 'Kilépés', no: 'Folytatom'
     }, onYes);
   }
@@ -449,7 +450,7 @@ window.HanziFlowRound = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  return { begin: begin, isActive: isActive, markComplete: markComplete, flush: flush, refresh: refresh, scrollToRound: scrollToRound, confirmDelete: confirmDelete };
+  return { begin: begin, isActive: isActive, markComplete: markComplete, flush: flush, refresh: refresh, scrollToRound: scrollToRound, confirmDelete: confirmDelete, closeSheet: closeSheet };
 })();
 
 
@@ -743,7 +744,7 @@ window.HanziFlowPrefs = (function () {
     lobby.classList.add('lobby-enhanced');
 
     const title = lobby.querySelector('.lobby-title');
-    if (title) title.textContent = modeSections.length ? 'Mit gyakorolnál?' : 'Indulhat a kör';
+    if (title) title.textContent = lobby.dataset.title || (modeSections.length ? 'Mit gyakorolnál?' : 'Indulhat a kör');
   }
 
   function scan(root) {
@@ -788,6 +789,7 @@ window.HanziFlowPrefs = (function () {
   document.addEventListener('keydown', e => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (!window.HanziFlowRound || !HanziFlowRound.isActive()) return;
+    if (document.querySelector('dialog[open], .hf-exit-backdrop')) return;      // nyitott lap mögött a kör nem kap billentyűt
     const t = e.target;
     const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
 
@@ -4988,7 +4990,7 @@ const HanziFlowZh = (function () {
     const inner = (chars.length > 1 && parts.length === chars.length)
       ? chars.map((c, i) => one(c, parts[i])).join('')
       : words ? words.map(w => w.py ? one(w.zh, w.py).replace('<ruby>', '<wbr><ruby class="rb-w">') : esc(w.zh)).join('') : one(zh, py);
-    return '<span lang="zh-CN"' + (chars.length <= 4 ? ' class="zh-w"' : '') + '>' + inner + '</span>';   // egy szó nem törik ketté a sor végén
+    return '<wbr><span lang="zh-CN"' + (chars.length <= 4 ? ' class="zh-w"' : '') + '>' + inner + '</span>';   // egy szó nem törik ketté a sor végén, de két szó közt törhet (<wbr>)
   };
   // Egész mondat egyetlen jelölésben ({我是学生|wǒ shì xuésheng}): szavakra bontjuk, hogy a sor a szavak közt
   // törhető legyen (egyetlen ruby nem törik, és telefonon kilógna). Egy pinyin-szó annyi írásjegy, ahány
@@ -5024,7 +5026,7 @@ const HanziFlowZh = (function () {
   // Az írásjel az előtte álló írásjeggyel együtt törik: a böngésző a ruby után engedné a sortörést, és a „。"
   // egyedül kerülne a következő sor elejére.
   const keepPunct = html => html.replace(/(<ruby[^>]*>(?:(?!<\/ruby>).)*<\/ruby>)((?:<\/span>)?)([，。！？、；：”’）]+)/g, '<span class="zh-nb">$1$3</span>$2');
-  const rich = s => keepPunct(markup(s, rubyWord));
+  const rich = s => keepPunct(markup(s, rubyWord)).replace(/([“‘（《「])<wbr>/g, '$1');      // nyitó írásjel után nem törik
   const prose = s => markup(s, inlineWord);
   const reading = s => String(s).replace(RB, '$1').replace(/[\s　＿…]/g, '');   // felolvasásra: az írásjegyek
   const tok = (zh, py) => '{' + zh + '|' + py + '}';
@@ -5041,7 +5043,8 @@ const HanziFlowZh = (function () {
      lobby(el, o)                      módválasztó + szint vagy téma + indítás; a többi az „enhance" révén a Testreszabásba kerül
        o.groups: [{ attr, label, kind: 'list' | 'chips' | 'custom', items: [{ id, name, sub? }], value, pick(id) }]
          list = soronként egy mód leírással · chips = tömör választó, a felirata mellett a kiválasztott leírása · custom = a Testreszabásban
-       o.count, o.pickCount(n), o.startId, o.start(), o.save()
+       o.count, o.pickCount(n) (elhagyható), o.startId, o.start(), o.save()
+       elhagyható: o.title, o.startLabel(), o.extra (html a választók alatt), o.redraw() — ha egy választás a többit is megváltoztatja
    A gombok data-<attr> azonosítója és „active" osztálya szerződés: az út lépései és a tesztek erre épülnek.
    ==================================================== */
 const HanziFlowPractice = (function () {
@@ -5058,20 +5061,21 @@ const HanziFlowPractice = (function () {
         : `<button class="cj-mode-btn${on ? ' active' : ''}" data-${g.attr}="${esc(x.id)}" aria-pressed="${on}" type="button"><span class="cj-m-name">${esc(x.name)}</span>${g.kind === 'list' ? `<span class="cj-m-sub">${prose(x.sub)}</span>` : ''}</button>`;
     };
     const now = g => g.items.find(x => x.id === g.value) || g.items[0];
-    const groups = o.groups.concat({ attr: 'count', label: 'Kártyák száma', kind: 'custom', value: String(o.count), items: [10, 20, 40].map(n => ({ id: String(n), name: String(n) })), pick: v => o.pickCount(+v) });
+    const groups = !o.pickCount ? o.groups : o.groups.concat({ attr: 'count', label: 'Kártyák száma', kind: 'custom', value: String(o.count), items: [10, 20, 40].map(n => ({ id: String(n), name: String(n) })), pick: v => o.pickCount(+v) });
     el.innerHTML = `
-      <h2 class="lobby-title">Mit gyakorolnál?</h2>
+      <h2 class="lobby-title">${esc(el.dataset.title = o.title || 'Mit gyakorolnál?')}</h2>
       ${groups.map(g => `
       <div class="lobby-section">
         ${g.kind === 'list' ? '' : `<div class="lobby-section-label">${esc(g.label)}${g.kind === 'chips' && g.items[0].sub ? `<span class="pr-note" data-note="${g.attr}" aria-live="polite"></span>` : ''}</div>`}
         <div class="${g.kind === 'custom' ? 'ml-count-presets' : 'cj-mode-row pr-' + g.kind}" data-n="${g.items.length}" role="group" aria-label="${esc(g.label)}">${g.items.map(x => button(g, x)).join('')}</div>
       </div>`).join('')}
+      ${o.extra ? `<div class="lobby-section" data-lobby-keep>${o.extra}</div>` : ''}
       <button class="btn btn-primary ml-start" id="${o.startId}" type="button"></button>`;
     const refresh = () => {
-      const count = groups[groups.length - 1].value;
-      document.getElementById(o.startId).textContent = `Indítás — ${count} kártya`;
+      const count = o.pickCount ? groups[groups.length - 1].value + ' kártya' : '';
+      document.getElementById(o.startId).textContent = o.startLabel ? o.startLabel() : 'Indítás — ' + count;
       groups.forEach(g => { const note = el.querySelector(`[data-note="${g.attr}"]`); if (note) note.innerHTML = prose(now(g).sub); });
-      el.dataset.now = [count + ' kártya'].concat(groups.filter(g => g.kind === 'custom' && g.attr !== 'count').map(g => now(g).name.toLowerCase())).join(' · ');
+      el.dataset.now = (count ? [count] : []).concat(groups.filter(g => g.kind === 'custom' && g.attr !== 'count').map(g => now(g).now || now(g).name.toLowerCase())).join(' · ');
       const sub = el.querySelector('.lcs-sub');
       if (sub) sub.textContent = el.dataset.now;
     };
@@ -5080,7 +5084,9 @@ const HanziFlowPractice = (function () {
       all.forEach(btn => btn.addEventListener('click', () => {
         g.value = btn.dataset[g.attr]; g.pick(g.value);
         all.forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', b === btn); });
-        o.save(); refresh();
+        o.save();
+        if (o.redraw) { o.redraw(); const same = el.querySelector(`[data-${g.attr}="${g.value}"]`); if (same) same.focus({ preventScroll: true }); }
+        else refresh();
       }));
     });
     document.getElementById(o.startId).addEventListener('click', o.start);
@@ -5111,6 +5117,97 @@ const HanziFlowPractice = (function () {
     }));
   }
   return { stats: stats, lobby: lobby, ring: ring, summary: summary, PLAY: PLAY };
+})();
+
+
+/* ====================================================
+   Vizsgakeret: ami a dolgozatban és a próbavizsgában közös (js: initExamPage, initTestsPage)
+   ----------------------------------------------------
+     bar(pre, qs, idx, answered)    a felső sáv: hányadik kérdés, mennyi van kész
+     map(o)                         a kérdések áttekintése; beadáskor ugyanez kérdez rá a kihagyottakra
+     result(el, o)                  gyűrű, részeredmények, gombok; review(el, …): az átnézés, szűrővel
+   ==================================================== */
+const HanziFlowPaper = (function () {
+  const { esc } = HanziFlowZh;
+  let sheet = null;
+  function close() { HanziFlowRound.closeSheet(); if (sheet) { const s = sheet; sheet = null; s.remove(); } }
+  function bar(pre, qs, idx, answered) {
+    const done = qs.filter(answered).length;
+    document.getElementById(pre + 'Count').textContent = `Kérdés ${idx + 1} / ${qs.length}`;
+    document.getElementById(pre + 'ProgressFill').style.width = `${(done / qs.length) * 100}%`;
+    document.getElementById(pre + 'Map').setAttribute('aria-label', `Kérdések áttekintése, ${done} / ${qs.length} megválaszolva`);
+  }
+  function map(o) {   // o: { qs, idx, answered(q), part(q) → a rész neve, go(i), submit(), asking }
+    close();
+    const open = o.qs.filter(q => !o.answered(q)).length, parts = [];
+    o.qs.forEach((q, i) => {
+      const name = o.part(q);
+      if (!parts.length || parts[parts.length - 1].name !== name) parts.push({ name: name, items: [] });
+      parts[parts.length - 1].items.push([q, i]);
+    });
+    const el = document.createElement('dialog');
+    el.className = 'paper-sheet';
+    el.setAttribute('aria-labelledby', 'paperSheetT');
+    el.innerHTML = `
+      <h2 class="paper-sheet-t" id="paperSheetT">${open ? (o.asking ? `${open} kérdésre még nem válaszoltál` : 'Kérdések') : 'Minden kérdésre válaszoltál'}</h2>
+      <p class="paper-sheet-p">${open ? 'A szaggatott keretes még üres. Koppints egy számra, és odaugrom.' : 'Beadhatod, vagy egy számra koppintva még átnézheted.'}</p>
+      ${parts.map(p => `
+      <h3 class="paper-part">${esc(p.name)}</h3>
+      <div class="paper-nums">${p.items.map(([q, i]) => `<button type="button" class="paper-num${o.answered(q) ? ' is-done' : ''}${i === o.idx ? ' is-here' : ''}" data-i="${i}"${i === o.idx ? ' aria-current="true"' : ''} aria-label="${i + 1}. kérdés, ${o.answered(q) ? 'megválaszolva' : 'még üres'}">${i + 1}</button>`).join('')}</div>`).join('')}
+      <div class="paper-sheet-actions">
+        <button class="btn ${o.asking || !open ? 'btn-outline' : 'btn-primary'}" id="paperBack" type="button" autofocus>Folytatom</button>
+        ${o.asking || !open ? `<button class="btn btn-primary" id="paperSubmit" type="button">${open ? 'Beadom így' : 'Beadom'}</button>` : ''}
+      </div>`;
+    document.body.appendChild(el);
+    sheet = el;
+    el.addEventListener('close', close);
+    el.addEventListener('click', e => { if (e.target === el) close(); });
+    el.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { close(); o.go(+b.dataset.i); }));
+    el.querySelector('#paperBack').addEventListener('click', close);
+    const submit = el.querySelector('#paperSubmit');
+    if (submit) submit.addEventListener('click', () => { close(); o.submit(); });
+    el.showModal();
+  }
+  // o: { pre, title, sub, ring (html), verdict, pass, notes: [szöveg], parts: [{ name, text, pct }], again, back (feliratok) }
+  function result(el, o) {
+    el.classList.remove('hidden');
+    el.innerHTML = `
+      <div class="ex-result">
+        <h2 class="ex-result-title">${esc(o.title)}</h2>
+        ${o.sub ? `<p class="ex-note">${esc(o.sub)}</p>` : ''}
+        ${o.ring}
+        <div class="ex-verdict ${o.pass ? 'is-pass' : 'is-fail'}">${esc(o.verdict)}</div>
+        ${o.notes.map(n => `<p class="ex-note">${esc(n)}</p>`).join('')}
+        <div class="kana-summary-actions">
+          <button class="btn btn-primary" id="${o.pre}ReviewBtn" type="button">Válaszok átnézése</button>
+          <button class="btn btn-outline" id="${o.pre}Again" type="button">${esc(o.again)}</button>
+        </div>
+        <button class="btn btn-ghost" id="${o.pre}Back" type="button">${esc(o.back)}</button>
+        <div class="ex-secs">${o.parts.map(x => `
+          <div class="ex-sec">
+            <div class="ex-sec-top"><span class="ex-sec-name">${esc(x.name)}</span><span class="ex-sec-score">${esc(x.text)}</span></div>
+            <div class="round-progress-bar"><div class="round-progress-fill" style="width: ${x.pct}%"></div></div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="ex-review hidden" id="${o.pre}Review"></div>`;
+  }
+  // az átnézés: fent a szűrő (alapból csak a hibák), alatta a kérdések; a kiszűrt sor is a lapon marad
+  function review(el, rows, wrong, total) {
+    const only = wrong > 0;
+    el.innerHTML = `
+      <div class="ex-review-top"><h2 class="ex-review-h">A válaszaid</h2>
+        ${wrong && wrong < total ? `<div class="hf-switch" role="group" aria-label="Melyik kérdések látszanak"><button type="button" data-only="1" class="active" aria-pressed="true">Hibás (${wrong})</button><button type="button" data-only="" aria-pressed="false">Mind (${total})</button></div>` : ''}</div>
+      <div class="ex-rlist">${rows}</div>`;
+    el.classList.toggle('only-bad', only);
+    el.classList.remove('hidden');
+    el.querySelectorAll('[data-only]').forEach(b => b.addEventListener('click', () => {
+      el.classList.toggle('only-bad', !!b.dataset.only);
+      el.querySelectorAll('[data-only]').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b); });
+    }));
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  return { close: close, bar: bar, map: map, result: result, review: review };
 })();
 
 
@@ -7228,14 +7325,11 @@ function initExamPage() {
   }
 
   /* ── C) Fejléc, tudnivalók ─────────────────────── */
+  const passMark = L => Math.ceil(maxScore(L) * L.pass);
   function renderStatsBar() {
-    const el = document.getElementById('exStatsBar');
-    if (!el) return;
     const p = loadProfile();
-    el.innerHTML = LEVEL_IDS.map(id => {
-      const b = p.best[id];
-      return `<div class="conj-stat-chip"><span class="csc-num">${b != null ? b : '—'}</span><span class="csc-label">${esc(LEVELS[id].name)} legjobb / ${maxScore(LEVELS[id])}</span></div>`;
-    }).join('');
+    HanziFlowPractice.stats('exStatsBar', [[LEVEL_IDS.reduce((n, id) => n + (p.exams[id] || 0), 0), 'megírt vizsga'],
+      [LEVEL_IDS.filter(id => p.best[id] >= passMark(LEVELS[id])).length, 'sikeres szint']]);
   }
   function renderInfo() {
     const el = document.getElementById('exInfo');
@@ -7255,50 +7349,21 @@ function initExamPage() {
 
   /* ── D) Lobbi ──────────────────────────────────── */
   function renderLobby() {
-    const el = document.getElementById('exLobby');
-    const levels = LEVEL_IDS.map(id => {
-      const L = LEVELS[id];
-      const n = L.sections.reduce((a, s) => a + s.count, 0);
-      return `
-      <button class="cj-mode-btn ${settings.level === id ? 'active' : ''}" data-level="${id}" type="button">
-        <span class="cj-m-name">${esc(L.name)}</span>
-        <span class="cj-m-sub">${n} kérdés · ${L.minutes} perc</span>
-      </button>`;
-    }).join('');
-    const toggle = (key, on, labels) => [true, false].map(v => `
-      <button class="cj-mode-btn ${on === v ? 'active' : ''}" data-${key}="${v ? 1 : 0}" type="button">
-        <span class="cj-m-name">${labels[v ? 0 : 1]}</span>
-      </button>`).join('');
-    el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Próbavizsga</div>
-        <h2 class="lobby-title">Melyik szintet írod meg?</h2>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Szint</div>
-        <div class="cj-mode-row mw-level-row">${levels}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Időmérő</div>
-        <div class="cj-mode-row py-mode-row" id="exTimerRow">${toggle('timer', settings.timer, ['Időre', 'Idő nélkül'])}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Pinyin</div>
-        <div class="cj-mode-row py-mode-row" id="exPinyinRow">${toggle('pinyin', settings.pinyin[settings.level], ['Látszik', 'Rejtve'])}</div>
-      </div>
-      <button class="btn btn-primary ml-start" id="exStart" type="button">Indítás</button>`;
-    el.querySelectorAll('[data-level]').forEach(btn => btn.addEventListener('click', () => {
-      settings.level = btn.dataset.level; saveSettings(); renderLobby();
-    }));
-    el.querySelectorAll('[data-timer]').forEach(btn => btn.addEventListener('click', () => {
-      settings.timer = btn.dataset.timer === '1'; saveSettings(); renderLobby();
-    }));
-    el.querySelectorAll('[data-pinyin]').forEach(btn => btn.addEventListener('click', () => {
-      settings.pinyin[settings.level] = btn.dataset.pinyin === '1'; saveSettings(); renderLobby();
-    }));
-    document.getElementById('exStart').addEventListener('click', startExam);
-    const L = LEVELS[settings.level];
-    document.getElementById('exStart').textContent = 'Indítás — ' + L.name + (settings.timer ? ', ' + L.minutes + ' perc' : '');
+    const L = LEVELS[settings.level], best = loadProfile().best[settings.level], count = l => l.sections.reduce((a, x) => a + x.count, 0);
+    HanziFlowPractice.lobby(document.getElementById('exLobby'), {
+      title: 'Melyik szintet írod meg?', startId: 'exStart', start: startExam, save: saveSettings, redraw: renderLobby,
+      startLabel: () => 'Indítás — ' + L.name + (settings.timer ? ', ' + L.minutes + ' perc' : ''),
+      groups: [
+        { attr: 'level', label: 'Szint', kind: 'chips', value: settings.level, pick: v => { settings.level = v; },
+          items: LEVEL_IDS.map(id => ({ id: id, name: LEVELS[id].name, sub: count(LEVELS[id]) + ' kérdés · ' + LEVELS[id].minutes + ' perc' })) },
+        { attr: 'timer', label: 'Időmérő', kind: 'custom', value: settings.timer ? '1' : '0', pick: v => { settings.timer = v === '1'; }, items: [
+          { id: '1', name: 'Időre' }, { id: '0', name: 'Idő nélkül' }] },
+        { attr: 'pinyin', label: 'Pinyin', kind: 'custom', value: settings.pinyin[settings.level] ? '1' : '0', pick: v => { settings.pinyin[settings.level] = v === '1'; }, items: [
+          { id: '1', name: 'Látszik', now: 'pinyin látszik' }, { id: '0', name: 'Rejtve', now: 'pinyin rejtve' }] }],
+      extra: `<dl class="paper-facts">${L.sections.map(x => `<div><dt>${esc(x.name)}</dt><dd>${x.count} kérdés · 100 pont</dd></div>`).join('')}
+        <div><dt>Sikeres</dt><dd>${passMark(L)} / ${maxScore(L)} ponttól</dd></div>
+        ${best != null ? `<div class="paper-best"><dt>Legjobb eredményed</dt><dd>${best} / ${maxScore(L)}${best >= passMark(L) ? ' · sikeres' : ''}</dd></div>` : ''}</dl>`
+    });
   }
 
   /* ── E) A vizsga menete ────────────────────────── */
@@ -7376,9 +7441,7 @@ function initExamPage() {
     const q = run.qs[run.idx], it = q.it, total = run.qs.length;
     const inSec = run.qs.filter(x => x.sec === q.sec);
     const posInSec = inSec.indexOf(q) + 1;
-    document.getElementById('exSection').textContent = q.sec.name;
-    document.getElementById('exCount').textContent = `Kérdés ${run.idx + 1} / ${total}`;
-    document.getElementById('exProgressFill').style.width = `${(run.qs.filter(isAnswered).length / total) * 100}%`;
+    HanziFlowPaper.bar('ex', run.qs, run.idx, isAnswered);
 
     let body = '';
     if (isListen(it)) {
@@ -7458,7 +7521,7 @@ function initExamPage() {
   function updateNav(q) {
     const btn = document.getElementById('exNext');
     if (btn && run.idx < run.qs.length - 1) btn.textContent = isAnswered(q) ? 'Következő →' : 'Kihagyom →';
-    document.getElementById('exProgressFill').style.width = `${(run.qs.filter(isAnswered).length / run.qs.length) * 100}%`;
+    HanziFlowPaper.bar('ex', run.qs, run.idx, isAnswered);
   }
   function go(step) {
     if (window.HanziFlowAudio) HanziFlowAudio.stop();
@@ -7489,10 +7552,11 @@ function initExamPage() {
     updateNav(q);
   }
 
+  function openMap(asking) {
+    HanziFlowPaper.map({ qs: run.qs, idx: run.idx, asking: asking, answered: isAnswered, part: q => q.sec.name, go: i => go(i - run.idx), submit: finishExam });
+  }
   function submitExam() {
-    const open = run.qs.filter(q => !isAnswered(q)).length;
-    if (open && !confirm(`${open} kérdésre még nem válaszoltál. Biztosan beadod?`)) return;
-    finishExam();
+    if (run.qs.some(q => !isAnswered(q))) openMap(true); else finishExam();
   }
 
   /* ── F) Eredmény és átnézés ────────────────────── */
@@ -7509,6 +7573,7 @@ function initExamPage() {
     run.finished = true;
     if (run.timerId) { clearInterval(run.timerId); run.timerId = null; }
     if (window.HanziFlowAudio) HanziFlowAudio.stop();
+    HanziFlowPaper.close();
     const L = run.L;
     const secs = L.sections.map(sec => {
       const qs = run.qs.filter(q => q.sec === sec);
@@ -7536,35 +7601,18 @@ function initExamPage() {
     saveProfile(p);
 
     document.getElementById('exExam').classList.add('hidden');
-    const el = document.getElementById('exResult');
-    el.classList.remove('hidden');
-    el.innerHTML = `
-      <div class="ex-result glass-panel-heavy">
-        <div class="summary-icon">${passed ? '🏆' : '🌱'}</div>
-        <h3 class="ex-result-title">${esc(L.name)} próbavizsga</h3>
-        <div class="ex-total">${total} <span>/ ${max}</span></div>
-        <div class="ex-verdict ${passed ? 'is-pass' : 'is-fail'}">${passed ? 'Sikeres — elérted a 60%-ot' : 'Most még nem sikerült — az átmenő ' + Math.ceil(max * L.pass) + ' pont'}</div>
-        ${run.timedOut ? '<p class="ex-note">Lejárt az idő: a megválaszolatlan kérdések nem kaptak pontot.</p>' : ''}
-        <div class="ex-secs">
-          ${secs.map(s => `
-            <div class="ex-sec">
-              <div class="ex-sec-top"><span class="ex-sec-name">${esc(s.sec.name)}</span><span class="ex-sec-score">${s.score} / 100 · ${s.c} / ${s.n} jó</span></div>
-              <div class="round-progress-bar"><div class="round-progress-fill" style="width: ${s.score}%"></div></div>
-            </div>`).join('')}
-        </div>
-        <p class="ex-note">Idő: ${mmss(Date.now() - run.startTs)}</p>
-        <div class="kana-summary-actions">
-          <button class="btn btn-primary" id="exReviewBtn" type="button">Válaszok átnézése</button>
-          <button class="btn btn-outline" id="exAgain" type="button">Új próbavizsga</button>
-          <button class="btn btn-ghost" id="exBack" type="button">Vissza</button>
-        </div>
-      </div>
-      <div class="ex-review hidden" id="exReview"></div>`;
+    document.getElementById('exRuntime').classList.remove('ex-nopy');        // az átnézésben a pinyin mindig látszik
+    HanziFlowPaper.result(document.getElementById('exResult'), {
+      pre: 'ex', title: L.name + ' próbavizsga', pass: passed, again: 'Új próbavizsga', back: 'Vissza a szintekhez',
+      ring: `<div class="summary-score ex-total${passed ? '' : ' is-low'}" style="--p:${Math.round(total / max * 100)}"><span>${total} / ${max}</span></div>`,
+      verdict: passed ? 'Sikeres — elérted a 60%-ot' : 'Most még nem sikerült — az átmenő ' + passMark(L) + ' pont',
+      notes: (run.timedOut ? ['Lejárt az idő: a megválaszolatlan kérdések nem kaptak pontot.'] : []).concat('Idő: ' + mmss(Date.now() - run.startTs)),
+      parts: secs.map(x => ({ name: x.sec.name, text: `${x.score} / 100 · ${x.c} / ${x.n} jó`, pct: x.score }))
+    });
     document.getElementById('exReviewBtn').addEventListener('click', () => {
-      const r = document.getElementById('exReview');
-      r.innerHTML = reviewHtml(); r.classList.remove('hidden');
-      bindSay(r);
-      r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const el = document.getElementById('exReview');
+      HanziFlowPaper.review(el, reviewHtml(), run.qs.filter(q => !isCorrect(q)).length, run.qs.length);
+      bindSay(el);
     });
     document.getElementById('exAgain').addEventListener('click', startExam);
     document.getElementById('exBack').addEventListener('click', backToLobby);
@@ -7579,7 +7627,7 @@ function initExamPage() {
     return `<span class="ex-letter ex-letter-sm">${LETTERS[idx]}</span> ${q.options[idx].html}`;
   }
   function reviewHtml() {
-    return `<h3 class="ex-review-h">A válaszaid</h3>` + run.qs.map((q, n) => {
+    return run.qs.map((q, n) => {
       const it = q.it, ok = isCorrect(q), answered = isAnswered(q);
       let task = '';
       if (isListen(it)) task = transcriptHtml(it) + (it.t === 'hear' ? `<p class="ex-line"><strong lang="zh-CN">问：</strong>${rich(it.q)}</p>` : '')
@@ -7621,14 +7669,16 @@ function initExamPage() {
   function backToLobby() {
     if (run.timerId) { clearInterval(run.timerId); run.timerId = null; }
     if (window.HanziFlowAudio) HanziFlowAudio.stop();
+    HanziFlowRound.flush();                    // félbehagyva: a részeredmény a naplóba, amíg a kérdések megvannak
     run.inLobby = true; run.finished = true; run.qs = [];
-    document.querySelector('.module-hero')?.classList.remove('hidden');   // → a kör-őr elmenti a részeredményt
+    document.querySelector('.module-hero')?.classList.remove('hidden');
     document.getElementById('exRuntime').classList.add('hidden');
     ['exLobby', 'exInfo'].forEach(id => document.getElementById(id).classList.remove('hidden'));
     renderStatsBar(); renderLobby();
   }
 
   /* ── G) Init ───────────────────────────────────── */
+  document.getElementById('exMap').addEventListener('click', () => openMap(false));
   document.getElementById('exExit').addEventListener('click', () => {
     if (run.inLobby) return;
     if (!run.finished && !confirm('Biztosan kilépsz a vizsgából? Az eddigi válaszaid nem kapnak pontszámot.')) return;
@@ -7788,61 +7838,55 @@ function initTestsPage() {
 
   /* ── C) Fejléc, lobbi ──────────────────────────── */
   function renderStatsBar() {
-    const el = document.getElementById('tsStatsBar');
-    if (!el) return;
-    const p = loadProfile();
-    const done = TESTS.filter(t => p.tests[t.id]);
-    const avg = done.length ? (done.reduce((a, t) => a + p.tests[t.id].grade, 0) / done.length).toFixed(1).replace('.', ',') : '—';
-    el.innerHTML = `
-      <div class="conj-stat-chip"><span class="csc-num">${TESTS.length}</span><span class="csc-label">dolgozat</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${done.length}</span><span class="csc-label">megírva</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${avg}</span><span class="csc-label">jegyek átlaga</span></div>`;
+    const p = loadProfile(), done = TESTS.filter(t => p.tests[t.id]);
+    HanziFlowPractice.stats('tsStatsBar', [[done.length && done.length + ' / ' + TESTS.length, 'dolgozat megírva'],
+      [done.length && (done.reduce((a, t) => a + p.tests[t.id].grade, 0) / done.length).toFixed(1).replace('.', ','), 'jegyek átlaga']]);
   }
 
+  let optionsOpen = false;
   function renderLobby() {
     const el = document.getElementById('tsLobby');
     const p = loadProfile();
-    const lv = settings.level;
-    const tabs = [1, 2, 3, 4, 5, 6].map(l => `<button class="py-tab${l === lv ? ' active' : ''}" type="button" data-level="${l}" aria-pressed="${l === lv}">HSK ${l}</button>`).join('');
-    const toggle = (key, on, labels) => [true, false].map(v => `
-      <button class="cj-mode-btn ${on === v ? 'active' : ''}" data-${key}="${v ? 1 : 0}" type="button"><span class="cj-m-name">${labels[v ? 0 : 1]}</span></button>`).join('');
-    const cards = TESTS.filter(t => t.level === lv).map(t => {
+    const lv = settings.level, list = TESTS.filter(t => t.level === lv);
+    const next = stepTest && BYID[stepTest].level === lv ? BYID[stepTest] : list.find(t => !p.tests[t.id]);   // egyetlen kiemelt gomb: a következő
+    const tabs = [1, 2, 3, 4, 5, 6].map(l => `<button class="cj-mode-btn py-tab${l === lv ? ' active' : ''}" type="button" data-level="${l}" aria-pressed="${l === lv}"><span class="cj-m-name">HSK ${l}</span></button>`).join('');
+    const toggle = (key, on, labels) => `<div class="ml-count-presets" role="group">${[true, false].map(v => `
+      <button class="ml-count-btn${on === v ? ' active' : ''}" data-${key}="${v ? 1 : 0}" aria-pressed="${on === v}" type="button">${labels[v ? 0 : 1]}</button>`).join('')}</div>`;
+    const rows = list.map(t => {
       const r = p.tests[t.id];
       const n = PARTS.reduce((a, part) => a + (t.final ? part.final : part.normal), 0);
       return `
-        <article class="ts-card${t.final ? ' is-final' : ''}${t.id === stepTest ? ' is-step' : ''}">
-          <div class="ts-card-top">
-            <div class="ts-card-titles">
-              <h3 class="ts-card-title">${esc(t.title)}</h3>
-              <span class="ts-card-sub">${esc(lessonRange(t))} · ${n} kérdés · ${t.final ? MINUTES.final : MINUTES.normal} perc</span>
-            </div>
-            ${r ? `<span class="ts-grade g${r.grade}" title="Legjobb jegy">${r.grade}</span>` : '<span class="ts-grade is-empty" title="Még nincs jegy">–</span>'}
+        <li class="ts-card${t.final ? ' is-final' : ''}${t.id === stepTest ? ' is-step' : ''}">
+          ${r ? `<span class="ts-grade g${r.grade}"><span class="sr-only">Legjobb jegy: </span>${r.grade}</span>` : '<span class="ts-grade is-empty"><span class="sr-only">Még nincs jegy</span></span>'}
+          <div class="ts-card-titles">
+            <h3 class="ts-card-title">${esc(t.title)}</h3>
+            <p class="ts-card-sub">${esc(lessonRange(t))} · ${n} kérdés · ${t.final ? MINUTES.final : MINUTES.normal} perc</p>
+            <p class="ts-card-topics">${esc(t.topics)}</p>
+            ${r ? `<p class="ts-card-meta">Legjobb: ${r.best}% · ${r.attempts}× megírva</p>` : ''}
           </div>
-          <p class="ts-card-topics">${esc(t.topics)}</p>
-          ${r ? `<p class="ts-card-meta">Legjobb: ${r.best}% · ${r.attempts}× megírva</p>` : ''}
-          <button class="btn btn-primary ts-start" type="button" data-test="${t.id}">${r ? 'Újra megírom' : 'Megírom'}</button>
-        </article>`;
+          <button class="btn ${t === next ? 'btn-primary' : 'btn-outline'} ts-start" type="button" data-test="${t.id}" aria-label="${esc(t.title)}: ${r ? 'újra megírom' : 'megírom'}">${r ? 'Újra' : 'Megírom'}</button>
+        </li>`;
     }).join('');
     el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Dolgozatok</div>
-        <h2 class="lobby-title">Melyiket írod meg?</h2>
-      </div>
-      <div class="py-tabs" role="group" aria-label="Szintek">${tabs}</div>
-      <div class="ts-options">
-        <div class="lobby-section">
-          <div class="lobby-section-label">Időmérő</div>
-          <div class="cj-mode-row py-mode-row">${toggle('timer', settings.timer, ['Időre', 'Idő nélkül'])}</div>
+      <h2 class="lobby-title">Melyiket írod meg?</h2>
+      <div class="cj-mode-row pr-chips" data-n="6" role="group" aria-label="Szintek">${tabs}</div>
+      <ul class="ts-list">${rows}</ul>
+      <details class="lobby-custom"${optionsOpen ? ' open' : ''}>
+        <summary class="lobby-custom-summary"><span class="lcs-text"><span class="lcs-title">Testreszabás</span><span class="lcs-sub">${settings.timer ? 'időre' : 'idő nélkül'} · pinyin ${settings.pinyin[lv] ? 'látszik' : 'rejtve'}</span></span>
+          <svg class="lcs-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="lobby-custom-body">
+          <div class="lobby-section"><div class="lobby-section-label">Időmérő</div>${toggle('timer', settings.timer, ['Időre', 'Idő nélkül'])}</div>
+          <div class="lobby-section"><div class="lobby-section-label">Pinyin (HSK ${lv})</div>${toggle('pinyin', settings.pinyin[lv], ['Látszik', 'Rejtve'])}</div>
         </div>
-        <div class="lobby-section">
-          <div class="lobby-section-label">Pinyin</div>
-          <div class="cj-mode-row py-mode-row">${toggle('pinyin', settings.pinyin[lv], ['Látszik', 'Rejtve'])}</div>
-        </div>
-      </div>
-      <div class="ts-list">${cards}</div>`;
-    el.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => { settings.level = parseInt(b.dataset.level, 10); saveSettings(); renderLobby(); }));
-    el.querySelectorAll('[data-timer]').forEach(b => b.addEventListener('click', () => { settings.timer = b.dataset.timer === '1'; saveSettings(); renderLobby(); }));
-    el.querySelectorAll('[data-pinyin]').forEach(b => b.addEventListener('click', () => { settings.pinyin[lv] = b.dataset.pinyin === '1'; saveSettings(); renderLobby(); }));
+      </details>`;
+    const on = (attr, set) => el.querySelectorAll(`[data-${attr}]`).forEach(b => b.addEventListener('click', () => {
+      set(b.dataset[attr]); saveSettings(); renderLobby();
+      const same = el.querySelector(`[data-${attr}="${b.dataset[attr]}"]`); if (same) same.focus({ preventScroll: true });
+    }));
+    on('level', v => { settings.level = parseInt(v, 10); });
+    on('timer', v => { settings.timer = v === '1'; });
+    on('pinyin', v => { settings.pinyin[lv] = v === '1'; });
+    el.querySelector('details').addEventListener('toggle', e => { optionsOpen = e.target.open; });
     el.querySelectorAll('[data-test]').forEach(b => b.addEventListener('click', () => startTest(b.dataset.test)));
     const stepCard = el.querySelector('.ts-card.is-step');
     if (stepCard && !stepScrolled) { stepScrolled = true; stepCard.scrollIntoView({ block: 'center' }); }
@@ -7921,9 +7965,7 @@ function initTestsPage() {
   function renderQuestion() {
     const q = run.qs[run.idx], total = run.qs.length;
     const inPart = run.qs.filter(x => x.part === q.part);
-    document.getElementById('tsPart').textContent = q.part.name;
-    document.getElementById('tsCount').textContent = `Kérdés ${run.idx + 1} / ${total}`;
-    document.getElementById('tsProgressFill').style.width = `${(run.qs.filter(isAnswered).length / total) * 100}%`;
+    HanziFlowPaper.bar('ts', run.qs, run.idx, isAnswered);
     const last = run.idx === total - 1;
     document.getElementById('tsCard').innerHTML = `
       <div class="cj-prompt">
@@ -7943,7 +7985,7 @@ function initTestsPage() {
       document.querySelectorAll('#tsCard .ex-option').forEach(b => { const on = b === btn; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
       const nb = document.getElementById('tsNext');
       if (nb && !last) nb.textContent = 'Következő →';
-      document.getElementById('tsProgressFill').style.width = `${(run.qs.filter(isAnswered).length / total) * 100}%`;
+      HanziFlowPaper.bar('ts', run.qs, run.idx, isAnswered);
     }));
     document.getElementById('tsPrev').addEventListener('click', () => go(-1));
     document.getElementById('tsNext').addEventListener('click', () => { if (last) submitTest(); else go(1); });
@@ -7953,10 +7995,11 @@ function initTestsPage() {
     renderQuestion();
     HanziFlowRound.scrollToRound();
   }
+  function openMap(asking) {
+    HanziFlowPaper.map({ qs: run.qs, idx: run.idx, asking: asking, answered: isAnswered, part: q => q.part.name, go: i => go(i - run.idx), submit: finishTest });
+  }
   function submitTest() {
-    const open = run.qs.filter(q => !isAnswered(q)).length;
-    if (open && !confirm(`${open} kérdésre még nem válaszoltál. Biztosan beadod?`)) return;
-    finishTest();
+    if (run.qs.some(q => !isAnswered(q))) openMap(true); else finishTest();
   }
 
   /* ── E) Jegy, átnézés ──────────────────────────── */
@@ -7983,6 +8026,7 @@ function initTestsPage() {
     if (run.finished) return;
     run.finished = true;
     if (run.timerId) { clearInterval(run.timerId); run.timerId = null; }
+    HanziFlowPaper.close();
     const t = run.test;
     const total = run.qs.length;
     const correct = run.qs.filter(isCorrect).length;
@@ -8010,36 +8054,17 @@ function initTestsPage() {
     saveProfile(p);
 
     document.getElementById('tsExam').classList.add('hidden');
-    const el = document.getElementById('tsResult');
-    el.classList.remove('hidden');
-    el.innerHTML = `
-      <div class="ex-result glass-panel-heavy">
-        <h3 class="ex-result-title">${esc(t.title)} · HSK ${t.level}</h3>
-        <span class="ts-card-sub">${esc(lessonRange(t))}</span>
-        <div class="ts-bigrade g${grade.n}"><span class="ts-bigrade-n">${grade.n}</span><span class="ts-bigrade-name">${esc(grade.name)}</span></div>
-        <div class="ex-verdict ${grade.n >= 2 ? 'is-pass' : 'is-fail'}">${correct} / ${total} jó válasz · ${pct}%</div>
-        ${run.timedOut ? '<p class="ex-note">Lejárt az idő: a megválaszolatlan kérdések nem kaptak pontot.</p>' : ''}
-        <div class="ex-secs">
-          ${parts.map(x => `
-            <div class="ex-sec">
-              <div class="ex-sec-top"><span class="ex-sec-name">${esc(x.part.name)}</span><span class="ex-sec-score">${x.c} / ${x.n}</span></div>
-              <div class="round-progress-bar"><div class="round-progress-fill" style="width: ${Math.round(x.c / x.n * 100)}%"></div></div>
-            </div>`).join('')}
-        </div>
-        ${srsWrong ? `<p class="ex-note">${srsWrong} nyelvtani kérdés bekerült a napi ismétlésbe.</p>` : ''}
-        <p class="ex-note">Idő: ${mmss(Date.now() - run.startTs)}</p>
-        <div class="kana-summary-actions">
-          <button class="btn btn-primary" id="tsReviewBtn" type="button">Válaszok átnézése</button>
-          <button class="btn btn-outline" id="tsAgain" type="button">Újra, új kérdésekkel</button>
-          <button class="btn btn-ghost" id="tsBack" type="button">Vissza</button>
-        </div>
-      </div>
-      <div class="ex-review hidden" id="tsReview"></div>`;
-    document.getElementById('tsReviewBtn').addEventListener('click', () => {
-      const r = document.getElementById('tsReview');
-      r.innerHTML = reviewHtml(); r.classList.remove('hidden');
-      r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('tsRuntime').classList.remove('ex-nopy');        // az átnézésben a pinyin mindig látszik
+    HanziFlowPaper.result(document.getElementById('tsResult'), {
+      pre: 'ts', title: `${t.title} · HSK ${t.level}`, sub: lessonRange(t), pass: grade.n >= 2, again: 'Újra, új kérdésekkel', back: 'Vissza a dolgozatokhoz',
+      ring: `<div class="summary-score ts-bigrade${grade.n >= 2 ? '' : ' is-low'}" style="--p:${pct}"><span class="ts-bigrade-n">${grade.n}</span><span class="ts-bigrade-name">${esc(grade.name)}</span></div>`,
+      verdict: `${correct} / ${total} jó válasz · ${pct}%`,
+      notes: (run.timedOut ? ['Lejárt az idő: a megválaszolatlan kérdések nem kaptak pontot.'] : [])
+        .concat(srsWrong ? [`${srsWrong} nyelvtani kérdés bekerült a napi ismétlésbe.`] : [], 'Idő: ' + mmss(Date.now() - run.startTs)),
+      parts: parts.map(x => ({ name: x.part.name, text: `${x.c} / ${x.n}`, pct: Math.round(x.c / x.n * 100) }))
     });
+    document.getElementById('tsReviewBtn').addEventListener('click', () =>
+      HanziFlowPaper.review(document.getElementById('tsReview'), reviewHtml(), total - correct, total));
     document.getElementById('tsAgain').addEventListener('click', () => startTest(t.id));
     document.getElementById('tsBack').addEventListener('click', backToLobby);
     HanziFlowRound.scrollToRound();
@@ -8058,7 +8083,7 @@ function initTestsPage() {
     return why ? `<p class="ex-hu">${prose(why)}</p>` : '';
   }
   function reviewHtml() {
-    return `<h3 class="ex-review-h">A válaszaid</h3>` + run.qs.map((q, n) => {
+    return run.qs.map((q, n) => {
       const ok = isCorrect(q), answered = isAnswered(q);
       const l = q.src && q.src.lesson;                     // melyik leckéből jött a kérdés
       const lessonNote = l ? `<span class="ex-dim">Forrás: ${esc(l.kicker || '')} · ${prose(l.title)}</span>` : '';
@@ -8079,14 +8104,16 @@ function initTestsPage() {
 
   function backToLobby() {
     if (run.timerId) { clearInterval(run.timerId); run.timerId = null; }
+    HanziFlowRound.flush();                    // félbehagyva: a részeredmény a naplóba, amíg a kérdések megvannak
     run.inLobby = true; run.finished = true; run.qs = [];
-    document.querySelector('.module-hero')?.classList.remove('hidden');   // → a kör-őr elmenti a részeredményt
+    document.querySelector('.module-hero')?.classList.remove('hidden');
     document.getElementById('tsRuntime').classList.add('hidden');
     ['tsLobby', 'tsInfo'].forEach(i => document.getElementById(i).classList.remove('hidden'));
     renderStatsBar(); renderLobby();
   }
 
   /* ── F) Init ───────────────────────────────────── */
+  document.getElementById('tsMap').addEventListener('click', () => openMap(false));
   document.getElementById('tsExit').addEventListener('click', () => {
     if (run.inLobby) return;
     if (!run.finished && !confirm('Biztosan kilépsz a dolgozatból? Az eddigi válaszaid nem kapnak jegyet.')) return;
