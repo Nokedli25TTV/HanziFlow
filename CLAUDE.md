@@ -118,7 +118,9 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 - Tanulói adatot törölni csak a `HanziFlowSync.erase()`-en (szókincs: `HanziFlowVocab.clear()`) át szabad: törlési jelet hagy. A nyers `removeItem` után az adat visszajönne.
 - A felhő `data` mezője a régi formában marad (a `main` mostani változata is olvassa és írja); a többlet a `sync` mezőben áll. Az eredeti mentés: `hanziflow_backup_v1`, illetve a
   felhőben `before`; visszaállítás: `HanziFlowSync.restoreBackup()`.
-- Másik fiók belépésekor az előző fiók itteni adata félreteve marad (`hanziflow_account_<uid>`), nem keveredik.
+- Másik fiók belépésekor az előző fiók itteni adata félreteve marad (`hanziflow_account_<uid>`), nem keveredik. Felhőbe írni és onnan visszaírni csak akkor szabad, ha az itteni adat
+  gazdája (`META.uid`, `owned()`) a belépett fiók: a félretétel meghiúsulhat (megtelt tároló), és közben egy másik lap is válthat fiókot.
+- A dokumentum mérete miatt a legrégebbi körök csak a **felhőből** maradhatnak ki (`fit()`), a helyi naplóból soha.
 - Próba: `tests/regression/sync.js` (Node, 4 mp). Szinkronhoz nyúlni csak ennek a bővítésével szabad.
 
 ### Szókincsmodul (user-döntések, 2026-12-23)

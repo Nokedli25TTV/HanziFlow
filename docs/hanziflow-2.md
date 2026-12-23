@@ -12,7 +12,11 @@ Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZC
 | 3. Kezdőlap és navigáció | kész: oldalsáv, lebegő alsó sáv, `pages/path.html`, ötblokkos kezdőlap |
 | 4. Meglévő oldalak | a leckeoldal kész (áttekintés, párbeszéd, nyelvtan, szavak, olvasás, körök); az öt gyakorló modul kész (közös fejléc, indító, visszajelzés, összesítő); a dolgozatok és a próbavizsga kész (közös vizsgakeret, áttekintő, eredmény, átnézés); a statisztika és a két belépő oldal kész |
 | 5. Szókincs és FSRS | kész: `pages/vocab.html`, saját napi ismétlés, felhő-összefésülés; 95 kártyának nincs példamondata; hátravan az éles szinkronpróba |
-| 6–7. | nem kezdődött el |
+| 6. Ismétlés, statisztika, szinkron | a statisztika és a szinkron kész; a közös „Ma esedékes" sor nem kezdődött el |
+| 7. | nem kezdődött el |
+
+**Amit a kiadás előtt csak a user végezhet el:** külön Firebase-tesztprojekt és https-es tesztcím · kétgépes szinkronpróba és valódi jelszó-visszaállító levél (`docs/szinkron-proba.md`) · hang valódi telefonon ·
+ÁSZF és adatvédelmi nyilatkozat.
 
 ## Keretek (user-döntés, 2026-12-23)
 
@@ -69,7 +73,6 @@ a felületen ezt így is kell kiírni.
 - [ ] Vizsgából és dolgozatból kilépve a részeredmény bekerül az előzményekbe. A javítás csak a munkaágon van (`331048d`), a `main`-en a hiba ma is él.
 - [ ] Régi mentéssel (kiadás előtt használt eszközön) minden elvégzett lecke, jegy és ismétlés megvan.
 - [ ] Bejelentkezés, kijelentkezés, felhő-szinkron, jelszó-visszaállító levél.
-
 - [ ] Belépés egy régi, több hete nem használt eszközön: a két eszköz haladása összeadódik, egyik sem tűnik el.
 
 **Az adatvesztési hiba a szinkronban a munkaágon javítva, a `main`-en ma is él** (user-döntés, 2026-12-23). A régi `pull()` az utat, a jegyeket, a modulprofilokat és a beállításokat
@@ -79,6 +82,8 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 - A frissítés előtti vizsgáknak, dolgozatoknak nincs azonosítójuk. Ha az eszköz korábban már szinkronizált, nem dönthető el, hogy két szám közös múlt-e: ilyenkor a nagyobb marad, nem az összegük.
   A legjobb eredmény és a jegy mindig megmarad; a „hány kérdés" szám lehet kisebb a valódinál, nagyobb soha.
 - Nullázás után a régi app-változat írása az adott modulprofilban nem számít.
+- A második átvizsgálás (2026-12-23) három további hibát talált és javított: megtelt tárolónál fiókváltáskor az előző fiók szókincse az új fiókba került volna; egy másik lapon közben történt
+  fiókváltásnál az előző fiók haladása az új fiók itteni adatai közé íródott; a felhő méretkorlátja a helyi naplóból is levágta a legrégebbi köröket.
 
 ### 4. A meglévő oldalak
 - Ismert teendők: a hatelemű szintválasztókban a HSK 6 egyedül kerül új sorba; a Tónus-tréner „Magyar" kapcsolója a többi oldalétól eltér.

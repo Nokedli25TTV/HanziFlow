@@ -57,6 +57,8 @@ A tanulói adat ugyanígy, ugyanazzal a fiókkal:
 | 7 | Offline. A: egy dolgozat 5-ösre. B: **ugyanaz** a dolgozat rosszabb jegyre, később. Szinkron A, B, A. | Mindkettőn 2 kísérlet, a legjobb jegy 5, az utolsó a B-é. |
 | 8 | Offline. A és B: egy-egy tónuskör. Szinkron A, B, A. | A Statisztika kérdésszáma mindkettőn a kettő összege; újabb szinkron nem növeli. |
 | 9 | A: Statisztika → Előzmények törlése, szinkron. B: szinkron. | B-n is eltűnnek a körök; a leckék, jegyek megmaradnak. |
+| 10 | A: kijelentkezés, belépés egy **másik** próbafiókkal, majd vissza az elsővel. | A másik fiók üresen indul; visszatérve az első fiók haladása hiánytalan. |
+| 11 | Jelszó-visszaállítás a próbafiókkal: levél kérése, új jelszó, belépés. | A levél magyarul megérkezik, a haladás változatlan. |
 
 ## 4. Próba a saját mentésed másolatával
 

@@ -281,6 +281,27 @@ module.exports = async function (D, P, rep) {
 
   // Véletlen műveletsorok 2–4 eszközzel, kihagyásokkal, ütközésekkel, elveszett visszaigazolással. A végén minden eszköznek
   // pontosan azt kell mutatnia, ami a műveletek listájából kézzel számolva kijön.
+  await scene('fiókváltás közben hiba vagy másik lap', async check => {
+    // megtelt tároló: az előző fiók adata nem tehető félre → semmi nem változik, és az új fiókba sem kerül belőle semmi
+    const w = world(), a = w.device(); a.step('l1', 0.9); a.drill('1. tónus', 10, 5); a.V.review({ id: '水|shuǐ', lessons: [1] }, 3);
+    await a.login(); a.logout();
+    const was = state(a) + a.data[VOCAB], ls = a.w.localStorage, set = ls.setItem;
+    ls.setItem = (k, v) => { if (k.startsWith('hanziflow_account_')) throw new Error('QuotaExceededError'); return set.call(ls, k, v); };
+    await a.login('u2'); await a.sync();
+    check('fiókváltás:megtelt-tároló', state(a) + a.data[VOCAB] === was && !Object.keys(w.net.docs).some(p => p.startsWith('users/u2')) && a.status.includes('error'), Object.keys(w.net.docs));
+    ls.setItem = set; await a.sync();
+    check('fiókváltás:újra-sikerül', !(PATH in a.data) && !(VOCAB in a.data), Object.keys(a.data));
+    // a szinkron olvasása és írása közt egy másik lap fiókot vált: egyik fiók adata sem kerül a másikéba
+    const x = world(), c = x.device(), seen = k => JSON.stringify(Object.keys(x.net.docs).filter(p => p.startsWith('users/' + k)).map(p => x.net.docs[p]));
+    c.step('l1', 0.9); c.V.review({ id: '水|shuǐ', lessons: [1] }, 3); await c.login();
+    const d = x.device(null, { tabOf: c });
+    c.step('l2', 0.9);
+    x.net.hooks.between = async () => { await d.login('u2'); d.step('l9', 0.9); await d.sync(); };
+    await c.sync();
+    check('fiókváltás:másik-lap', J(x.doc().data[PATH]).steps.l1 && !J(x.doc().data[PATH]).steps.l9 && !/l1|l2|水/.test(seen('u2')) && /l9/.test(seen('u2')), seen('u2'));
+    check('fiókváltás:másik-lap-helyi', d.steps() === 'l9' && !(VOCAB in d.data), [d.steps(), d.data[VOCAB]]);
+  });
+
   await scene('véletlen műveletsorok', async check => {
     let seed = +process.env.SYNC_SEED || 7, bad = [];
     const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
@@ -324,5 +345,14 @@ module.exports = async function (D, P, rep) {
     a.step('l1', 0.9); await a.login();
     const list = J(w.doc().data[SES]);
     check('méret', JSON.stringify(w.doc()).length < 1000000 && list.length > 2000 && list[list.length - 1].id === 's5999', [JSON.stringify(w.doc()).length, list.length]);
+    check('méret:helyi-napló', a.get(SES).length === 6000, 'a felhő korlátja miatt a helyi naplóból is eltűntek körök: ' + a.get(SES).length);
+    const n = w.net.writes; await a.sync(); await a.sync();
+    check('méret:nyugalmi', w.net.writes === n, 'változás nélkül is ír: ' + (w.net.writes - n));
+    a.round('tones'); await a.sync(); const c = J(w.doc().data[SES]);
+    check('méret:új-kör', c[c.length - 1].id === a.get(SES)[6000].id && a.get(SES).length === 6001, c.length);
+    // a Firestore bájtban mér: ékezetes és kínai szövegnél a dokumentum így is beleférjen az 1 MiB-ba
+    const z = world(), e = z.device(); e.data[SES] = JSON.stringify(Array.from({ length: 3000 }, (x, i) => ({ id: 's' + i, ts: T0 - DAY + i, module: 'measure', mode: '量词量词量词', errorCodes: Array(20).fill('量词练习') })));
+    e.data[SRS] = JSON.stringify(Object.fromEntries(Array.from({ length: 1500 }, (x, i) => ['lesson:练习:' + i, { box: 1, reps: 1, lapses: 0, lastTs: T0 - i, nextDueTs: T0 }]))); await e.login();
+    check('méret:bájt', z.doc() && Buffer.byteLength(JSON.stringify(z.doc())) < 1048576, z.doc() && Buffer.byteLength(JSON.stringify(z.doc())));
   });
 };

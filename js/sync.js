@@ -65,7 +65,7 @@ window.HanziFlowSync = (function () {
   const LEVEL = PATH + '#level';                           // a tanuló szintje: beállításként fésülődik
   const DEVICE_KEYS = ['hanziflow_lesson_pos_v1', 'hanziflow_lesson_seen_v1', 'hanziflow_path_seen_v1'];
   const META_KEY = 'hanziflow_sync_v2', BACKUP_KEY = 'hanziflow_backup_v1', STAMP = 'hanziflow_sync_updatedAt', OFF_KEY = 'hanziflow_sync_off';
-  const SESSION_CHARS = 500000, DOC_CHARS = 900000;        // egy Firestore-dokumentum legfeljebb 1 MiB
+  const SESSION_BYTES = 500000, DOC_BYTES = 900000;        // egy Firestore-dokumentum legfeljebb 1 MiB, UTF-8 bájtban
 
   let _db = null;
   let _enabled = false;
@@ -91,6 +91,7 @@ window.HanziFlowSync = (function () {
     EXACT_KEYS.forEach(k => { if (get(k) !== null) data[k] = get(k); });
     return data;
   }
+  const bytes = s => { let n = s.length; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c > 127) n += c > 2047 ? 2 : 1; } return n; };
   function hash(s) {
     let h = 0;
     for (let i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
@@ -256,6 +257,16 @@ window.HanziFlowSync = (function () {
     return out;
   }
 
+  // Csak a felhőbe menő példányból: ha a dokumentum már nem férne el, a legrégebbi körök maradnak ki. A helyi naplóhoz ez nem nyúl.
+  function fit(m, extra) {
+    const list = parse(m.data[SESSIONS]);
+    if (!list) return m;
+    const rest = bytes(m.sync) + Object.keys(m.data).reduce((n, k) => n + (k === SESSIONS ? 0 : bytes(m.data[k])), 0), room = Math.min(SESSION_BYTES, Math.max(100000, DOC_BYTES - rest - extra));
+    let size = bytes(m.data[SESSIONS]), i = 0;
+    while (size > room && i < list.length) size -= bytes(JSON.stringify(list[i++])) + 1;
+    return i ? { data: Object.assign({}, m.data, { [SESSIONS]: JSON.stringify(list.slice(i)) }), sync: m.sync } : m;
+  }
+
   // cloud: { data, sync, at } · local: { kulcs: json } · meta: note() eredménye → { data, sync }
   //   SYNC = { v: 2, by: { profil: { eszköz: számlálók } } ('old': azonosíthatatlan régi válaszok), set, tomb, full: { út és profilok az utolsó egyeztetés szerint } }
   function merge(cloud, local, meta) {
@@ -289,15 +300,6 @@ window.HanziFlowSync = (function () {
       sync.by[k] = by;
       out[k] = JSON.stringify(sync.full[k]);
     });
-    if (out[SESSIONS]) {                                   // csak ha a dokumentum már nem férne el: a legrégebbi körök maradnak ki
-      const rest = JSON.stringify(sync).length + Object.keys(out).reduce((n, k) => n + (k === SESSIONS ? 0 : out[k].length), 0), room = Math.min(SESSION_CHARS, Math.max(100000, DOC_CHARS - rest - num(cloud.extra)));
-      if (out[SESSIONS].length > room) {
-        const list = JSON.parse(out[SESSIONS]);
-        let size = out[SESSIONS].length, i = 0;
-        while (size > room) size -= JSON.stringify(list[i++]).length + 1;
-        out[SESSIONS] = JSON.stringify(list.slice(i));
-      }
-    }
     return { data: out, sync: JSON.stringify(sync) };
   }
 
@@ -313,6 +315,9 @@ window.HanziFlowSync = (function () {
     return 'Firestore hiba: ' + (code || (e && e.message) || 'ismeretlen');
   }
 
+  // Azé a fióké-e az itteni adat, amelyikkel egyeztetünk? Közben egy másik lap is válthatott fiókot.
+  const owned = uid => loadMeta().uid === uid;
+
   // ── Szókincs: oda-vissza, saját dokumentumban ─────────
   //   Tranzakció: beolvassa a felhőt, szavanként összefésüli az itteni állapottal, és az eredményt írja vissza.
   //   Ha közben egy másik eszköz írt, a Firestore újrafuttatja. A helyi írás előtt még egyszer összefésül: a közben
@@ -324,15 +329,17 @@ window.HanziFlowSync = (function () {
     if (_vocabBusy) return _vocabBusy;
     if (!force && localStorage.getItem(VOCAB_KEY) === _vocabSynced) return Promise.resolve();
     const uid = _user.uid, ref = _db.collection('users').doc(uid).collection('apps').doc('hanziflow-szokincs');
+    if (!owned(uid)) return Promise.resolve();             // a fiókváltás nem sikerült: az itteni szavak még az előző fióké
     _vocabBusy = _db.runTransaction(async tx => {
       const snap = await tx.get(ref), cloud = snap.exists ? (snap.data() || {}).vocab || null : null;
+      if (!owned(uid)) return null;
       const local = localStorage.getItem(VOCAB_KEY);
       if (!cloud && !local) return null;
       const merged = V.merge(cloud, local);
       if (merged !== cloud) tx.set(ref, { vocab: merged, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
       return merged;
     }).then(merged => {
-      if (merged === null || !_user || _user.uid !== uid) return;
+      if (merged === null || !_user || _user.uid !== uid || !owned(uid)) return;
       const before = localStorage.getItem(VOCAB_KEY), now = V.merge(merged, before);
       _vocabSynced = merged;                               // ha közben új válasz jött, now ≠ merged: a következő kör viszi fel
       if (now !== before) {
@@ -395,14 +402,15 @@ window.HanziFlowSync = (function () {
       const ref = mainRef(uid), email = _user.email || null;
       const done = await _db.runTransaction(async tx => {
         const snap = await tx.get(ref), doc = snap.exists ? snap.data() || {} : {}, data = obj(doc.data);
+        if (!owned(uid)) return null;
         const first = snap.exists && !doc.sync && !doc.before ? JSON.stringify(Object.assign({}, data, { [SESSIONS]: undefined })) : null;
-        const cloud = { data: data, sync: doc.sync, at: doc.updatedAt && doc.updatedAt.toMillis ? doc.updatedAt.toMillis() : 0, extra: (first || doc.before || '').length };
-        const out = merge(cloud, collectLocal(), note());
+        const cloud = { data: data, sync: doc.sync, at: doc.updatedAt && doc.updatedAt.toMillis ? doc.updatedAt.toMillis() : 0 };
+        const extra = bytes(first || doc.before || ''), out = fit(merge(cloud, collectLocal(), note()), extra);
         if (out.sync !== doc.sync || Object.keys(out.data).some(k => out.data[k] !== data[k]))
           tx.set(ref, Object.assign({ data: out.data, sync: out.sync, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), email: email }, first ? { before: first } : {}), { merge: true });
-        return out;
+        return { data: out.data, sync: out.sync, extra: extra };
       });
-      if (!_user || _user.uid !== uid) return;
+      if (!done || !_user || _user.uid !== uid || !owned(uid)) { _emitStatus('idle', 'account-changed'); return; }
       apply(done);
       _emitStatus('synced', 'merged');
     } catch (e) {
@@ -421,7 +429,8 @@ window.HanziFlowSync = (function () {
     put(STAMP, String(meta.lu));
     let changed = false;
     Object.keys(now.data).forEach(k => { if (now.data[k] !== local[k]) { put(k, now.data[k]); changed = true; } });
-    _sign = now.sync === done.sync && Object.keys(now.data).every(k => now.data[k] === done.data[k]) ? signNow() : '';
+    const up = fit(now, done.extra);
+    _sign = up.sync === done.sync && Object.keys(up.data).every(k => up.data[k] === done.data[k]) ? signNow() : '';
     if (changed) window.dispatchEvent(new CustomEvent('hanziflow:synced'));
   }
 
