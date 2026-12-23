@@ -941,7 +941,7 @@ window.HanziFlowPrefs = (function () {
     else              root.classList.remove('theme-ink');
     // Frissítsd a meta theme-color-t is (PWA telefonon)
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'ink' ? '#16140F' : '#F6F1E8');
+    if (meta) meta.setAttribute('content', t === 'ink' ? '#0A1130' : '#FFFFFF');
     // Frissítsd minden injektált toggle-gomb ikonját
     document.querySelectorAll('.ht-theme-btn').forEach(btn => paintButton(btn, t));
     // Eltávolítjuk a transition class-t a tranzíció után — különben minden mozgás 220ms lenne
@@ -979,7 +979,7 @@ window.HanziFlowPrefs = (function () {
     injectThemeButton();
     // a mentett téma szerint a böngésző-keret színe is (PWA telefonon)
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', getTheme() === 'ink' ? '#16140F' : '#F6F1E8');
+    if (meta) meta.setAttribute('content', getTheme() === 'ink' ? '#0A1130' : '#FFFFFF');
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', setup);

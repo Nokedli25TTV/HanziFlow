@@ -5,9 +5,8 @@
    (a login.html és a register.html mindkettőt betölti, ebben a sorrendben).
    ==================================================== */
 
-/* Vissza-link: üveg-pirula a bal felső sarokban */
+/* Vissza-link: pirula a bal felső sarokban */
 .back-link {
-  /* tömör papír-pirula a bal felső sarokban */
   position: fixed; z-index: 50;
   top: calc(var(--nav-gap) + env(safe-area-inset-top, 0px));
   left: var(--nav-gap);
@@ -17,7 +16,7 @@
   background: var(--surface);
   border: 1px solid var(--card-border);
   box-shadow: var(--card-shadow);
-  color: var(--ink-soft); font-size: var(--fs-sm); font-weight: 700;
+  color: var(--ink-soft); font-size: var(--fs-sm); font-weight: 600;
   transition: color var(--t-base);
 }
 .back-link:hover { color: var(--ink); }
@@ -41,8 +40,8 @@
 }
 
 .panel-quote { display: flex; flex-direction: column; gap: 6px; }
-.quote-kanji   { font-family: var(--font-zh); font-size: 4.6rem; font-weight: 700; line-height: 1.1; color: var(--ink); }
-.quote-reading { font-size: var(--fs-sm); letter-spacing: 0.2em; text-transform: uppercase; color: var(--seal-ink); font-weight: 700; }
+.quote-kanji   { font-family: var(--font-zh); font-size: 4.6rem; font-weight: 600; line-height: 1.1; color: var(--ink); }
+.quote-reading { font-size: var(--fs-sm); color: var(--brand-deep); font-weight: 600; }
 .quote-meaning { font-family: var(--font-body); font-size: var(--fs-lg); font-style: normal; color: var(--ink-soft); margin-top: 8px; }
 
 .panel-features { display: flex; flex-direction: column; gap: 10px; }
@@ -57,16 +56,14 @@
 
 /* ── Kártya ──────────────────────────────────────── */
 .auth-card {
-  background: var(--surface);
-  border: 1px solid var(--card-border);
+  background: var(--card-bg);
   border-radius: var(--radius-xl);
-  box-shadow: var(--card-shadow-lg);
   padding: 24px 20px;
 }
 @media (min-width: 600px) { .auth-card { padding: 36px 32px; } }
 
 .auth-card-header { margin-bottom: 22px; }
-.auth-card-header h1 { font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+.auth-card-header h1 { font-size: var(--fs-xl); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
 .auth-card-header p  { color: var(--ink-soft); font-size: var(--fs-sm); line-height: 1.5; }
 
 .auth-form { display: flex; flex-direction: column; gap: 16px; }
@@ -74,7 +71,7 @@
 @media (min-width: 420px) { .form-row { grid-template-columns: 1fr 1fr; gap: 12px; } }
 .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.form-label { font-size: var(--fs-sm); font-weight: 700; color: var(--ink-soft); }
+.form-label { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-soft); }
 
 .input-wrapper { position: relative; }
 .input-icon {
@@ -109,7 +106,7 @@
 .toggle-pw:hover { color: var(--ink); background: rgb(var(--tint-rgb) / 0.06); }
 
 .forgot-link, .switch-link, .inline-link {
-  color: var(--brand-deep); font-weight: 700;
+  color: var(--brand-deep); font-weight: 600;
   text-decoration: underline; text-decoration-color: rgb(var(--brand-rgb) / 0.4); text-underline-offset: 3px;
 }
 .forgot-link { font-size: var(--fs-xs); }
@@ -137,13 +134,12 @@
   width: 100%; min-height: 52px;
   background: var(--brand); color: var(--on-brand);
   border: 0; border-radius: var(--radius-md);
-  font-family: var(--font-body); font-size: var(--fs-base); font-weight: 800;
+  font-family: var(--font-body); font-size: var(--fs-base); font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 3px 0 var(--brand-edge);
   transition: background-color var(--t-base), transform var(--t-fast);
 }
 .btn-submit:hover  { background: var(--brand-top); }
-.btn-submit:active { transform: translateY(3px); box-shadow: none; }
+.btn-submit:active { transform: scale(0.97); }
 
 .divider { display: flex; align-items: center; gap: 12px; color: var(--ink-faint); font-size: var(--fs-xs); }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
@@ -154,7 +150,7 @@
   background: var(--surface);
   border: 1px solid rgb(var(--tint-rgb) / 0.16);
   border-radius: var(--radius-md);
-  color: var(--ink); font-family: var(--font-body); font-size: var(--fs-sm); font-weight: 700;
+  color: var(--ink); font-family: var(--font-body); font-size: var(--fs-sm); font-weight: 600;
   cursor: pointer;
   transition: background-color var(--t-base), border-color var(--t-base);
 }
