@@ -9072,7 +9072,8 @@ function initLessonPage() {
     if (window.HanziFlowAudio) HanziFlowAudio.stop();
     run.inLesson = true; run.cards = [];
     root.classList.remove('ls-round');
-    hero.classList.remove('hidden');          // → a kör-őr elmenti a részeredményt
+    if (window.HanziFlowRound) HanziFlowRound.flush();   // félbehagyott kör: az eddigi válaszok a naplóba kerülnek
+    hero.classList.remove('hidden');
     content.classList.remove('hidden');
     runtime.classList.add('hidden');
     if (lesson.review) renderReview();        // az ismétlő mód nyitólapja a friss számokkal
