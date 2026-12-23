@@ -453,6 +453,51 @@ window.HanziFlowRound = (function () {
 })();
 
 
+// ── HanziFlowState ── közös állapotjel: elvégzett · folyamatban · még nem kezdted el ──
+//   Ugyanaz a jel áll a tanulási út térképén, a tartalomjegyzékében és a lecke oldalán: teli zöld kör pipával,
+//   a haladás arányában töltődő kobalt gyűrű, üres gyűrű. A szöveges megfelelője: HanziFlowState.text.
+window.HanziFlowState = {
+  text: { done: 'elvégezve', part: 'folyamatban', none: 'még nem kezdted el' },
+  mark(state, frac) {
+    const C = 2 * Math.PI * 8, arc = Math.max(0.12, Math.min(0.94, frac || 0.5)) * C;
+    return '<svg class="hf-state is-' + state + '" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" focusable="false">' +
+      (state === 'done' ? '<circle class="hf-state-fill" cx="11" cy="11" r="10"/><path class="hf-state-check" d="m6.8 11.4 2.9 2.9 5.5-6"/>'
+        : '<circle class="hf-state-ring" cx="11" cy="11" r="8"/>' + (state === 'part'
+          ? '<circle class="hf-state-arc" cx="11" cy="11" r="8" stroke-dasharray="' + arc.toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 11 11)"/>' : '')) + '</svg>';
+  },
+  // egy csoport (fejezet) állapota: hány kész, és van-e benne elkezdett
+  ofGroup(rows) {
+    const done = rows.filter(r => r.done).length;
+    return done && done === rows.length ? 'done' : done || rows.some(r => r.started) ? 'part' : 'none';
+  }
+};
+
+// ── HanziFlowRead ── a leckék elolvasott lapjai (eszköz-helyi) ──
+//   'hanziflow_lesson_seen_v1': { l52: [0, 1, 2] }. Amíg egy leckénél nincs bejegyzés, a régi „hol tartottál"
+//   jelző (hanziflow_lesson_pos_v1) előtti lapok számítanak olvasottnak: a korábbi jelölések így megmaradnak.
+window.HanziFlowRead = (function () {
+  const KEY = 'hanziflow_lesson_seen_v1', POS = 'hanziflow_lesson_pos_v1';
+  const load = k => { try { const v = JSON.parse(localStorage.getItem(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
+  function laps(id, seen, pos) {
+    const own = (seen || load(KEY))[id];
+    if (Array.isArray(own)) return own;
+    return Array.from({ length: parseInt((pos || load(POS))[id], 10) || 0 }, (x, i) => i);
+  }
+  function add(id, i) {
+    const all = load(KEY), list = laps(id, all);
+    if (Array.isArray(all[id]) && list.indexOf(i) >= 0) return;
+    all[id] = list.indexOf(i) >= 0 ? list : list.concat(i);
+    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) {}
+  }
+  // mely leckéket nyitotta már meg (legalább egy továbblapozással)
+  function started() {
+    const seen = load(KEY), pos = load(POS), out = {};
+    Object.keys(seen).concat(Object.keys(pos)).forEach(id => { if (laps(id, seen, pos).length) out[id] = true; });
+    return out;
+  }
+  return { laps: id => laps(id), add: add, started: started };
+})();
+
 // ── HanziFlowPath ── tanulási út (kezdőlap) ──
 //   A lépések a HANZIFLOW_PATH-ban vannak (js/data/core.js). Itt:
 //     · a haladás tárolása (localStorage 'hanziflow_path_v1', szinkronizálva):
@@ -488,11 +533,13 @@ window.HanziFlowPath = (function () {
 
   // A lépések a tanuló szintje szerint: aki már olvassa a pinyint, annál az előkészítő lépések „átugorva"
   function view() {
-    const st = load();
+    const st = load(), read = HanziFlowRead.started();
     const rows = STEPS.map((s, i) => {
       const r = st.steps[s.id] || {};
       const skipped = s.level === 'zero' && st.level === 'pinyin' && !r.done;
-      return { step: s, index: i, done: !!r.done, best: typeof r.best === 'number' ? r.best : null, ts: r.ts || 0, skipped: skipped, optional: !!s.optional };
+      return { step: s, index: i, done: !!r.done, best: typeof r.best === 'number' ? r.best : null, ts: r.ts || 0, skipped: skipped, optional: !!s.optional,
+        // elkezdett: volt már köre, vagy a magyarázó leckéjében továbblapozott
+        started: !r.done && (typeof r.best === 'number' || (s.module === 'lesson' && !s.mode && !!read[(/[?&]id=(\w+)/.exec(s.href) || [])[1]])) };
     });
     // a nem kötelező lépés (dolgozat) nem állítja meg az utat, és nem számít bele a haladásba
     const next = rows.find(r => !r.done && !r.skipped && !r.optional) || null;
@@ -1900,7 +1947,7 @@ function initLanding() {
   const ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 
   // ── Kezdőlap: szintválasztó (első alkalom), utána öt blokk ──
-  //   1. Folytatás · 2. Mai ismétlés · 3. Mai cél (feladatok, a hét napjai) · 4. Szókincs szintenként · 5. Sorozat
+  //   1. Folytatás · 2. Mai leckeismétlés · 3. Mai cél (feladatok, a hét napjai) · 4. Szókincs szintenként · 5. Sorozat
   //   Minden szám a tanuló saját adatából jön (út, ismétlés-ütemező, munkamenet-napló).
   const ICO = {
     go: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -1908,7 +1955,7 @@ function initLanding() {
   };
   const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
-  // „Mai ismétlés": a leckék kérdései az ismétlés-ütemezőből (HanziFlowSRS, 'lesson:' scope).
+  // „Mai leckeismétlés": a leckék kérdései az ismétlés-ütemezőből (HanziFlowSRS, 'lesson:' scope). Szavakat nem számol.
   const reviewInfo = () => window.HanziFlowSRS && HanziFlowSRS.dueInfo ? HanziFlowSRS.dueInfo('lesson:') : { due: 0, total: 0, nextTs: 0 };
   function reviewCardHtml(v) {
     const info = reviewInfo();
@@ -1921,7 +1968,7 @@ function initLanding() {
       : 'Az első elvégzett lecke után itt várnak majd a visszatérő kérdések.';
     return `
       <section class="dash-card dash-review review-card${info.due ? ' is-due' : ''}">
-        <h2 class="dash-title">Mai ismétlés</h2>
+        <h2 class="dash-title">Mai leckeismétlés</h2>
         ${info.due ? `<p class="dash-due"><strong>${info.due}</strong><span>kérdés vár ismétlésre</span></p>` : ''}
         <p class="dash-text">${text}</p>
         ${can ? `<a class="btn ${info.due ? 'btn-primary' : 'btn-outline'}" href="pages/lesson.html?review=1">${info.due ? 'Ismétlés indítása' : 'Megnézem'}</a>` : ''}
@@ -2168,9 +2215,10 @@ function initLanding() {
     const s = row.step;
     const isNext = v.next && v.next.step.id === s.id && !!v.level;
     const chips = [];
-    if (row.done) chips.push('<span class="path-pop-chip is-ok">Kész</span>');
+    if (row.done) chips.push('<span class="path-pop-chip is-ok">Elvégezve</span>');
     else if (row.skipped) chips.push('<span class="path-pop-chip">Átugorva: már ismered a pinyint</span>');
-    else if (isNext) chips.push('<span class="path-pop-chip">Ez a következő lépés</span>');
+    else if (isNext) chips.push('<span class="path-pop-chip">Ez a következő lépés' + (row.started ? ', folyamatban' : '') + '</span>');
+    else if (row.started) chips.push('<span class="path-pop-chip">Folyamatban</span>');
     else if (row.optional) chips.push('<span class="path-pop-chip">Nem kötelező: nélküle is mehetsz tovább</span>');
     if (row.best !== null) chips.push('<span class="path-pop-chip' + (row.done ? ' is-ok' : '') + '">Legjobb köröd: ' + pctText(row.best) + '</span>');
     else if (!row.skipped) chips.push('<span class="path-pop-chip">A lépéshez ' + Math.round(Path.PASS * 100) + '% kell</span>');
@@ -2263,7 +2311,7 @@ function initLanding() {
         const isNext = v.next && v.next.step.id === s.id && !!v.level;
         const cls = (r.done ? ' is-done' : r.skipped ? ' is-skipped' : isNext ? ' is-next' : '') +
                     (r.optional ? ' is-exam' : '') + (fresh.indexOf(s.id) >= 0 ? ' just-done' : '');
-        const state = r.done ? 'kész' : r.skipped ? 'átugorva' : isNext ? 'következő lépés' : r.optional ? optionalState(s) : 'még nem kezdted el';
+        const state = r.done ? 'kész' : r.skipped ? 'átugorva' : isNext ? 'következő lépés' + (r.started ? ', folyamatban' : '') : r.started ? 'folyamatban' : r.optional ? optionalState(s) : 'még nem kezdted el';
         const n = gi + i;
         return `
           <li class="path-node${cls}" style="--x: ${xs[i]}px">
@@ -2271,7 +2319,7 @@ function initLanding() {
                     aria-expanded="false" aria-label="${esc(s.title)}, ${state}">
               <span class="path-node-disc">
                 <span lang="zh-CN" aria-hidden="true">${esc(s.glyph)}</span>
-                ${r.done ? '<span class="path-node-check">' + CHECK + '</span>' : ''}
+                ${r.done || r.started ? '<span class="path-node-check">' + HanziFlowState.mark(r.done ? 'done' : 'part', r.best) + '</span>' : ''}
                 ${isNext ? '<span class="path-node-tag">' + (r.best !== null || v.doneCount > 0 ? 'Folytatás' : 'Kezdés') + '</span>' : ''}
               </span>
               <span class="path-node-label">${esc(s.title)}</span>
@@ -2285,7 +2333,7 @@ function initLanding() {
             <span class="path-unit-no">${esc(u.unit.kicker || ((ui + 1) + '. fejezet'))}</span>
             <h3 class="path-unit-title">${esc(u.unit.title)}</h3>
             ${u.unit.sub ? '<span class="path-unit-sub">' + esc(u.unit.sub) + '</span>' : ''}
-            <span class="path-unit-count" aria-label="${done} / ${live.length} lépés kész">${live.length ? done + ' / ' + live.length : '–'}</span>
+            <span class="path-unit-count" aria-label="${HanziFlowState.text[HanziFlowState.ofGroup(live)]}, ${done} / ${live.length} lépés kész">${HanziFlowState.mark(HanziFlowState.ofGroup(live), live.length ? done / live.length : 0)}${live.length ? done + ' / ' + live.length : '–'}</span>
             <button class="path-unit-fold" type="button" aria-expanded="${open ? 'true' : 'false'}" aria-controls="pathMap${ui}"
                     data-title="${esc(u.unit.title)}" aria-label="${esc(u.unit.title)}: a lépések ${open ? 'elrejtése' : 'megjelenítése'}">${FOLD}</button>
           </div>
@@ -2380,13 +2428,13 @@ function initLanding() {
         const s = r.step;
         const isNext = s.id === nextId;
         const cls = (r.done ? ' is-done' : r.skipped ? ' is-skipped' : isNext ? ' is-next' : '') + (r.optional ? ' is-exam' : '');
-        const state = r.done ? 'kész' : r.skipped ? 'átugorva' : isNext ? 'következő lépés' : r.optional ? optionalState(s) : 'még nem kezdted el';
+        const state = r.done ? 'kész' : r.skipped ? 'átugorva' : isNext ? 'következő lépés' + (r.started ? ', folyamatban' : '') : r.started ? 'folyamatban' : r.optional ? optionalState(s) : 'még nem kezdted el';
         return `
           <li class="ptoc-step${cls}">
             <button class="ptoc-step-btn" type="button" data-step="${esc(s.id)}" aria-label="${esc(s.title)}, ${state}">
               <span class="ptoc-glyph" lang="zh-CN" aria-hidden="true">${esc(s.glyph)}</span>
               <span class="ptoc-step-title">${esc(s.title)}</span>
-              ${r.done ? '<span class="ptoc-step-mark">' + CHECK + '</span>' : isNext ? '<span class="ptoc-step-mark ptoc-step-here">Itt tartasz</span>' : ''}
+              ${isNext ? '<span class="ptoc-step-here">Itt tartasz</span>' : ''}<span class="ptoc-step-mark">${HanziFlowState.mark(r.done ? 'done' : r.started ? 'part' : 'none', r.best)}</span>
             </button>
           </li>`;
       }).join('');
@@ -2398,7 +2446,7 @@ function initLanding() {
               <span class="ptoc-unit-title">${esc(u.unit.title)}</span>
               ${u.unit.sub ? '<span class="ptoc-unit-sub">' + esc(u.unit.sub) + '</span>' : ''}
             </button>
-            <span class="ptoc-count" aria-label="${done} / ${live.length} lépés kész">${live.length ? done + ' / ' + live.length : '–'}</span>
+            <span class="ptoc-count" aria-label="${HanziFlowState.text[HanziFlowState.ofGroup(live)]}, ${done} / ${live.length} lépés kész">${HanziFlowState.mark(HanziFlowState.ofGroup(live), live.length ? done / live.length : 0)}${live.length ? done + ' / ' + live.length : '–'}</span>
             <button class="ptoc-fold" type="button" aria-expanded="${isOpen ? 'true' : 'false'}" aria-controls="ptocSteps${ui}"
                     aria-label="${esc(u.unit.title)}: a lépések ${isOpen ? 'elrejtése' : 'megjelenítése'}">${FOLD}</button>
           </div>
@@ -7933,7 +7981,7 @@ function initLessonPage() {
   let isReview = false;
   try { isReview = new URLSearchParams(window.location.search).get('review') === '1'; } catch (e) {}
   const lesson = isReview
-    ? { id: 'review', review: true, no: '', badge: '复', kicker: 'Ismétlés', label: 'Ismétlés', title: 'Mai ismétlés',
+    ? { id: 'review', review: true, no: '', badge: '复', kicker: 'Ismétlés', label: 'Ismétlés', title: 'Mai leckeismétlés',
         lead: 'A korábbi leckék kérdései térnek vissza, egyre ritkábban: amit tudsz, az 1, 3, 7, 14, majd 30 nap múlva jön újra; amit elrontasz, az rögtön.',
         cando: [], points: [], quiz: [], ownOnly: true }
     : course.find(l => l.id === id);
@@ -9025,7 +9073,7 @@ function initLessonPage() {
     sEl.classList.remove('hidden');
     sEl.innerHTML = `
       <div class="summary-icon">${correct === total ? '🏆' : '🎯'}</div>
-      <h3>${left ? 'Még ' + left + ' kérdés vár' : 'Megvan a mai ismétlés'}</h3>
+      <h3>${left ? 'Még ' + left + ' kérdés vár' : 'Megvan a mai leckeismétlés'}</h3>
       <div class="summary-score">${correct} / ${total}</div>
       <p class="lq-summary-note">${left
         ? 'Amit elrontottál, rögtön visszajön; a többi kérdés a maga idejében tér vissza.'
