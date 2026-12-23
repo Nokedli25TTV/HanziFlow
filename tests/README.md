@@ -109,6 +109,6 @@ igazol, mint a munkamappában végzett futás.
 |---|---|---|---|---|
 | 2026-12-22 | `f93810d` | helyi klón | `--static`; `--lessons=101-102 --only=quiz` | nincs hiba — a többi csomag itt **nem** futott |
 | 2026-12-22 | `30ce445` | GitHub, a munkaág új klónja | a teljes csomag (`node tests/run.js`) | nincs hiba, kilépési kód 0 |
+| 2026-12-23 | `ee0c561` | GitHub Actions, üres Ubuntu | mind az öt csomag, négy részben | nincs hiba, 4 perc |
 
-Mindkettő olyan gépen futott, ahol a Playwright és a Chromium már telepítve volt. A „Telepítés" rész két lépését
-(`npm install`, `npx playwright install chromium`) üres gépen még **nem** próbáltuk ki.
+Az első kettő olyan gépen futott, ahol a Playwright és a Chromium már telepítve volt; a harmadik üres gépen, a telepítéssel együtt.
