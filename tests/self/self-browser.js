@@ -1,6 +1,6 @@
 // Önteszt a böngészős próbákhoz: elrontott VÁLASZKULCSOT adunk a tesztnek (az app adatai jók maradnak).
 // Ha a teszt az apptól venné át a helyes választ, ezt nem venné észre.
-const { loadData } = require('../lib/load');
+const { loadData, read } = require('../lib/load');
 const { createReport } = require('../lib/report');
 const swap = q => { [q.a, q.wrong[0]] = [q.wrong[0], q.a]; };
 const CASES = [
@@ -51,7 +51,22 @@ const saveJobs = (D, P) => SAVE_FAULTS.map(([name, kind, expectId]) => ({
   }
 }));
 
-module.exports = (D, P) => saveJobs(D, P).concat(CASES.map(([name, file, jobName, spoil, expectId]) => ({
+// Szándékosan elrontott Service Worker: az offline próbának jeleznie KELL
+const SW_FAULTS = [
+  ['a lecke címparaméterrel nincs a tárban', 'minden oldal hálózat nélkül', 'return u.origin + u.pathname;', 'return u.href;', 'offline:lecke:l57'],
+  ['az aktiválás a másik app tárát is törli', 'telepítés és tárak', 'k.startsWith(CACHE_PREFIX) && ', '', 'offline:tárak'],
+  ['a betűk és könyvtárak nem kerülnek a tárba', 'telepítés és tárak', "{ mode: 'cors', credentials: 'omit' }", "{ mode: 'no-cors' }", 'offline:betűk-könyvtárak']
+];
+const swJobs = (D, P) => SW_FAULTS.map(([name, job, from, to, expectId]) => {
+  const sw = read('sw.js'), j = require('../regression/offline')(D, P, () => true, sw.replace(from, to)).find(x => x.name === 'offline:' + job);
+  return Object.assign({}, j, { name: 'önteszt:sw:' + name, async run(page, r, t) {
+    const rep = createReport([]);
+    await j.run(page, rep.scope('x'), t);
+    r.check('önteszt:sw:' + name, sw.includes(from) && rep.failures().some(f => f.id === expectId), 'az offline próba nem vette észre a hibát (' + expectId + ')');
+  } });
+});
+
+module.exports = (D, P) => saveJobs(D, P).concat(swJobs(D, P), CASES.map(([name, file, jobName, spoil, expectId]) => ({
   name: 'önteszt:' + name,
   async run(page, r, t) {
     const d = loadData(); spoil(d);

@@ -20,13 +20,15 @@ const BROWSER = {                                  // fej nélküli Chromium, sa
                ['Regresszió: navigáció', './regression/nav'],
                ['Regresszió: indítógomb', './regression/start-button'],
                ['Regresszió: vizsgakeret', './regression/paper'], ['Regresszió: állapotjelek', './regression/state'], ['Regresszió: kilépés', './regression/exit'], ['Regresszió: szókincs', './regression/vocab'],
-               ['Regresszió: statisztika', './regression/stats'], ['Regresszió: belépés', './regression/auth'], ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation']]
+               ['Regresszió: statisztika', './regression/stats'], ['Regresszió: belépés', './regression/auth'], ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation'],
+               ['Regresszió: offline és frissítés', './regression/offline']]
 };
 const NOT_COVERED = [
   'A kínai mondatok természetessége és nyelvi helyessége: anyanyelvi lektor dolga.',
   'A magyar fordítások és magyarázatok pontossága.',
   'A hang: a teszt minden hálózati kérést letilt, a felolvasás nem szólal meg.',
-  'Belépés és szinkronizálás a valódi Firebase-szel (az oldalakat, a jelszó-visszaállítást és a szinkront hamis Firebase-zel próbáljuk; valódi levél nem megy ki), a Service Worker és az offline működés.',
+  'Belépés és szinkronizálás a valódi Firebase-szel (az oldalakat, a jelszó-visszaállítást és a szinkront hamis Firebase-zel próbáljuk; valódi levél nem megy ki).',
+  'Telepítés a telefon kezdőképernyőjére, és a böngésző saját frissítés-ellenőrzése (a Service Workert, az offline megnyitást és a változatváltást próbáljuk).',
   'Valódi telefon, más böngésző (Safari, Firefox) és képernyőolvasó.'
 ];
 

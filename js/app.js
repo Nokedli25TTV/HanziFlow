@@ -943,7 +943,8 @@ window.HanziFlowPrefs = (function () {
           sub: 'Frissítsd az alkalmazást a legújabb tartalomért.',
           ctaLabel: 'Frissítés',
           onCta: () => {
-            // A SW activate után controllerchange — automatikus reload
+            // Az új változat magától átveszi az irányítást (sw.js: skipWaiting), a kattintásig rendszerint már át is vette
+            if (worker.state === 'activating' || worker.state === 'activated') { window.location.reload(); return; }
             navigator.serviceWorker.addEventListener('controllerchange', () => {
               window.location.reload();
             }, { once: true });

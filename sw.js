@@ -65,7 +65,7 @@ const TTS_HOST   = 'translate.google.com';
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(APP_SHELL_CACHE)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(cache => cache.addAll(APP_SHELL.map(f => new Request(f, { cache: 'reload' }))))   // a böngésző saját gyorstárát kihagyva: ne keveredjen bele régi fájl
       .then(() => self.skipWaiting())
   );
 });
@@ -95,32 +95,34 @@ self.addEventListener('fetch', event => {
   event.respondWith(fetch(req).catch(() => caches.match(req)));
 });
 
+// A címparaméter (?id=l57, ?level=3) csak a lap scriptjének szól, a fájl ugyanaz: a tárban paraméter nélkül áll, így a még
+// soha meg nem nyitott lecke is megnyílik hálózat nélkül. Csak a saját tárunkban keresünk (a NihonCore tára ugyanezen a címen van).
+const fileOf = req => { const u = new URL(req.url); return u.origin + u.pathname; };
 async function networkFirstAppShell(req) {
+  const cache = await caches.open(APP_SHELL_CACHE);
   try {
     const fresh = await fetch(req);
-    if (fresh && fresh.status === 200 && fresh.type === 'basic') {
-      const cache = await caches.open(APP_SHELL_CACHE);
-      cache.put(req, fresh.clone());
-    }
+    if (fresh && fresh.status === 200 && fresh.type === 'basic') cache.put(fileOf(req), fresh.clone()).catch(() => {});
     return fresh;
   } catch (e) {
-    const cached = await caches.match(req);
-    return cached || caches.match('./index.html');
+    const cached = await cache.match(fileOf(req));
+    if (cached) return cached;
+    // ismeretlen oldal: a kezdőlap a saját címén (átirányítva, hogy a hivatkozásai működjenek); script vagy kép helyett soha nem HTML
+    return req.mode === 'navigate' ? Response.redirect(new URL('./index.html', self.registration.scope).href) : Response.error();
   }
 }
 
+// A lapok ezeket CORS nélkül kérik (sima <link>, <script>): az ilyen válasz átlátszatlan, nem dönthető el, hogy sikeres-e. Ezért
+// CORS-szal kérjük le és csak a biztosan jó választ tároljuk; ha egy cím mégsem engedné, marad a sima kérés, tárolás nélkül.
 async function cacheFirstRuntime(req) {
-  const cached = await caches.match(req);
+  const cache = await caches.open(RUNTIME_CACHE), cached = await cache.match(req.url);
   if (cached) return cached;
   try {
-    const fresh = await fetch(req);
-    if (fresh && fresh.status === 200) {
-      const cache = await caches.open(RUNTIME_CACHE);
-      cache.put(req, fresh.clone());
-    }
+    const fresh = await fetch(req.url, { mode: 'cors', credentials: 'omit' });
+    if (fresh.status === 200) cache.put(req.url, fresh.clone()).catch(() => {});
     return fresh;
   } catch (e) {
-    return cached || Response.error();
+    return fetch(req).catch(() => Response.error());
   }
 }
 

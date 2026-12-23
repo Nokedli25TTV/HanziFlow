@@ -12,11 +12,14 @@ const BASE = `http://${HOST}/HanziFlow/`;          // ugyanaz az alkönyvtár, m
 const WITNESS = '__tanu.html';                     // üres lap ugyanazon az eredeten: innen olvassuk vissza a tárolót
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
-function serve(route, errors) {
+// net (csak az offline próbáknál): { off: nincs hálózat, files: { út: tartalom | null = hiányzik }, other: a külső címek válasza }
+function serve(route, errors, net) {
   const url = new URL(route.request().url());
-  if (url.host !== HOST) return route.abort();
-  const rel = decodeURIComponent(url.pathname).replace('/HanziFlow/', ''), file = path.resolve(ROOT, rel);
+  if (net && net.off) return route.abort('internetdisconnected');
+  if (url.host !== HOST) return net && net.other ? net.other(route, url) : route.abort();
+  const rel = decodeURIComponent(url.pathname).replace('/HanziFlow/', '') || 'index.html', file = path.resolve(ROOT, rel);
   if (rel === WITNESS) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<!DOCTYPE html><title>tanú</title>' });
+  if (net && rel in net.files) return route.fulfill(net.files[rel] === null ? { status: 404, body: '' } : { contentType: TYPES[path.extname(file)] + '; charset=utf-8', body: net.files[rel] });
   if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
     errors.push('hiányzó fájl: ' + rel);
     return route.fulfill({ status: 404, body: '' });
@@ -62,7 +65,7 @@ function playwright() {
   throw new Error('Nincs Playwright. Telepítés: cd tests && npm install && npx playwright install chromium (lásd tests/README.md)');
 }
 
-// jobs: [{ name, r, options?, run(page, r, tools) }]
+// jobs: [{ name, r, options?, net?, run(page, r, tools) }]
 async function withBrowser(jobs, parallel) {
   const executablePath = process.env.CHROMIUM_PATH || undefined;
   // zárt porton lévő proxy: ami az elfogást kikerülné (pl. a böngésző előre nyitott kapcsolata), az sem juthat ki a gépről
@@ -73,13 +76,13 @@ async function withBrowser(jobs, parallel) {
       const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }, job.options));
       ctx.setDefaultTimeout(8000);
       const errors = [];
-      await ctx.route(u => u.protocol !== 'file:', route => serve(route, errors));
+      await ctx.route(u => u.protocol !== 'file:', route => serve(route, errors, job.net));
       await ctx.routeWebSocket(/.*/, ws => ws.close());
       await ctx.addInitScript({ path: path.join(__dirname, 'in-page.js') });
       const page = await ctx.newPage();
       page.on('pageerror', e => errors.push(e.message));
       page.on('dialog', d => d.accept());
-      page.on('requestfinished', q => { if (!/^(file|data|blob):/.test(q.url()) && !q.url().startsWith(BASE)) errors.push('hálózati kérés ment ki: ' + q.url()); });
+      page.on('requestfinished', q => { if (!job.net && !/^(file|data|blob):/.test(q.url()) && !q.url().startsWith(BASE)) errors.push('hálózati kérés ment ki: ' + q.url()); });
       const go = async (url, opt) => { await page.goto(BASE + url, Object.assign({ waitUntil: 'load' }, opt)); };
       try { await job.run(page, job.r, Object.assign({ go, errors }, storageTools(ctx))); }
       catch (e) { job.r.check('futás:' + job.name, false, 'megszakadt: ' + e.message.split('\n')[0]); }
