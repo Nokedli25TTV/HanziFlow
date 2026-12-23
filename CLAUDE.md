@@ -107,8 +107,19 @@ a szó után, folyó szövegben; `reading`: felolvasáshoz).
 
 Szinkronizált: `sessions_v1` (munkamenet-napló), `srs_v1` (ismétlés), `path_v1` (út), `goal_v1` (napi cél),
 `tones_profile_v1`, `tones_settings_v1`, `pinyin_settings_v1`, `measure_profile_v1`, `measure_settings_v1`, `sentence_profile_v1`, `sentence_settings_v1`, `numbers_profile_v1`, `numbers_settings_v1`, `exam_profile_v1`, `exam_settings_v1`, `tests_profile_v1`, `tests_settings_v1`, `vocab_settings_v1`; külön
-felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléssel: `vocab_v1`. Eszköz-helyi: `theme`, `helpers_*`, `audio_on`, `toc_v1`, `lesson_pos_v1` (hol tart), `lesson_seen_v1` (elolvasott lapok, `HanziFlowRead`; ha nincs bejegyzés, a `lesson_pos_v1` előtti lapok számítanak olvasottnak) stb.
-Új szinkronizálandó kulcs → a `sync.js` `EXACT_KEYS` listájára.
+felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléssel: `vocab_v1`. Eszköz-helyi: `sync_v2` (a szinkron nyilvántartása), `backup_v1`, `theme`, `helpers_*`, `audio_on`, `toc_v1`, `lesson_pos_v1` (hol tart), `lesson_seen_v1` (elolvasott lapok, `HanziFlowRead`; ha nincs bejegyzés, a `lesson_pos_v1` előtti lapok számítanak olvasottnak) stb.
+Új szinkronizálandó kulcs → a `sync.js` `EXACT_KEYS` listájára (beállításként fésülődik; modulprofilnál a `PROFILES`-ba is).
+
+### Szinkron (`js/sync.js`; user-döntés, 2026-12-23)
+
+- Egy szinkron = egy tranzakció, amely összefésül; dokumentumot vagy kulcsot egészben cserélni tilos. Szabály adattípusonként (a `sync.js` fejében): napló és kísérletek
+  azonosító szerint, ismétlés és szókincskártya a későbbi válasz **teljes** állapotával, út lépésenként, számlálók eszközönként összeadva, beállítás a későbbi módosítás szerint.
+- Vizsga vagy dolgozat mentésekor a kísérlet a kör azonosítójával a profil `tries` mezőjébe is bekerül: ebből fésülődik össze.
+- Tanulói adatot törölni csak a `HanziFlowSync.erase()`-en (szókincs: `HanziFlowVocab.clear()`) át szabad: törlési jelet hagy. A nyers `removeItem` után az adat visszajönne.
+- A felhő `data` mezője a régi formában marad (a `main` mostani változata is olvassa és írja); a többlet a `sync` mezőben áll. Az eredeti mentés: `hanziflow_backup_v1`, illetve a
+  felhőben `before`; visszaállítás: `HanziFlowSync.restoreBackup()`.
+- Másik fiók belépésekor az előző fiók itteni adata félreteve marad (`hanziflow_account_<uid>`), nem keveredik.
+- Próba: `tests/regression/sync.js` (Node, 4 mp). Szinkronhoz nyúlni csak ennek a bővítésével szabad.
 
 ### Szókincsmodul (user-döntések, 2026-12-23)
 
@@ -144,7 +155,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   átnézés (alapból csak a hibásak). A léptetés a képernyő aljához tapad. Pinyin nélkül a `ruby` folyó szöveg (`.ex-nopy`).
 - **Statisztika** (`initStatsPage`; user-döntés, 2026-12-23): csak ténylegesen mentett eredmény; becsült vagy összevont pontszám nem kerülhet vissza. A leckekérdések, a szókincs, a gyakorló
   modulok és a vizsgák eredménye külön csoport (`GROUPS`), arányuk nem átlagolható; közös csak a sorozat, a naptár, a kör, a kérdés és az idő. Az oldal csak olvas (a törlés kivétel).
-- **Belépés** (`initAuthPages`, `css/auth.css`): a megjelenés változhat, a `js/auth.js` és a `js/sync.js` működése nem (user-döntés, 2026-12-23). A mezőknek ne legyen `name`-jük. Hatástalan elem
+- **Belépés** (`initAuthPages`, `css/auth.css`): a megjelenés változhat, a belépés és a regisztráció működése nem (user-döntés, 2026-12-23). A mezőknek ne legyen `name`-jük. Hatástalan elem
   (link vagy jelölő, amely mögött nincs funkció) ne kerüljön vissza.
 - Állapotcímkék a szókincshez: Tudom / Tanulom / Nehéz / Új.
 - Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px; nincs dőlt és talpas betű.
@@ -220,6 +231,6 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   Próba (scratchpad): `mw5-pools.js` (mely mérőszó lehet rossz válasz), `mw5-cards.js`, `sm5-cards.js`, `sm5-rounds.js`.
 - [ ] A NihonCore `sw.js`-ében a cache-törlést a saját előtagra kell szűkíteni (különben a HanziFlow offline-tárát is törli).
 - [ ] A példamondat nélküli 127 kártya átnézése: a jelöltekről a user dönt (`szokincs/mondat-nelkul.md`). A szókincsadatok minőségi ellenőrzése addig nem lezárt.
-- [ ] A szókincs szinkronja csak hamis Firestore-ral próbált: éles, hitelesített teszt és kétgépes próba kell (lépések: `docs/szinkron-proba.md`).
+- [ ] A szinkron (tanulói adat és szókincs) csak hamis Firestore-ral próbált: éles, hitelesített teszt és kétgépes próba kell (lépések: `docs/szinkron-proba.md`).
 - [ ] Firestore-szabály a `users/{uid}/apps/{app}` helyre — a `hanziflow` mellett a `hanziflow-szokincs` dokumentumra is (a user Firebase-konzolján).
 - [ ] A kínai mondatokat és a pinyint anyanyelvi lektor nem látta; a hangot valódi telefonon kell kipróbálni.

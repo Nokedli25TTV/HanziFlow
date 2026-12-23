@@ -70,14 +70,20 @@ a felületen ezt így is kell kiírni.
 - [ ] Régi mentéssel (kiadás előtt használt eszközön) minden elvégzett lecke, jegy és ismétlés megvan.
 - [ ] Bejelentkezés, kijelentkezés, felhő-szinkron.
 
-**Nyitott adatvesztési hiba a szinkronban, a `main`-en is él; javítása user-döntésre vár** (2026-12-23, hamis Firestore-ral kimérve, `js/sync.js` `pull()`):
-az út, a jegyek, a modulprofilok és a beállítások egészben cserélődnek, nem fésülődnek össze. Fiók nélkül tanult eszközön belépve a felhő régebbi útja felülírja a helyit
-(l1, l3, l4 helyett l1, l2 marad); két belépett, egyszerre használt eszköznél a később feltöltő írja felül a másikat. A körök naplója, a leckekérdések ismétlése és a szókincs összefésülődik.
+- [ ] Belépés egy régi, több hete nem használt eszközön: a két eszköz haladása összeadódik, egyik sem tűnik el.
+
+**Az adatvesztési hiba a szinkronban a munkaágon javítva, a `main`-en ma is él** (user-döntés, 2026-12-23). A régi `pull()` az utat, a jegyeket, a modulprofilokat és a beállításokat
+egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` fejében, a próba a `tests/regression/sync.js`-ben. Amit tudni kell:
+
+- Amíg a `main` él, egy ottani eszköz a **saját** még fel nem töltött válaszait a régi hiba miatt elveszítheti; a már összefésült adatot nem tudja törölni.
+- A frissítés előtti vizsgáknak, dolgozatoknak nincs azonosítójuk. Ha az eszköz korábban már szinkronizált, nem dönthető el, hogy két szám közös múlt-e: ilyenkor a nagyobb marad, nem az összegük.
+  A legjobb eredmény és a jegy mindig megmarad; a „hány kérdés" szám lehet kisebb a valódinál, nagyobb soha.
+- Nullázás után a régi app-változat írása az adott modulprofilban nem számít.
 
 ### 4. A meglévő oldalak
 - Ismert teendők: a hatelemű szintválasztókban a HSK 6 egyedül kerül új sorba; a Tónus-tréner „Magyar" kapcsolója a többi oldalétól eltér.
 - Sorrend: lecke (kész) → **5. szakasz: szókincsmodul és napi ismétlése** → gyakorló modulok (kész) → dolgozatok és próbavizsga (kész) → statisztika (kész) → belépés (kész).
-- Belépés: az új oldalak ugyanazokat a hívásokat küldik, mint a régiek (`tests/regression/auth.js` a régi oldalakon is lefuttatva); a `js/auth.js` és a `js/sync.js` változatlan.
+- Belépés: az új oldalak ugyanazokat a hívásokat küldik, mint a régiek (`tests/regression/auth.js` a régi oldalakon is lefuttatva); a `js/auth.js` az átalakításkor nem változott.
   Hiányzó funkciók, user-döntésre várnak: jelszó-visszaállítás (a hatástalan „Elfelejtett jelszó?" link kikerült); ÁSZF és adatvédelmi nyilatkozat (az elfogadás kötelező maradt, de a két
   dokumentum nem létezik).
 - A „Mai leckeismétlés" név addig marad, amíg a szókincs ismétlése el nem készül: ma csak a leckék kérdéseit tartalmazza.

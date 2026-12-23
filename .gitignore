@@ -11,3 +11,6 @@ tests/report/
 # Lektori anyag: függőségek és az elkészült PDF (újra előállítható: node lektoralas/keszit.js)
 lektoralas/node_modules/
 lektoralas/*.pdf
+
+# Saját mentés a szinkron próbájához (valódi tanulói adat)
+tests/fixtures/sajat/

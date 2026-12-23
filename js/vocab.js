@@ -12,6 +12,7 @@
      kártya:  s, d · due (esedékes nap) · t (utolsó válasz ideje) · n (válaszok) · l (elrontások) · f (az első válasz napja)
               L (a szó első leckéje) · k (1: „már tudom") · a (1: kézzel felvéve) · m (a k és az a utolsó módosítása)
      lessons: a tanuló által kézzel felvett leckék (m: utolsó módosítás). A nap = helyi naptári nap sorszáma.
+     r (csak nullázás után): eddig az időpontig minden törölve; a régebbi kártya másik eszközről sem tér vissza
      Az azonosító írásjegy|pinyin (a készítő rögzíti), ezért a szólista bővülése a meglévő haladást nem érinti.
    Beállítás: 'hanziflow_vocab_settings_v1' = { dir, perDay, size }
 
@@ -61,7 +62,9 @@ window.HanziFlowVocab = (function () {
   function parse(raw) {
     let v = null;
     try { v = JSON.parse(raw || 'null'); } catch (e) {}
-    return { cards: isObj(v) && isObj(v.cards) ? v.cards : {}, lessons: isObj(v) && isObj(v.lessons) ? v.lessons : {} };
+    const out = { cards: isObj(v) && isObj(v.cards) ? v.cards : {}, lessons: isObj(v) && isObj(v.lessons) ? v.lessons : {} };
+    if (isObj(v) && v.r > 0) out.r = v.r;
+    return out;
   }
   const load = () => parse(localStorage.getItem(KEY));
   function save(st) {
@@ -73,15 +76,18 @@ window.HanziFlowVocab = (function () {
   // eszközön ismételték, a másikon megjelölték a szót, mindkettő megmarad.
   const SCHEDULE = ['s', 'd', 'due', 't', 'n', 'l', 'f'], FLAGS = ['k', 'a', 'm'];
   const copy = (from, keys, to) => { keys.forEach(k => { if (from[k] !== undefined) to[k] = from[k]; }); return to; };
+  // Az ütemezés mezői együtt mozognak: s, d, due sosem keveredik két válaszból. Teljes döntetlennél a sorrendtől független választás.
+  const pick = (p, q, keys, by) => { for (const k of by) if ((q[k] || 0) !== (p[k] || 0)) return (q[k] || 0) > (p[k] || 0) ? q : p; return JSON.stringify(copy(q, keys, {})) > JSON.stringify(copy(p, keys, {})) ? q : p; };
   function mergeCard(p, q) {
-    const later = (q.t || 0) > (p.t || 0) || ((q.t || 0) === (p.t || 0) && (q.n || 0) > (p.n || 0)) ? q : p;
-    return copy((q.m || 0) > (p.m || 0) ? q : p, FLAGS, copy(p.L === undefined ? q : p, ['L'], copy(later, SCHEDULE, {})));
+    const later = pick(p, q, SCHEDULE, ['t', 'n']);
+    return copy(pick(p, q, FLAGS, ['m']), FLAGS, copy(p.L === undefined ? q : p, ['L'], copy(later, SCHEDULE, {})));
   }
   function merge(a, b) {
-    const x = parse(a), y = parse(b), out = { cards: {}, lessons: {} };
+    const x = parse(a), y = parse(b), out = { cards: {}, lessons: {} }, r = Math.max(x.r || 0, y.r || 0);
+    if (r) out.r = r;
     ['cards', 'lessons'].forEach(part => [x, y].forEach(side => Object.keys(side[part]).forEach(k => {
       const q = side[part][k], p = out[part][k];
-      if (isObj(q)) out[part][k] = !p ? q : part === 'cards' ? mergeCard(p, q) : (q.m || 0) > (p.m || 0) ? q : p;
+      if (isObj(q) && (!r || Math.max(q.t || 0, q.m || 0) > r)) out[part][k] = !p ? q : part === 'cards' ? mergeCard(p, q) : (q.m || 0) > (p.m || 0) ? q : p;
     })));
     return JSON.stringify(out);
   }
@@ -105,7 +111,7 @@ window.HanziFlowVocab = (function () {
   // egy válasz rögzítése; word: { id, lessons }
   function review(word, grade) {
     const st = load(), c = Object.assign({}, st.cards[word.id]), was = seen(c), o = preview(c)[grade - 1], day = today();
-    c.s = o.s; c.d = o.d; c.due = day + o.ivl; c.t = after(c.t);
+    c.s = o.s; c.d = o.d; c.due = day + o.ivl; c.t = after(Math.max(c.t || 0, st.r || 0));
     c.n = (c.n || 0) + 1;
     c.l = (c.l || 0) + (was && grade === 1 ? 1 : 0);
     if (!was) c.f = day;
@@ -118,15 +124,20 @@ window.HanziFlowVocab = (function () {
   function flag(word, name, on) {
     const st = load(), c = Object.assign({}, st.cards[word.id]);
     if (on) c[name] = 1; else delete c[name];
-    c.L = word.lessons[0]; c.m = after(c.m);
+    c.L = word.lessons[0]; c.m = after(Math.max(c.m || 0, st.r || 0));
     st.cards[word.id] = c;
     save(st);
     return c;
   }
   function addLesson(no, on) {
     const st = load();
-    st.lessons[no] = { a: on ? 1 : 0, m: after((st.lessons[no] || {}).m) };
+    st.lessons[no] = { a: on ? 1 : 0, m: after(Math.max((st.lessons[no] || {}).m || 0, st.r || 0)) };
     save(st);
+  }
+  // teljes nullázás, törlési jellel
+  function clear() {
+    const st = load(), all = Object.values(st.cards).concat(Object.values(st.lessons));
+    save({ cards: {}, lessons: {}, r: all.reduce((r, c) => Math.max(r, c.t || 0, c.m || 0), st.r || 0) });
   }
 
   /* ── Beállítások ── */
@@ -194,6 +205,6 @@ window.HanziFlowVocab = (function () {
   }
 
   return { KEY: KEY, SETTINGS_KEY: SETTINGS_KEY, KNOWN_DAYS: KNOWN_DAYS, PER_DAY: PER_DAY, SIZES: SIZES,
-    outcomes: outcomes, load: load, merge: merge, status: status, isDue: isDue, seen: seen, preview: preview, review: review, flag: flag, addLesson: addLesson,
+    outcomes: outcomes, load: load, merge: merge, status: status, isDue: isDue, seen: seen, preview: preview, review: review, flag: flag, addLesson: addLesson, clear: clear,
     settings: settings, saveSettings: saveSettings, openLessons: openLessons, isFresh: isFresh, summary: summary, today: today, dayOf: dayOf };
 })();

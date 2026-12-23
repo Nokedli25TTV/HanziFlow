@@ -118,6 +118,9 @@ async function exam({ id, plan, items, L }) {
     if (!expect[n]) ok(!!row.querySelector('.pfe-wrong'), `átnézés ${n + 1}.: hiányzik a tanuló válasza`);
   });
   const total = document.querySelector('#exResult .ex-total'), v = document.querySelector('#exResult .ex-verdict');
+  // a kísérlet a kör azonosítójával is megvan: a két eszköz közti összefésülés ebből dolgozik
+  const P = T.json('exam_profile_v1'), log = T.last(T.json('sessions_v1')), t = P && P.tries && P.tries[log.id], sum = t && Object.values(t.s).reduce((a, v) => [a[0] + v[0], a[1] + v[1]], [0, 0]);
+  ok(t && t.k === log.mode && t.ts === log.ts && t.p === log.score && sum.join() === [log.questionCount, log.correctCount].join(), 'a kísérlet mentése: ' + JSON.stringify(t));
   return { bad, asserts, sec, total: total.textContent.replace(/\s+/g, ' ').trim(), pass: v.classList.contains('is-pass'), fail: v.classList.contains('is-fail'),
            session: T.last(T.json('sessions_v1')), profile: T.json('exam_profile_v1') };
 }
@@ -172,5 +175,7 @@ async function paper({ test, key, plan, limit }) {
   // a rossz nyelvtani válasz bekerül a napi ismétlésbe, a jó nem
   srs.forEach(([id, want]) => { const s = HanziFlowSRS.getItemState(id); ok(want ? !s : s && s.lapses === 1 && s.box === 0, `ismétlés: ${id} ${want ? 'jó' : 'rossz'} válasz után: ${JSON.stringify(s)}`); });
   const saved = (T.json('tests_profile_v1') || { tests: {} }).tests[test.id];
+  const log = T.last(T.json('sessions_v1')), t = ((T.json('tests_profile_v1') || {}).tries || {})[log.id], sum = t && Object.values(t.s).reduce((a, v) => [a[0] + v[0], a[1] + v[1]], [0, 0]);
+  ok(t && t.k === test.id && t.ts === saved.lastTs && t.p === saved.last && t.g === saved.lastGrade && sum.join() === [n, right].join(), 'a kísérlet mentése: ' + JSON.stringify(t));
   return { bad, asserts, n, right, grade: document.querySelector('.ts-bigrade-n').textContent, verdict: document.querySelector('#tsResult .ex-verdict').textContent, saved, session: T.last(T.json('sessions_v1')) };
 }

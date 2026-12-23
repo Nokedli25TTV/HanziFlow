@@ -1,8 +1,8 @@
-# A szókincs éles szinkronpróbája
+# Az éles szinkronpróba
 
-A szókincs haladása a Firestore `users/{uid}/apps/hanziflow-szokincs` dokumentumába kerül. A tesztcsomag ezt hamis Firestore-ral ellenőrzi
-(`tests/regression/vocab-sync.js`). Hogy a **valódi** szabályok átengedik-e, és a valódi tranzakció két eszközön is jól fut-e, azt csak bejelentkezve lehet kipróbálni.
-**Állapot: még nem történt meg.**
+A haladás két Firestore-dokumentumba kerül: `users/{uid}/apps/hanziflow` (út, jegyek, napló, ismétlés, beállítások) és `users/{uid}/apps/hanziflow-szokincs` (szókincs).
+A tesztcsomag mindkettőt hamis Firestore-ral ellenőrzi (`tests/regression/sync.js`, `vocab-sync.js`). Hogy a **valódi** szabályok átengedik-e, és a valódi tranzakció két eszközön
+is jól fut-e, azt csak bejelentkezve lehet kipróbálni. **Állapot: még nem történt meg.**
 
 ## 1. A Firestore-szabály
 
@@ -49,4 +49,27 @@ Mindkét eszközön ugyanaz a próbafiók. A felhőmentés magától fél percen
 | 4 | Offline. A és B: **különböző** szavak ismétlése. Szinkron mindkettőn. | Minden szó haladása megvan mindkét eszközön. |
 | 5 | A konzolban nézd meg az `apps/hanziflow` és az `apps/hanziflow-szokincs` dokumentumot. | Mindkettő létezik; a második `vocab` mezője nem üres. |
 
-Ha a fiók menüben hiba látszik, vagy a böngésző konzolján `[Sync] SZÓKINCS HIBA` áll, a szabály nem engedi az írást. A haladás ilyenkor is megmarad az eszközön.
+A tanulói adat ugyanígy, ugyanazzal a fiókkal:
+
+| # | Lépés | Várt eredmény |
+|---|---|---|
+| 6 | C: egy harmadik böngésző, fiók nélkül: egy lecke elvégzése, majd belépés. | A lecke megmarad, és mellette megjelenik A és B minden leckéje. |
+| 7 | Offline. A: egy dolgozat 5-ösre. B: **ugyanaz** a dolgozat rosszabb jegyre, később. Szinkron A, B, A. | Mindkettőn 2 kísérlet, a legjobb jegy 5, az utolsó a B-é. |
+| 8 | Offline. A és B: egy-egy tónuskör. Szinkron A, B, A. | A Statisztika kérdésszáma mindkettőn a kettő összege; újabb szinkron nem növeli. |
+| 9 | A: Statisztika → Előzmények törlése, szinkron. B: szinkron. | B-n is eltűnnek a körök; a leckék, jegyek megmaradnak. |
+
+## 4. Próba a saját mentésed másolatával
+
+A böngésző konzoljában (az élő oldalon, F12) ez csak olvas, és a vágólapra másolja a mentést:
+`copy(JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter(k => /^hanziflow_.*_v1$/.test(k) && k !== 'hanziflow_backup_v1').map(k => [k, JSON.parse(localStorage[k])])), null, 1))`
+
+Mentsd el `tests/fixtures/sajat/enyem.json` néven (a mappa nem kerül a repóba), majd `node tests/run.js --only=regression --static`: az átalakítás, az ismétlés és a visszaállítás
+ezzel a másolattal is lefut. Az élő adathoz a próba nem fér hozzá.
+
+## 5. Visszaállítás
+
+- **Régi app-változatra** semmi teendő: a felhő `data` mezőjét a régi változat is olvassa.
+- **Az első összefésülés előtti állapotra**, eszközönként, belépve, a konzolból: `await HanziFlowSync.restoreBackup()`. Ez a felhő dokumentumát is visszaállítja, és megállítja a szinkront
+  azon az eszközön. Az azóta szerzett eredmény ezzel elvész (a körök naplója nem), ezért csak végszükségre. Újraindítás: `HanziFlowSync.resume()`.
+
+Ha a fiók menüben hiba látszik, vagy a böngésző konzolján `[Sync] HIBA` vagy `[Sync] SZÓKINCS HIBA` áll, a szabály nem engedi az írást. A haladás ilyenkor is megmarad az eszközön.

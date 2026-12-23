@@ -1741,7 +1741,8 @@ const HanziFlowStats = (function () {
   }
 
   function getSessions() { return load(); }
-  function clearSessions() { try { localStorage.removeItem(SESSIONS_KEY); } catch (e) {} }
+  // szándékos törlés: a fiókhoz kötött eszközön törlési jel marad (sync.js), így másik eszközről sem jön vissza
+  function clearSessions() { try { if (window.HanziFlowSync && HanziFlowSync.erase) HanziFlowSync.erase(SESSIONS_KEY); else localStorage.removeItem(SESSIONS_KEY); } catch (e) {} }
 
   // Layer 2 — napi aggregát a session-logokból számolva (nem tárolt).
   function getDailyAggregates() {
@@ -1861,7 +1862,7 @@ const HanziFlowSRS = (function () {
   function recordReview(itemId, quality) {
     if (!itemId) return null;
     const all = loadAll();
-    const now = Date.now();
+    const now = Math.max(Date.now(), ((all[itemId] || {}).lastTs || 0) + 1);   // eltérő órájú eszközök között is ez a későbbi
     const cur = all[itemId] || { box: 0, reps: 0, lapses: 0, lastTs: 0, nextDueTs: 0 };
     cur.reps++;
     if (quality === 0) {
@@ -1923,15 +1924,20 @@ const HanziFlowSRS = (function () {
 
   function resetItem(itemId) {
     if (!itemId) return;
-    const all = loadAll(); delete all[itemId]; saveAll(all);
+    erase([itemId]);
   }
   function clearScope(prefix) {
     if (!prefix) return;
-    const all = loadAll();
-    Object.keys(all).forEach(k => { if (k.startsWith(prefix)) delete all[k]; });
+    erase(Object.keys(loadAll()).filter(k => k.startsWith(prefix)));
+  }
+  function clearAll() { erase(); }
+  // törlés törlési jellel (sync.js), hogy a felhőből és másik eszközről se térjen vissza; ids nélkül mindent
+  function erase(ids) {
+    if (window.HanziFlowSync && HanziFlowSync.erase) { HanziFlowSync.erase(STORE_KEY, ids); return; }
+    const all = ids ? loadAll() : {};
+    (ids || []).forEach(id => { delete all[id]; });
     saveAll(all);
   }
-  function clearAll() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
 
   return {
     recordReview, getItemState, getStateBatch, getDueItems, dueInfo,
@@ -2193,7 +2199,7 @@ function initLanding() {
       ${vocabCardHtml()}${reviewCardHtml(v)}${goalCardHtml(v)}${streakCardHtml()}${wordsCardHtml()}`;
     bindGoal(top);
   }
-  if (document.getElementById('homeTop')) window.addEventListener('hanziflow:vocab-synced', renderHomeTop);
+  if (document.getElementById('homeTop')) ['hanziflow:vocab-synced', 'hanziflow:synced'].forEach(e => window.addEventListener(e, renderHomeTop));
 
   // ── A tanulási út térképe ──
   //   Fejezetek (HANZIFLOW_PATH_UNITS), bennük kanyargó ösvény. A geometria rögzített
@@ -3275,7 +3281,7 @@ function initStatsPage() {
     if (more) more.addEventListener('click', () => { view.shown += PAGE; render(); });
     document.getElementById('shClear').addEventListener('click', () => HanziFlowRound.confirmDelete('Törlöd az előzményeket?',
       'A körök naplója, a sorozat és az aktivitás-naptár törlődik. Az elvégzett leckéid, a szókincsed, a jegyeid és az ismétléseid megmaradnak.'
-      + (window.HanziFlowAuth && (HanziFlowAuth.getUser() || HanziFlowAuth.getCachedUser()) ? ' A fiókodba már feltöltött körök a következő szinkronkor visszakerülnek.' : ''),
+      + (window.HanziFlowSync && HanziFlowSync.linked && HanziFlowSync.linked() ? ' A fiókodból és a többi eszközödről is törlődik a következő szinkronkor.' : ''),
       () => { HanziFlowStats.clearSessions(); render(); }));
   }
 
@@ -6893,10 +6899,11 @@ function initExamPage() {
     const max = maxScore(L);
     const passed = total >= Math.ceil(max * L.pass);
     const results = gradedResults(false);
-    HanziFlowStats.recordSession({ module: 'exam', mode: settings.level, results: results, score: total, startTs: run.startTs,
+    const rec = HanziFlowStats.recordSession({ module: 'exam', mode: settings.level, results: results, score: total, startTs: run.startTs,
                                    skipPath: !!stepLevel && stepLevel !== settings.level });
-    const p = loadProfile();
+    const p = loadProfile(), parts = {};
     secs.forEach(s => {
+      parts[L.name + ' · ' + s.sec.name] = [s.n, s.c];
       const k = L.name + ' · ' + s.sec.name;
       const st = p.sectionStats[k] = p.sectionStats[k] || { attempts: 0, correct: 0 };
       st.attempts += s.n; st.correct += s.c;
@@ -6907,6 +6914,8 @@ function initExamPage() {
     p.exams[settings.level] = (p.exams[settings.level] || 0) + 1;
     p.recent = p.recent || {};
     p.recent[settings.level] = run.qs.map(q => keyOf(q.it));
+    // a kísérlet a kör azonosítójával: két eszköz eredményei ebből fésülődnek össze, duplázás nélkül (sync.js)
+    if (rec) (p.tries = p.tries || {})[rec.id] = { k: settings.level, ts: rec.ts, p: total, s: parts };
     saveProfile(p);
 
     document.getElementById('exExam').classList.add('hidden');
@@ -7341,14 +7350,14 @@ function initTestsPage() {
     const correct = run.qs.filter(isCorrect).length;
     const pct = total ? Math.round(correct / total * 100) : 0;
     const grade = gradeOf(pct);
-    HanziFlowStats.recordSession({ module: 'tests', mode: 'hsk' + t.level, results: graded(false), score: pct, startTs: run.startTs,
+    const rec = HanziFlowStats.recordSession({ module: 'tests', mode: 'hsk' + t.level, results: graded(false), score: pct, startTs: run.startTs,
                                    skipPath: !!stepTest && stepTest !== t.id });
     const srsWrong = feedSrs();
     const p = loadProfile();
     const prev = p.tests[t.id];
     p.tests[t.id] = {
       best: Math.max(prev ? prev.best : 0, pct), grade: Math.max(prev ? prev.grade : 1, grade.n),
-      last: pct, lastGrade: grade.n, attempts: (prev ? prev.attempts : 0) + 1, lastTs: Date.now()
+      last: pct, lastGrade: grade.n, attempts: (prev ? prev.attempts : 0) + 1, lastTs: rec ? rec.ts : Date.now()
     };
     const parts = PARTS.map(part => {
       const qs = run.qs.filter(q => q.part === part);
@@ -7360,6 +7369,8 @@ function initTestsPage() {
     p.totalAttempts += total; p.totalCorrect += correct;
     p.recent = p.recent || {};
     p.recent[t.id] = run.qs.map(q => q.key);
+    // a kísérlet a kör azonosítójával: két eszköz eredményei ebből fésülődnek össze, duplázás nélkül (sync.js)
+    if (rec) (p.tries = p.tries || {})[rec.id] = { k: t.id, ts: rec.ts, p: pct, g: grade.n, s: Object.fromEntries(parts.map(x => [x.part.name, [x.n, x.c]])) };
     saveProfile(p);
 
     document.getElementById('tsExam').classList.add('hidden');

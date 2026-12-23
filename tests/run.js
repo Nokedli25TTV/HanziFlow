@@ -9,7 +9,7 @@ const STATIC = {                                   // Node-ban futnak, böngész
          ['Adat: szókincs', './data/vocab'], ['Szókincs: ütemező', './data/fsrs']],
   content: [['Tartalom: szerkezetek, hivatkozások', './content/structures']],
   quiz: [['Kvíz: kérdések szerkezete', './quiz/static'], ['Kvíz: pinyin-válaszok', './quiz/pinyin-engine']],
-  regression: [['Regresszió: szókincs-szinkron', './regression/vocab-sync']],
+  regression: [['Regresszió: szókincs-szinkron', './regression/vocab-sync'], ['Regresszió: adatszinkron', './regression/sync']],
   self: [['Önteszt: jeleznek-e az ellenőrzések', './self/self']]
 };
 const BROWSER = {                                  // fej nélküli Chromium, saját http:// eredet, szerver nélkül

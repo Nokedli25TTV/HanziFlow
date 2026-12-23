@@ -18,7 +18,7 @@ function sdk(init) {                                        // a böngészőben 
     signInWithEmailAndPassword: async (e, p) => enter(['belépés', e, p], e, 'Kovács Éva'), createUserWithEmailAndPassword: async (e, p) => enter(['regisztráció', e, p], e),
     signInWithPopup: async p => enter(['google', p.id], 'g@pelda.hu', 'Google Éva'), signOut: async () => { put(s => { s.calls.push(['ki']); s.user = null; }); cb(null); } };
   const A = () => auth; A.Auth = { Persistence: { LOCAL: 'local' } }; A.GoogleAuthProvider = function () { this.id = 'google.com'; };
-  const F = () => ({ collection: n => ({ doc: d => ref(n + '/' + d) }), runTransaction: f => f({ get: async r => snap(r.path), set: (r, v) => put(s => { s.docs[r.path] = v; }) }) });
+  const F = () => ({ collection: n => ({ doc: d => ref(n + '/' + d) }), runTransaction: async f => f({ get: async r => { if (get().deny) throw { code: 'permission-denied' }; return snap(r.path); }, set: (r, v, o) => put(s => { s.docs[r.path] = o && o.merge ? deep(s.docs[r.path] || {}, v) : v; }) }) });
   F.FieldValue = { serverTimestamp: () => Date.now() };
   if (init.off) return;
   window.firebase = { apps: [], initializeApp() {}, auth: A, firestore: F };
@@ -67,6 +67,14 @@ module.exports = () => {
     ok = r.check('belépés:új:letöltés', got.ok && !same(await t.stored(), was, keys).length, 'hiányzik: ' + same(await t.stored(), was, keys)) && ok;
     await t.go('pages/stats.html');
     ok = r.check('belépés:új:statisztika', (await page.innerText('.st-row-top')).includes('4 / 16'), 'a letöltött haladás nem látszik') && ok;
+    // előzmények törlése belépve: a kérdés megmondja, hogy a fiókból is törlődik, és szinkron után sem jön vissza
+    await page.click('[data-tab="history"]'); await page.click('#shClear');
+    const ask = await page.innerText('.hf-exit-text');
+    await page.locator('button:visible', { hasText: /^Törlés$/ }).click(); await page.locator('.st-empty').waitFor();
+    await page.evaluate(() => HanziFlowSync.syncNow());
+    const left = JSON.parse((await server(page)).docs[DOC].data.hanziflow_sessions_v1);
+    ok = r.check('belépés:előzmény-törlés', /fiókodból és a többi eszközödről/.test(ask) && !left.length && !JSON.parse((await t.stored()).hanziflow_sessions_v1 || '[]').length, ask + ' | felhőben: ' + left.length) && ok;
+    keys.splice(keys.indexOf('hanziflow_sessions_v1'), 1);
     // már bejelentkezve a belépő oldal a fiókot mutatja; kijelentkezés után a helyi haladás megmarad
     await t.go('pages/login.html'); await ready(page);
     ok = r.check('belépés:fiók-lap', (await page.innerText('.auth-card')).includes('eva@pelda.hu') && !(await page.isVisible('#authForm')), await page.innerText('.auth-card')) && ok;
