@@ -10,7 +10,7 @@ Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZC
 | 1. Lezárás | a gépi tesztek kész; hang, belépés, szinkron, offline kézi próbája hátravan |
 | 2. Arculat | kész: tokenek, betű, gombok, kártyák, önálló sötét téma |
 | 3. Kezdőlap és navigáció | kész: oldalsáv, lebegő alsó sáv, `pages/path.html`, ötblokkos kezdőlap |
-| 4. Meglévő oldalak | a leckeoldal kész (áttekintés, párbeszéd, nyelvtan, szavak, olvasás, körök); az öt gyakorló modul kész (közös fejléc, indító, visszajelzés, összesítő); a dolgozatok és a próbavizsga kész (közös vizsgakeret, áttekintő, eredmény, átnézés); a statisztika és a belépés következik |
+| 4. Meglévő oldalak | a leckeoldal kész (áttekintés, párbeszéd, nyelvtan, szavak, olvasás, körök); az öt gyakorló modul kész (közös fejléc, indító, visszajelzés, összesítő); a dolgozatok és a próbavizsga kész (közös vizsgakeret, áttekintő, eredmény, átnézés); a statisztika és a két belépő oldal kész |
 | 5. Szókincs és FSRS | kész: `pages/vocab.html`, saját napi ismétlés, felhő-összefésülés; hátravan 127 kártya példamondatának átnézése és az éles szinkronpróba |
 | 6–7. | nem kezdődött el |
 
@@ -75,8 +75,11 @@ az út, a jegyek, a modulprofilok és a beállítások egészben cserélődnek, 
 (l1, l3, l4 helyett l1, l2 marad); két belépett, egyszerre használt eszköznél a később feltöltő írja felül a másikat. A körök naplója, a leckekérdések ismétlése és a szókincs összefésülődik.
 
 ### 4. A meglévő oldalak
-- Ismert teendők: a hatelemű szintválasztókban a HSK 6 egyedül kerül új sorba; a belépő oldal díszítő írásjegyei a szövegre csúsznak; a Tónus-tréner „Magyar" kapcsolója a többi oldalétól eltér.
-- Sorrend: lecke (kész) → **5. szakasz: szókincsmodul és napi ismétlése** → gyakorló modulok (kész) → dolgozatok és próbavizsga (kész) → statisztika (kész) → belépés.
+- Ismert teendők: a hatelemű szintválasztókban a HSK 6 egyedül kerül új sorba; a Tónus-tréner „Magyar" kapcsolója a többi oldalétól eltér.
+- Sorrend: lecke (kész) → **5. szakasz: szókincsmodul és napi ismétlése** → gyakorló modulok (kész) → dolgozatok és próbavizsga (kész) → statisztika (kész) → belépés (kész).
+- Belépés: az új oldalak ugyanazokat a hívásokat küldik, mint a régiek (`tests/regression/auth.js` a régi oldalakon is lefuttatva); a `js/auth.js` és a `js/sync.js` változatlan.
+  Hiányzó funkciók, user-döntésre várnak: jelszó-visszaállítás (a hatástalan „Elfelejtett jelszó?" link kikerült); ÁSZF és adatvédelmi nyilatkozat (az elfogadás kötelező maradt, de a két
+  dokumentum nem létezik).
 - A „Mai leckeismétlés" név addig marad, amíg a szókincs ismétlése el nem készül: ma csak a leckék kérdéseit tartalmazza.
 - Közben a `course.js` szintenkénti bontása. A leckék és a kvízkérdések azonosítója nem változhat.
 - Oldalanként külön commit; az elemek `id`-je marad, hogy a meglévő tesztek végig őrizzék a működést.

@@ -398,11 +398,11 @@ body.round-active .hf-switch { display: none; }
 @keyframes hf-fade-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .hf-user-menu-name { font-size: var(--fs-sm); font-weight: 700; padding: 2px 6px; }
 .hf-user-menu-email { font-size: var(--fs-xs); color: var(--ink-faint); padding: 0 6px 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; word-break: break-all; }
-.hf-user-menu-link { display: block; padding: 9px 10px; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 600; margin-bottom: 4px; }
+.hf-user-menu-link { display: flex; align-items: center; min-height: var(--touch); padding: 0 10px; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 600; margin-bottom: 4px; }
 .hf-user-menu-link:hover { background: var(--brand-soft); color: var(--brand-deep); }
-.hf-sync-status { font-size: var(--fs-2xs); color: var(--ink-faint); padding: 2px 6px 8px; text-align: center; }
+.hf-sync-status { font-size: var(--fs-xs); color: var(--ink-soft); padding: 2px 6px 8px; text-align: center; }
 .hf-sync-now, .hf-user-logout {
-  width: 100%; padding: 9px; border-radius: var(--radius-sm); cursor: pointer;
+  width: 100%; min-height: var(--touch); padding: 9px; border-radius: var(--radius-sm); cursor: pointer;
   font-size: var(--fs-sm); font-weight: 700; margin-bottom: 8px;
 }
 .hf-sync-now { background: var(--brand-soft); color: var(--brand-deep); border: 1px solid rgb(var(--brand-rgb) / 0.25); }
@@ -459,8 +459,8 @@ body.round-active .site-footer { display: none; }
 @keyframes hf-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* kobalt felület porcelán-hullámmal: a „Folytatás", a bemutatkozás és a statisztika fejléce */
-.continue, .home-hero, .st-hero, .lesson-hero, .vc-hero, .pr-hero { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-xl); color: #FFFFFF; background-color: var(--brand); }
-.continue::before, .home-hero::before, .st-hero::before, .lesson-hero::before, .vc-hero::before, .pr-hero::before {
+.continue, .home-hero, .st-hero, .lesson-hero, .vc-hero, .pr-hero, .auth-panel-left { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-xl); color: #FFFFFF; background-color: var(--brand); }
+.continue::before, .home-hero::before, .st-hero::before, .lesson-hero::before, .vc-hero::before, .pr-hero::before, .auth-panel-left::before {
   content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 140px;
   background: linear-gradient(var(--brand), rgb(0 0 0 / 0)) 0 0 / 100% 100%, var(--wave-img) 50% 100% / 56px 28px;
 }

@@ -20,13 +20,13 @@ const BROWSER = {                                  // fej nélküli Chromium, sa
                ['Regresszió: navigáció', './regression/nav'],
                ['Regresszió: indítógomb', './regression/start-button'],
                ['Regresszió: vizsgakeret', './regression/paper'], ['Regresszió: állapotjelek', './regression/state'], ['Regresszió: kilépés', './regression/exit'], ['Regresszió: szókincs', './regression/vocab'],
-               ['Regresszió: statisztika', './regression/stats'], ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation']]
+               ['Regresszió: statisztika', './regression/stats'], ['Regresszió: belépés', './regression/auth'], ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation']]
 };
 const NOT_COVERED = [
   'A kínai mondatok természetessége és nyelvi helyessége: anyanyelvi lektor dolga.',
   'A magyar fordítások és magyarázatok pontossága.',
   'A hang: a teszt minden hálózati kérést letilt, a felolvasás nem szólal meg.',
-  'Belépés és szinkronizálás a valódi Firebase-szel (a szókincs összefésülését hamis Firestore-ral próbáljuk), a Service Worker és az offline működés.',
+  'Belépés és szinkronizálás a valódi Firebase-szel (az oldalakat és a szókincs összefésülését hamis Firebase-zel próbáljuk), a Service Worker és az offline működés.',
   'Valódi telefon, más böngésző (Safari, Firefox) és képernyőolvasó.'
 ];
 

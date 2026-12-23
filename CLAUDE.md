@@ -144,6 +144,8 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   átnézés (alapból csak a hibásak). A léptetés a képernyő aljához tapad. Pinyin nélkül a `ruby` folyó szöveg (`.ex-nopy`).
 - **Statisztika** (`initStatsPage`; user-döntés, 2026-12-23): csak ténylegesen mentett eredmény; becsült vagy összevont pontszám nem kerülhet vissza. A leckekérdések, a szókincs, a gyakorló
   modulok és a vizsgák eredménye külön csoport (`GROUPS`), arányuk nem átlagolható; közös csak a sorozat, a naptár, a kör, a kérdés és az idő. Az oldal csak olvas (a törlés kivétel).
+- **Belépés** (`initAuthPages`, `css/auth.css`): a megjelenés változhat, a `js/auth.js` és a `js/sync.js` működése nem (user-döntés, 2026-12-23). A mezőknek ne legyen `name`-jük. Hatástalan elem
+  (link vagy jelölő, amely mögött nincs funkció) ne kerüljön vissza.
 - Állapotcímkék a szókincshez: Tudom / Tanulom / Nehéz / Új.
 - Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px; nincs dőlt és talpas betű.
 - A kezdőlapon csak a tanuló valódi adata jelenhet meg. A szószámok (`HANZIFLOW_LEVEL_WORDS`, core.js) új lecke vagy szó után frissítendők; teszt figyeli.
@@ -152,7 +154,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 
 - [ ] **HanziFlow 2.0** (user-döntés, 2026-12-23): teljes arculatváltás, utána szókincsmodul (FSRS), a mostani tananyag és minden funkció
   megtartásával, ezen a munkaágon. Szakaszok, mérések, nyitott döntések: **`docs/hanziflow-2.md`** — új munka előtt olvasd el.
-  Az arculat, a navigáció, a kezdőlap, a leckeoldal és a szókincsmodul (5. szakasz) és az öt gyakorló modul, a dolgozatok, a próbavizsga és a statisztika kész; a belépés következik. Minden nagyobb UI-átalakítás külön commit.
+  Az arculat, a navigáció, a kezdőlap, a leckeoldal és a szókincsmodul (5. szakasz) és az öt gyakorló modul, a dolgozatok, a próbavizsga, a statisztika és a két belépő oldal kész. Minden nagyobb UI-átalakítás külön commit.
 
 - [x] HSK 1: előkészítő + mind a 15 lecke (párbeszéd, 5 nyelvtani pont, olvasmány, 16–19 kérdés leckénként).
 - [x] HSK 2: mind a 15 lecke (l16–l30; kicker és jelvény a HSK 2-n belüli sorszámot mutatja, a kereszthivatkozások „HSK 2 N. lecke" alakúak).

@@ -1170,6 +1170,7 @@ window.HanziFlowPrefs = (function () {
 (function initAuthHeaderState() {
   if (!window.HanziFlowAuth) return;
 
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function displayName(user) {
     if (!user) return '';
     return user.displayName || (user.email ? user.email.split('@')[0] : 'Felhasználó');
@@ -1190,8 +1191,10 @@ window.HanziFlowPrefs = (function () {
     const loginLink = authBtns.querySelector('a[href*="login"]');
     const regLink   = authBtns.querySelector('a[href*="register"]');
 
-    // Régi user-chip eltávolítása (újra-render)
-    authBtns.querySelector('.hf-user-chip')?.remove();
+    // Ugyanaz a felhasználó (a gyorsítótárból már kirajzolva): a menü marad, különben kattintás közben becsukódna
+    const old = authBtns.querySelector('.hf-user-chip'), who = user ? displayName(user) + '|' + (user.email || '') : '';
+    if (old && user && old.dataset.who === who) return;
+    old?.remove();
 
     if (user) {
       // Bejelentkezve — login/register linkek elrejtése + user-chip
@@ -1200,18 +1203,19 @@ window.HanziFlowPrefs = (function () {
 
       const chip = document.createElement('div');
       chip.className = 'hf-user-chip';
+      chip.dataset.who = who;
       chip.innerHTML = `
         <button class="hf-user-btn" type="button" title="Fiók">
-          <span class="hf-user-avatar">${displayName(user).charAt(0).toUpperCase()}</span>
-          <span class="hf-user-name">${displayName(user)}</span>
+          <span class="hf-user-avatar">${esc(displayName(user).charAt(0).toUpperCase())}</span>
+          <span class="hf-user-name">${esc(displayName(user))}</span>
         </button>
         <div class="hf-user-menu" hidden>
-          <div class="hf-user-menu-name">${displayName(user)}</div>
-          <div class="hf-user-menu-email">${user.email || ''}</div>
+          <div class="hf-user-menu-name">${esc(displayName(user))}</div>
+          <div class="hf-user-menu-email">${esc(user.email || '')}</div>
           <a class="hf-user-menu-link" href="${statsHref()}">Statisztika</a>
           <a class="hf-user-menu-link" href="${homeHref()}">Kezdőlap</a>
-          <div class="hf-sync-status" id="ncSyncStatus">☁️ Felhő-szinkron aktív</div>
-          <button class="hf-sync-now" type="button">☁️ Szinkronizálás most</button>
+          <div class="hf-sync-status" id="ncSyncStatus">Felhőmentés bekapcsolva</div>
+          <button class="hf-sync-now" type="button">Szinkronizálás most</button>
           <button class="hf-user-logout" type="button">Kijelentkezés</button>
         </div>`;
       // A home-gomb ELÉ szúrjuk (ha van), egyébként a végére
@@ -1246,27 +1250,30 @@ window.HanziFlowPrefs = (function () {
       // V17: manuális szinkronizálás + státusz
       const syncBtn = chip.querySelector('.hf-sync-now');
       const syncStatusEl = chip.querySelector('#ncSyncStatus');
+      let lastSync = '';                                   // egy szinkron több lépés: ha bármelyik hibás, az egész az
       if (syncBtn && window.HanziFlowSync) {
         syncBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
           syncBtn.disabled = true;
           const orig = syncBtn.textContent;
-          syncBtn.textContent = '⏳ Szinkronizálás...';
-          try { await window.HanziFlowSync.syncNow(); } catch (err) {}
-          syncBtn.textContent = '✓ Kész';
+          syncBtn.textContent = 'Szinkronizálás…';
+          lastSync = '';
+          try { await window.HanziFlowSync.syncNow(); } catch (err) { lastSync = 'error'; }
+          syncBtn.textContent = lastSync === 'synced' ? 'Kész' : 'Nem sikerült';
           setTimeout(() => { syncBtn.textContent = orig; syncBtn.disabled = false; }, 1500);
         });
       }
       if (syncStatusEl && window.HanziFlowSync) {
         window.HanziFlowSync.onStatus((state, detail) => {
+          if (lastSync !== 'error') lastSync = state;
           const el = document.getElementById('ncSyncStatus');
           if (!el) return;
           const map = {
-            syncing: '⏳ Szinkronizálás...',
-            synced:  '☁️ Szinkronizálva',
-            error:   '⚠️ Sync hiba',
-            offline: 'ℹ️ Felhő-sync csak online',
-            idle:    '☁️ Felhő-szinkron aktív'
+            syncing: 'Szinkronizálás…',
+            synced:  'Szinkronizálva',
+            error:   'A szinkronizálás nem sikerült',
+            offline: 'A felhő most nem érhető el',
+            idle:    'Felhőmentés bekapcsolva'
           };
           el.textContent = map[state] || el.textContent;
         });
@@ -2700,18 +2707,6 @@ function initLanding() {
 
 function initAuthPages() {
 
-  // Shake CSS injection (auth-only animáció)
-  const shakeStyle = document.createElement('style');
-  shakeStyle.textContent = `
-    @keyframes shake {
-      0%,100% { transform: translateX(0); }
-      20%,60%  { transform: translateX(-6px); }
-      40%,80%  { transform: translateX(6px); }
-    }
-    .shake { animation: shake 0.4s ease; }
-  `;
-  document.head.appendChild(shakeStyle);
-
   // Password visibility toggle
   const togglePw = document.getElementById('togglePw');
   const pwInput  = document.getElementById('password');
@@ -2725,6 +2720,7 @@ function initAuthPages() {
       const isPassword = pwInput.type === 'password';
       pwInput.type = isPassword ? 'text' : 'password';
       eyeIcon.innerHTML = isPassword ? eyeClosed : eyeOpen;
+      togglePw.setAttribute('aria-pressed', isPassword);
     });
   }
 
@@ -2762,7 +2758,7 @@ function initAuthPages() {
       bars.forEach((b, i) => {
         b.className = 'pw-bar' + (i < score ? ' ' + strengthClasses[score - 1] : '');
       });
-      if (pwLabel) pwLabel.textContent = strengthLabels[score - 1] || '';
+      if (pwLabel) pwLabel.textContent = strengthLabels[score - 1] || 'Túl rövid';
     });
   }
 
@@ -2799,6 +2795,7 @@ function initAuthPages() {
       box = document.createElement('div');
       box.id = 'authErrorBox';
       box.className = 'auth-error-box';
+      box.setAttribute('role', 'alert');
       const form = document.querySelector('.auth-form');
       if (form) form.insertBefore(box, form.firstChild);
     }
@@ -2810,6 +2807,8 @@ function initAuthPages() {
     const box = document.getElementById('authErrorBox');
     if (box) box.classList.remove('visible');
   }
+  const OFF = 'A bejelentkezés most nem érhető el. Ellenőrizd az internetkapcsolatot, és pár másodperc múlva próbáld újra.';
+  const EMPTY = 'Add meg az e-mail-címedet és a jelszavadat.';
   // Sikeres belépés/regisztráció után — vissza az indexre
   function redirectAfterAuth() {
     window.location.href = '../index.html';
@@ -2823,14 +2822,14 @@ function initAuthPages() {
       clearAuthError();
       const email = document.getElementById('email')?.value?.trim();
       const pw    = document.getElementById('password')?.value;
-      if (!email || !pw) { shakeForm(); return; }
+      if (!email || !pw) { showAuthError(EMPTY); return; }
       if (!AUTH || !AUTH.isEnabled()) {
-        showAuthError('Az auth csak HTTP szerver alatt működik (GitHub Pages / localhost).');
+        showAuthError(OFF);
         return;
       }
       const btnText = loginBtn.querySelector('.btn-text');
       const orig = btnText ? btnText.textContent : '';
-      if (btnText) btnText.textContent = 'Bejelentkezés...';
+      if (btnText) btnText.textContent = 'Bejelentkezés…';
       if (loginLoader) loginLoader.classList.remove('hidden');
       loginBtn.disabled = true; loginBtn.style.opacity = '0.8';
       try {
@@ -2856,6 +2855,7 @@ function initAuthPages() {
       if (terms && !terms.checked) {
         terms.closest('.form-check')?.classList.add('shake');
         setTimeout(() => terms.closest('.form-check')?.classList.remove('shake'), 500);
+        showAuthError('A regisztrációhoz el kell fogadnod a feltételeket.');
         return;
       }
       const email = document.getElementById('email')?.value?.trim();
@@ -2863,18 +2863,18 @@ function initAuthPages() {
       const pc  = document.getElementById('passwordConfirm')?.value;
       const fname = document.getElementById('firstname')?.value?.trim() || '';
       const lname = document.getElementById('lastname')?.value?.trim() || '';
-      if (!email || !pw) { shakeForm(); return; }
+      if (!email || !pw) { showAuthError(EMPTY); return; }
       if (pw && pc && pw !== pc) {
         if (pwMatchErr) pwMatchErr.classList.remove('hidden');
         return;
       }
       if (!AUTH || !AUTH.isEnabled()) {
-        showAuthError('Az auth csak HTTP szerver alatt működik (GitHub Pages / localhost).');
+        showAuthError(OFF);
         return;
       }
       const btnText = registerBtn.querySelector('.btn-text');
       const orig = btnText ? btnText.textContent : '';
-      if (btnText) btnText.textContent = 'Regisztrálás...';
+      if (btnText) btnText.textContent = 'Regisztráció…';
       if (registerLoader) registerLoader.classList.remove('hidden');
       registerBtn.disabled = true; registerBtn.style.opacity = '0.8';
       try {
@@ -2896,7 +2896,7 @@ function initAuthPages() {
     btn.addEventListener('click', async () => {
       clearAuthError();
       if (!AUTH || !AUTH.isEnabled()) {
-        showAuthError('Az auth csak HTTP szerver alatt működik (GitHub Pages / localhost).');
+        showAuthError(OFF);
         return;
       }
       btn.disabled = true; btn.style.opacity = '0.8';
@@ -2911,17 +2911,25 @@ function initAuthPages() {
     });
   });
 
-  // Input focus icon color
-  document.querySelectorAll('.form-input').forEach(input => {
-    input.addEventListener('focus', () => {
-      input.closest('.input-wrapper')?.querySelector('.input-icon')?.setAttribute('style', 'color: var(--gold)');
-    });
-    input.addEventListener('blur', () => {
-      if (!input.value) {
-        input.closest('.input-wrapper')?.querySelector('.input-icon')?.setAttribute('style', '');
-      }
-    });
-  });
+  // Már bejelentkezve: űrlap helyett a fiók adatai. Folyamatban lévő belépésnél nem vált, mert az oldal úgyis a kezdőlapra megy.
+  const card = document.querySelector('.auth-card');
+  function account(user) {
+    card.querySelector('.auth-account')?.remove();
+    card.classList.toggle('is-signed', !!user);
+    if (!user) return;
+    const el = document.createElement('div');
+    el.className = 'auth-account';
+    el.innerHTML = '<h1>Be vagy jelentkezve</h1><p><strong></strong><span></span></p><a class="btn btn-primary" href="../index.html">Tovább a kezdőlapra</a><button class="btn btn-outline" type="button">Kijelentkezés</button>';
+    el.querySelector('strong').textContent = user.displayName || '';
+    el.querySelector('span').textContent = user.email || '';
+    el.querySelector('button').addEventListener('click', async () => { try { await AUTH.logout(); } catch (e) {} });
+    card.appendChild(el);
+  }
+  const busy = () => [...document.querySelectorAll('#loginBtn, #registerBtn, #googleBtn')].some(b => b.disabled);
+  if (AUTH) {
+    account(AUTH.getCachedUser());
+    AUTH.onChange(user => { if (!busy()) account(user); });
+  }
 }
 
 
