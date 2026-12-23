@@ -3,7 +3,15 @@
 Új külső, komoly szókincstanulás, a mostani tananyag és minden funkció megtartásával.
 Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZCwAyjhY2tdD9x
 
-**Állapot (2026-12-23):** az arculat javaslat, a user jóváhagyására vár. Az app kódja még a régi.
+**Állapot (2026-12-23):** a „Kék porcelán" arculatot a user elfogadta, a vázlat kezdőlapjával és navigációjával együtt.
+
+| Szakasz | Állapot |
+|---|---|
+| 1. Lezárás | a gépi tesztek kész; hang, belépés, szinkron, offline kézi próbája hátravan |
+| 2. Arculat | kész: tokenek, betű, gombok, kártyák, önálló sötét téma |
+| 3. Kezdőlap és navigáció | kész: oldalsáv, lebegő alsó sáv, `pages/path.html`, ötblokkos kezdőlap |
+| 4. Meglévő oldalak | következik; a tokeneket már minden oldal használja, az elrendezésük még a régi |
+| 5–7. | nem kezdődött el |
 
 ## Keretek (user-döntés, 2026-12-23)
 
@@ -40,11 +48,13 @@ a felületen ezt így is kell kiírni.
 - Kész, ha: minden elem egy próbaoldalon mindkét témában látszik, a szövegkontraszt legalább 4,5:1.
 
 ### 3. Kezdőlap és navigáció
-- Asztali oldalsáv: Kezdőlap · Tanulási út · Szókincs · Gyakorlás · Vizsgák · Statisztika. Mobil lebegő sáv: Kezdőlap · Út · Szókincs · Gyakorlás · Profil.
-- Kezdőlap: folytatás, mai cél és sorozat, esedékes ismétlés, haladás szintenként. A tanulási út saját oldalt kap; a régi `index.html#path` cím is odavisz.
+- Asztali oldalsáv (1024 px-től): Kezdőlap · Tanulási út · Gyakorlás · Vizsgák · Statisztika · Fiók. Alatta lebegő sáv: Kezdőlap · Út · Gyakorlás · Statisztika · Fiók.
+  Az 5. szakasszal kerül be a Szókincs; a lebegő sávban a Statisztika helyére (az a kezdőlapról és a sorozat-jelzőről nyílik).
+- Kezdőlap: folytatás, mai ismétlés, mai cél, szókincs szintenként, tanulási sorozat. A szószám az elvégzett leckék új szavaiból jön; az 5. szakasz után a szavankénti állapotból. A tanulási út saját oldalt kap; a régi `index.html#path` cím is odavisz.
 - A Szókincs menüpont csak az 5. szakasszal együtt jelenik meg (addig nem vezethet üres oldalra).
 
 ### 4. A meglévő oldalak
+- Ismert teendők: a hatelemű szintválasztókban a HSK 6 egyedül kerül új sorba; a belépő oldal díszítő írásjegyei a szövegre csúsznak; a Tónus-tréner „Magyar" kapcsolója a többi oldalétól eltér.
 - Sorrend: lecke → gyakorló modulok → dolgozatok és próbavizsga → statisztika → belépés.
 - Közben a `course.js` szintenkénti bontása. A leckék és a kvízkérdések azonosítója nem változhat.
 - Oldalanként külön commit; az elemek `id`-je marad, hogy a meglévő tesztek végig őrizzék a működést.
@@ -68,9 +78,8 @@ a felületen ezt így is kell kiírni.
 ## Adatvédelem az átállásnál
 
 - A meglévő `hanziflow_*` kulcsok neve és szerkezete nem változik; az új adat új kulcsba kerül.
-- Új teszt: egy mai mentéssel megnyitott új változat minden oldalon végigfut, utána a régi kulcsok tartalma azonos.
+- Kész teszt (`tests/regression/save.js`): az átalakítás előtti változat mentésével minden oldal megnyílik, utána a szinkronizált kulcsok tartalma betűre azonos.
 
 ## Nyitott döntések
 
-1. Arculat: a „Kék porcelán" irány jóváhagyása.
-2. Szókincs köre: induláskor a leckék 1611 szava (javaslat), a teljes HSK-lista később, külön szakaszban.
+1. Szókincs köre: induláskor a leckék 1611 szava (javaslat), a teljes HSK-lista később, külön szakaszban.

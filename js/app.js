@@ -492,7 +492,7 @@ window.HanziFlowPath = (function () {
     const rows = STEPS.map((s, i) => {
       const r = st.steps[s.id] || {};
       const skipped = s.level === 'zero' && st.level === 'pinyin' && !r.done;
-      return { step: s, index: i, done: !!r.done, best: typeof r.best === 'number' ? r.best : null, skipped: skipped, optional: !!s.optional };
+      return { step: s, index: i, done: !!r.done, best: typeof r.best === 'number' ? r.best : null, ts: r.ts || 0, skipped: skipped, optional: !!s.optional };
     });
     // a nem kötelező lépés (dolgozat) nem állítja meg az utat, és nem számít bele a haladásba
     const next = rows.find(r => !r.done && !r.skipped && !r.optional) || null;
@@ -548,7 +548,7 @@ window.HanziFlowPath = (function () {
     if (step.module !== 'lesson') showResult(step, pct, pct >= PASS, wasDone);
   }
 
-  const homeHref = () => (window.location.pathname.includes('/pages/') ? '../' : '') + 'index.html#path';
+  const homeHref = () => (window.location.pathname.includes('/pages/') ? '' : 'pages/') + 'path.html#itt';
 
   function showResult(step, pct, passed, wasDone) {
     const old = document.querySelector('.path-result');
@@ -991,72 +991,113 @@ window.HanziFlowPrefs = (function () {
 })();
 
 
-// ── Alsó fül-sáv (telefon) ──
-//   768px alatt ez a fő navigáció: Kezdőlap · Modulok · Statisztika · Fiók.
-//   Minden oldalon ugyanaz, a body végére injektálva. Kör közben a
-//   body.round-active rejti (style.css), hogy a kártyáé legyen a hely.
-(function initAppTabbar() {
+// ── Navigáció ──
+//   1024 px fölött állandó bal oldalsáv (.hf-side), alatta lebegő alsó sáv (.hf-tabbar).
+//   Minden oldalon ugyanaz, a body-ba injektálva. Az alsó sávot kör közben a
+//   body.round-active rejti (style.css), hogy a kártyáé legyen a hely; az oldalsáv marad.
+//   Új menüpont csak működő oldallal kerülhet a listába.
+(function initAppNav() {
   const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const ICONS = {
     home:    svg('<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>'),
-    modules: svg('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'),
-    stats:   svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
-    account: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')
+    path:    svg('<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/>'),
+    modules: svg('<path d="M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10"/>'),
+    exams:   svg('<path d="M6 3h9l4 4v14H6z"/><path d="m9 14 2 2 4-4.5"/>'),
+    stats:   svg('<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>'),
+    account: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+    flame:   svg('<path d="M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3.2 2-4 .3 1.5 1 2.3 2 2.5C11.5 9 10.5 6 12 3z"/>')
   };
+  // side: a felirat az oldalsávban · tab: a felirat az alsó sávban (nélküle ott nem szerepel)
+  const ITEMS = [
+    { id: 'home',    side: 'Kezdőlap',    tab: 'Kezdőlap',    file: 'index.html' },
+    { id: 'path',    side: 'Tanulási út', tab: 'Út',          file: 'pages/path.html' },
+    { id: 'modules', side: 'Gyakorlás',   tab: 'Gyakorlás',   file: 'pages/modules.html' },
+    { id: 'exams',   side: 'Vizsgák',                         file: 'pages/tests.html' },
+    { id: 'stats',   side: 'Statisztika', tab: 'Statisztika', file: 'pages/stats.html' },
+    { id: 'account', side: 'Bejelentkezés', tab: 'Fiók',      file: 'pages/login.html' }
+  ];
+  const page = () => (/\/pages\/([a-z]+)\.html$/.exec(window.location.pathname) || [])[1] || 'index';
 
-  function inPages() { return window.location.pathname.includes('/pages/'); }
-  function onIndex() { return !inPages(); }
-
-  function onModules() { return /\/modules\.html$/.test(window.location.pathname); }
-
-  // A Modulok oldal és minden modul-oldal a „Modulok" fülhöz tartozik.
-  function currentTab() {
-    const p = window.location.pathname;
-    if (/\/stats\.html$/.test(p)) return 'stats';
-    if (/\/(login|register)\.html$/.test(p)) return 'account';
-    return inPages() ? 'modules' : 'home';
+  // A leckék a tanulási úthoz, a dolgozat és a próbavizsga a vizsgákhoz, a többi modul a gyakorláshoz tartozik.
+  function current() {
+    const p = page();
+    if (p === 'index') return 'home';
+    if (p === 'path' || p === 'stats') return p;
+    if (p === 'lesson') return /[?&]review=1/.test(window.location.search) ? 'modules' : 'path';
+    if (p === 'tests' || p === 'exam') return 'exams';
+    return p === 'login' || p === 'register' ? 'account' : 'modules';
   }
 
   function setup() {
     if (document.querySelector('.hf-tabbar') || !document.body) return;
-    const root = inPages() ? '../' : '';
-    const tabs = [
-      { id: 'home',    label: 'Kezdőlap',    href: root + 'index.html' },
-      { id: 'modules', label: 'Modulok',     href: root + 'pages/modules.html' },
-      { id: 'stats',   label: 'Statisztika', href: root + 'pages/stats.html' },
-      { id: 'account', label: 'Fiók',        href: root + 'pages/login.html' }
-    ];
-    const cur = currentTab();
-    const nav = document.createElement('nav');
-    nav.className = 'hf-tabbar';
-    nav.setAttribute('aria-label', 'Fő navigáció');
-    nav.innerHTML = tabs.map(t =>
-      '<a class="hf-tab' + (t.id === cur ? ' active' : '') + '" data-tab="' + t.id + '" href="' + t.href + '"' +
-      (t.id === cur ? ' aria-current="page"' : '') + '>' + ICONS[t.id] + '<span>' + t.label + '</span></a>'
-    ).join('');
-    document.body.appendChild(nav);
+    const root = page() === 'index' ? '' : '../', cur = current();
+    const link = (it, cls, label, on) =>
+      '<a class="' + cls + (on ? ' active' : '') + '" data-tab="' + it.id + '" href="' + root + it.file + '"' + (on ? ' aria-current="page"' : '') + '>' +
+      ICONS[it.id] + '<span>' + label + '</span></a>';
 
-    // Azon az oldalon, ahová a fül vinne, nem tölt újra: a lap tetejére görget.
-    const toTop = (tab, here) => nav.querySelector('[data-tab="' + tab + '"]').addEventListener('click', e => {
-      if (!here()) return;
+    const side = document.createElement('aside');
+    side.className = 'hf-side';
+    side.innerHTML =
+      '<a class="hf-side-logo" href="' + root + 'index.html" aria-label="HanziFlow kezdőlap"><span class="logo-mark" lang="zh-CN" aria-hidden="true">汉</span><span>HanziFlow</span></a>' +
+      '<nav class="hf-side-nav" aria-label="Fő navigáció">' + ITEMS.map(it => link(it, 'hf-side-link', it.side, it.id === cur)).join('') + '</nav>';
+    document.body.insertBefore(side, document.body.firstChild);
+
+    const bar = document.createElement('nav');
+    bar.className = 'hf-tabbar';
+    bar.setAttribute('aria-label', 'Fő navigáció');
+    // a Vizsgák az alsó sávban nem fér el: telefonon a Gyakorlás oldalról nyílik
+    const tabCur = cur === 'exams' ? 'modules' : cur;
+    bar.innerHTML = ITEMS.filter(it => it.tab).map(it => link(it, 'hf-tab', it.tab, it.id === tabCur)).join('');
+    document.body.appendChild(bar);
+
+    [side, bar].forEach(box => box.addEventListener('click', e => {
+      const a = e.target.closest('[data-tab]');
+      if (!a) return;
+      // Fiók: bejelentkezve a fejléc fiók-menüjét nyitja (nincs külön profil-oldal); kijelentkezve a belépésre visz.
+      if (a.dataset.tab === 'account') {
+        const userBtn = document.querySelector('.hf-user-btn');
+        if (userBtn) { e.preventDefault(); e.stopPropagation(); userBtn.click(); }
+        return;
+      }
+      // Azon az oldalon, ahová a link vinne, nem tölt újra: a lap tetejére görget.
+      if (new URL(a.href).pathname !== window.location.pathname.replace(/\/$/, '/index.html')) return;
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      try { history.replaceState(null, '', window.location.pathname); } catch (err) {}
-    });
-    toTop('home', onIndex);
-    toTop('modules', onModules);
-    // Fiók: bejelentkezve a fejléc fiók-menüjét nyitja (nincs külön profil-oldal);
-    // kijelentkezve a link a belépésre visz.
-    nav.querySelector('[data-tab="account"]').addEventListener('click', e => {
-      const userBtn = document.querySelector('.hf-user-btn');
-      if (!userBtn) return;
-      e.preventDefault(); e.stopPropagation();
-      userBtn.click();
-    });
+      try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (err) {}
+    }));
+
+    examSwitch();
+    streakChip(root);
+  }
+
+  // Dolgozatok ↔ Próbavizsgák: a két vizsga-oldal közös váltója
+  function examSwitch() {
+    const p = page(), main = document.getElementById(p + 'Main');
+    if (!main || (p !== 'tests' && p !== 'exam')) return;
+    const nav = document.createElement('nav');
+    nav.className = 'hf-switch';
+    nav.setAttribute('aria-label', 'Vizsgák');
+    nav.innerHTML = [['tests', 'Dolgozatok'], ['exam', 'Próbavizsgák']].map(x =>
+      '<a href="' + x[0] + '.html"' + (x[0] === p ? ' class="active" aria-current="page"' : '') + '>' + x[1] + '</a>').join('');
+    main.insertBefore(nav, main.firstChild);
+  }
+
+  // Tanulási sorozat a fejlécben, minden oldalon
+  function streakChip(root) {
+    const box = document.querySelector('.header .auth-buttons');
+    if (!box || !window.HanziFlowStats || !HanziFlowStats.getStreak || box.querySelector('.hf-streak')) return;
+    const st = HanziFlowStats.getStreak();
+    if (!st.current) return;
+    const a = document.createElement('a');
+    a.className = 'hf-streak' + (st.today ? '' : ' is-wait');
+    a.href = root + 'pages/stats.html';
+    a.setAttribute('aria-label', st.current + ' napos sorozat' + (st.today ? '' : ', ma még nem gyakoroltál'));
+    a.innerHTML = ICONS.flame + '<span>' + st.current + '</span>';
+    box.insertBefore(a, box.firstChild);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
-  else setup();
+  else setTimeout(setup, 0);                               // a HanziFlowStats ebben a fájlban később jön létre
 })();
 
 
@@ -1079,6 +1120,9 @@ window.HanziFlowPrefs = (function () {
   function render(user) {
     const authBtns = document.querySelector('.auth-buttons');
     if (!authBtns) return;
+
+    const sideLabel = document.querySelector('.hf-side-link[data-tab="account"] span');
+    if (sideLabel) sideLabel.textContent = user ? 'Fiók' : 'Bejelentkezés';
 
     // A "Bejelentkezés" + "Regisztráció" linkek
     const loginLink = authBtns.querySelector('a[href*="login"]');
@@ -1838,47 +1882,55 @@ window.HanziFlowSRS   = HanziFlowSRS;
 
 
 /* ====================================================
-   2. LANDING (index.html) ─────────────────────────
+   2. KEZDŐLAP (index.html) ÉS TANULÁSI ÚT (pages/path.html)
    ==================================================== */
 
 function initLanding() {
   // Régi horgony (könyvjelző, gyorsítótárazott link): a modulok külön oldalra költöztek
-  if (window.location.hash === '#modules') { window.location.replace('pages/modules.html'); return; }
+  const onHome = !!document.getElementById('homeMain');
+  if (onHome && window.location.hash === '#modules') { window.location.replace('pages/modules.html'); return; }
+  // …és a tanulási út is: a régi #path hivatkozások az új oldalára visznek
+  if (onHome && window.location.hash === '#path') { window.location.replace('pages/path.html#itt'); return; }
 
   const Path = window.HanziFlowPath;
+  const stepHref = st => Path.stepHref(st, onHome);       // a pages/path.html egy mappával lejjebb van
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pctText = v => Math.round(v * 100) + '%';
   const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
   const ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 
-  // ── Felső blokk: szintválasztó (első alkalom) vagy „Folytatás" ──
+  // ── Kezdőlap: szintválasztó (első alkalom), utána öt blokk ──
+  //   1. Folytatás · 2. Mai ismétlés · 3. Mai cél (feladatok, a hét napjai) · 4. Szókincs szintenként · 5. Sorozat
+  //   Minden szám a tanuló saját adatából jön (út, ismétlés-ütemező, munkamenet-napló).
+  const ICO = {
+    go: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    flame: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3.2 2-4 .3 1.5 1 2.3 2 2.5C11.5 9 10.5 6 12 3z"/></svg>'
+  };
+  const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
   // „Mai ismétlés": a leckék kérdései az ismétlés-ütemezőből (HanziFlowSRS, 'lesson:' scope).
-  //   Esedékes kérdésnél kiemelt kártya; ha nincs, csendes sor a következő időponttal.
+  const reviewInfo = () => window.HanziFlowSRS && HanziFlowSRS.dueInfo ? HanziFlowSRS.dueInfo('lesson:') : { due: 0, total: 0, nextTs: 0 };
   function reviewCardHtml(v) {
-    if (!window.HanziFlowSRS || !HanziFlowSRS.dueInfo) return '';
-    const info = HanziFlowSRS.dueInfo('lesson:');
+    const info = reviewInfo();
     const anyLesson = v.rows.some(r => r.done && r.step.module === 'lesson' && !r.step.mode);
-    if (!info.total && !anyLesson) return '';
+    const can = info.total || anyLesson;
     const days = info.nextTs ? Math.max(1, Math.ceil((info.nextTs - Date.now()) / 86400000)) : 0;
-    const title = info.due ? 'Mai ismétlés' : 'Ismétlés';
-    const desc = info.due ? info.due + ' kérdés vár a korábbi leckékből'
-      : info.total ? 'Ma nincs esedékes kérdés. A következő ' + (days <= 1 ? 'holnap' : days + ' nap múlva') + ' jön.'
-      : 'Kérdések az eddig elvégzett leckékből';
+    const text = info.due ? 'A korábbi leckékből, éppen amikor halványulni kezdenének.'
+      : info.total ? 'Ma nincs több esedékes kérdés. A következő ' + (days <= 1 ? 'holnap' : days + ' nap múlva') + ' jön.'
+      : anyLesson ? 'Kérdések az eddig elvégzett leckékből.'
+      : 'Az első elvégzett lecke után itt várnak majd a visszatérő kérdések.';
     return `
-      <a class="path-step-link review-card${info.due ? ' is-due' : ''}" href="pages/lesson.html?review=1">
-        <span class="path-glyph" lang="zh-CN">复</span>
-        <span class="path-step-body">
-          <span class="path-step-title">${title}</span>
-          <span class="path-step-desc">${desc}</span>
-        </span>
-        <span class="path-step-end"><span class="path-state${info.due ? ' path-state-next' : ''}">${info.due ? 'Indítás' : 'Megnézem'}</span></span>
-      </a>`;
+      <section class="dash-card dash-review review-card${info.due ? ' is-due' : ''}">
+        <h2 class="dash-title">Mai ismétlés</h2>
+        ${info.due ? `<p class="dash-due"><strong>${info.due}</strong><span>kérdés vár ismétlésre</span></p>` : ''}
+        <p class="dash-text">${text}</p>
+        ${can ? `<a class="btn ${info.due ? 'btn-primary' : 'btn-outline'}" href="pages/lesson.html?review=1">${info.due ? 'Ismétlés indítása' : 'Megnézem'}</a>` : ''}
+      </section>`;
   }
 
-  // ── Napi cél és sorozat: a „Folytatás" kártya alsó sora ──
+  // ── Mai cél ──
   //   A cél a naponta megválaszolt kérdések száma (a körök és a leckék gyors kérdései, a
-  //   statisztika mai napjából); a sorozat az egymást követő gyakorló napok száma.
-  //   A célra koppintva három fokozat közül lehet választani.
+  //   statisztika mai napjából). A gyűrűre koppintva három fokozat közül lehet választani.
   const GOAL_KEY = 'hanziflow_goal_v1';                    // { daily } — a fiókkal szinkronizálódik (sync.js)
   const GOALS = [{ n: 10, label: 'Könnyed' }, { n: 20, label: 'Rendes' }, { n: 40, label: 'Komoly' }];
   let goalOpen = false;
@@ -1889,36 +1941,55 @@ function initLanding() {
     } catch (e) {}
     return 20;
   }
-  function dayStripHtml() {
-    if (!window.HanziFlowStats || !HanziFlowStats.getToday) return '';
-    const goal = dailyGoal();
-    const t = HanziFlowStats.getToday(), s = HanziFlowStats.getStreak();
-    const met = t.questions >= goal;
-    const R = 15, C = 2 * Math.PI * R;
-    const off = C * (1 - Math.min(1, t.questions / goal));
-    const streakLabel = s.current + ' napos sorozat' + (s.current && !s.today ? ', ma még nem gyakoroltál' : '');
-    return `
-        <div class="continue-day${met ? ' is-met' : ''}">
-          <button class="day-goal" id="dayGoalBtn" type="button" aria-expanded="${goalOpen ? 'true' : 'false'}" aria-controls="dayGoalPick"
-                  aria-label="${met ? 'Megvan a mai cél' : 'Mai cél'}: ${t.questions} / ${goal} kérdés. A cél módosítása">
-            <svg class="day-ring" viewBox="0 0 36 36" width="40" height="40" aria-hidden="true" focusable="false">
-              <circle class="day-ring-bg" cx="18" cy="18" r="${R}"/>
-              <circle class="day-ring-fg" cx="18" cy="18" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
-              ${met ? '<path class="day-ring-check" d="m12.5 18.4 3.7 3.7 7.3-7.6"/>' : ''}
-            </svg>
-            <span class="day-goal-text">
-              <span class="day-goal-title">${met ? 'Megvan a mai cél' : 'Mai cél'}</span>
-              <span class="day-goal-num">${t.questions} / ${goal} kérdés</span>
-            </span>
-          </button>
-          ${s.current ? `<span class="day-streak${s.today ? '' : ' is-wait'}" role="img" aria-label="${streakLabel}"><span aria-hidden="true">🔥</span>${s.current} nap</span>` : ''}
-          <div class="day-pick" id="dayGoalPick"${goalOpen ? '' : ' hidden'}>
-            <span class="day-pick-label">Napi cél: hány kérdésre válaszolsz egy nap?</span>
-            ${GOALS.map(g => `<button class="day-pick-btn${g.n === goal ? ' is-on' : ''}" type="button" data-goal="${g.n}" aria-pressed="${g.n === goal ? 'true' : 'false'}">${g.label}<span>${g.n} kérdés</span></button>`).join('')}
-          </div>
-        </div>`;
+
+  // A hét napjai hétfőtől: melyiken volt gyakorlás
+  function weekHtml() {
+    const active = {};
+    HanziFlowStats.getDailyAggregates().forEach(d => { active[d.date] = true; });
+    const now = new Date(), today = dayKey(now);
+    const names = [['H', 'hétfő'], ['K', 'kedd'], ['Sze', 'szerda'], ['Cs', 'csütörtök'], ['P', 'péntek'], ['Szo', 'szombat'], ['V', 'vasárnap']];
+    return '<ul class="dash-week" aria-label="A hét napjai">' + names.map((n, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7 + i), k = dayKey(d);
+      const cls = active[k] ? ' is-on' : '', isToday = k === today;
+      return `<li class="dash-day${cls}${isToday ? ' is-today' : ''}"><span class="dash-day-dot" aria-hidden="true">${active[k] ? CHECK : ''}</span><span aria-hidden="true">${n[0]}</span><span class="sr-only">${n[1]}${isToday ? ' (ma)' : ''}: ${active[k] ? 'gyakoroltál' : k > today ? 'még hátravan' : 'nem volt gyakorlás'}</span></li>`;
+    }).join('') + '</ul>';
   }
-  function bindDayStrip(top) {
+
+  function goalCardHtml(v) {
+    const goal = dailyGoal(), t = HanziFlowStats.getToday(), info = reviewInfo();
+    const met = t.questions >= goal, left = goal - t.questions;
+    const R = 42, C = 2 * Math.PI * R, off = C * (1 - Math.min(1, t.questions / goal));
+    const today = dayKey(new Date());
+    const stepToday = v.rows.some(r => r.done && r.ts && dayKey(new Date(r.ts)) === today);
+    const tasks = [{ done: stepToday, text: v.next || stepToday ? 'Egy lépés a tanulási úton' : '' }];
+    if (info.total) tasks.push({ done: !info.due, text: 'Az esedékes kérdések ismétlése' });
+    return `
+      <section class="dash-card dash-goal${met ? ' is-met' : ''}">
+        <h2 class="dash-title">Mai cél</h2>
+        <button class="day-goal" id="dayGoalBtn" type="button" aria-expanded="${goalOpen ? 'true' : 'false'}" aria-controls="dayGoalPick"
+                aria-label="${met ? 'Megvan a mai cél' : 'Mai cél'}: ${t.questions} / ${goal} kérdés. A cél módosítása">
+          <span class="day-ring-box">
+            <svg class="day-ring" viewBox="0 0 100 100" width="104" height="104" aria-hidden="true" focusable="false">
+              <circle class="day-ring-bg" cx="50" cy="50" r="${R}"/>
+              ${t.questions ? `<circle class="day-ring-fg" cx="50" cy="50" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>` : ''}
+            </svg>
+            <span class="day-ring-num"><strong>${t.questions}</strong><span>/ ${goal}</span></span>
+          </span>
+          <span class="day-goal-text">
+            <span class="day-goal-title">${met ? 'Megvan a mai cél' : t.questions ? 'Még ' + left + ' kérdés' : goal + ' kérdés mára'}</span>
+            <span class="day-goal-sub">${met ? 'Szép munka, ami most jön, az ráadás.' : 'és megvan a mai adag.'}</span>
+            <span class="day-goal-edit">Cél módosítása</span>
+          </span>
+        </button>
+        <div class="day-pick" id="dayGoalPick"${goalOpen ? '' : ' hidden'}>
+          <span class="day-pick-label">Hány kérdésre válaszolsz egy nap?</span>
+          ${GOALS.map(g => `<button class="day-pick-btn${g.n === goal ? ' is-on' : ''}" type="button" data-goal="${g.n}" aria-pressed="${g.n === goal ? 'true' : 'false'}">${g.label}<span>${g.n} kérdés</span></button>`).join('')}
+        </div>
+        <ul class="dash-tasks">${tasks.filter(x => x.text).map(x => `<li class="${x.done ? 'is-done' : ''}"><span class="dash-task-box" aria-hidden="true">${x.done ? CHECK : ''}</span>${x.text}<span class="sr-only">: ${x.done ? 'kész' : 'még hátravan'}</span></li>`).join('')}</ul>
+        ${weekHtml()}
+      </section>`;
+  }
+  function bindGoal(top) {
     const btn = top.querySelector('#dayGoalBtn'), pick = top.querySelector('#dayGoalPick');
     if (!btn || !pick) return;
     btn.addEventListener('click', () => {
@@ -1936,19 +2007,56 @@ function initLanding() {
     }));
   }
 
+  // ── Szókincs szintenként: az elvégzett leckék új szavai (HANZIFLOW_LEVEL_WORDS, core.js) ──
+  function wordsCardHtml(v) {
+    const LW = (typeof HANZIFLOW_LEVEL_WORDS !== 'undefined') ? HANZIFLOW_LEVEL_WORDS : [];
+    if (!LW.length) return '';
+    const row = {};
+    v.rows.forEach(r => { row[r.step.id] = r; });
+    return `
+      <section class="dash-card dash-words">
+        <h2 class="dash-title">Szókincs szintenként</h2>
+        <p class="dash-text">Az elvégzett leckéid szavai.</p>
+        <ul class="dash-levels">${LW.map(l => {
+          let have = 0, all = 0;
+          l.words.forEach((n, i) => {
+            const r = row['l' + (l.from + i) + '-lesson'];
+            if (r && r.skipped && !r.done) return;           // az átugrott előkészítő szavai nem számítanak
+            all += n; if (r && r.done) have += n;
+          });
+          return `<li><span class="dash-level-top"><strong>${l.name}</strong><span>${have === all ? 'mind a ' + all + ' szó' : have ? have + ' / ' + all + ' szó' : all + ' szó vár'}</span></span>
+            <span class="dash-bar${have === all ? ' is-full' : ''}" aria-hidden="true"><span style="width: ${all ? have / all * 100 : 0}%"></span></span></li>`;
+        }).join('')}</ul>
+      </section>`;
+  }
+
+  function streakCardHtml() {
+    const s = HanziFlowStats.getStreak();
+    const text = !s.current ? 'Ma elindíthatod: egyetlen kör is számít.' : s.today ? 'Ma már gyakoroltál, a sorozat él.' : 'Ma még nem gyakoroltál. Egy kör, és folytatódik.';
+    return `
+      <section class="dash-card dash-streak${s.current ? '' : ' is-empty'}">
+        <h2 class="dash-title">Tanulási sorozat</h2>
+        <p class="dash-streak-num">${ICO.flame}<strong>${s.current}</strong><span>nap</span></p>
+        <p class="dash-text">${text}</p>
+        ${s.longest > 1 ? `<p class="dash-streak-best">Leghosszabb: ${s.longest} nap</p>` : ''}
+      </section>`;
+  }
+
   function renderHomeTop() {
     const top = document.getElementById('homeTop');
     if (!top || !Path) return;
     const v = Path.view();
+    top.classList.toggle('is-new', !v.level);
+    top.classList.toggle('is-settled', !!top.children.length);   // beúszás csak az első kirajzoláskor, a cél átállításakor nem
 
     if (!v.level) {
       top.innerHTML = `
         <div class="home-hero">
           <h1 class="hero-title">
             <span class="hero-zh" lang="zh-CN"><ruby>汉<rt>hàn</rt></ruby><ruby>语<rt>yǔ</rt></ruby></span>
-            <span class="hero-sub">lépésről lépésre, magyarul.</span>
+            <span class="hero-sub">Kínai, lépésről lépésre, magyarul.</span>
           </h1>
-          <p class="hero-desc">Kínai nyelv a nulláról: kiejtés és tónusok, írásjegyek, mondatok.
+          <p class="hero-desc">Kiejtés és tónusok, írásjegyek, mondatok.
             Előbb megérted, aztán gyakorlod, végül ismétléssel rögzíted.</p>
         </div>
         <div class="onboard glass-panel-heavy">
@@ -1970,60 +2078,37 @@ function initLanding() {
       top.querySelectorAll('.onboard-opt').forEach(btn => btn.addEventListener('click', () => {
         Path.setLevel(btn.dataset.level);
         renderAll();
-        const card = document.querySelector('.continue');
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }));
       return;
     }
 
-    if (!v.next) {
-      top.innerHTML = `
-        <div class="continue glass-panel-heavy" data-glyph="贺">
-          <div class="continue-kicker">Tanulási út · ${v.doneCount} / ${v.total} lépés kész</div>
-          <div class="continue-main">
-            <span class="path-glyph path-glyph-lg" lang="zh-CN">贺</span>
-            <div class="continue-text">
-              <h1 class="continue-title">Végigértél az úton</h1>
-              <p class="continue-desc">Innen a szabad gyakorlás és a statisztika vakfoltjai visznek tovább.</p>
-            </div>
-          </div>
-          <a class="btn btn-primary btn-lg" href="pages/modules.html">Szabad gyakorlás</a>
-          ${dayStripHtml()}
-        </div>${reviewCardHtml(v)}`;
-      bindDayStrip(top);
-      return;
-    }
-
-    const s = v.next.step;
-    const stepNo = v.rows.filter(r => !r.skipped && !r.optional).findIndex(r => r.step.id === s.id) + 1;
-    const started = v.doneCount > 0 || v.next.best !== null;
+    const s = v.next ? v.next.step : null;
+    const started = v.doneCount > 0 || (v.next && v.next.best !== null);
+    const unit = s && UNITS ? UNITS.find(u => u.steps.indexOf(s.id) >= 0) : null;
+    const date = new Date().toLocaleDateString('hu-HU', { month: 'long', day: 'numeric', weekday: 'long' });
+    const glyph = s ? s.glyph : '贺';
     top.innerHTML = `
-      <div class="continue glass-panel-heavy" data-glyph="${esc(s.glyph)}">
-        <div class="continue-kicker">${started ? 'Következő lépés' : 'Első lépés'} · ${stepNo} / ${v.total}</div>
-        <div class="continue-main">
-          <span class="path-glyph path-glyph-lg" lang="zh-CN">${esc(s.glyph)}</span>
-          <div class="continue-text">
-            <h1 class="continue-title">${esc(s.title)}</h1>
-            <p class="continue-desc">${esc(s.desc)}</p>
+      <header class="home-head"><h1>${started ? 'Szia, folytassuk!' : 'Szia, kezdjük el!'}</h1><p>${esc(date.charAt(0).toUpperCase() + date.slice(1))}</p></header>
+      <section class="continue">
+        <div class="continue-body">
+          <p class="continue-kicker">${esc(unit ? unit.kicker : 'Tanulási út')}</p>
+          <h2 class="continue-title">${s ? esc(unit && s.module === 'lesson' && !s.mode ? unit.title : s.title) : 'Végigértél az úton'}</h2>
+          <p class="continue-desc">${s ? esc(s.desc) : 'Innen a szabad gyakorlás és a statisztika vakfoltjai visznek tovább.'}</p>
+          <div class="continue-actions">
+            ${s ? `<a class="btn btn-sun btn-lg continue-btn" href="${stepHref(s)}">${started ? 'Folytatás' : 'Kezdés'} ${ICO.go}</a>`
+                : `<a class="btn btn-sun btn-lg" href="pages/modules.html">Szabad gyakorlás ${ICO.go}</a>`}
+            <a class="continue-jump" href="pages/path.html#itt">Mutasd az úton</a>
+          </div>
+          <div class="continue-progress" role="img" aria-label="${v.doneCount} / ${v.total} lépés kész">
+            <div class="continue-bar"><div class="continue-fill" style="width: ${v.total ? (v.doneCount / v.total) * 100 : 0}%"></div></div>
+            <span class="continue-count">${v.doneCount} / ${v.total} lépés kész</span>
           </div>
         </div>
-        <a class="btn btn-primary btn-lg continue-btn" href="${Path.stepHref(s)}">${started ? 'Folytatás' : 'Kezdés'}</a>
-        <div class="continue-progress" role="img" aria-label="${v.doneCount} / ${v.total} lépés kész">
-          <div class="continue-bar"><div class="continue-fill" style="width: ${v.total ? (v.doneCount / v.total) * 100 : 0}%"></div></div>
-          <span class="continue-count">${v.doneCount} / ${v.total} lépés kész</span>
-        </div>
-        <button class="continue-jump" type="button">Mutasd a térképen</button>
-        ${dayStripHtml()}
-      </div>${reviewCardHtml(v)}`;
-    bindDayStrip(top);
-    // A térkép hosszú: a gomb a következő lépés csomópontjához görget (ha a fejezete csukva van, kinyitja).
-    top.querySelector('.continue-jump').addEventListener('click', () => {
-      const node = document.querySelector('.path-node.is-next');
-      if (!node) return;
-      const unit = node.closest('.path-unit');
-      if (unit && unit.classList.contains('is-folded')) foldMapUnit(unit, true, true);
-      node.scrollIntoView({ behavior: scrollMode(), block: 'center' });
-    });
+        <div class="continue-glyph" lang="zh-CN" aria-hidden="true"><span>${esc(glyph)}</span></div>
+      </section>
+      ${reviewCardHtml(v)}${goalCardHtml(v)}${wordsCardHtml(v)}${streakCardHtml()}`;
+    bindGoal(top);
   }
 
   // ── A tanulási út térképe ──
@@ -2098,7 +2183,7 @@ function initLanding() {
       '<h4 class="path-pop-title">' + esc(s.title) + '</h4>' +
       '<p class="path-pop-desc">' + esc(s.desc) + '</p>' +
       (chips.length ? '<div class="path-pop-meta">' + chips.join('') + '</div>' : '') +
-      '<a class="btn btn-primary" href="' + Path.stepHref(s) + '">' + cta + '</a>';
+      '<a class="btn btn-primary" href="' + stepHref(s) + '">' + cta + '</a>';
     const li = btn.closest('.path-node');
     li.appendChild(pop);
     btn.setAttribute('aria-expanded', 'true');
@@ -2255,7 +2340,7 @@ function initLanding() {
 
   // ── A tanulási út tartalomjegyzéke ──
   //   Ugyanazokból a fejezetekből épül, mint a térkép (renderPath hívja). Asztali gépen
-  //   (≥ 1100 px) rögzített oldalsáv, a tartalom mellé tolva; keskenyebb kijelzőn balról
+  //   (≥ 1280 px) rögzített sáv a jobb szélen, a tartalom mellé tolva; keskenyebb kijelzőn balról
   //   kihúzható fiók. Egy fejezetre vagy lépésre kattintva a térkép odagördül.
   //   A stílusa: style.css „TANULÁSI ÚT — térkép" blokk, „Tartalomjegyzék" rész.
   const TOC_KEY = 'hanziflow_toc_v1';                      // eszköz-helyi: nyitva van-e a sáv, minden fejezet nyitva van-e
@@ -2265,7 +2350,7 @@ function initLanding() {
   const tocScrim = document.getElementById('ptocScrim');
   const tocClose = document.getElementById('ptocClose');
   const tocAll = document.getElementById('ptocAll');
-  const tocDock = window.matchMedia('(min-width: 1100px)');
+  const tocDock = window.matchMedia('(min-width: 1280px)');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const FOLD = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   const tocState = { open: null, all: false };
@@ -2514,25 +2599,20 @@ function initLanding() {
       try { history.replaceState(null, '', anchor.getAttribute('href')); } catch (err) {}
     });
   });
-  // érkezés #path horgonnyal (pl. a modul-oldal „Tovább az úton" gombjáról)
-  if (window.location.hash) {
-    const target = document.querySelector(window.location.hash);
-    if (target) requestAnimationFrame(() => {
-      const header = document.getElementById('header');
-      window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0) - 24) });
-    });
+  // „Ahol tartok": a térkép a következő lépéshez gördül (gombról, vagy érkezéskor a #itt horgonnyal)
+  const hereBtn = document.getElementById('pathHere');
+  const goHere = smooth => {
+    const node = document.querySelector('.path-node.is-next');
+    if (!node) return;
+    const unit = node.closest('.path-unit');
+    if (unit && unit.classList.contains('is-folded')) foldMapUnit(unit, true, true);
+    node.scrollIntoView({ behavior: smooth ? scrollMode() : 'auto', block: 'center' });
+  };
+  if (hereBtn) {
+    hereBtn.hidden = !document.querySelector('.path-node.is-next');
+    hereBtn.addEventListener('click', () => goHere(true));
   }
-
-  // Aktív fejléc-link a görgetéssel
-  const navLinks = document.querySelectorAll('.nav-link');
-  const navObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const id = entry.target.getAttribute('id');
-      navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + id));
-    });
-  }, { rootMargin: '-40% 0px -55% 0px' });
-  document.querySelectorAll('section[id]').forEach(s => navObserver.observe(s));
+  if (window.location.hash === '#itt') requestAnimationFrame(() => goHere(false));
 }
 
 
@@ -7882,7 +7962,7 @@ function initLessonPage() {
       <div class="stats-empty glass-panel">
         <p>Ez a lecke még nem készült el.</p>
         <p class="stats-empty-sub">Ilyen számú lecke nincs a tanulási úton.</p>
-        <a href="../index.html#path" class="btn btn-primary">Vissza a tanulási útra</a>
+        <a href="path.html#itt" class="btn btn-primary">Vissza a tanulási útra</a>
       </div>`;
     return;
   }
@@ -8826,7 +8906,7 @@ function initLessonPage() {
           ? (nextPractice.step.module === 'lesson' && roundAvailable(nextPractice.step.mode)
               ? '<button class="btn ' + main + '" id="lqGoRound" type="button">Gyakorlás: ' + esc(nextPractice.step.title) + '</button>'
               : '<a class="btn ' + main + '" href="' + Path.stepHref(nextPractice.step, false) + '">Gyakorlás: ' + esc(nextPractice.step.title) + '</a>')
-          : '<a class="btn ' + main + '" href="../index.html#path">Tovább az úton</a>')
+          : '<a class="btn ' + main + '" href="path.html#itt">Tovább az úton</a>')
       : '<button class="btn ' + main + '" id="lqAgain" type="button">Új kör</button>';
     const title = retry
       ? (missed.length ? 'Még ' + missed.length + ' kérdés nem megy' : 'Kijavítottad a hibáidat')
@@ -8927,7 +9007,7 @@ function initLessonPage() {
         </div>
         <div class="lp-check-actions">
           ${n ? '<button class="btn btn-primary btn-lg" id="lqStart" type="button">' + (pool.due.length ? 'Ismétlés indítása' : 'Új kérdések') + '</button>'
-              : '<a class="btn btn-primary btn-lg" href="../index.html#path">A tanulási útra</a>'}
+              : '<a class="btn btn-primary btn-lg" href="path.html#itt">A tanulási útra</a>'}
         </div>
       </section>`;
     const start = document.getElementById('lqStart');
@@ -8952,7 +9032,7 @@ function initLessonPage() {
         : 'Amit most tudtál, az néhány nap múlva jön újra. Mehet a következő lecke.'}</p>
       <div class="kana-summary-actions">
         ${left ? '<button class="btn btn-primary" id="lqAgain" type="button">Még egy kör</button><a class="btn btn-outline" href="../index.html">Kezdőlap</a>'
-               : '<a class="btn btn-primary" href="../index.html">Tovább a tanulási úton</a><button class="btn btn-ghost" id="lqBack" type="button">Vissza</button>'}
+               : '<a class="btn btn-primary" href="path.html#itt">Tovább a tanulási úton</a><button class="btn btn-ghost" id="lqBack" type="button">Vissza</button>'}
       </div>`;
     const again = document.getElementById('lqAgain');
     if (again) again.addEventListener('click', () => startQuiz('review'));
@@ -8997,7 +9077,7 @@ function initCurrentPage() {
     initLessonPage();
   } else if (document.querySelector('.auth-card')) {
     initAuthPages();
-  } else if (document.getElementById('homeMain')) {
+  } else if (document.getElementById('homeMain') || document.getElementById('pathMain')) {
     initLanding();
   }
   // pages/modules.html (#modulesMain): statikus kártyarács — csak a közös részek futnak.

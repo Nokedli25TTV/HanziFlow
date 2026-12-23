@@ -22,6 +22,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './pages/path.html',
   './pages/lesson.html',
   './pages/tones.html',
   './pages/pinyin.html',

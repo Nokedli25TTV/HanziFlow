@@ -16,6 +16,7 @@ const CASES = [
   ['jelölés nyersen kiírt mezőben', 'lessons', d => { d.HANZIFLOW_COURSE[20].cando[0] = 'Használod: {我|wǒ}'; }, 'nyers-mező:l20.cando'],
   ['fejezet nélküli lépés', 'path', d => { d.HANZIFLOW_PATH_UNITS[3].steps.pop(); }, 'út:fejezetben:'],
   ['lépés nem létező leckére', 'path', d => { d.HANZIFLOW_PATH.find(s => s.module === 'lesson').href = 'pages/lesson.html?id=l999'; }, 'út:lecke:'],
+  ['elavult szószám', 'path', d => { d.HANZIFLOW_COURSE[40].words[0].items.pop(); }, 'szószám:l40'],
   ['hibás más-sorrend', 'banks', d => { d.HANZIFLOW_SM_BUILD.find(b => b[5] && b[5].length)[5][0] = '0 0 1'; }, 'sorba-rakás:'],
   ['példa a szerkezet nélkül', 'structures', d => { d.HANZIFLOW_COURSE[101].points[4].examples[0].zh = '{我|wǒ}{很|hěn}{好|hǎo}。'; }, 'szerkezet:l101.p5.1'],
   ['rossz kereszthivatkozás', 'structures', d => { d.HANZIFLOW_COURSE[101].points[4].body = 'A {只不过|zhǐ bú guò} (HSK 5 11. lecke).'; }, 'hivatkozás:l101.points[4].body'],

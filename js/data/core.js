@@ -1,7 +1,7 @@
 /* ====================================================
    HANZIFLOW — core.js: a tanulási út
    ----------------------------------------------------
-   Az út a HSK 1–4 szint témáit és nyelvtani sorrendjét követi
+   Az út a HSK 1–6 szint témáit és nyelvtani sorrendjét követi
    (saját leckékkel, saját magyarázattal és példamondatokkal).
    Előtte egy előkészítő fejezet: a pinyin és a négy tónus.
 
@@ -19,6 +19,9 @@
      optional nem kötelező lépés (dolgozat, próbavizsga, gyakorló modul): nem állítja meg az utat, és nem számít
               bele a haladásba; ha legalább 60%-os, pipát kap
    A lépés akkor „kész", ha az innen indított kör legalább 60%-os.
+
+   HANZIFLOW_LEVEL_WORDS — hány új szót hoz egy-egy lecke, szintenként (from: a szint első leckéjének sorszáma). A kezdőlap
+   ebből számol, hogy a course.js-t (2,4 MB) ne kelljen betöltenie; a tests/data/path.js ellenőrzi, hogy egyezik-e vele.
 
    HANZIFLOW_PATH_UNITS — fejezetek (a térkép ezek szerint tagol):
      id · kicker (a fejléc kis címkéje) · title · sub · steps: [lépés-azonosítók]
@@ -1726,4 +1729,13 @@ const HANZIFLOW_PATH_UNITS = [
     steps: ['mw-pick-h6', 'mw-sent-h6', 'sm-build-h6', 'sm-fill-h6'] },
   { id: 'u-z-h6', kicker: 'HSK 6 · Szintzáró', title: 'A HSK 6 vége', sub: 'Szintzáró dolgozat, pinyin-beírás és próbavizsga — nem kötelező',
     steps: ['test-h6z', 'py-write-h6', 'exam-hsk6'] }
+];
+
+const HANZIFLOW_LEVEL_WORDS = [
+  { name: 'HSK 1', from: 0, words: [8, 10, 7, 8, 13, 20, 15, 14, 20, 16, 13, 15, 18, 10, 15, 10] },
+  { name: 'HSK 2', from: 16, words: [13, 12, 15, 12, 14, 11, 12, 14, 14, 14, 14, 13, 14, 12, 14] },
+  { name: 'HSK 3', from: 31, words: [15, 12, 15, 16, 13, 11, 14, 15, 15, 15, 15, 15, 13, 9, 16, 13, 14, 14, 14, 13] },
+  { name: 'HSK 4', from: 51, words: [11, 11, 13, 11, 11, 14, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 15, 15] },
+  { name: 'HSK 5', from: 71, words: [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16] },
+  { name: 'HSK 6', from: 91, words: [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 15, 16, 16, 15, 15, 12, 14] }
 ];

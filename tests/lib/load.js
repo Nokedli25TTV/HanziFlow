@@ -10,7 +10,7 @@ function evalData(files, names) {
 }
 function loadData() {
   return Object.assign({},
-    evalData(['js/data/core.js', 'js/data/course.js'], ['HANZIFLOW_PATH', 'HANZIFLOW_PATH_UNITS', 'HANZIFLOW_COURSE']),
+    evalData(['js/data/core.js', 'js/data/course.js'], ['HANZIFLOW_PATH', 'HANZIFLOW_PATH_UNITS', 'HANZIFLOW_LEVEL_WORDS', 'HANZIFLOW_COURSE']),
     evalData(['js/data/measure.js'], ['HANZIFLOW_MW_GROUPS', 'HANZIFLOW_MEASURES', 'HANZIFLOW_MW_SENTENCES', 'HANZIFLOW_MW_RULES']),
     evalData(['js/data/sentence.js'], ['HANZIFLOW_SM_RULES', 'HANZIFLOW_SM_PARTICLES', 'HANZIFLOW_SM_BUILD', 'HANZIFLOW_SM_FILL']),
     evalData(['js/data/tones.js'], ['HANZIFLOW_TONES', 'HANZIFLOW_TONE_SETS', 'HANZIFLOW_TONE_WORDS']),

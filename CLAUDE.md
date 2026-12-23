@@ -5,7 +5,7 @@
 
 ## 1. Mi a projekt
 
-**HanziFlow** — magyar nyelvű kínai (mandarin) nyelvtanuló webapp kezdőknek. A kezdőlapon vezetett
+**HanziFlow** — magyar nyelvű kínai (mandarin) nyelvtanuló webapp kezdőknek. Középpontjában a vezetett
 **tanulási út** áll (előkészítő fejezet: pinyin és tónusok, utána a HSK 1–6 szint témái leckénként),
 mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 
@@ -52,7 +52,8 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 ## 3. Fájlszerkezet
 
 ```
-index.html            kezdőlap: szintválasztó / „Folytatás", napi cél, ismétlés, a tanulási út térképe
+index.html            kezdőlap: szintválasztó, utána folytatás · mai ismétlés · mai cél · szókincs szintenként · sorozat
+pages/path.html       a tanulási út térképe és tartalomjegyzéke (#itt = a következő lépéshez görget; a régi index.html#path ide visz)
 pages/lesson.html     lecke (?id=l0…l110 · l1–l15 HSK 1, l16–l30 HSK 2, l31–l50 HSK 3, l51–l70 HSK 4, l71–l90 HSK 5, l91– HSK 6 · &round=listen | read · ?review=1 = napi ismétlés)
 pages/tones.html      Tónus-tréner (hallás után · jelölés · szópárok)
 pages/pinyin.html     Pinyin-tábla (a tábla a négy tónussal · beírás és diktálás élő ellenőrzéssel)
@@ -68,7 +69,7 @@ css/auth.css          a belépő oldalak kiegészítése
 js/app.js             minden logika: közös részek + oldalanként egy init…Page()
 js/auth.js · sync.js  HanziFlowAuth (Firebase Auth) · HanziFlowSync (Firestore)
 js/pinyin.js          HanziFlowPinyin — pinyin-motor (a pages/pinyin.html használja)
-js/data/core.js       HANZIFLOW_PATH + HANZIFLOW_PATH_UNITS (a tanulási út)
+js/data/core.js       HANZIFLOW_PATH + HANZIFLOW_PATH_UNITS (a tanulási út) + HANZIFLOW_LEVEL_WORDS (új szavak leckénként)
 js/data/course.js     HANZIFLOW_COURSE (a leckék; a séma a fájl elején)
 js/data/tones.js      a Tónus-tréner adatai
 js/data/measure.js    a Mérőszavak adatai (62 mérőszó HSK 1–6, főnevek, mondatok, szabályok; a séma a fájl elején)
@@ -83,7 +84,7 @@ lektoralas/           nyomtatható lektori anyag készítője, hivatkozási táb
 ```
 
 Oldal-felismerő (`initCurrentPage`, az `app.js` végén) a `<main>` azonosítója szerint: `statsMain`,
-`tonesMain`, `pinyinMain`, `measureMain`, `sentenceMain`, `numbersMain`, `examMain`, `testsMain`, `lessonMain`, `.auth-card`, `homeMain`.
+`tonesMain`, `pinyinMain`, `measureMain`, `sentenceMain`, `numbersMain`, `examMain`, `testsMain`, `lessonMain`, `.auth-card`, `homeMain`, `pathMain`.
 A modulok a `{汉字|pinyin}` jelölést a közös `HanziFlowZh` segéddel jelenítik meg (`rich`: ruby, `prose`: a pinyin
 a szó után, folyó szövegben; `reading`: felolvasáshoz).
 
@@ -103,19 +104,23 @@ Szinkronizált: `sessions_v1` (munkamenet-napló), `srs_v1` (ismétlés), `path_
 `tones_profile_v1`, `tones_settings_v1`, `pinyin_settings_v1`, `measure_profile_v1`, `measure_settings_v1`, `sentence_profile_v1`, `sentence_settings_v1`, `numbers_profile_v1`, `numbers_settings_v1`, `exam_profile_v1`, `exam_settings_v1`, `tests_profile_v1`, `tests_settings_v1`. Eszköz-helyi: `theme`, `helpers_*`, `audio_on`, `toc_v1`, `lesson_pos_v1` stb.
 Új szinkronizálandó kulcs → a `sync.js` `EXACT_KEYS` listájára.
 
-## 6. Design (style.css `:root`)
+## 6. Design: „Kék porcelán" (user-döntés, 2026-12-23; `style.css` `:root`)
 
-Meleg rizspapír alap (`--paper`), tus szöveg (`--ink*`), **jáde fő szín** (`--brand*`: gomb, kijelölés, haladás),
-**cinóber pecsét** kiemelés (`--seal*`: címkék, logó, a lépés jele), külön visszajelzés-színek (`--ok*`, `--err*`,
-`--amber*`), tónus-színek (`--tone1…4`). Felületek: tömör papír-kártyák (`.glass-panel` néven, a JS miatt),
-**nincs elmosás**. A térkép csomópontjai írásgyakorló négyzetek (米字格). Sötét téma: `html.theme-ink`.
-Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px; nincs dőlt és talpas betű.
+- **Színek:** kobalt `--brand` #1D3FBF (gomb, kijelölés), mélykék `--deep` #12267A (oldalsáv), cinóber `--seal` #D63B22 (logó, ritka kiemelés),
+  sárga `--sun` #FFC83D (folytatás, cél, sorozat), zöld `--ok` #14734F (kész), kártya `--card-bg` #F1F4FC, alap `--paper` #FFFFFF; tónusok: `--tone1…4`.
+  `--brand` = kitöltés fehér szöveggel, `--brand-mark` = vonal és haladássáv, `--brand-deep` = szöveg, `--brand-pale` = halvány szöveg kobalton.
+- **Sötét téma** (`html.theme-ink`): saját színkészlet, nem invertálás. A nagy írásjegy sötétben is fehér gyakorlólapon (米字格) áll.
+- **Betű:** Onest + Noto Sans SC. Lapos kártyák, árnyék csak lebegő rétegen; porcelán-hullám (`--wave-img`) csak kobalt felületen.
+- **Navigáció** (`app.js` `initAppNav`): 1024 px-től bal oldalsáv (`.hf-side`), alatta lebegő sáv (`.hf-tabbar`). Rögzített réteg bal széle: `var(--side-w)`.
+- Állapotcímkék a szókincshez: Tudom / Tanulom / Nehéz / Új.
+- Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px; nincs dőlt és talpas betű.
+- A kezdőlapon csak a tanuló valódi adata jelenhet meg. A szószámok (`HANZIFLOW_LEVEL_WORDS`, core.js) új lecke vagy szó után frissítendők; teszt figyeli.
 
 ## 7. Nyitott
 
 - [ ] **HanziFlow 2.0** (user-döntés, 2026-12-23): teljes arculatváltás, utána szókincsmodul (FSRS), a mostani tananyag és minden funkció
   megtartásával, ezen a munkaágon. Szakaszok, mérések, nyitott döntések: **`docs/hanziflow-2.md`** — új munka előtt olvasd el.
-  Az arculatterv („Kék porcelán") jóváhagyásáig az app felülete nem változik. A szókincsmodult a régi felületbe ne építsd be.
+  Az arculat, a navigáció és a kezdőlap kész; a meglévő oldalak átrendezése (4. szakasz) következik, utána a szókincsmodul.
 
 - [x] HSK 1: előkészítő + mind a 15 lecke (párbeszéd, 5 nyelvtani pont, olvasmány, 16–19 kérdés leckénként).
 - [x] HSK 2: mind a 15 lecke (l16–l30; kicker és jelvény a HSK 2-n belüli sorszámot mutatja, a kereszthivatkozások „HSK 2 N. lecke" alakúak).

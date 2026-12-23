@@ -169,3 +169,6 @@
 
 .spin { animation: auth-spin 0.9s linear infinite; }
 @keyframes auth-spin { to { transform: rotate(360deg); } }
+
+/* asztali nézet: a logó és a visszaút az oldalsávban van */
+@media (min-width: 1024px) { .back-link, .auth-panel-left > .logo { display: none; } }
