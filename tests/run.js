@@ -20,7 +20,7 @@ const BROWSER = {                                  // fej nélküli Chromium, sa
                ['Regresszió: navigáció', './regression/nav'],
                ['Regresszió: indítógomb', './regression/start-button'],
                ['Regresszió: vizsgakeret', './regression/paper'], ['Regresszió: állapotjelek', './regression/state'], ['Regresszió: kilépés', './regression/exit'], ['Regresszió: szókincs', './regression/vocab'],
-               ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation']]
+               ['Regresszió: statisztika', './regression/stats'], ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation']]
 };
 const NOT_COVERED = [
   'A kínai mondatok természetessége és nyelvi helyessége: anyanyelvi lektor dolga.',
