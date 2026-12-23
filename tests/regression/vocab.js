@@ -74,6 +74,26 @@ module.exports = function (D) {
     r.feature('Szókincs', 'ismétlés billentyűzettel: ' + label, ok ? 'verified' : 'failed');
   } }));
 
+  // a példamondat nélküli kártya ugyanúgy tanulható: sorra kerül, mindhárom irányban kérdezhető, menti az ütemezést, és nincs rajta üres mondatrész
+  const bare = ['妈|mā', '花|huā|2', '秘密|mìmì', '肚子|dùzi'].map(word).filter(w => E[W.indexOf(w)] < 0);
+  ['zh', 'hu', 'audio'].forEach(dir => jobs.push({ name: 'szókincs:mondat-nélkül:' + dir, async run(page, r, t) {
+    await t.seed({ [KEY]: state(bare.map(w => [w])), hanziflow_vocab_settings_v1: { dir, perDay: 0, size: 10 } });
+    await t.go('pages/vocab.html');
+    let ok = r.check('szókincs:mondat-nélkül:van-ilyen', bare.length > 0 && await page.innerText('#vcDue') === String(bare.length), 'nincs esedékes, mondat nélküli kártya');
+    await page.click('#vcStart');
+    for (let i = 0; i < bare.length; i++) {
+      const id = await page.evaluate(() => _vocab.run.queue[0].w.id), w = word(id), front = await page.innerText('.vc-front');
+      const twin = W.some(x => x !== w && x[0] === w[0]), asked = dir === 'zh' ? front.replace(/\s/g, '').includes(w[0]) && (!twin || front.includes(w[4])) : dir === 'hu' ? front.includes(w[2]) : await page.locator('.vc-front [data-say]').count() === 1;
+      await flip(page);
+      const back = await page.innerText('#vcCard'), empty = await page.locator('.vc-ex, [data-say=""]').count();
+      ok = r.check(`szókincs:mondat-nélkül:${dir}:${id}`, asked && back.includes(w[2]) && back.replace(/[\s’]/g, '').includes(norm(w[1])) && !empty, `előlap: ${front}; hátlap: ${back}; üres mondatrész: ${empty}`) && ok;
+      await page.click('[data-grade="3"]');
+    }
+    const s = await t.untilStored(KEY, v => Object.values(v.cards).every(c => c.n === 4));
+    ok = r.check('szókincs:mondat-nélkül:mentve:' + dir, s.ok && Object.values(s.value.cards).every(c => c.due > localDay()), s.detail) && ok;
+    r.feature('Szókincs', 'mondat nélküli kártya ismétlése (' + dir + ')', ok ? 'verified' : 'failed');
+  } }));
+
   // szólap és keresés
   jobs.push({ name: 'szókincs:szólap', async run(page, r, t) {
     await t.seed(path);

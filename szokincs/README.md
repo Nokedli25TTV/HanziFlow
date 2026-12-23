@@ -10,9 +10,18 @@ node szokincs/keszit.js
 |---|---|
 | `dontesek.js` | a kézi döntések: azonos írású szavak összevonása vagy szétválasztása, szófaj, a mondatválasztás felülbírálatai |
 | `keszit.js` | a leckék szólistáiból és a döntésekből előállítja a kimenetet |
-| `mondat-nelkul.csv` | a példamondat nélküli szavak, átnézésre; ahol van, meglévő szövegrészből vett jelöltekkel |
+| `atnezes.js` | a mondat nélküli kártyák szófaja és a mondatjelöltek: előzetes vélemény, megjegyzés, állapot |
+| `mondat-nelkul.md`, `mondat-nelkul.csv` | kimenet: a mondat nélküli kártyák és a jelöltek, átnézésre (olvasható, illetve táblázatkezelőbe való) |
 | `../js/data/vocab.js`, `../js/data/vocab-examples.js` | kimenet: a szavak és a példamondatok |
 | `../tests/fixtures/szokincs-azonositok.txt` | a kiadott azonosítók; csak bővülhet |
+
+## Szó és kártya
+
+- **Szó:** lexikai egység, egy írásalak. Most 1611.
+- **Kártya:** egy tanulható jelentés vagy olvasat; ehhez tartozik az azonosító, a példamondat és a tanuló haladása. Most 1619, mert nyolc szónak két
+  kártyája van (口 站 花 交 包: két jelentés; 长 还 得: két olvasat).
+- **Mondat:** 1492 kártyának van, 127-nek nincs. Szavakban számolva 1484-nek minden kártyáján van, 126-nak egyen sincs, 1-nek (花) csak az egyiken.
+  Kártyaszámot szószámból kivonni nem szabad (1611 − 1492 nem jelent semmit).
 
 ## Mikor kell futtatni
 
@@ -23,10 +32,20 @@ Ha egy leckében szó vagy példamondat változik. A `node tests/run.js --static
 - **Azonosító:** `írásjegy|pinyin`; ha ugyanannak az írásképnek és ejtésnek több jelentése külön szó, a másodiktól `|2`, `|3`. A tanuló haladása
   ehhez kötődik, ezért kiadott azonosító nem tűnhet el: a készítő ilyenkor hibával megáll.
 - **Azonos írású szavak:** semmi nem vonódik össze magától. Ha egy szó második helyen is felbukkan, a készítő addig nem készít fájlt, amíg a
-  `dontesek.js`-ben nincs róla sor (jelentés és szófaj szerint átnézve). Most 107 ilyen szó van: 102 összevonva, 5 kettéválasztva (口 站 花 交 包).
+  `dontesek.js`-ben nincs róla sor (jelentés és szófaj szerint átnézve). Most 107 ilyen írásjegy + ejtés pár van: 102 összevonva, 5 kettéválasztva (口 站 花 交 包).
 - **Példamondat:** csak meglévő, teljes leckemondat, változtatás nélkül. Találat az, ahol a mondat jelölésében pontosan ez a szó áll, vagy egymás melletti
   jelölések pontos összege (吃 + 饭 = 吃饭). A szórészlet nem számít (亮 a 漂亮-ban). Elsőként a szó saját leckéje jön; a kettéválasztott szavaknál csak az.
-- **Mondat nélküli szó:** mondat nélkül kerül be, és a `mondat-nelkul.csv`-be. Mondatot ide írni csak jóváhagyás után szabad.
+
+## Mondat nélküli kártyák
+
+- A rossz példamondat rosszabb, mint a hiányzó. Más jelentésű vagy más szófajú mondat nem kerülhet be azért, hogy ne legyen üres a kártya.
+- A mondat nélküli kártya teljes értékűen tanulható: ugyanúgy sorra kerül, ismételhető és számít a haladásba.
+- Minden jelöltnél öt dolgot kell ellenőrizni: a jelentés pontosan a kártyáé · a szófaj egyezik · a kínai mondat természetes · a pinyin és a tónusok helyesek · a magyar
+  fordítás pontos és természetes.
+- Az `atnezes.js` előzetes véleménye (megfelel / kérdéses / nem) géppel segített első szűrés, nem anyanyelvi ellenőrzés. Az állapotot (átnézésre vár / jóváhagyva / elutasítva)
+  csak a user döntése után szabad átírni. A készítő a jelölteket nem teszi az app adataiba.
+- A jelölt csak az app szó szerint meglévő mondata lehet; ezt, a fordítás egyezését és a pinyin teljességét a készítő ellenőrzi.
+- Később minden szóhoz saját, természetes mondat készül, pinyinnel és magyar fordítással. Ezek is külön tartalmi ellenőrzési állapotot kapnak, és jóváhagyásig nem jelennek meg.
 
 ## Bővítés az általános HSK-szólistával (később)
 

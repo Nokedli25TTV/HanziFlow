@@ -81,7 +81,7 @@ js/data/numbers.js    a Dátum, idő, pénz alapelemei és szabályai; a kínai 
 js/data/exam.js       a próbavizsga részei szintenként és a saját feladatbank (443 feladat, 11 típus; séma a fájl elején)
 js/data/tests.js      a dolgozatok listája, részei és a jegyhatárok; a kérdések a course.js leckéiből jönnek
 sw.js · manifest.webmanifest · img/ (ikonok)
-docs/hanziflow-2.md   a 2.0 szakaszterve (az app nem tölti be)
+docs/hanziflow-2.md   a 2.0 szakaszterve · szinkron-proba.md: az éles felhő-próba lépései (az app nem tölti be)
 tests/                a tesztek (az app nem tölti be; leírás: tests/README.md)
 szokincs/             a szókincs adatainak készítője és a kézi döntések (leírás: szokincs/README.md)
 lektoralas/           nyomtatható lektori anyag készítője, hivatkozási tábla, hibajegyzék (leírás: lektoralas/README.md)
@@ -113,7 +113,12 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 
 - Első készlet a leckék szókincse; az általános HSK-lista későbbi bővítés, a haladás elvesztése nélkül. Kiadott szó-azonosító (`írásjegy|pinyin`, 2. jelentéstől `|2`) nem tűnhet el.
 - Azonos írású, de más jelentésű vagy szófajú szót automatikusan összevonni tilos: minden ilyen szóról sor kell a `szokincs/dontesek.js`-be, különben a készítő megáll.
-- Példamondat csak meglévő leckemondat lehet. A mondat nélküli szavak (`szokincs/mondat-nelkul.csv`) külön ellenőrzést kapnak, kitalált mondat nem kerülhet be.
+- **Szó ≠ kártya.** Szó = lexikai egység (írásalak): 1611. Kártya = egy tanulható jelentés vagy olvasat: 1619 (nyolc szónak két kártyája van). A mondatok kártyákhoz
+  tartoznak: 1492 kártyának van, 127-nek nincs. Szavakban: 1484-nek minden kártyáján van mondat, 126-nak egyen sincs, 1-nek (花) csak az egyiken. A kettőt egymásból kivonni nem szabad.
+- Példamondat csak meglévő mondat lehet, és csak jóváhagyás után. **A rossz példamondat rosszabb, mint a hiányzó**: más jelentésű mondat nem kerülhet be azért, hogy ne legyen
+  üres a kártya. A mondat nélküli kártya teljes értékűen tanulható marad.
+- Mondatjelöltek: `szokincs/atnezes.js` (előzetes vélemény + állapot: átnézésre vár / jóváhagyva / elutasítva), olvasható lista: `szokincs/mondat-nelkul.md`. Öt szempont: jelentés,
+  szófaj, nyelvtan, pinyin, magyar fordítás. Később minden szóhoz saját mondat készül (pinyin + magyar), külön tartalmi ellenőrzési állapottal.
 - A szókincs napi ismétlése külön halad a leckekérdésekétől (`srs_v1`): saját kártya, saját számok, az úthoz nem ír (`skipPath`).
 - Leckeszó vagy leckemondat változása után: `node szokincs/keszit.js` (a teszt jelzi, ha elavult), és szükség szerint a `HANZIFLOW_LEVEL_WORDS`.
 - Egy szó akkor kerül sorra, ha valamelyik leckéje elvégzett, vagy ha a tanuló felveszi. Tudom: 21 napos stabilitástól vagy kézi jelöléssel; Nehéz: 3 elfelejtéstől.
@@ -204,6 +209,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   új szócska-család: `lit` (之 所 而 以) — ezek csak egymás rossz válaszai. Út: mw-pick-l78, sm-build-l80, sm-fill-l82, mw-sent-l84.
   Próba (scratchpad): `mw5-pools.js` (mely mérőszó lehet rossz válasz), `mw5-cards.js`, `sm5-cards.js`, `sm5-rounds.js`.
 - [ ] A NihonCore `sw.js`-ében a cache-törlést a saját előtagra kell szűkíteni (különben a HanziFlow offline-tárát is törli).
-- [ ] A példamondat nélküli 127 szó átnézése (`szokincs/mondat-nelkul.csv`; 30-hoz van meglévő jelölt).
+- [ ] A példamondat nélküli 127 kártya átnézése: a jelöltekről a user dönt (`szokincs/mondat-nelkul.md`). A szókincsadatok minőségi ellenőrzése addig nem lezárt.
+- [ ] A szókincs szinkronja csak hamis Firestore-ral próbált: éles, hitelesített teszt és kétgépes próba kell (lépések: `docs/szinkron-proba.md`).
 - [ ] Firestore-szabály a `users/{uid}/apps/{app}` helyre — a `hanziflow` mellett a `hanziflow-szokincs` dokumentumra is (a user Firebase-konzolján).
 - [ ] A kínai mondatokat és a pinyint anyanyelvi lektor nem látta; a hangot valódi telefonon kell kipróbálni.

@@ -11,7 +11,7 @@ Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZC
 | 2. Arculat | kész: tokenek, betű, gombok, kártyák, önálló sötét téma |
 | 3. Kezdőlap és navigáció | kész: oldalsáv, lebegő alsó sáv, `pages/path.html`, ötblokkos kezdőlap |
 | 4. Meglévő oldalak | a leckeoldal kész (áttekintés, párbeszéd, nyelvtan, szavak, olvasás, körök); a gyakorló modulok következnek |
-| 5. Szókincs és FSRS | kész: `pages/vocab.html`, saját napi ismétlés, felhő-összefésülés; hátravan 127 szó példamondata |
+| 5. Szókincs és FSRS | kész: `pages/vocab.html`, saját napi ismétlés, felhő-összefésülés; hátravan 127 kártya példamondatának átnézése és az éles szinkronpróba |
 | 6–7. | nem kezdődött el |
 
 ## Keretek (user-döntés, 2026-12-23)
@@ -27,11 +27,13 @@ Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZC
 
 | Mérés | Érték | Következmény |
 |---|---|---|
-| Egyedi szó a leckékben | 1611 (HSK 1–6: 212 · 198 · 277 · 293 · 320 · 311) | ez a szókincsmodul induló készlete |
-| Ebből van saját mondata a leckékben | 1492 (az első, 1509-es mérés egyszerű szövegegyezés volt, szórészleteket is talált) | 127 szónak nincs mondata; átnézésre: `szokincs/mondat-nelkul.csv` |
+| Szó (írásalak) a leckékben | 1611 (HSK 1–6: 212 · 198 · 277 · 293 · 320 · 311) | ez a szókincsmodul induló készlete |
+| Kártya (tanulható jelentés vagy olvasat) | 1619 (212 · 198 · 284 · 294 · 320 · 311) | nyolc szónak két kártyája van; az app számlálói kártyát számolnak |
+| Kártya példamondattal | 1492 (az első, 1509-es mérés egyszerű szövegegyezés volt, szórészleteket is talált) | 127 kártyának nincs mondata; átnézésre: `szokincs/mondat-nelkul.md` |
+| Ugyanez szavakban | 1484 szónak minden kártyáján van mondat, 126-nak egyen sincs, 1-nek (花) csak az egyiken | a szavak és a kártyák száma egymásból nem vonható ki |
 | Szólista mérete önállóan | kb. 71 KB | a szókincshez nem kell a teljes tananyag |
 | `course.js` | 2,4 MB (tömörítve 621 KB) | minden lecke megnyitása az összes leckét betölti; szintenként szét kell bontani |
-| Felhő-dokumentum korlátja | 1 MiB | 1611 szó állapota kb. 215 KB: a szókincsnek saját dokumentum kell |
+| Felhő-dokumentum korlátja | 1 MiB | a teljes szókincs állapota kb. 215 KB: a szókincsnek saját dokumentum kell |
 | Mostani betű (Figtree) | hiányzik belőle: ǐ ǒ ǔ ǖ ǘ ǚ ǜ | ma ezek másik betűvel jelennek meg; az Onest mindet tudja |
 
 A hivatalos HSK 1–6 lista a régi rendszerben kb. 5000 szó. Az 1611 szó tehát a leckék szókincse, nem a teljes HSK-lista;
