@@ -41,6 +41,7 @@ const APP_SHELL = [
   './js/auth.js',
   './js/sync.js',
   './js/pinyin.js',
+  './js/vocab.js',
   './js/data/core.js',
   './js/data/course.js',
   './js/data/tones.js',
@@ -49,6 +50,8 @@ const APP_SHELL = [
   './js/data/numbers.js',
   './js/data/exam.js',
   './js/data/tests.js',
+  './js/data/vocab.js',
+  './js/data/vocab-examples.js',
   './img/icon.svg',
   './img/icon-192.png',
   './img/icon-512.png'

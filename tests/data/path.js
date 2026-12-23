@@ -20,14 +20,11 @@ module.exports = function (D, P, r, inScope) {
   });
   C.filter(l => l.no > 0 && inScope(l)).forEach(l => ['lesson', 'listen', 'read'].forEach(k =>
     r.check(`út:lecke-lépés:${l.id}-${k}`, ids.has(`${l.id}-${k}`), 'a lecke köre nincs az úton')));
-  // a kezdőlap szószámai: leckénként az először ott előforduló szavak
-  const seen = new Set(), fresh = C.map(l => {
-    const zh = (l.words || []).flatMap(g => g.items).map(w => w.zh.replace(/\{([^|}]*)\|[^}]*\}/g, '$1').trim()).filter(z => !seen.has(z) && seen.add(z));
-    return zh.length;
-  });
+  // a kezdőlap szószámai: leckénként a szókincs azon szavai, amelyek ott szerepelnek először
+  const fresh = C.map(l => D.HANZIFLOW_VOCAB.filter(w => w[3][0] === l.no).length);
   const listed = D.HANZIFLOW_LEVEL_WORDS.flatMap(lv => lv.words.map((n, i) => [lv.from + i, n]));
   r.check('szószám:leckék', listed.map(x => x[0]).join() === C.map(l => l.no).join(), 'a HANZIFLOW_LEVEL_WORDS nem fedi le pontosan a leckéket');
-  listed.forEach(([no, n]) => r.check('szószám:l' + no, fresh[no] === n, `a course.js szerint ${fresh[no]}, a core.js szerint ${n}`));
+  listed.forEach(([no, n]) => r.check('szószám:l' + no, fresh[no] === n, `a vocab.js szerint ${fresh[no]}, a core.js szerint ${n}`));
   D.HANZIFLOW_TESTS.forEach(t => {
     t.lessons.forEach(n => r.check(`dolgozat:lecke:${t.id}:${n}`, C.some(l => l.no === n), 'nem létező lecke'));
     r.check('dolgozat:út:' + t.id, steps.some(s => s.module === 'tests' && s.href.includes('test=' + t.id)), 'nincs az úton');

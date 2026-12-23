@@ -15,6 +15,7 @@ function loadData() {
     evalData(['js/data/sentence.js'], ['HANZIFLOW_SM_RULES', 'HANZIFLOW_SM_PARTICLES', 'HANZIFLOW_SM_BUILD', 'HANZIFLOW_SM_FILL']),
     evalData(['js/data/tones.js'], ['HANZIFLOW_TONES', 'HANZIFLOW_TONE_SETS', 'HANZIFLOW_TONE_WORDS']),
     evalData(['js/data/exam.js'], ['HANZIFLOW_EXAM_LEVELS', 'HANZIFLOW_EXAM_ITEMS']),
+    fs.existsSync(path.join(ROOT, 'js/data/vocab-examples.js')) ? evalData(['js/data/vocab.js', 'js/data/vocab-examples.js'], ['HANZIFLOW_VOCAB', 'HANZIFLOW_VOCAB_SENTENCES', 'HANZIFLOW_VOCAB_EXAMPLES']) : {},   // a készítő az első futásnál még nélkülük olvas
     evalData(['js/data/tests.js'], ['HANZIFLOW_TESTS', 'HANZIFLOW_TEST_PARTS', 'HANZIFLOW_TEST_GRADES']));
 }
 function loadPinyin() {

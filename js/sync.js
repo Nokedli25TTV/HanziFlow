@@ -9,6 +9,9 @@
      users/{uid}/apps/hanziflow  →  { data: { <kulcs>: <json-string> }, updatedAt }
      (a NihonCore a users/{uid} dokumentumba ír — a kettő nem írja felül egymást;
       a fiók közös, ugyanaz a Firebase-projekt)
+     users/{uid}/apps/hanziflow-szokincs  →  { vocab: <json-string>, updatedAt }
+       a szókincs haladása (hanziflow_vocab_v1) külön, szavankénti összefésüléssel, tranzakcióban:
+       két eszköz nem írhatja felül egymást, és a hibája nem akasztja meg a fő szinkront
 
    Sync-stratégia:
      • Login után: PULL (felhő → lokál, merge)
@@ -43,7 +46,8 @@ window.HanziFlowSync = (function () {
     'hanziflow_exam_profile_v1',     // Próbavizsga: legjobb pontszám, részenkénti eredmény
     'hanziflow_exam_settings_v1',
     'hanziflow_tests_profile_v1',    // Dolgozatok: jegyek, részenkénti eredmény
-    'hanziflow_tests_settings_v1'
+    'hanziflow_tests_settings_v1',
+    'hanziflow_vocab_settings_v1'    // Szókincs: irány, napi új szavak, kör hossza (a haladás: syncVocab)
   ];
   const PREFIX_KEYS = [];
 
@@ -128,6 +132,40 @@ window.HanziFlowSync = (function () {
     return 'Firestore hiba: ' + (code || (e && e.message) || 'ismeretlen');
   }
 
+  // ── Szókincs: oda-vissza, saját dokumentumban ─────────
+  //   Tranzakció: beolvassa a felhőt, szavanként összefésüli az itteni állapottal, és az eredményt írja vissza.
+  //   Ha közben egy másik eszköz írt, a Firestore újrafuttatja. A helyi írás előtt még egyszer összefésül: a közben
+  //   adott válaszok is megmaradnak.
+  const VOCAB_KEY = 'hanziflow_vocab_v1';
+  let _vocabSynced = null, _vocabBusy = null;
+  function syncVocab(force) {
+    const V = window.HanziFlowVocab;
+    if (!_enabled || !_user || !V) return Promise.resolve();
+    if (_vocabBusy) return _vocabBusy;
+    if (!force && localStorage.getItem(VOCAB_KEY) === _vocabSynced) return Promise.resolve();
+    const uid = _user.uid, ref = _db.collection('users').doc(uid).collection('apps').doc('hanziflow-szokincs');
+    _vocabBusy = _db.runTransaction(async tx => {
+      const snap = await tx.get(ref), cloud = snap.exists ? (snap.data() || {}).vocab || null : null;
+      const local = localStorage.getItem(VOCAB_KEY);
+      if (!cloud && !local) return null;
+      const merged = V.merge(cloud, local);
+      if (merged !== cloud) tx.set(ref, { vocab: merged, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      return merged;
+    }).then(merged => {
+      if (merged === null || !_user || _user.uid !== uid) return;
+      const before = localStorage.getItem(VOCAB_KEY), now = V.merge(merged, before);
+      _vocabSynced = merged;                               // ha közben új válasz jött, now ≠ merged: a következő kör viszi fel
+      if (now !== before) {
+        localStorage.setItem(VOCAB_KEY, now);
+        window.dispatchEvent(new CustomEvent('hanziflow:vocab-synced'));
+      }
+    }).catch(e => {
+      console.warn('[Sync] SZÓKINCS HIBA:', fsError(e), e);
+      _emitStatus('error', fsError(e));
+    }).then(() => { _vocabBusy = null; });
+    return _vocabBusy;
+  }
+
   // ── PULL (felhő → lokál) ──────────────────────────────
   async function pull() {
     if (!_enabled || !_user) { console.log('[Sync] pull skip (enabled=' + _enabled + ', user=' + (!!_user) + ')'); return; }
@@ -190,12 +228,13 @@ window.HanziFlowSync = (function () {
   function schedulePush() {
     if (!_enabled || !_user) return;
     clearTimeout(_pushTimer);
-    _pushTimer = setTimeout(() => push(false), 3000);  // 3s debounce
+    _pushTimer = setTimeout(() => { push(false); syncVocab(false); }, 3000);  // 3s debounce
   }
 
   async function syncNow() {
     await pull();
     await push(true);
+    await syncVocab(true);
   }
 
   // V19: a Firestore SDK lazy-betöltése — CSAK az első bejelentkezéskor
@@ -248,6 +287,7 @@ window.HanziFlowSync = (function () {
           if (!ok) return;
           await pull();        // belépés után letöltés + merge
           await push(true);    // majd a merge-elt állapot vissza
+          await syncVocab(true);
           startAutoPush();
         } else {
           stopAutoPush();
@@ -269,7 +309,7 @@ window.HanziFlowSync = (function () {
   let _intervalId = null;
   function startAutoPush() {
     stopAutoPush();
-    _intervalId = setInterval(() => push(false), 30000);  // 30s
+    _intervalId = setInterval(() => { push(false); syncVocab(false); }, 30000);  // 30s
     document.addEventListener('visibilitychange', _onHide);
     window.addEventListener('beforeunload', _onUnload);
   }
@@ -279,8 +319,8 @@ window.HanziFlowSync = (function () {
     document.removeEventListener('visibilitychange', _onHide);
     window.removeEventListener('beforeunload', _onUnload);
   }
-  function _onHide() { if (document.visibilityState === 'hidden') push(false); }
-  function _onUnload() { push(false); }
+  function _onHide() { if (document.visibilityState === 'hidden') { push(false); syncVocab(false); } }
+  function _onUnload() { push(false); syncVocab(false); }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
@@ -290,7 +330,7 @@ window.HanziFlowSync = (function () {
 
   return {
     isEnabled: () => _enabled,
-    pull, push, syncNow, schedulePush, onStatus,
+    pull, push, syncNow, syncVocab, schedulePush, onStatus,
     getUser: () => _user
   };
 })();
