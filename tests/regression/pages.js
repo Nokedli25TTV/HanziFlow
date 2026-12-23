@@ -2,7 +2,7 @@
 // kilátszó {汉字|pinyin} jelölés, „undefined" vagy vízszintes túllógás. Ez CSAK betöltés: a működést a kvíztesztek nézik.
 const { read } = require('../lib/load');
 const VIEWS = [['mobil', { width: 360, height: 760 }], ['asztali', { width: 1280, height: 800 }]];
-const PAGES = [['index.html', 'homeMain'], ['pages/path.html', 'pathMain'], ['pages/lesson.html?id=l1', 'lessonMain'], ['pages/tones.html', 'tonesMain'], ['pages/pinyin.html', 'pinyinMain'],
+const PAGES = [['index.html', 'homeMain'], ['pages/path.html', 'pathMain'], ['pages/lesson.html?id=l1', 'lessonMain'], ['pages/vocab.html', 'vocabMain'], ['pages/tones.html', 'tonesMain'], ['pages/pinyin.html', 'pinyinMain'],
   ['pages/measure.html', 'measureMain'], ['pages/sentence.html', 'sentenceMain'], ['pages/numbers.html', 'numbersMain'], ['pages/exam.html', 'examMain'],
   ['pages/tests.html', 'testsMain'], ['pages/stats.html', 'statsMain'], ['pages/modules.html', null], ['pages/login.html', null], ['pages/register.html', null]];
 

@@ -25,6 +25,7 @@ const APP_SHELL = [
   './pages/path.html',
   './pages/lesson.html',
   './pages/tones.html',
+  './pages/vocab.html',
   './pages/pinyin.html',
   './pages/measure.html',
   './pages/sentence.html',

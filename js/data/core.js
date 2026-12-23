@@ -20,8 +20,8 @@
               bele a haladásba; ha legalább 60%-os, pipát kap
    A lépés akkor „kész", ha az innen indított kör legalább 60%-os.
 
-   HANZIFLOW_LEVEL_WORDS — hány új szót hoz egy-egy lecke, szintenként (from: a szint első leckéjének sorszáma). A kezdőlap
-   ebből számol, hogy a course.js-t (2,4 MB) ne kelljen betöltenie; a tests/data/path.js ellenőrzi, hogy egyezik-e vele.
+   HANZIFLOW_LEVEL_WORDS — hány szókártya (js/data/vocab.js) szerepel először egy-egy leckében, szintenként (from: a szint első leckéjének sorszáma). A kezdőlap
+   ebből számol, hogy a szólistát ne kelljen betöltenie; a tests/data/path.js ellenőrzi, hogy egyezik-e vele.
 
    HANZIFLOW_PATH_UNITS — fejezetek (a térkép ezek szerint tagol):
      id · kicker (a fejléc kis címkéje) · title · sub · steps: [lépés-azonosítók]

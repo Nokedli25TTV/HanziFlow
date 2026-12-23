@@ -4,13 +4,16 @@ const CASES = [
   ['tónusok', 'pages/tones.html', '#tonesStart', '#tonesExit'],
   ['mérőszavak', 'pages/measure.html', '#mwStart', '#mwExit'],
   ['mondatok', 'pages/sentence.html', '#smStart', '#smExit'],
-  ['számok', 'pages/numbers.html', '#nmStart', '#nmExit']
+  ['számok', 'pages/numbers.html', '#nmStart', '#nmExit'],
+  ['szókincs', 'pages/vocab.html?lesson=3', '#vcStart', '#vcExit', () => document.querySelector('[data-add="3"]').click(),
+    async page => { await page.click('#vcFlip'); await page.waitForTimeout(300); await page.click('[data-grade="1"]'); }]
 ];
-module.exports = () => CASES.map(([name, url, start, exit, prep]) => ({ name: 'kilépés:' + name, async run(page, r, t) {
+module.exports = () => CASES.map(([name, url, start, exit, prep, answer]) => ({ name: 'kilépés:' + name, async run(page, r, t) {
   await t.go(url);
   if (prep) await page.evaluate(prep);
   await page.locator(start).first().click();
-  await page.locator('.dont-know-btn').first().click();            // egy válasz: minden modulban van „Nem tudom"
+  if (answer) await answer(page);
+  else await page.locator('.dont-know-btn').first().click();       // egy válasz: a többi modulban van „Nem tudom"
   await page.locator(exit).click();
   await page.locator('.hf-exit-yes').click();
   await page.waitForTimeout(100);

@@ -52,9 +52,10 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 ## 3. Fájlszerkezet
 
 ```
-index.html            kezdőlap: szintválasztó, utána folytatás · mai ismétlés · mai cél · szókincs szintenként · sorozat
+index.html            kezdőlap: szintválasztó, utána folytatás · mai szókincs- és leckeismétlés · mai cél · sorozat · szókincs szintenként
 pages/path.html       a tanulási út térképe és tartalomjegyzéke (#itt = a következő lépéshez görget; a régi index.html#path ide visz)
 pages/lesson.html     lecke (?id=l0…l110 · l1–l15 HSK 1, l16–l30 HSK 2, l31–l50 HSK 3, l51–l70 HSK 4, l71–l90 HSK 5, l91– HSK 6 · &round=listen | read · ?review=1 = napi ismétlés)
+pages/vocab.html      Szókincs (mai kör · beállítások · szintenkénti állapot · szólista leckénként, keresés, szólap; ?lesson=12, ?level=3)
 pages/tones.html      Tónus-tréner (hallás után · jelölés · szópárok)
 pages/pinyin.html     Pinyin-tábla (a tábla a négy tónussal · beírás és diktálás élő ellenőrzéssel)
 pages/measure.html    Mérőszavak (tábla csoportonként · párosítás · mondatban · számolás)
@@ -69,6 +70,8 @@ css/auth.css          a belépő oldalak kiegészítése
 js/app.js             minden logika: közös részek + oldalanként egy init…Page()
 js/auth.js · sync.js  HanziFlowAuth (Firebase Auth) · HanziFlowSync (Firestore)
 js/pinyin.js          HanziFlowPinyin — pinyin-motor (a pages/pinyin.html használja)
+js/vocab.js           HanziFlowVocab — a szókincs ütemezője (FSRS-6) és tárolója; a sync.js elé kell betölteni
+js/data/vocab.js      a szókincs szavai · vocab-examples.js: a példamondataik (mindkettő készül: node szokincs/keszit.js)
 js/data/core.js       HANZIFLOW_PATH + HANZIFLOW_PATH_UNITS (a tanulási út) + HANZIFLOW_LEVEL_WORDS (új szavak leckénként)
 js/data/course.js     HANZIFLOW_COURSE (a leckék; a séma a fájl elején)
 js/data/tones.js      a Tónus-tréner adatai
@@ -80,11 +83,12 @@ js/data/tests.js      a dolgozatok listája, részei és a jegyhatárok; a kérd
 sw.js · manifest.webmanifest · img/ (ikonok)
 docs/hanziflow-2.md   a 2.0 szakaszterve (az app nem tölti be)
 tests/                a tesztek (az app nem tölti be; leírás: tests/README.md)
+szokincs/             a szókincs adatainak készítője és a kézi döntések (leírás: szokincs/README.md)
 lektoralas/           nyomtatható lektori anyag készítője, hivatkozási tábla, hibajegyzék (leírás: lektoralas/README.md)
 ```
 
 Oldal-felismerő (`initCurrentPage`, az `app.js` végén) a `<main>` azonosítója szerint: `statsMain`,
-`tonesMain`, `pinyinMain`, `measureMain`, `sentenceMain`, `numbersMain`, `examMain`, `testsMain`, `lessonMain`, `.auth-card`, `homeMain`, `pathMain`.
+`tonesMain`, `pinyinMain`, `vocabMain`, `measureMain`, `sentenceMain`, `numbersMain`, `examMain`, `testsMain`, `lessonMain`, `.auth-card`, `homeMain`, `pathMain`.
 A modulok a `{汉字|pinyin}` jelölést a közös `HanziFlowZh` segéddel jelenítik meg (`rich`: ruby, `prose`: a pinyin
 a szó után, folyó szövegben; `reading`: felolvasáshoz).
 
@@ -101,8 +105,18 @@ a szó után, folyó szövegben; `reading`: felolvasáshoz).
 ## 5. Tárolás (localStorage, minden kulcs `hanziflow_` előtagú)
 
 Szinkronizált: `sessions_v1` (munkamenet-napló), `srs_v1` (ismétlés), `path_v1` (út), `goal_v1` (napi cél),
-`tones_profile_v1`, `tones_settings_v1`, `pinyin_settings_v1`, `measure_profile_v1`, `measure_settings_v1`, `sentence_profile_v1`, `sentence_settings_v1`, `numbers_profile_v1`, `numbers_settings_v1`, `exam_profile_v1`, `exam_settings_v1`, `tests_profile_v1`, `tests_settings_v1`. Eszköz-helyi: `theme`, `helpers_*`, `audio_on`, `toc_v1`, `lesson_pos_v1` (hol tart), `lesson_seen_v1` (elolvasott lapok, `HanziFlowRead`; ha nincs bejegyzés, a `lesson_pos_v1` előtti lapok számítanak olvasottnak) stb.
+`tones_profile_v1`, `tones_settings_v1`, `pinyin_settings_v1`, `measure_profile_v1`, `measure_settings_v1`, `sentence_profile_v1`, `sentence_settings_v1`, `numbers_profile_v1`, `numbers_settings_v1`, `exam_profile_v1`, `exam_settings_v1`, `tests_profile_v1`, `tests_settings_v1`, `vocab_settings_v1`; külön
+felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléssel: `vocab_v1`. Eszköz-helyi: `theme`, `helpers_*`, `audio_on`, `toc_v1`, `lesson_pos_v1` (hol tart), `lesson_seen_v1` (elolvasott lapok, `HanziFlowRead`; ha nincs bejegyzés, a `lesson_pos_v1` előtti lapok számítanak olvasottnak) stb.
 Új szinkronizálandó kulcs → a `sync.js` `EXACT_KEYS` listájára.
+
+### Szókincsmodul (user-döntések, 2026-12-23)
+
+- Első készlet a leckék szókincse; az általános HSK-lista későbbi bővítés, a haladás elvesztése nélkül. Kiadott szó-azonosító (`írásjegy|pinyin`, 2. jelentéstől `|2`) nem tűnhet el.
+- Azonos írású, de más jelentésű vagy szófajú szót automatikusan összevonni tilos: minden ilyen szóról sor kell a `szokincs/dontesek.js`-be, különben a készítő megáll.
+- Példamondat csak meglévő leckemondat lehet. A mondat nélküli szavak (`szokincs/mondat-nelkul.csv`) külön ellenőrzést kapnak, kitalált mondat nem kerülhet be.
+- A szókincs napi ismétlése külön halad a leckekérdésekétől (`srs_v1`): saját kártya, saját számok, az úthoz nem ír (`skipPath`).
+- Leckeszó vagy leckemondat változása után: `node szokincs/keszit.js` (a teszt jelzi, ha elavult), és szükség szerint a `HANZIFLOW_LEVEL_WORDS`.
+- Egy szó akkor kerül sorra, ha valamelyik leckéje elvégzett, vagy ha a tanuló felveszi. Tudom: 21 napos stabilitástól vagy kézi jelöléssel; Nehéz: 3 elfelejtéstől.
 
 ## 6. Design: „Kék porcelán" (user-döntés, 2026-12-23; `style.css` `:root`)
 
@@ -125,7 +139,7 @@ Szinkronizált: `sessions_v1` (munkamenet-napló), `srs_v1` (ismétlés), `path_
 
 - [ ] **HanziFlow 2.0** (user-döntés, 2026-12-23): teljes arculatváltás, utána szókincsmodul (FSRS), a mostani tananyag és minden funkció
   megtartásával, ezen a munkaágon. Szakaszok, mérések, nyitott döntések: **`docs/hanziflow-2.md`** — új munka előtt olvasd el.
-  Az arculat, a navigáció, a kezdőlap és a leckeoldal kész; a szókincsmodul (5. szakasz) következik, utána a többi oldal átrendezése. Minden nagyobb UI-átalakítás külön commit.
+  Az arculat, a navigáció, a kezdőlap, a leckeoldal és a szókincsmodul (5. szakasz) kész; a gyakorló modulok átalakítása következik. Minden nagyobb UI-átalakítás külön commit.
 
 - [x] HSK 1: előkészítő + mind a 15 lecke (párbeszéd, 5 nyelvtani pont, olvasmány, 16–19 kérdés leckénként).
 - [x] HSK 2: mind a 15 lecke (l16–l30; kicker és jelvény a HSK 2-n belüli sorszámot mutatja, a kereszthivatkozások „HSK 2 N. lecke" alakúak).
@@ -190,5 +204,6 @@ Szinkronizált: `sessions_v1` (munkamenet-napló), `srs_v1` (ismétlés), `path_
   új szócska-család: `lit` (之 所 而 以) — ezek csak egymás rossz válaszai. Út: mw-pick-l78, sm-build-l80, sm-fill-l82, mw-sent-l84.
   Próba (scratchpad): `mw5-pools.js` (mely mérőszó lehet rossz válasz), `mw5-cards.js`, `sm5-cards.js`, `sm5-rounds.js`.
 - [ ] A NihonCore `sw.js`-ében a cache-törlést a saját előtagra kell szűkíteni (különben a HanziFlow offline-tárát is törli).
-- [ ] Firestore-szabály a `users/{uid}/apps/{app}` helyre (a user Firebase-konzolján).
+- [ ] A példamondat nélküli 127 szó átnézése (`szokincs/mondat-nelkul.csv`; 30-hoz van meglévő jelölt).
+- [ ] Firestore-szabály a `users/{uid}/apps/{app}` helyre — a `hanziflow` mellett a `hanziflow-szokincs` dokumentumra is (a user Firebase-konzolján).
 - [ ] A kínai mondatokat és a pinyint anyanyelvi lektor nem látta; a hangot valódi telefonon kell kipróbálni.

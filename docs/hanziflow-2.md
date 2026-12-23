@@ -10,8 +10,8 @@ Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZC
 | 1. Lezárás | a gépi tesztek kész; hang, belépés, szinkron, offline kézi próbája hátravan |
 | 2. Arculat | kész: tokenek, betű, gombok, kártyák, önálló sötét téma |
 | 3. Kezdőlap és navigáció | kész: oldalsáv, lebegő alsó sáv, `pages/path.html`, ötblokkos kezdőlap |
-| 4. Meglévő oldalak | a leckeoldal kész (áttekintés, párbeszéd, nyelvtan, szavak, olvasás, körök); a többi oldal az 5. szakasz után jön |
-| 5. Szókincs és FSRS | következik (user-döntés, 2026-12-23: a szókincsmodul megelőzi a gyakorlómodulok átalakítását) |
+| 4. Meglévő oldalak | a leckeoldal kész (áttekintés, párbeszéd, nyelvtan, szavak, olvasás, körök); a gyakorló modulok következnek |
+| 5. Szókincs és FSRS | kész: `pages/vocab.html`, saját napi ismétlés, felhő-összefésülés; hátravan 127 szó példamondata |
 | 6–7. | nem kezdődött el |
 
 ## Keretek (user-döntés, 2026-12-23)
@@ -28,7 +28,7 @@ Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZC
 | Mérés | Érték | Következmény |
 |---|---|---|
 | Egyedi szó a leckékben | 1611 (HSK 1–6: 212 · 198 · 277 · 293 · 320 · 311) | ez a szókincsmodul induló készlete |
-| Ebből van saját mondata a leckékben | 1509 | 102 szóhoz példamondatot kell írni |
+| Ebből van saját mondata a leckékben | 1492 (az első, 1509-es mérés egyszerű szövegegyezés volt, szórészleteket is talált) | 127 szónak nincs mondata; átnézésre: `szokincs/mondat-nelkul.csv` |
 | Szólista mérete önállóan | kb. 71 KB | a szókincshez nem kell a teljes tananyag |
 | `course.js` | 2,4 MB (tömörítve 621 KB) | minden lecke megnyitása az összes leckét betölti; szintenként szét kell bontani |
 | Felhő-dokumentum korlátja | 1 MiB | 1611 szó állapota kb. 215 KB: a szókincsnek saját dokumentum kell |
@@ -63,8 +63,8 @@ a felületen ezt így is kell kiírni.
 
 ### 5. Szókincs és FSRS
 - Adat: a leckékből gépileg előállított szólista (`js/data/vocab.js`); teszt ellenőrzi, hogy egyezik a leckékkel.
-- A szó azonosítója az írásjegy + pinyin, nem a listabeli sorszám (长, 还, 得: két-két olvasat, így 1614 kártya).
-  48 szónak több leckében eltérő a magyar jelentése: ezeket egy kártyán kell összevonni.
+- A szó azonosítója az írásjegy + pinyin, nem a listabeli sorszám (长, 还, 得: két-két olvasat, 口, 站, 花, 交, 包: két-két jelentés), így 1619 kártya.
+  107 szó több leckében is új szóként szerepel; mindegyikről kézi döntés van (`szokincs/dontesek.js`).
 - Ütemező: FSRS négy válasszal (Újra, Nehéz, Jó, Könnyű); a nyílt `ts-fsrs` (MIT) vagy annak elve alapján írt kis saját modul. A leckekérdések mostani ismétlése (`srs_v1`) változatlan marad mellette.
 - Irányok: írásjegy → jelentés, jelentés → írásjegy, hang → jelentés. Napi új szavak száma állítható.
 - Egy szó akkor kerül be, ha a leckéje elkészült, vagy ha a tanuló kézzel hozzáadja.

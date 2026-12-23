@@ -143,48 +143,57 @@ window.HanziFlowVocab = (function () {
   }
 
   /* ── Összesítés ── */
-  // az elvégzett leckék sorszámai a tanulási útból: { 1: true, … }
-  function doneLessons() {
+  // A leckék, amelyek szavai sorra kerülhetnek: { sorszám: 'done' (elvégzett) | 'added' (kézzel felvett) }. Az átugrott előkészítő
+  // (l0) szavai az első elvégzett leckével jönnek: a későbbi leckék is ezekre épülnek.
+  function openLessons(st) {
     const out = {};
-    if (window.HanziFlowPath && HanziFlowPath.view) HanziFlowPath.view().rows.forEach(r => {
-      const m = r.done && /^l(\d+)-lesson$/.exec(r.step.id);
-      if (m) out[m[1]] = true;
-    });
+    st = st || load();
+    Object.keys(st.lessons).forEach(no => { if (st.lessons[no] && st.lessons[no].a) out[no] = 'added'; });
+    if (window.HanziFlowPath && HanziFlowPath.view) {
+      let zero = false;
+      HanziFlowPath.view().rows.forEach(r => {
+        const m = /^l(\d+)-lesson$/.exec(r.step.id);
+        if (m && r.done) out[m[1]] = 'done';
+        if (m && m[1] === '0' && r.skipped) zero = true;
+      });
+      if (zero && Object.keys(out).length) out[0] = 'done';
+    }
     return out;
   }
-  // a mai helyzet; a szólista (vocab.js adat) nélkül is számol, így a kezdőlapnak nem kell letöltenie
-  //   levels: HANZIFLOW_LEVEL_WORDS → szintenként { name, all, known, learn, hard, open } (open: elvégzett lecke szava, még nem került sorra)
-  function summary(levels) {
-    const st = load(), day = today(), done = doneLessons(), cfg = settings();
-    const open = no => !!done[no] || !!(st.lessons[no] && st.lessons[no].a);
-    const cards = Object.keys(st.cards).map(k => st.cards[k]);
+  // még nem tanult szó, amely már sorra kerülhet
+  const isFresh = (word, c, open) => status(c) === 'new' && (!!(c && c.a) || word.lessons.some(no => open[no]));
+
+  // A mai helyzet. A szólista nélkül is számol (a szavak első leckéje és a HANZIFLOW_LEVEL_WORDS szerint), így a kezdőlapnak nem kell
+  // letöltenie; a words megadásával pontos akkor is, ha a tanuló a leckéket nem sorban végezte el.
+  //   levels → szintenként { name, all, known, learn, hard, open } (open: nyitott lecke szava, még nem került sorra)
+  function summary(levels, words) {
+    const st = load(), day = today(), open = openLessons(st), cfg = settings();
     const taken = {}, count = {};
-    let due = 0, fresh = 0, started = 0, extra = 0, next = 0;
-    cards.forEach(c => {
+    let due = 0, today1 = 0, started = 0, waiting = 0, next = 0;
+    Object.keys(st.cards).forEach(id => {
+      const c = st.cards[id], s = status(c);
       if (isDue(c, day)) due++;
       else if (seen(c) && !c.k && (!next || c.due < next)) next = c.due;
-      if (seen(c)) { started++; if (c.f === day) fresh++; }
-      const s = status(c);
+      if (seen(c)) { started++; if (c.f === day) today1++; }
       if (s !== 'new') { taken[c.L] = (taken[c.L] || 0) + 1; count[c.L] = count[c.L] || {}; count[c.L][s] = (count[c.L][s] || 0) + 1; }
-      else if (c.a && !open(c.L)) extra++;
+      else if (c.a && !open[c.L]) waiting++;
     });
-    let waiting = extra;
     const rows = (levels || []).map(l => {
       const r = { name: l.name, from: l.from, all: 0, known: 0, learn: 0, hard: 0, open: 0 };
       l.words.forEach((n, i) => {
         const no = l.from + i, c = count[no] || {};
         r.all += n;
         ['known', 'learn', 'hard'].forEach(k => { r[k] += c[k] || 0; });
-        if (open(no)) r.open += Math.max(0, n - (taken[no] || 0));
+        if (open[no]) r.open += Math.max(0, n - (taken[no] || 0));
       });
       waiting += r.open;
       return r;
     });
-    const quota = Math.max(0, cfg.perDay - fresh);
-    return { due: due, fresh: Math.min(quota, waiting), waiting: waiting, started: started, learnedToday: fresh, nextDays: next ? next - day : 0, levels: rows };
+    if (words) waiting = words.filter(w => isFresh(w, st.cards[w.id], open)).length;
+    return { due: due, fresh: Math.min(Math.max(0, cfg.perDay - today1), waiting), waiting: waiting, started: started, learnedToday: today1, nextDays: next ? next - day : 0, levels: rows };
   }
 
   return { KEY: KEY, SETTINGS_KEY: SETTINGS_KEY, KNOWN_DAYS: KNOWN_DAYS, PER_DAY: PER_DAY, SIZES: SIZES,
     outcomes: outcomes, load: load, merge: merge, status: status, isDue: isDue, seen: seen, preview: preview, review: review, flag: flag, addLesson: addLesson,
-    settings: settings, saveSettings: saveSettings, doneLessons: doneLessons, summary: summary, today: today, dayOf: dayOf };
+    settings: settings, saveSettings: saveSettings, openLessons: openLessons, isFresh: isFresh, summary: summary, today: today, dayOf: dayOf };
 })();

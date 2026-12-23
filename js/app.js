@@ -472,6 +472,10 @@ window.HanziFlowState = {
   }
 };
 
+// ── Szókincs-állapotsáv ── tudom · tanulom · nehéz · leckéből ismert, még nem ismételt (HanziFlowVocab.summary egy szintje)
+window.HanziFlowVocabBar = l => '<span class="vc-bar" aria-hidden="true">' + ['known', 'learn', 'hard', 'open'].map(k =>
+  l[k] ? '<span class="is-' + k + '" style="width: ' + (l[k] / l.all * 100).toFixed(2) + '%"></span>' : '').join('') + '</span>';
+
 // ── HanziFlowRead ── a leckék elolvasott lapjai (eszköz-helyi) ──
 //   'hanziflow_lesson_seen_v1': { l52: [0, 1, 2] }. Amíg egy leckénél nincs bejegyzés, a régi „hol tartottál"
 //   jelző (hanziflow_lesson_pos_v1) előtti lapok számítanak olvasottnak: a korábbi jelölések így megmaradnak.
@@ -1055,6 +1059,7 @@ window.HanziFlowPrefs = (function () {
   const ICONS = {
     home:    svg('<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>'),
     path:    svg('<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/>'),
+    vocab:   svg('<rect x="8" y="3" width="13" height="15" rx="2"/><path d="M5 7H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1M11.5 8h6M14.5 6.5V8M12 14c2.5-1 4-3 4.3-6M13 10c.8 2 2.2 3.4 4.3 4.2"/>'),
     modules: svg('<path d="M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10"/>'),
     exams:   svg('<path d="M6 3h9l4 4v14H6z"/><path d="m9 14 2 2 4-4.5"/>'),
     stats:   svg('<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>'),
@@ -1065,9 +1070,10 @@ window.HanziFlowPrefs = (function () {
   const ITEMS = [
     { id: 'home',    side: 'Kezdőlap',    tab: 'Kezdőlap',    file: 'index.html' },
     { id: 'path',    side: 'Tanulási út', tab: 'Út',          file: 'pages/path.html' },
+    { id: 'vocab',   side: 'Szókincs',    tab: 'Szókincs',    file: 'pages/vocab.html' },
     { id: 'modules', side: 'Gyakorlás',   tab: 'Gyakorlás',   file: 'pages/modules.html' },
     { id: 'exams',   side: 'Vizsgák',                         file: 'pages/tests.html' },
-    { id: 'stats',   side: 'Statisztika', tab: 'Statisztika', file: 'pages/stats.html' },
+    { id: 'stats',   side: 'Statisztika',                    file: 'pages/stats.html' },
     { id: 'account', side: 'Bejelentkezés', tab: 'Fiók',      file: 'pages/login.html' }
   ];
   const page = () => (/\/pages\/([a-z]+)\.html$/.exec(window.location.pathname) || [])[1] || 'index';
@@ -1076,7 +1082,7 @@ window.HanziFlowPrefs = (function () {
   function current() {
     const p = page();
     if (p === 'index') return 'home';
-    if (p === 'path' || p === 'stats') return p;
+    if (p === 'path' || p === 'stats' || p === 'vocab') return p;
     if (p === 'lesson') return /[?&]review=1/.test(window.location.search) ? 'modules' : 'path';
     if (p === 'tests' || p === 'exam') return 'exams';
     return p === 'login' || p === 'register' ? 'account' : 'modules';
@@ -1099,8 +1105,8 @@ window.HanziFlowPrefs = (function () {
     const bar = document.createElement('nav');
     bar.className = 'hf-tabbar';
     bar.setAttribute('aria-label', 'Fő navigáció');
-    // a Vizsgák az alsó sávban nem fér el: telefonon a Gyakorlás oldalról nyílik
-    const tabCur = cur === 'exams' ? 'modules' : cur;
+    // ami az alsó sávban nem fér el: a Vizsgák a Gyakorlás oldalról, a Statisztika a kezdőlapról és a sorozat-jelzőről nyílik
+    const tabCur = cur === 'exams' ? 'modules' : cur === 'stats' ? 'home' : cur;
     bar.innerHTML = ITEMS.filter(it => it.tab).map(it => link(it, 'hf-tab', it.tab, it.id === tabCur)).join('');
     document.body.appendChild(bar);
 
@@ -1953,9 +1959,9 @@ function initLanding() {
   const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
   const ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 
-  // ── Kezdőlap: szintválasztó (első alkalom), utána öt blokk ──
-  //   1. Folytatás · 2. Mai leckeismétlés · 3. Mai cél (feladatok, a hét napjai) · 4. Szókincs szintenként · 5. Sorozat
-  //   Minden szám a tanuló saját adatából jön (út, ismétlés-ütemező, munkamenet-napló).
+  // ── Kezdőlap: szintválasztó (első alkalom), utána hat blokk ──
+  //   1. Folytatás · 2. Mai szókincsismétlés · 3. Mai leckeismétlés · 4. Mai cél (feladatok, a hét napjai) · 5. Sorozat · 6. Szókincs szintenként
+  //   Minden szám a tanuló saját adatából jön (út, a két ismétlés-ütemező, munkamenet-napló).
   const ICO = {
     go: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     flame: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3.2 2-4 .3 1.5 1 2.3 2 2.5C11.5 9 10.5 6 12 3z"/></svg>'
@@ -1979,6 +1985,25 @@ function initLanding() {
         ${info.due ? `<p class="dash-due"><strong>${info.due}</strong><span>kérdés vár ismétlésre</span></p>` : ''}
         <p class="dash-text">${text}</p>
         ${can ? `<a class="btn ${info.due ? 'btn-primary' : 'btn-outline'}" href="pages/lesson.html?review=1">${info.due ? 'Ismétlés indítása' : 'Megnézem'}</a>` : ''}
+      </section>`;
+  }
+
+  // „Mai szókincsismétlés": a szavak saját ütemezőjéből (HanziFlowVocab), a leckekérdésektől függetlenül
+  const LEVEL_WORDS = (typeof HANZIFLOW_LEVEL_WORDS !== 'undefined') ? HANZIFLOW_LEVEL_WORDS : [];
+  const vocabInfo = () => HanziFlowVocab.summary(LEVEL_WORDS);
+  function vocabCardHtml() {
+    const s = vocabInfo(), n = s.due + s.fresh;
+    const text = s.due && s.fresh ? s.due + ' ismétlés és ' + s.fresh + ' új szó a leckéidből.'
+      : s.due ? 'Azok a szavak, amelyek most kezdenének halványulni.'
+      : s.fresh ? (s.started ? 'Új szavak az elvégzett leckéidből.' : 'Kezdd el a leckéid szavait: napi pár perc, és megmaradnak.')
+      : s.started ? 'Mára megvan.' + (s.nextDays ? ' A következő ismétlés ' + (s.nextDays === 1 ? 'holnap' : s.nextDays + ' nap múlva') + ' jön.' : '')
+      : 'Az első elvégzett lecke szavai itt várnak majd.';
+    return `
+      <section class="dash-card dash-vocab review-card${n ? ' is-due' : ''}">
+        <h2 class="dash-title">Mai szókincsismétlés</h2>
+        ${n ? `<p class="dash-due"><strong>${n}</strong><span>szó vár</span></p>` : ''}
+        <p class="dash-text">${text}</p>
+        <a class="btn ${n ? 'btn-primary' : 'btn-outline'}" href="pages/vocab.html">${n ? 'Szavak ismétlése' : 'Szókincs megnyitása'}</a>
       </section>`;
   }
 
@@ -2017,6 +2042,8 @@ function initLanding() {
     const stepToday = v.rows.some(r => r.done && r.ts && dayKey(new Date(r.ts)) === today);
     const tasks = [{ done: stepToday, text: v.next || stepToday ? 'Egy lépés a tanulási úton' : '' }];
     if (info.total) tasks.push({ done: !info.due, text: 'Az esedékes kérdések ismétlése' });
+    const words = vocabInfo();
+    if (words.started) tasks.push({ done: !words.due, text: 'Az esedékes szavak ismétlése' });
     return `
       <section class="dash-card dash-goal${met ? ' is-met' : ''}">
         <h2 class="dash-title">Mai cél</h2>
@@ -2061,25 +2088,17 @@ function initLanding() {
     }));
   }
 
-  // ── Szókincs szintenként: az elvégzett leckék új szavai (HANZIFLOW_LEVEL_WORDS, core.js) ──
-  function wordsCardHtml(v) {
-    const LW = (typeof HANZIFLOW_LEVEL_WORDS !== 'undefined') ? HANZIFLOW_LEVEL_WORDS : [];
-    if (!LW.length) return '';
-    const row = {};
-    v.rows.forEach(r => { row[r.step.id] = r; });
+  // ── Szókincs szintenként: a megismert szavak, és hogy hol tartanak ──
+  function wordsCardHtml() {
+    if (!LEVEL_WORDS.length) return '';
     return `
       <section class="dash-card dash-words">
         <h2 class="dash-title">Szókincs szintenként</h2>
-        <p class="dash-text">Az elvégzett leckéid szavai.</p>
-        <ul class="dash-levels">${LW.map(l => {
-          let have = 0, all = 0;
-          l.words.forEach((n, i) => {
-            const r = row['l' + (l.from + i) + '-lesson'];
-            if (r && r.skipped && !r.done) return;           // az átugrott előkészítő szavai nem számítanak
-            all += n; if (r && r.done) have += n;
-          });
-          return `<li><span class="dash-level-top"><strong>${l.name}</strong><span>${have === all ? 'mind a ' + all + ' szó' : have ? have + ' / ' + all + ' szó' : all + ' szó vár'}</span></span>
-            <span class="dash-bar${have === all ? ' is-full' : ''}" aria-hidden="true"><span style="width: ${all ? have / all * 100 : 0}%"></span></span></li>`;
+        <p class="vc-legend"><span class="is-known">Tudom</span><span class="is-learn">Tanulom</span><span class="is-hard">Nehéz</span><span class="is-open">Leckéből ismert</span></p>
+        <ul class="dash-levels">${vocabInfo().levels.map((l, i) => {
+          const have = l.known + l.learn + l.hard + l.open;
+          return `<li><a href="pages/vocab.html?level=${i + 1}"><span class="dash-level-top"><strong>${l.name}</strong><span>${have === l.all ? 'mind a ' + l.all + ' szó' : have ? have + ' / ' + l.all + ' szó' : l.all + ' szó vár'}</span></span>
+            ${HanziFlowVocabBar(l)}<span class="sr-only">${l.known} szót tudsz, ${l.learn} tanulás alatt, ${l.hard} nehéz</span></a></li>`;
         }).join('')}</ul>
       </section>`;
   }
@@ -2093,6 +2112,7 @@ function initLanding() {
         <p class="dash-streak-num">${ICO.flame}<strong>${s.current}</strong><span>nap</span></p>
         <p class="dash-text">${text}</p>
         ${s.longest > 1 ? `<p class="dash-streak-best">Leghosszabb: ${s.longest} nap</p>` : ''}
+        <a class="dash-streak-link" href="pages/stats.html">Statisztika</a>
       </section>`;
   }
 
@@ -2161,9 +2181,10 @@ function initLanding() {
         </div>
         <div class="continue-glyph" lang="zh-CN" aria-hidden="true"><span>${esc(glyph)}</span></div>
       </section>
-      ${reviewCardHtml(v)}${goalCardHtml(v)}${wordsCardHtml(v)}${streakCardHtml()}`;
+      ${vocabCardHtml()}${reviewCardHtml(v)}${goalCardHtml(v)}${streakCardHtml()}${wordsCardHtml()}`;
     bindGoal(top);
   }
+  if (document.getElementById('homeTop')) window.addEventListener('hanziflow:vocab-synced', renderHomeTop);
 
   // ── A tanulási út térképe ──
   //   Fejezetek (HANZIFLOW_PATH_UNITS), bennük kanyargó ösvény. A geometria rögzített
@@ -2913,6 +2934,7 @@ function initStatsPage() {
 
   const MODULE_LABELS = {
     lesson: 'Leckék',
+    vocab: 'Szókincs',
     tones: 'Tónus-tréner',
     pinyin: 'Pinyin-tábla',
     measure: 'Mérőszavak',
@@ -2926,6 +2948,7 @@ function initStatsPage() {
     write: 'Beírás', dictate: 'Diktálás', pick: 'Párosítás', sentence: 'Mondatban', count: 'Számolás',
     build: 'Sorba rakás', fill: 'Szócskák', say: 'Kimondás', hsk1: 'HSK 1', hsk2: 'HSK 2', hsk3: 'HSK 3', hsk4: 'HSK 4', hsk5: 'HSK 5', hsk6: 'HSK 6',
     check: 'Ellenőrzés', listen: 'Hallás utáni kör', read: 'Olvasás', review: 'Ismétlés', retry: 'Hibák újra', quick: 'Gyors kérdések',
+    zh: 'Írásjegy → jelentés', hu: 'Jelentés → írásjegy', audio: 'Hang → jelentés'
   };
   // Az Áttekintés műszerfal: benne az aktivitás (heatmap, sorozat) és a „mit gyakorolj" is.
   const TABS = [
@@ -3194,8 +3217,8 @@ function initStatsPage() {
 
   /* ── V4 P3 — radar + analytics helperek ────────── */
   // Radar tengely-sorrend (V5 bővítve: + Mintázatok)
-  const RADAR_ORDER = ['lesson', 'tones', 'pinyin', 'measure', 'sentence', 'numbers', 'exam', 'tests'];
-  const RADAR_LABELS = { lesson: 'Leckék', tones: 'Tónusok', pinyin: 'Pinyin', measure: 'Mérőszavak', sentence: 'Mondatok', numbers: 'Számok', exam: 'Vizsga', tests: 'Dolgozat' };
+  const RADAR_ORDER = ['lesson', 'vocab', 'tones', 'pinyin', 'measure', 'sentence', 'numbers', 'exam', 'tests'];
+  const RADAR_LABELS = { lesson: 'Leckék', vocab: 'Szókincs', tones: 'Tónusok', pinyin: 'Pinyin', measure: 'Mérőszavak', sentence: 'Mondatok', numbers: 'Számok', exam: 'Vizsga', tests: 'Dolgozat' };
   // Profil-alapú al-bontás (a modulok saját localStorage profiljaiból)
   const PROFILE_CONFIG = {
     tones: { key: 'hanziflow_tones_profile_v1', stats: [
@@ -3865,7 +3888,7 @@ function initStatsPage() {
   }
 
   /* ── D) Blind Spot Detector ────────────────────── */
-  const MODULE_URL = { tones: 'tones.html', pinyin: 'pinyin.html', measure: 'measure.html', sentence: 'sentence.html', numbers: 'numbers.html', exam: 'exam.html', tests: 'tests.html', lesson: '../index.html#path' };
+  const MODULE_URL = { vocab: 'vocab.html', tones: 'tones.html', pinyin: 'pinyin.html', measure: 'measure.html', sentence: 'sentence.html', numbers: 'numbers.html', exam: 'exam.html', tests: 'tests.html', lesson: '../index.html#path' };
 
   // Stratégiai diagnózisok a statokból, severity-szerint rendezve
   function detectBlindSpots() {
@@ -5127,6 +5150,359 @@ const HanziFlowZh = (function () {
 
   return { esc: esc, RB: RB, splitWords: splitWords, keepPunct: keepPunct, rubyWord: rubyWord, inlineWord: inlineWord, rich: rich, prose: prose, reading: reading, tok: tok };
 })();
+
+
+/* ====================================================
+   9c5. SZÓKINCS (pages/vocab.html)
+   ----------------------------------------------------
+   Adatok: js/data/vocab.js (szavak) + vocab-examples.js (leckemondatok); haladás és ütemezés: HanziFlowVocab (js/vocab.js).
+     · Nyitó nézet: a mai kör, beállítások, szintenkénti állapot, szólista leckénként, keresés; a szóra koppintva szólap.
+     · Kör: kártya (írásjegy → jelentés · jelentés → írásjegy · hang → jelentés), négy önértékelő válasz. Minden válasz azonnal
+       mentődik. Az ütemezést egy körben az első válasz dönti el; az „Újra" szó a körben visszajön, de az már nem számít bele.
+   ==================================================== */
+function initVocabPage() {
+  const V = HanziFlowVocab, { esc, rubyWord, rich, reading } = HanziFlowZh;
+  const LEVELS = HANZIFLOW_LEVEL_WORDS, UNITS = HANZIFLOW_PATH_UNITS;
+  const $ = id => document.getElementById(id);
+  const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  const STATUS = { known: 'Tudom', learn: 'Tanulom', hard: 'Nehéz', new: 'Új' };
+  const DIRS = { zh: ['Írásjegy → jelentés', 'Mit jelent?'], hu: ['Jelentés → írásjegy', 'Hogy van kínaiul?'], audio: ['Hang → jelentés', 'Mit hallasz?'] };
+  const GRADES = [[1, 'Újra'], [2, 'Nehéz'], [3, 'Jó'], [4, 'Könnyű']];
+  const PAGE = 60, AGAIN_AFTER = 3, FLIP_GUARD_MS = 250;
+
+  /* ── A) Szavak ── */
+  const pinyin = raw => raw.replace(/·(?=[aeoāáǎàēéěèōóǒò])/gi, '’').replace(/·/g, '');
+  const plainPy = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const squash = s => plainPy(s).replace(/[\s·'’]/g, '');
+  const same = {};
+  const WORDS = HANZIFLOW_VOCAB.map((w, i) => {
+    const x = { id: w[0] + '|' + w[1].replace(/[\s·'’]/g, '') + (w[5] > 1 ? '|' + w[5] : ''), zh: w[0], raw: w[1], py: pinyin(w[1]), hu: w[2], lessons: w[3], pos: w[4] || '',
+      ex: HANZIFLOW_VOCAB_SENTENCES[HANZIFLOW_VOCAB_EXAMPLES[i]] || null };
+    (same[x.zh] = same[x.zh] || []).push(x);
+    x.find = [squash(x.raw), plainPy(x.hu)];
+    return x;
+  });
+  const BY = {}; WORDS.forEach(w => { BY[w.id] = w; });
+  const twins = w => same[w.zh].filter(x => x !== w);
+  const levelOf = no => LEVELS.findIndex(l => no >= l.from && no < l.from + l.words.length);
+  const lessonName = no => no ? LEVELS[levelOf(no)].name + ' · ' + (levelOf(no) ? no - LEVELS[levelOf(no)].from + 1 : no) + '. lecke' : 'Előkészítő';
+  const unitTitle = no => (UNITS.find(u => u.steps.indexOf('l' + no + '-lesson') >= 0) || {}).title || '';
+  // 90 napig napban: a négy válasz időköze így mindig megkülönböztethető
+  const tenth = x => String(Math.round(x * 10) / 10).replace('.', ',');
+  const span = d => d < 90 ? d + ' nap' : d < 365 ? tenth(d / 30.4) + ' hónap' : tenth(d / 365) + ' év';
+  const inDays = d => d <= 0 ? 'ma' : d === 1 ? 'holnap' : span(d) + ' múlva';
+  const zhSpan = t => '<span lang="zh-CN">' + esc(t) + '</span>';
+
+  function say(text, btn) {
+    const note = $('vcAudioNote');
+    if (note) note.textContent = '';
+    HanziFlowAudio.play(text, { speed: 0.85, onError: () => { const n = $('vcAudioNote'); if (n) n.textContent = 'A hang most nem érhető el.'; } });
+    if (btn) { btn.classList.add('is-playing'); setTimeout(() => btn.classList.remove('is-playing'), 700); }
+  }
+  // közös lejátszógomb-kezelő: data-say az egész oldalon
+  $('vocabMain').addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) say(b.dataset.say, b); });
+
+  /* ── B) A mai kör és a beállítások ── */
+  const view = { level: 0, status: 'all', query: '', open: {}, shown: PAGE };
+  function renderHero() {
+    const s = V.summary(LEVELS, WORDS), cfg = V.settings(), n = s.due + s.fresh;
+    const text = n ? (s.fresh ? 'Az új szavak az elvégzett és a kézzel felvett leckéidből jönnek.' : 'Azok a szavak, amelyek most kezdenének halványulni.')
+      : s.waiting ? 'A mai adag megvan. Ha van kedved, vehetsz fel még új szavakat.'
+      : s.started ? 'Ma nincs több szó.' + (s.nextDays ? ' A következő ismétlés ' + inDays(s.nextDays) + ' jön.' : '')
+      : 'Az első elvégzett leckéd szavai itt várnak majd. Ha egy lecke szavait már most tanulnád, lentebb felveheted.';
+    const more = cfg.perDay || 10;
+    $('vcHero').innerHTML = `
+      <h1 class="module-page-title">Szókincs</h1>
+      ${n || s.started ? `<div class="vc-today">
+        <p><strong id="vcDue">${s.due}</strong><span>ismétlés</span></p>
+        <p><strong id="vcFresh">${s.fresh}</strong><span>új szó</span></p>
+      </div>` : ''}
+      <p class="vc-hero-text">${text}</p>
+      ${n ? `<button class="btn btn-sun btn-lg" id="vcStart" type="button">Mai kör indítása</button>`
+        : s.waiting ? `<button class="btn btn-sun btn-lg" id="vcMore" type="button">Még ${Math.min(more, s.waiting)} új szó</button>`
+        : s.started ? '' : `<a class="btn btn-sun btn-lg" href="#vcList">Leckét választok</a>`}`;
+    if ($('vcStart')) $('vcStart').addEventListener('click', () => startRound(0));
+    if ($('vcMore')) $('vcMore').addEventListener('click', () => startRound(more));
+    const label = $('vcSetLabel');
+    if (label) label.textContent = DIRS[cfg.dir][0] + ' · napi ' + cfg.perDay + ' új szó · ' + cfg.size + ' szavas kör';
+  }
+  function renderSettings() {
+    const cfg = V.settings();
+    const group = (key, title, items) => `<fieldset class="vc-set"><legend>${title}</legend><div class="vc-choices">${items.map(([v, t]) =>
+      `<button class="vc-choice" type="button" data-key="${key}" data-value="${v}" aria-pressed="${cfg[key] === v}">${t}</button>`).join('')}</div></fieldset>`;
+    $('vcSettings').innerHTML = `
+      <summary><span class="vc-set-title">Beállítások</span><span class="vc-set-now" id="vcSetLabel"></span></summary>
+      <div class="vc-set-body">
+        ${group('dir', 'Irány', Object.keys(DIRS).map(k => [k, DIRS[k][0]]))}
+        ${group('perDay', 'Új szavak naponta', V.PER_DAY.map(n => [n, n ? String(n) : 'Egy sem']))}
+        ${group('size', 'Egy kör legfeljebb', V.SIZES.map(n => [n, n + ' szó']))}
+      </div>`;
+    $('vcSettings').querySelectorAll('.vc-choice').forEach(b => b.addEventListener('click', () => {
+      const cfg2 = V.settings(), v = b.dataset.value;
+      cfg2[b.dataset.key] = b.dataset.key === 'dir' ? v : parseInt(v, 10);
+      V.saveSettings(cfg2);
+      $('vcSettings').querySelectorAll('[data-key="' + b.dataset.key + '"]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      renderHero();
+    }));
+  }
+
+  /* ── C) Szintek és szólista ── */
+  function renderLevels() {
+    const s = V.summary(LEVELS, WORDS);
+    $('vcLevels').innerHTML = s.levels.map((l, i) => `
+      <button class="vc-level" type="button" data-level="${i}" aria-pressed="${i === view.level}">
+        <strong>${l.name}</strong><span class="vc-level-n">${l.known + l.learn + l.hard + l.open} / ${l.all}</span>
+        ${HanziFlowVocabBar(l)}
+        <span class="sr-only">${l.known} szót tudsz, ${l.learn} tanulás alatt, ${l.hard} nehéz</span>
+      </button>`).join('');
+    $('vcLevels').querySelectorAll('.vc-level').forEach(b => b.addEventListener('click', () => {
+      view.level = +b.dataset.level; view.query = ''; $('vcSearch').value = ''; view.shown = PAGE;
+      $('vcLevels').querySelectorAll('.vc-level').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      renderList();
+    }));
+  }
+  const wordRow = (w, st) => {
+    const s = V.status(st.cards[w.id]);
+    return `<li><button class="vc-word" type="button" data-id="${esc(w.id)}">
+      <span class="vc-word-zh" lang="zh-CN">${esc(w.zh)}</span>
+      <span class="vc-word-py">${esc(w.py)}${twins(w).length ? '<em>' + esc(w.pos) + '</em>' : ''}</span><span class="vc-word-hu">${esc(w.hu)}</span>
+      <span class="vc-tag is-${s}">${STATUS[s]}</span></button></li>`;
+  };
+  function lessonBody(no) {
+    const st = V.load(), open = V.openLessons(st), list = WORDS.filter(w => w.lessons.indexOf(no) >= 0);
+    return `<div class="vc-lesson-acts">
+        ${open[no] === 'done' ? '<p>Elvégezted, a szavai sorra kerülnek.</p>'
+          : `<button class="btn btn-outline" type="button" data-add="${no}" data-on="${open[no] ? '' : '1'}">${open[no] ? 'Kiveszem a tanulásból' : 'Felveszem a szavait'}</button>`}
+        <a class="btn btn-ghost" href="lesson.html?id=l${no}">Lecke megnyitása</a>
+      </div><ul class="vc-words">${list.map(w => wordRow(w, st)).join('')}</ul>`;
+  }
+  function renderList() {
+    const box = $('vcResults'), st = V.load();
+    $('vcStatus').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.status === view.status)));
+    if (view.query || view.status !== 'all') {
+      const q = view.query, py = squash(q), hu = plainPy(q), hanzi = /[\u3400-\u9fff]/.test(q);
+      const hits = WORDS.filter(w => (view.status === 'all' || V.status(st.cards[w.id]) === view.status) &&
+        (q ? (hanzi ? w.zh.indexOf(q) >= 0 : (py && w.find[0].indexOf(py) === 0) || w.find[1].indexOf(hu) >= 0) : levelOf(w.lessons[0]) === view.level));
+      box.innerHTML = `<p class="vc-count" role="status">${hits.length ? hits.length + ' szó' + (q ? ' minden szintről' : ', ' + LEVELS[view.level].name) : q ? 'Nincs ilyen szó a leckék szókincsében.' : 'Ezen a szinten most nincs ilyen szavad.'}</p>
+        <ul class="vc-words">${hits.slice(0, view.shown).map(w => wordRow(w, st)).join('')}</ul>
+        ${hits.length > view.shown ? '<button class="btn btn-outline vc-more" type="button" id="vcShowMore">Továbbiak</button>' : ''}`;
+      if ($('vcShowMore')) $('vcShowMore').addEventListener('click', () => { view.shown += PAGE; renderList(); });
+      return;
+    }
+    const L = LEVELS[view.level], open = V.openLessons(st);
+    box.innerHTML = L.words.map((n, i) => {
+      const no = L.from + i, all = WORDS.filter(w => w.lessons.indexOf(no) >= 0), got = all.filter(w => V.status(st.cards[w.id]) !== 'new').length;
+      return `<details class="vc-lesson" data-no="${no}"${view.open[no] ? ' open' : ''}>
+        <summary>${HanziFlowState.mark(got === all.length ? 'done' : got ? 'part' : 'none', got / all.length)}
+          <span class="vc-lesson-t"><strong>${esc(unitTitle(no))}</strong><span>${lessonName(no)}${open[no] === 'added' ? ' · felvéve' : ''}</span></span>
+          <span class="vc-lesson-n">${got} / ${all.length}<span class="sr-only"> szót ismételtél már</span></span></summary>
+        <div class="vc-lesson-body">${view.open[no] ? lessonBody(no) : ''}</div></details>`;
+    }).join('');
+    box.querySelectorAll('.vc-lesson').forEach(d => d.addEventListener('toggle', () => {
+      const no = +d.dataset.no;
+      if (d.open === !!view.open[no] && d.querySelector('.vc-lesson-body').childElementCount) return;
+      view.open[no] = d.open;
+      d.querySelector('.vc-lesson-body').innerHTML = d.open ? lessonBody(no) : '';
+    }));
+  }
+  $('vcResults').addEventListener('click', e => {
+    const w = e.target.closest('.vc-word'), add = e.target.closest('[data-add]');
+    if (w) openSheet(BY[w.dataset.id]);
+    if (add) {
+      const no = +add.dataset.add;
+      V.addLesson(no, !!add.dataset.on);
+      renderLobby();
+      const again = document.querySelector('[data-add="' + no + '"]');
+      if (again) again.focus();
+    }
+  });
+  let typing = 0;
+  $('vcSearch').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { view.query = $('vcSearch').value.trim(); view.shown = PAGE; renderList(); }, 150); });
+  $('vcStatus').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { view.status = b.dataset.status; view.shown = PAGE; renderList(); } });
+  function renderLobby() { renderHero(); renderLevels(); renderList(); }
+
+  /* ── D) Szólap ── */
+  const exampleHtml = w => w.ex ? `<div class="vc-ex"><button class="vc-play" type="button" data-say="${esc(reading(w.ex[0]))}" aria-label="A mondat meghallgatása">${PLAY}</button>
+      <p class="vc-ex-zh">${rich(w.ex[0])}</p><p class="vc-ex-hu">${esc(w.ex[1])}</p></div>` : '';
+  const glyphs = w => `<div class="vc-glyphs" lang="zh-CN" data-n="${Math.min(5, Array.from(w.zh).length)}">${Array.from(w.zh).map(c => '<span>' + esc(c) + '</span>').join('')}</div>`;
+  function openSheet(w) {
+    const box = $('vcSheet');
+    const draw = () => {
+      const st = V.load(), c = st.cards[w.id], s = V.status(c), open = V.openLessons(st), can = V.isFresh(w, c, open);
+      const when = c && c.k ? 'Te jelölted meg: nem kerül sorra.'
+        : V.seen(c) ? 'Következő ismétlés: ' + inDays(c.due - V.today()) + '. Eddig ' + c.n + ' válasz' + (c.l ? ', ebből ' + c.l + ' elfelejtett.' : '.')
+        : can ? 'Új szóként hamarosan sorra kerül.' : 'A leckéje elvégzése után kerül sorra, vagy ha felveszed.';
+      box.innerHTML = `
+        <button class="vc-sheet-x" type="button" data-act="close" aria-label="Bezárás">✕</button>
+        ${glyphs(w)}
+        <h2 class="vc-sheet-t" id="vcSheetT"><span>${esc(w.py)}</span><button class="vc-play" type="button" data-say="${esc(w.zh)}" aria-label="A szó meghallgatása">${PLAY}</button></h2>
+        <p class="vc-sheet-hu">${esc(w.hu)}${w.pos ? ' <em>' + esc(w.pos) + '</em>' : ''}</p>
+        ${twins(w).map(x => `<button class="vc-twin" type="button" data-twin="${esc(x.id)}">Ugyanígy írva: ${esc(x.py)}, ${esc(x.hu)}${x.pos ? ' (' + esc(x.pos) + ')' : ''}</button>`).join('')}
+        ${exampleHtml(w)}
+        <p class="vc-audio-note" id="vcAudioNote" role="status"></p>
+        <h3 class="vc-sheet-h">Ezekben a leckékben szerepel</h3>
+        <ul class="vc-sheet-ls">${w.lessons.map(no => `<li><a href="lesson.html?id=l${no}">${HanziFlowState.mark(open[no] === 'done' ? 'done' : 'none')}<span>${lessonName(no)}</span><span>${esc(unitTitle(no))}</span></a></li>`).join('')}</ul>
+        <p class="vc-sheet-s"><span class="vc-tag is-${s}">${STATUS[s]}</span> ${when}</p>
+        <div class="vc-sheet-acts">
+          <button class="btn btn-outline" type="button" data-act="k">${c && c.k ? 'Mégis tanulom' : 'Már tudom'}</button>
+          ${s === 'new' && !w.lessons.some(no => open[no]) ? `<button class="btn btn-primary" type="button" data-act="a">${c && c.a ? 'Kiveszem' : 'Felveszem'}</button>` : ''}
+        </div>`;
+    };
+    draw();
+    box.onclick = e => {
+      const b = e.target.closest('[data-act], [data-twin]'), c = V.load().cards[w.id] || {};
+      if (e.target === box || (b && b.dataset.act === 'close')) { box.close(); return; }
+      if (!b) return;
+      if (b.dataset.twin) { openSheet(BY[b.dataset.twin]); return; }
+      const act = b.dataset.act;
+      V.flag(w, act, !c[act]);
+      draw();
+      const again = box.querySelector('[data-act="' + act + '"]');
+      if (again) again.focus();
+    };
+    box.onclose = () => {
+      HanziFlowAudio.stop();
+      renderLobby();
+      const row = Array.prototype.find.call(document.querySelectorAll('.vc-word'), x => x.dataset.id === w.id);
+      if (row) row.focus({ preventScroll: true });
+    };
+    if (!box.open) box.showModal();
+    box.scrollTop = 0;
+  }
+
+  /* ── E) Kör ── */
+  const run = { active: false, queue: [], total: 0, results: [], missed: [], dir: 'zh', flipped: false, flipTs: 0, startTs: 0 };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // előbb az esedékesek (a legrégebbiek), a megmaradt helyre a mai új szavak a leckék sorrendjében, egyenletesen elosztva;
+  // azonos írású új szóból egyszerre csak egy jön. extra > 0: a napi adagon felül kért új szavak
+  function buildQueue(extra) {
+    const st = V.load(), cfg = V.settings(), day = V.today(), open = V.openLessons(st), sum = V.summary(LEVELS, WORDS), used = {};
+    const due = shuffle(WORDS.filter(w => V.isDue(st.cards[w.id], day))).sort((a, b) => st.cards[a.id].due - st.cards[b.id].due).slice(0, cfg.size);
+    const left = Math.min(cfg.size - due.length, extra || sum.fresh);
+    const added = w => (st.cards[w.id] || {}).a ? 0 : 1;
+    const fresh = WORDS.filter(w => V.isFresh(w, st.cards[w.id], open)).sort((a, b) => added(a) - added(b)).filter(w => !used[w.zh] && (used[w.zh] = true)).slice(0, left);
+    const out = due.slice(), gap = (due.length + fresh.length) / (fresh.length || 1);
+    fresh.forEach((w, i) => out.splice(Math.min(out.length, Math.floor(i * gap)), 0, w));
+    return out;
+  }
+  function startRound(extra) {
+    const q = buildQueue(extra);
+    if (!q.length) { renderLobby(); return; }
+    const st = V.load();
+    Object.assign(run, { active: true, queue: q.map(w => ({ w: w, isNew: !V.seen(st.cards[w.id]), again: false })), total: q.length, results: [], missed: [], dir: V.settings().dir, startTs: Date.now() });
+    $('vcHero').classList.add('hidden');
+    $('vcLobby').classList.add('hidden');
+    $('vcRuntime').classList.remove('hidden');
+    $('vcSummary').classList.add('hidden');
+    $('vcCard').classList.remove('hidden');
+    HanziFlowRound.begin(() => ({ module: 'vocab', mode: run.dir, results: run.results, score: known(), startTs: run.startTs, skipPath: true }));
+    renderCard();
+  }
+  const known = () => run.results.filter(r => r.correct).length;
+  function renderCard() {
+    const it = run.queue[0], w = it.w, ambiguous = twins(w).length > 0, n = Array.from(w.zh).length;
+    run.flipped = false;
+    const done = run.total - run.queue.length;
+    $('vcScore').textContent = known();
+    $('vcCardCount').textContent = 'Szó ' + Math.min(run.total, done + 1) + ' / ' + run.total;
+    $('vcProgressFill').style.width = done / run.total * 100 + '%';
+    // azonos írású szavaknál a szófaj és a (pinyin nélküli) mondat mondja meg, melyikről van szó
+    const hint = ambiguous ? `<p class="vc-hint">${esc(w.pos)}${w.ex && run.dir === 'zh' ? '<br/>' + zhSpan(reading(w.ex[0])) : ''}</p>` : '';
+    const front = run.dir === 'zh' ? glyphs(w) + hint
+      : run.dir === 'hu' ? `<p class="vc-ask-hu">${esc(w.hu)}</p><p class="vc-hint">${n} írásjegy${w.pos ? ' · ' + esc(w.pos) : ''}</p>`
+      : `<button class="vc-listen" type="button" data-say="${esc(w.zh)}" aria-label="Lejátszás újra">${PLAY}</button>
+         <div class="vc-listen-more">${w.ex ? `<button class="btn btn-outline" type="button" data-say="${esc(reading(w.ex[0]))}">Mondatban</button>` : ''}<button class="btn btn-ghost" type="button" id="vcShowZh">Írásjegy mutatása</button></div>`;
+    $('vcCard').innerHTML = `
+      <p class="vc-ask">${it.again ? 'Még egyszer' : it.isNew ? 'Új szó' : 'Ismétlés'} · ${DIRS[run.dir][1]}</p>
+      <div class="vc-front">${front}</div>
+      <div class="vc-back" id="vcBack" aria-live="polite"></div>
+      <p class="vc-audio-note" id="vcAudioNote" role="status"></p>
+      <div class="vc-actions" id="vcActions"><button class="btn btn-primary btn-lg vc-flip" id="vcFlip" type="button">Válasz mutatása</button></div>`;
+    $('vcFlip').addEventListener('click', flip);
+    if ($('vcShowZh')) $('vcShowZh').addEventListener('click', e => { const g = document.createElement('div'); g.innerHTML = glyphs(w) + hint; e.target.replaceWith(g); });
+    $('vcFlip').focus({ preventScroll: true });
+    if (run.dir === 'audio') say(w.zh);
+  }
+  function flip() {
+    if (!run.active || run.flipped) return;
+    run.flipped = true; run.flipTs = Date.now();
+    const it = run.queue[0], w = it.w, o = V.preview(V.load().cards[w.id]);
+    if (run.dir !== 'zh') $('vcCard').querySelector('.vc-front').innerHTML = glyphs(w);
+    $('vcBack').innerHTML = `
+      <p class="vc-ans-py">${esc(w.py)}<button class="vc-play" type="button" data-say="${esc(w.zh)}" aria-label="A szó meghallgatása">${PLAY}</button></p>
+      <p class="vc-ans-hu">${esc(w.hu)}${w.pos ? ' <em>' + esc(w.pos) + '</em>' : ''}</p>${exampleHtml(w)}`;
+    $('vcActions').innerHTML = it.again
+      ? '<div class="vc-grades is-two"><button class="vc-grade is-1" type="button" data-grade="1"><strong>Újra</strong><span>még nem megy</span></button><button class="vc-grade is-3" type="button" data-grade="3"><strong>Megvan</strong><span>mehet tovább</span></button></div>'
+      : '<div class="vc-grades">' + GRADES.map(([g, t]) => `<button class="vc-grade is-${g}" type="button" data-grade="${g}"><strong>${t}</strong><span>${span(o[g - 1].ivl)}</span></button>`).join('') + '</div>';
+    $('vcActions').querySelector('[data-grade="3"]').focus({ preventScroll: true });
+    if (run.dir !== 'audio') HanziFlowAudio.speakAnswer(w.zh);
+  }
+  function grade(g) {
+    // a „Válasz mutatása" helyén jelennek meg a gombok: a dupla koppintás ne adjon választ
+    if (!run.active || !run.flipped || Date.now() - run.flipTs < FLIP_GUARD_MS) return;
+    const it = run.queue.shift();
+    if (!it.again) {
+      V.review(it.w, g);
+      run.results.push(g > 1 ? { correct: true } : { correct: false, errorCode: 'dont_know' });
+      if (g === 1) run.missed.push(it.w);
+    }
+    if (g === 1) run.queue.splice(AGAIN_AFTER, 0, { w: it.w, isNew: it.isNew, again: true });
+    if (run.queue.length) renderCard(); else finish();
+  }
+  $('vcCard').addEventListener('click', e => { const b = e.target.closest('[data-grade]'); if (b) grade(+b.dataset.grade); });
+  document.addEventListener('keydown', e => {
+    if (!run.active || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.hf-exit-backdrop')) return;
+    const onControl = e.target.closest && e.target.closest('button, a, input');
+    if (!run.flipped) { if ((e.key === ' ' || e.key === 'Enter') && !onControl) { e.preventDefault(); flip(); } return; }
+    if (/^[1-4]$/.test(e.key)) { e.preventDefault(); grade(+e.key); }
+    else if ((e.key === ' ' || e.key === 'Enter') && !onControl) { e.preventDefault(); grade(3); }
+  });
+  function finish() {
+    run.active = false;
+    HanziFlowStats.recordSession({ module: 'vocab', mode: run.dir, results: run.results, score: known(), startTs: run.startTs, skipPath: true });
+    const s = V.summary(LEVELS, WORDS), left = s.due + s.fresh;
+    $('vcProgressFill').style.width = '100%';
+    $('vcScore').textContent = known();
+    $('vcCard').classList.add('hidden'); $('vcCard').innerHTML = '';
+    $('vcSummary').classList.remove('hidden');
+    $('vcSummary').innerHTML = `
+      <h2 class="vc-sum-t" tabindex="-1" id="vcSumT">${run.missed.length ? 'Kör vége' : 'Hibátlan kör'}</h2>
+      <p class="summary-score">${known()} / ${run.total}</p>
+      <p class="lq-summary-note">${left ? 'Mára még ' + left + ' szó vár.' : 'Mára ennyi.' + (s.nextDays ? ' A következő ismétlés ' + inDays(s.nextDays) + ' jön.' : '')}</p>
+      ${run.missed.length ? `<h3 class="vc-sheet-h">Ezek hamarosan visszatérnek</h3><ul class="vc-words">${run.missed.map(w => `<li><div class="vc-word">
+        <span class="vc-word-zh" lang="zh-CN">${esc(w.zh)}</span><span class="vc-word-py">${esc(w.py)}</span><span class="vc-word-hu">${esc(w.hu)}</span></div></li>`).join('')}</ul>` : ''}
+      <div class="kana-summary-actions">
+        ${left ? '<button class="btn btn-primary" id="vcNextRound" type="button">Következő kör</button>' : ''}
+        <button class="btn ${left ? 'btn-outline' : 'btn-primary'}" id="vcBackBtn" type="button">Vissza a szókincshez</button>
+      </div>`;
+    if ($('vcNextRound')) $('vcNextRound').addEventListener('click', () => startRound(0));
+    $('vcBackBtn').addEventListener('click', backToLobby);
+    $('vcSumT').focus({ preventScroll: true });
+  }
+  function backToLobby() {
+    run.active = false;
+    HanziFlowAudio.stop();
+    $('vcHero').classList.remove('hidden');                 // → a kör-őr elmenti a részeredményt
+    $('vcRuntime').classList.add('hidden');
+    $('vcLobby').classList.remove('hidden');
+    renderLobby();
+    window.scrollTo(0, 0);
+  }
+  $('vcExit').addEventListener('click', () => { if (!run.active || confirm('Biztosan kilépsz a körből?')) backToLobby(); });
+
+  /* ── F) Indulás: ?lesson=12 egy lecke szavai · ?level=3 egy szint ── */
+  const params = new URLSearchParams(window.location.search), lesson = parseInt(params.get('lesson'), 10), level = parseInt(params.get('level'), 10);
+  const lastOpen = Math.max.apply(null, Object.keys(V.openLessons()).map(Number).concat(0));
+  view.level = levelOf(lesson) >= 0 ? levelOf(lesson) : LEVELS[level - 1] ? level - 1 : Math.max(0, levelOf(lastOpen));
+  if (levelOf(lesson) >= 0) view.open[lesson] = true;
+  renderSettings();
+  renderLobby();
+  if (view.open[lesson]) requestAnimationFrame(() => document.querySelector('.vc-lesson[data-no="' + lesson + '"]').scrollIntoView({ block: 'start' }));
+  // a másik eszköz haladása megérkezett: kör és nyitott szólap közben nem rajzolunk alá
+  window.addEventListener('hanziflow:vocab-synced', () => { if (!run.active && !$('vcSheet').open && !$('vcHero').classList.contains('hidden')) renderLobby(); });
+
+  window._vocab = { WORDS: WORDS, run: run, buildQueue: buildQueue };
+}
 
 
 /* ====================================================
@@ -8239,7 +8615,7 @@ function initLessonPage() {
     const wordsHtml = lesson.words && lesson.words.length ? `
       <section class="lp-words" id="lpWords">
         <h2 class="lp-sec-title">Szavak a leckéhez</h2>
-        <p class="lp-body lp-scene">Koppints egy szóra, és meghallgatod.</p>
+        <p class="lp-body lp-scene">Koppints egy szóra, és meghallgatod. A lecke után ezek a szavak a <a class="lp-inline-link" href="vocab.html?lesson=${lesson.no}">Szókincsben</a> térnek vissza.</p>
         ${lesson.words.map(g => `
           <div class="lp-word-group">
             <h3 class="lp-word-title">${ruby(g.title)}</h3>
@@ -9189,6 +9565,8 @@ function initCurrentPage() {
     initTonesPage();
   } else if (document.getElementById('pinyinMain')) {
     initPinyinPage();
+  } else if (document.getElementById('vocabMain')) {
+    initVocabPage();
   } else if (document.getElementById('measureMain')) {
     initMeasurePage();
   } else if (document.getElementById('sentenceMain')) {

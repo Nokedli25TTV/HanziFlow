@@ -34,6 +34,7 @@
   --surface-2-edge: #E2E8F8;
   --line:        #D8DEF0;
   --line-strong: #BFC9E6;
+  --st-open:     #9DB0EC;        /* szókincs-sáv: leckéből ismert, még nem ismételt szó */
 
   /* szöveg */
   --ink:        #101A3D;
@@ -135,6 +136,7 @@ html.theme-ink {
   --surface-2-edge: #2A3566;
   --line:       #2A3566;
   --line-strong: #46538F;
+  --st-open:     #46589F;
 
   --ink:        #F2F5FF;
   --ink-soft:   #B4BEE4;
@@ -432,16 +434,15 @@ body.round-active .site-footer { display: none; }
 .home-head h1 { font-size: var(--fs-xl); }
 @media (min-width: 720px) {
   .home-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-  .home-head, .continue, .home-top.is-new > * { grid-column: 1 / -1; }
+  .home-head, .continue, .dash-words, .home-top.is-new > * { grid-column: 1 / -1; }
   .home-head h1 { font-size: var(--fs-2xl); }
   .home-head p { font-size: var(--fs-base); }
 }
 @media (min-width: 1240px) {
   .home-top { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; }
   .continue { grid-column: span 8; }
-  .dash-review { grid-column: span 4; }
+  .dash-vocab, .dash-review { grid-column: span 4; }
   .dash-goal { grid-column: span 5; }
-  .dash-words { grid-column: span 4; }
   .dash-streak { grid-column: span 3; }
   .home-top.is-new > .home-hero { grid-column: span 6; }
   .home-top.is-new > .onboard { grid-column: span 6; display: flex; flex-direction: column; }
@@ -457,8 +458,8 @@ body.round-active .site-footer { display: none; }
 @keyframes hf-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* kobalt felület porcelán-hullámmal: a „Folytatás", a bemutatkozás és a statisztika fejléce */
-.continue, .home-hero, .st-hero, .lesson-hero { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-xl); color: #FFFFFF; background-color: var(--brand); }
-.continue::before, .home-hero::before, .st-hero::before, .lesson-hero::before {
+.continue, .home-hero, .st-hero, .lesson-hero, .vc-hero { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-xl); color: #FFFFFF; background-color: var(--brand); }
+.continue::before, .home-hero::before, .st-hero::before, .lesson-hero::before, .vc-hero::before {
   content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 140px;
   background: linear-gradient(var(--brand), rgb(0 0 0 / 0)) 0 0 / 100% 100%, var(--wave-img) 50% 100% / 56px 28px;
 }
@@ -556,9 +557,17 @@ body.round-active .site-footer { display: none; }
 .dash-level-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: var(--fs-sm); }
 .dash-level-top strong { font-weight: 700; }
 .dash-level-top span { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.dash-bar { display: block; height: 10px; border-radius: 999px; overflow: hidden; background: var(--line); }
-.dash-bar span { display: block; height: 100%; border-radius: 999px; background: var(--brand-mark); }
-.dash-bar.is-full span { background: var(--ok); }
+.dash-levels a { display: block; padding: 6px 0; min-height: var(--touch); }
+.dash-levels a:hover strong { color: var(--brand-deep); }
+@media (min-width: 720px) { .dash-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 32px; } }
+@media (min-width: 1240px) { .dash-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* a szavak állapota: ugyanaz a négy szín a sávban, a jelmagyarázatban és a címkéken */
+.vc-bar { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; background: var(--line); }
+.is-known { --st: var(--ok); } .is-learn { --st: var(--brand-mark); } .is-hard { --st: var(--seal); } .is-open { --st: var(--st-open); }
+.vc-bar span { background: var(--st); min-width: 3px; }
+.vc-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-sm); color: var(--ink-soft); }
+.vc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.vc-legend span::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--st); }
 
 /* 5. Tanulási sorozat: a teljesítmény sárga felülete */
 .dash-streak { background: var(--sun); color: var(--on-sun); }
@@ -567,6 +576,7 @@ body.round-active .site-footer { display: none; }
 .dash-streak-num svg { align-self: center; width: 40px; height: 40px; color: var(--seal); }
 .dash-streak-num strong { font-size: 4rem; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .dash-streak-best { margin-top: auto; font-weight: 600; }
+.dash-streak-link { display: inline-flex; align-items: center; min-height: var(--touch); width: fit-content; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .dash-streak.is-empty { background: var(--card-bg); color: var(--ink); }
 .dash-streak.is-empty .dash-text { color: var(--ink-soft); }
 
@@ -1504,6 +1514,7 @@ body.helpers-no-pinyin .lesson-content :is(.lp-pattern, .lp-glance-pattern, .lp-
 .lp-word-title { margin-bottom: 8px; font-size: var(--fs-md); font-weight: 700; }
 .lp-word-note { margin-bottom: 10px; font-size: var(--fs-base); line-height: 1.55; color: var(--ink-soft); }
 .lp-word-note:has(rt) { line-height: 2.1; }
+.lp-inline-link { color: var(--brand-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .lp-word-grid { display: grid; gap: 1px; border-radius: var(--radius-lg); overflow: hidden; background: var(--line); }
 .lp-word {
   display: grid; grid-template-columns: minmax(6.2rem, auto) minmax(0, 1fr); align-items: center; column-gap: 14px;
@@ -2133,3 +2144,141 @@ html.lesson-steps.ls-round .hf-tabbar { display: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
+
+/* ═══ SZÓKINCS (pages/vocab.html) ═══════════════════════ */
+.module-hero.vc-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px 20px 30px; }
+.vc-hero .module-page-title { margin: 0; font-size: var(--fs-2xl); color: #FFFFFF; }
+.vc-hero-text { max-width: 34em; color: var(--brand-pale); font-size: var(--fs-base); line-height: 1.5; }
+.vc-hero .btn { align-self: stretch; }
+.vc-hero :focus-visible { outline-color: #FFFFFF; }
+.vc-today { display: flex; gap: 32px; }
+.vc-today p { display: flex; flex-direction: column; font-weight: 600; color: var(--brand-pale); }
+.vc-today strong { font-size: 3.5rem; font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+@media (min-width: 600px) { .module-hero.vc-hero { padding: 34px 36px 40px; } .vc-hero .btn { align-self: flex-start; } }
+
+.vc-settings { margin-bottom: 28px; border-radius: var(--radius-lg); background: var(--card-bg); }
+.vc-settings > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-height: 56px; padding: 16px 20px; cursor: pointer; border-radius: inherit; }
+.vc-settings > summary { position: relative; padding-right: 52px; list-style: none; }
+.vc-settings > summary::-webkit-details-marker { display: none; }
+.vc-settings > summary::after { content: ''; position: absolute; right: 24px; top: calc(50% - 7px); width: 9px; height: 9px; border: solid var(--ink-soft); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.vc-settings[open] > summary::after { transform: translateY(5px) rotate(225deg); }
+.vc-set-title { font-weight: 700; }
+.vc-set-now { color: var(--ink-soft); font-size: var(--fs-sm); }
+.vc-set-body { display: grid; gap: 18px; padding: 4px 20px 22px; }
+.vc-set { border: 0; padding: 0; min-width: 0; }
+.vc-set legend { margin-bottom: 8px; padding: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-soft); }
+.vc-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.vc-choice { min-height: var(--touch); padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.vc-choice:hover { border-color: var(--brand-mark); }
+.vc-choice[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+
+.vc-section { margin-bottom: 32px; }
+.vc-h { margin-bottom: 10px; font-size: var(--fs-xl); }
+.vc-section > .vc-legend { margin-bottom: 14px; }
+.vc-levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 720px) { .vc-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
+.vc-level { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 10px 8px; padding: 14px 16px 16px; border: 2px solid transparent; border-radius: var(--radius-md); background: var(--card-bg); color: var(--ink); text-align: left; cursor: pointer; }
+.vc-level .vc-bar { grid-column: 1 / -1; }
+.vc-level-n { font-size: var(--fs-sm); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.vc-level:hover { background: var(--brand-soft); }
+.vc-level[aria-pressed="true"] { border-color: var(--brand-mark); }
+
+.vc-search { width: 100%; min-height: 52px; margin-bottom: 12px; padding: 0 18px; border: 1.5px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font-size: var(--fs-base); }
+.vc-search::placeholder { color: var(--ink-faint); opacity: 1; }
+#vcStatus { margin-bottom: 18px; }
+.vc-count { margin-bottom: 10px; color: var(--ink-soft); font-size: var(--fs-sm); }
+.vc-more { width: 100%; margin-top: 12px; }
+.vc-lesson { border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 12px); }
+.vc-lesson > summary { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 64px; padding: 10px 4px; cursor: pointer; list-style: none; }
+.vc-lesson > summary::-webkit-details-marker { display: none; }
+.vc-lesson > summary:hover strong { color: var(--brand-deep); }
+.vc-lesson-t { display: flex; flex-direction: column; gap: 2px; line-height: 1.3; }
+.vc-lesson-t strong { font-weight: 600; }
+.vc-lesson-t span, .vc-lesson-n { color: var(--ink-soft); font-size: var(--fs-sm); }
+.vc-lesson-n { font-variant-numeric: tabular-nums; }
+.vc-lesson-body { padding: 2px 0 22px; }
+.vc-lesson-body:empty { display: none; }
+.vc-lesson-acts .btn-ghost { padding: 0; color: var(--brand-deep); }
+.vc-lesson-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 12px; color: var(--ink-soft); font-size: var(--fs-sm); }
+
+.vc-words { display: grid; gap: 1px; border-radius: var(--radius-lg); overflow: hidden; background: var(--line); text-align: left; }
+.vc-word { display: grid; grid-template-columns: minmax(5.4rem, auto) minmax(0, 1fr) auto; align-items: center; column-gap: 14px; width: 100%; height: 100%; min-height: 64px; padding: 9px 16px; border: 0; background: var(--card-bg); color: var(--ink); text-align: left; }
+button.vc-word { cursor: pointer; }
+button.vc-word:hover { background: var(--brand-soft); }
+.vc-word:focus-visible { outline-offset: -3px; }
+.vc-word-zh { grid-row: 1 / span 2; font-family: var(--font-zh); font-size: var(--fs-xl); font-weight: 500; line-height: 1.35; }
+.vc-word-py { grid-column: 2; align-self: end; font-size: var(--fs-sm); font-weight: 600; color: var(--brand-deep); }
+.vc-word-py em, .vc-sheet-hu em, .vc-ans-hu em { margin-left: 8px; font-style: normal; font-weight: 500; font-size: var(--fs-sm); color: var(--ink-soft); }
+.vc-word-hu { grid-column: 2; align-self: start; line-height: 1.35; }
+.vc-tag { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.vc-word .vc-tag { grid-column: 3; grid-row: 1 / span 2; }
+.vc-tag::before { content: ''; width: 9px; height: 9px; border-radius: 3px; background: var(--st, none); box-shadow: inset 0 0 0 1.5px var(--st, var(--line-strong)); }
+
+/* írásjegyek fehér gyakorlólapon (米字格), sötét témában is */
+.vc-glyphs { --g: 112px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.vc-glyphs[data-n="1"] { --g: 168px; } .vc-glyphs[data-n="2"] { --g: 136px; } .vc-glyphs[data-n="3"] { --g: 100px; } .vc-glyphs[data-n="4"], .vc-glyphs[data-n="5"] { --g: 74px; }
+.vc-glyphs span {
+  width: var(--g); height: var(--g); display: grid; place-items: center; border-radius: calc(var(--g) * 0.14); color: #12267A; background: #FFFFFF;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 7v86M7 50h86M11 11l78 78M89 11 11 89' stroke='%23C9D3F5' stroke-width='.8' stroke-dasharray='3 3.5' fill='none'/%3E%3C/svg%3E");
+  font-family: var(--font-zh); font-size: calc(var(--g) * 0.68); font-weight: 500; line-height: 1;
+}
+.vc-play { flex: none; display: inline-grid; place-items: center; width: var(--touch); height: var(--touch); border: 0; border-radius: 12px; background: var(--brand-soft); color: var(--brand-deep); cursor: pointer; }
+.vc-play:hover, .vc-play.is-playing { background: var(--brand); color: var(--on-brand); }
+.vc-ex { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; width: 100%; padding-top: 16px; border-top: 1px solid var(--line); text-align: left; }
+.vc-ex-zh { font-family: var(--font-zh); font-size: var(--fs-lg); line-height: 2.1; }
+.vc-ex-zh rt { padding: 0 0.2em; }
+.vc-ex-hu { grid-column: 1; color: var(--ink-soft); line-height: 1.45; }
+.vc-ex .vc-play { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.vc-audio-note { min-height: 0; color: var(--ink-soft); font-size: var(--fs-sm); text-align: center; }
+.vc-audio-note:empty { display: none; }
+
+/* kör: a kártya kitölti a képernyőt, a válaszgombok mindig ugyanott, alul vannak */
+.vc-card { align-items: center; min-height: calc(100svh - var(--header-h) - 116px); text-align: center; }
+.vc-ask { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-soft); }
+.vc-front { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: auto; width: 100%; }
+.vc-hint { color: var(--ink-soft); line-height: 1.7; }
+.vc-hint [lang] { font-family: var(--font-zh); font-size: var(--fs-lg); color: var(--ink); }
+.vc-ask-hu { font-size: clamp(1.6rem, 7vw, 2.25rem); font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.vc-listen { width: 128px; height: 128px; display: grid; place-items: center; border: 0; border-radius: 36px; background: var(--brand); color: var(--on-brand); cursor: pointer; }
+.vc-listen:hover, .vc-listen.is-playing { background: var(--brand-top); }
+.vc-listen svg { width: 56px; height: 56px; }
+.vc-listen-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.vc-back { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.vc-ans-py { display: flex; align-items: center; gap: 12px; font-size: var(--fs-xl); font-weight: 600; color: var(--brand-deep); }
+.vc-ans-hu { margin-bottom: 8px; font-size: var(--fs-lg); font-weight: 600; line-height: 1.35; }
+.vc-actions { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: 100%; margin-top: auto; }
+.vc-flip { width: 100%; }
+.vc-grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.vc-grades.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vc-grade { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 8px 4px; border: 2px solid var(--g); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); cursor: pointer; }
+.vc-grade.is-1 { --g: var(--err); } .vc-grade.is-2 { --g: var(--amber); } .vc-grade.is-3 { --g: var(--ok); } .vc-grade.is-4 { --g: var(--brand-mark); }
+.vc-grade strong { font-size: var(--fs-base); }
+.vc-grade span { font-size: var(--fs-xs); color: var(--ink-soft); }
+.vc-grade:hover { background: var(--brand-soft); }
+@media (min-width: 760px) { .vc-card { min-height: min(620px, calc(100svh - var(--header-h) - 130px)); } }
+@media (max-height: 700px) { .vc-card .vc-glyphs[data-n="1"] { --g: 120px; } .vc-card .vc-glyphs[data-n="2"] { --g: 108px; } }
+.conj-summary .vc-words { width: 100%; }
+.vc-sum-t { font-size: var(--fs-xl); outline: none; }
+
+/* szólap: telefonon alulról, nagyobb kijelzőn középen */
+.vc-sheet { width: 100%; max-width: 520px; max-height: 88svh; margin: auto auto 0; padding: 28px 20px calc(24px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; border: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--paper); color: var(--ink); box-shadow: var(--card-shadow-lg); }
+.vc-sheet::backdrop { background: rgb(var(--shade-rgb) / 0.5); }
+.vc-sheet[open] { display: flex; flex-direction: column; align-items: center; gap: 14px; animation: hf-sheet-up 240ms var(--ease-out); }
+.vc-sheet > * { flex: none; }
+@media (min-width: 600px) { .vc-sheet { margin: auto; padding: 32px; border-radius: var(--radius-xl); } }
+.vc-sheet .vc-glyphs span { box-shadow: inset 0 0 0 1px var(--line); }
+.vc-sheet-x { position: absolute; top: 10px; right: 10px; width: var(--touch); height: var(--touch); border: 0; border-radius: 50%; background: none; color: var(--ink-soft); cursor: pointer; }
+.vc-sheet-x:hover { background: var(--card-bg); }
+.vc-sheet-t { display: flex; align-items: center; gap: 12px; font-size: var(--fs-xl); color: var(--brand-deep); }
+.vc-sheet-hu { font-size: var(--fs-lg); font-weight: 600; text-align: center; }
+.vc-twin { min-height: var(--touch); padding: 6px 14px; border: 0; border-radius: 12px; background: var(--card-bg); color: var(--ink); font-size: var(--fs-sm); cursor: pointer; }
+.vc-twin:hover { background: var(--brand-soft); }
+.vc-sheet-h { align-self: flex-start; margin-top: 6px; font-size: var(--fs-base); }
+.vc-sheet-ls { width: 100%; border-top: 1px solid var(--line); }
+.vc-sheet-ls a { display: grid; grid-template-columns: 22px auto minmax(0, 1fr); align-items: center; gap: 12px; min-height: 48px; padding: 6px 2px; border-bottom: 1px solid var(--line); }
+.vc-sheet-ls a:hover { color: var(--brand-deep); }
+.vc-sheet-ls span:last-child { color: var(--ink-soft); font-size: var(--fs-sm); text-align: right; }
+.vc-sheet-s { width: 100%; color: var(--ink-soft); line-height: 1.5; }
+.vc-sheet-s .vc-tag { margin-right: 8px; color: var(--ink); }
+.vc-sheet-acts { display: flex; gap: 10px; width: 100%; }
+.vc-sheet-acts .btn { flex: 1; }
