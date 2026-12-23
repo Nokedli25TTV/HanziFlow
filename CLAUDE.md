@@ -101,7 +101,7 @@ a szó után, folyó szövegben; `reading`: felolvasáshoz).
 ## 5. Tárolás (localStorage, minden kulcs `hanziflow_` előtagú)
 
 Szinkronizált: `sessions_v1` (munkamenet-napló), `srs_v1` (ismétlés), `path_v1` (út), `goal_v1` (napi cél),
-`tones_profile_v1`, `tones_settings_v1`, `pinyin_settings_v1`, `measure_profile_v1`, `measure_settings_v1`, `sentence_profile_v1`, `sentence_settings_v1`, `numbers_profile_v1`, `numbers_settings_v1`, `exam_profile_v1`, `exam_settings_v1`, `tests_profile_v1`, `tests_settings_v1`. Eszköz-helyi: `theme`, `helpers_*`, `audio_on`, `toc_v1`, `lesson_pos_v1` stb.
+`tones_profile_v1`, `tones_settings_v1`, `pinyin_settings_v1`, `measure_profile_v1`, `measure_settings_v1`, `sentence_profile_v1`, `sentence_settings_v1`, `numbers_profile_v1`, `numbers_settings_v1`, `exam_profile_v1`, `exam_settings_v1`, `tests_profile_v1`, `tests_settings_v1`. Eszköz-helyi: `theme`, `helpers_*`, `audio_on`, `toc_v1`, `lesson_pos_v1` (hol tart), `lesson_seen_v1` (elolvasott lapok, `HanziFlowRead`; ha nincs bejegyzés, a `lesson_pos_v1` előtti lapok számítanak olvasottnak) stb.
 Új szinkronizálandó kulcs → a `sync.js` `EXACT_KEYS` listájára.
 
 ## 6. Design: „Kék porcelán" (user-döntés, 2026-12-23; `style.css` `:root`)
@@ -112,6 +112,11 @@ Szinkronizált: `sessions_v1` (munkamenet-napló), `srs_v1` (ismétlés), `path_
 - **Sötét téma** (`html.theme-ink`): saját színkészlet, nem invertálás. A nagy írásjegy sötétben is fehér gyakorlólapon (米字格) áll.
 - **Betű:** Onest + Noto Sans SC. Lapos kártyák, árnyék csak lebegő rétegen; porcelán-hullám (`--wave-img`) csak kobalt felületen.
 - **Navigáció** (`app.js` `initAppNav`): 1024 px-től bal oldalsáv (`.hf-side`), alatta lebegő sáv (`.hf-tabbar`). Rögzített réteg bal széle: `var(--side-w)`.
+- **Haladásjel** (`HanziFlowState.mark`): zöld pipa = elvégzett, töltődő gyűrű = folyamatban, üres gyűrű = még nem kezdted el. Az úton, a lecke tartalmában és a gyakorlólistán
+  ugyanez; más jelet ne vezess be.
+- **Leckeoldal:** cím és szöveg az alapon, kártya csak a listáé (nincs kártya a kártyában). Mondatsor: fent a kínai, alatta a magyar és a lejátszás. Egy `{汉字|pinyin}` jelölés
+  egy szó, sor végén nem törik ketté (`.zh-w`); a példákban a pont címének szavai kiemelve (`.zh-key`). A párbeszédben beszélőnként más buborék. 1280 px-től a tartalomjegyzék
+  rögzített jobb sáv (`--ls-dock`).
 - Állapotcímkék a szókincshez: Tudom / Tanulom / Nehéz / Új.
 - Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px; nincs dőlt és talpas betű.
 - A kezdőlapon csak a tanuló valódi adata jelenhet meg. A szószámok (`HANZIFLOW_LEVEL_WORDS`, core.js) új lecke vagy szó után frissítendők; teszt figyeli.
@@ -120,7 +125,7 @@ Szinkronizált: `sessions_v1` (munkamenet-napló), `srs_v1` (ismétlés), `path_
 
 - [ ] **HanziFlow 2.0** (user-döntés, 2026-12-23): teljes arculatváltás, utána szókincsmodul (FSRS), a mostani tananyag és minden funkció
   megtartásával, ezen a munkaágon. Szakaszok, mérések, nyitott döntések: **`docs/hanziflow-2.md`** — új munka előtt olvasd el.
-  Az arculat, a navigáció és a kezdőlap kész; a meglévő oldalak átrendezése (4. szakasz) következik, utána a szókincsmodul.
+  Az arculat, a navigáció, a kezdőlap és a leckeoldal kész; a szókincsmodul (5. szakasz) következik, utána a többi oldal átrendezése. Minden nagyobb UI-átalakítás külön commit.
 
 - [x] HSK 1: előkészítő + mind a 15 lecke (párbeszéd, 5 nyelvtani pont, olvasmány, 16–19 kérdés leckénként).
 - [x] HSK 2: mind a 15 lecke (l16–l30; kicker és jelvény a HSK 2-n belüli sorszámot mutatja, a kereszthivatkozások „HSK 2 N. lecke" alakúak).

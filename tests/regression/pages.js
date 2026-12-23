@@ -39,6 +39,11 @@ module.exports = function (D, P, inScope) {
           if (/\{[^}]*\||\|[^{]*\}|undefined|NaN|\[object/.test(text)) bad.push(`${i + 1}. lap: kilátszó jelölés: ` + text.match(/.{0,20}(\{[^}]*\||undefined|NaN|\[object).{0,20}/));
           const over = document.documentElement.scrollWidth - innerWidth;
           if (over > 1) bad.push(`${i + 1}. lap ${over} px-szel túllóg`);
+          // egy szó (jelölés) nem törhet ketté a sor végén
+          els.forEach(el => el.querySelectorAll('.zh-w').forEach(w => {
+            const tops = [...w.querySelectorAll('ruby')].map(x => Math.round(x.getBoundingClientRect().bottom));
+            if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 12) bad.push(`${i + 1}. lap: kettétört szó: ` + w.textContent);
+          }));
           // kerül-e írásjel egyedül a sor elejére (a ruby után a böngésző engedné a törést)
           els.forEach(el => {
             const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;

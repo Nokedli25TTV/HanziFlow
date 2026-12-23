@@ -10,8 +10,9 @@ Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZC
 | 1. Lezárás | a gépi tesztek kész; hang, belépés, szinkron, offline kézi próbája hátravan |
 | 2. Arculat | kész: tokenek, betű, gombok, kártyák, önálló sötét téma |
 | 3. Kezdőlap és navigáció | kész: oldalsáv, lebegő alsó sáv, `pages/path.html`, ötblokkos kezdőlap |
-| 4. Meglévő oldalak | következik; a tokeneket már minden oldal használja, az elrendezésük még a régi |
-| 5–7. | nem kezdődött el |
+| 4. Meglévő oldalak | a leckeoldal kész (áttekintés, párbeszéd, nyelvtan, szavak, olvasás, körök); a többi oldal az 5. szakasz után jön |
+| 5. Szókincs és FSRS | következik (user-döntés, 2026-12-23: a szókincsmodul megelőzi a gyakorlómodulok átalakítását) |
+| 6–7. | nem kezdődött el |
 
 ## Keretek (user-döntés, 2026-12-23)
 
@@ -55,7 +56,8 @@ a felületen ezt így is kell kiírni.
 
 ### 4. A meglévő oldalak
 - Ismert teendők: a hatelemű szintválasztókban a HSK 6 egyedül kerül új sorba; a belépő oldal díszítő írásjegyei a szövegre csúsznak; a Tónus-tréner „Magyar" kapcsolója a többi oldalétól eltér.
-- Sorrend: lecke → gyakorló modulok → dolgozatok és próbavizsga → statisztika → belépés.
+- Sorrend: lecke (kész) → **5. szakasz: szókincsmodul és napi ismétlése** → gyakorló modulok → dolgozatok és próbavizsga → statisztika → belépés.
+- A „Mai leckeismétlés" név addig marad, amíg a szókincs ismétlése el nem készül: ma csak a leckék kérdéseit tartalmazza.
 - Közben a `course.js` szintenkénti bontása. A leckék és a kvízkérdések azonosítója nem változhat.
 - Oldalanként külön commit; az elemek `id`-je marad, hogy a meglévő tesztek végig őrizzék a működést.
 

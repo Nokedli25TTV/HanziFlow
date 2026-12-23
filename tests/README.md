@@ -35,7 +35,7 @@ Kilépési kód: `0` nincs hiba · `1` van hiba · `2` a futás megszakadt. A je
 | `data/` | leckeazonosítók, sorszámok, hiányzó mezők, a `{汉字\|pinyin}` jelölés, létező szótagok, szótagszám, a 不 / 一 tónusváltása; az út lépései és fejezetei, a dolgozatok leckéi; a gyakorló modulok és a próbavizsga feladatbankja |
 | `content/` | a példamondatokban tényleg benne van-e a tanított szerkezet; a „HSK 5 11. lecke" alakú hivatkozás olyan leckére mutat-e, ahol a szó szerepel |
 | `quiz/` | `static.js`, `pinyin-engine.js`: egyedi válaszok, indoklás, elfogadott és elutasított pinyin-alakok · `play-*.js`: böngészőben végigjátszott körök jó és rossz válasszal, elfogadott alternatívákkal, pontszámmal, indoklással, ismétlés-ütemezővel |
-| `regression/` | minden oldal mobil és asztali méretben, világos és sötét témában; a leckék minden lapja; a tanulási út lépései; a navigáció minden oldalon; egy korábbi változat mentése (`fixtures/regi-mentes.json`) változatlan marad-e; az elkülönítés |
+| `regression/` | minden oldal mobil és asztali méretben, világos és sötét témában; a leckék minden lapja; a tanulási út lépései; a navigáció minden oldalon; a haladásjelek az úton és a leckében (régi mentésből is); egy korábbi változat mentése (`fixtures/regi-mentes.json`) változatlan marad-e; az elkülönítés |
 | `self/` | önteszt: szándékosan elrontott másolatokon jeleznek-e az ellenőrzések |
 | `lib/`, `known.js`, `run.js` | közös segédek, az elfogadott eltérések listája, a futtató |
 

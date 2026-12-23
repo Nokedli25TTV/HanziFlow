@@ -7947,16 +7947,27 @@ function initLessonPage() {
   // Ha a pinyin szóközzel tagolt, és annyi tagja van, ahány írásjegy, írásjegyenként kerül fölé
   // ({你好|nǐ hǎo} → 你/nǐ 好/hǎo). Szón belül a szótaghatárt · jelöli: {学生|xué·sheng} (kiírva: xuésheng).
   // Ha a tagok száma nem egyezik, az egész szó fölé kerül.
-  const rubyWord = (m, zh, py) => {
+  // Egy jelölés egy szó: a sor a szavak közt törik, a szó közepén nem (zh-w). A `key` a tanult szerkezet szava.
+  const rubyWord = (zh, py, key) => {
     const chars = Array.from(zh), parts = py.trim().split(/[\s·]+/);
-    if (chars.length > 1 && parts.length === chars.length) return chars.map((c, i) => '<ruby>' + c + '<rt>' + parts[i] + '</rt></ruby>').join('');
+    const wrap = html => '<span lang="zh-CN" class="' + (chars.length <= 4 ? 'zh-w' : 'zh-l') + (/\s/.test(py.trim()) ? ' zh-sp' : '') + (key ? ' zh-key' : '') + '">' + html + '</span>';
+    if (chars.length > 1 && parts.length === chars.length) return wrap(chars.map((c, i) => '<ruby>' + c + '<rt>' + parts[i] + '</rt></ruby>').join(''));
     const one = (z, p) => '<ruby>' + z + '<rt>' + p.replace(/·/g, '') + '</rt></ruby>';
     const words = HanziFlowZh.splitWords(zh, py);          // egész mondat egy jelölésben: szavanként, hogy a sor törhető legyen
-    return words ? words.map(w => w.py ? one(w.zh, w.py).replace('<ruby>', '<wbr><ruby class="rb-w">') : w.zh).join('') : one(zh, py);
+    return words ? '<span lang="zh-CN" class="zh-l zh-sp' + (key ? ' zh-key' : '') + '">' + words.map(w => w.py ? one(w.zh, w.py).replace('<ruby>', '<wbr><ruby class="rb-w">') : w.zh).join('') + '</span>' : wrap(one(zh, py));
   };
-  const ruby = s => HanziFlowZh.keepPunct(esc(s).replace(RB, rubyWord));       // képernyőre
+  // keys: a kiemelendő szavak. Egy írásjegynél csak a teljes szó egyezése számít (a 的 a 目的-ben nem), hosszabbnál a tartalmazás is.
+  const isKey = (zh, keys) => !!keys && keys.some(k => k === zh || (k.length > 1 && zh.indexOf(k) >= 0));
+  const markWords = (html, keys) => HanziFlowZh.keepPunct(html.replace(RB, (m, zh, py) => rubyWord(zh, py, isKey(zh, keys))));
+  const ruby = (s, keys) => markWords(esc(s), keys);       // képernyőre
+  // egész mondat: ha az utolsó szó egyetlen írásjegy, az előtte állóval együtt törik (ne maradjon egyedül a sorban)
+  const LAST = /\{[^|{}]{1,3}\|[^{}]+\}\{[^|{}]\|[^{}]+\}[^{}]{0,3}$/;
+  const line = (s, keys) => {
+    const m = LAST.exec(s);
+    return m ? ruby(s.slice(0, m.index), keys) + '<span class="zh-nb">' + ruby(m[0], keys) + '</span>' : ruby(s, keys);
+  };
   const reading = s => String(s).replace(RB, '$1').replace(/[\s　＿…]/g, '');  // felolvasásra: az írásjegyek
-  const rubyHtml = s => HanziFlowZh.keepPunct(String(s).replace(RB, rubyWord));   // HTML-es magyarázó szövegbe (body, tip)
+  const rubyHtml = s => markWords(String(s));   // HTML-es magyarázó szövegbe (body, tip)
   const hasZh = s => /[\u3400-\u9fff]/.test(s);
   // A pinyin-sor a jelölésből: {我|wǒ}{是|shì}{学生|xuésheng}。 → „Wǒ shì xuésheng." (ha a példának nincs saját pinyin mezője)
   const ZH_PUNCT = { '。': '.', '，': ',', '？': '?', '！': '!', '、': ',', '：': ':', '；': ';', '“': '"', '”': '"', '（': '(', '）': ')', '…': '…', '—': '—', '＿': '＿' };
@@ -8119,16 +8130,18 @@ function initLessonPage() {
   function renderLesson() {
     // meghallgatható sor (példa, párbeszéd, kifejezés): a hang a data-say-ből megy
     const sayRow = (e, extra) => `
-            <li class="lp-ex${extra && extra.who ? ' lp-ex-line' : ''}">
+            <li class="lp-ex${extra && extra.who ? ' lp-ex-line lp-sp-' + extra.sp : ''}">
               <button class="lp-ex-play" type="button" data-say="${esc(reading(e.zh))}" aria-label="Meghallgatom">${PLAY}</button>
               <div class="lp-ex-text">
                 ${extra && extra.who ? `<div class="lp-ex-who">${esc(extra.who)}</div>` : ''}
-                <div class="lp-ex-zh" lang="zh-CN">${ruby(e.zh)}</div>
+                <div class="lp-ex-zh" lang="zh-CN">${line(e.zh, extra && extra.keys)}</div>
                 ${e.pinyin ? `<div class="lp-ex-pinyin">${esc(e.pinyin)}</div>` : ''}
                 <div class="lp-ex-hu">${esc(e.hu)}</div>
                 ${e.note ? `<div class="lp-ex-note">${rubyHtml(e.note)}</div>` : ''}
               </div>
             </li>`;
+    // a pont címében álló szavak: a példákban ezek vannak kiemelve, így a szerkezet mondatról mondatra követhető
+    const keysOf = p => { const out = []; String(p.title).replace(RB, (m, zh) => { out.push(zh); return m; }); return out; };
     const tableHtml = t => `
         <figure class="lp-table-fig">
           ${t.caption ? `<figcaption class="lp-table-cap">${rubyHtml(t.caption)}</figcaption>` : ''}
@@ -8141,7 +8154,7 @@ function initLessonPage() {
     // Egy pont két lap: előbb a szabály (minta, magyarázat, táblák, jó tudni),
     // utána a példák (példamondatok, gyakori hibák) — így egy lap egy-másfél képernyő.
     const points = lesson.points.map((p, i) => `
-      <section class="lp-point glass-panel" id="p${i + 1}">
+      <section class="lp-point" id="p${i + 1}">
         <div class="lp-point-head">
           <span class="lp-point-no">${i + 1}</span>
           <h2 class="lp-point-title" lang="zh-CN">${ruby(p.title)}</h2>
@@ -8157,23 +8170,23 @@ function initLessonPage() {
             <ul>${p.notes.map(n => `<li>${rubyHtml(n)}</li>`).join('')}</ul>
           </div>` : ''}
       </section>
-      <section class="lp-point lp-point-ex glass-panel" id="p${i + 1}x">
+      <section class="lp-point lp-point-ex" id="p${i + 1}x">
         <div class="lp-point-head">
           <span class="lp-point-no">${i + 1}</span>
           <h2 class="lp-point-title">Példák</h2>
-          <span class="lp-point-sub" lang="zh-CN">${ruby(p.title)}</span>
+          <span class="lp-point-sub">${ruby(p.sub)}</span>
         </div>
         <div class="lp-pattern" lang="zh-CN">${ruby(p.pattern)}</div>
         <ul class="lp-examples">
-          ${p.examples.map(e => sayRow(e)).join('')}
+          ${p.examples.map(e => sayRow(e, { keys: keysOf(p) })).join('')}
         </ul>
         ${p.mistakes && p.mistakes.length ? `
           <div class="lp-mistakes">
             <div class="lp-block-title">Gyakori hiba</div>
             ${p.mistakes.map(m => `
               <div class="lp-mistake">
-                <div class="lp-mis-bad" lang="zh-CN"><span class="lp-mis-mark" aria-label="Hibás">✕</span><span>${ruby(m.bad)}</span></div>
-                <div class="lp-mis-good" lang="zh-CN"><span class="lp-mis-mark" aria-label="Helyes">✓</span><span>${ruby(m.good)}</span></div>
+                <div class="lp-mis-bad" lang="zh-CN"><span class="lp-mis-mark" role="img" aria-label="Hibás">✕</span><span>${line(m.bad)}</span></div>
+                <div class="lp-mis-good" lang="zh-CN"><span class="lp-mis-mark" role="img" aria-label="Helyes">✓</span><span>${line(m.good, keysOf(p))}</span></div>
                 <div class="lp-mis-why">${rubyHtml(m.why)}</div>
               </div>`).join('')}
           </div>` : ''}
@@ -8192,8 +8205,9 @@ function initLessonPage() {
         ${lesson.intro.map(t => `<p class="lp-body">${rubyHtml(t)}</p>`).join('')}` : ''}
       </section>` : '';
     const dlg = lesson.dialogue;
+    const speakers = dlg ? dlg.lines.map(l => l.who).filter((w, i, a) => a.indexOf(w) === i) : [];   // beszélőnként más buborék
     const dialogueHtml = dlg ? `
-      <section class="lp-dialogue glass-panel" id="lpDialogue">
+      <section class="lp-dialogue" id="lpDialogue">
         <h2 class="lp-sec-title">Párbeszéd<span class="lp-sec-sub">${esc(dlg.title || '')}</span></h2>
         ${dlg.scene ? `<p class="lp-body lp-scene">${rubyHtml(dlg.scene)}</p>` : ''}
         <div class="lp-dlg-tools">
@@ -8205,10 +8219,10 @@ function initLessonPage() {
           </button>
         </div>
         <p class="lp-dlg-hint" id="lpDlgHint" aria-live="polite">Koppints egy sorra, ha kell az átírás és a fordítás.</p>
-        <ul class="lp-examples" id="lpDlgLines">${dlg.lines.map(l => sayRow(l, { who: l.who })).join('')}</ul>
+        <ul class="lp-examples" id="lpDlgLines">${dlg.lines.map(l => sayRow(l, { who: l.who, sp: speakers.indexOf(l.who) % 4 })).join('')}</ul>
       </section>
       ${dlg.notes && dlg.notes.length ? `
-      <section class="lp-dialogue lp-dialogue-notes glass-panel" id="lpDialogueNotes">
+      <section class="lp-dialogue lp-dialogue-notes" id="lpDialogueNotes">
         <h2 class="lp-sec-title">A párbeszédből<span class="lp-sec-sub">amit érdemes megjegyezni</span></h2>
         <div class="lp-notes lp-notes-plain">
           <ul>${dlg.notes.map(n => `<li>${rubyHtml(n)}</li>`).join('')}</ul>
@@ -8217,13 +8231,13 @@ function initLessonPage() {
 
     // A lecke végén: kifejezések, szavak, kulturális tudnivalók, összefoglaló
     const phrasesHtml = lesson.phrases && lesson.phrases.length ? `
-      <section class="lp-phrases glass-panel" id="lpPhrases">
+      <section class="lp-phrases" id="lpPhrases">
         <h2 class="lp-sec-title">Hasznos kifejezések</h2>
         <p class="lp-body lp-scene">Kész fordulatok: ezeket egyben érdemes megtanulni, ahogy vannak.</p>
         <ul class="lp-examples">${lesson.phrases.map(e => sayRow(e)).join('')}</ul>
       </section>` : '';
     const wordsHtml = lesson.words && lesson.words.length ? `
-      <section class="lp-words glass-panel" id="lpWords">
+      <section class="lp-words" id="lpWords">
         <h2 class="lp-sec-title">Szavak a leckéhez</h2>
         <p class="lp-body lp-scene">Koppints egy szóra, és meghallgatod.</p>
         ${lesson.words.map(g => `
@@ -8241,7 +8255,7 @@ function initLessonPage() {
           </div>`).join('')}
       </section>` : '';
     const cultureHtml = lesson.culture && lesson.culture.length ? `
-      <section class="lp-culture glass-panel" id="lpCulture">
+      <section class="lp-culture" id="lpCulture">
         <h2 class="lp-sec-title">Jó tudni Kínáról</h2>
         ${lesson.culture.map(c => `
           <div class="lp-culture-item">
@@ -8250,7 +8264,7 @@ function initLessonPage() {
           </div>`).join('')}
       </section>` : '';
     const glanceHtml = (lesson.intro || lesson.dialogue) ? `
-      <section class="lp-glance glass-panel" id="lpGlance">
+      <section class="lp-glance" id="lpGlance">
         <h2 class="lp-sec-title">A lecke egy pillantásra</h2>
         <ul class="lp-glance-list">
           ${lesson.points.map((p, i) => `
@@ -8821,7 +8835,7 @@ function initLessonPage() {
         <div class="rd-passage">
           <div class="rd-kicker">Olvasd el a szöveget</div>
           ${set.title ? '<div class="rd-title" lang="zh-CN">' + ruby(set.title) + '</div>' : ''}
-          <div class="rd-text" lang="zh-CN">${paras.map(p => '<p>' + p.map(s => '<span class="rd-s">' + ruby(s.zh) + '</span>').join(spaced ? ' ' : '') + '</p>').join('')}</div>
+          <div class="rd-text" lang="zh-CN">${paras.map(p => '<p>' + p.map(s => '<span class="rd-s">' + line(s.zh) + '</span>').join(spaced ? ' ' : '') + '</p>').join('')}</div>
           ${set.words && set.words.length ? '<dl class="rd-words">' + set.words.map(w => '<div class="rd-word"><dt lang="zh-CN">' + ruby(w.zh) + '</dt><dd>' + esc(w.hu) + '</dd></div>').join('') + '</dl>' : ''}
         </div>`;
   }
@@ -8832,7 +8846,7 @@ function initLessonPage() {
         <div class="lp-block-title">A szöveg és a fordítása</div>
         ${set.title ? '<div class="rd-trans-title"><span lang="zh-CN">' + ruby(set.title) + '</span>' + (set.titleHu ? ' <span class="rd-trans-mean">' + esc(set.titleHu) + '</span>' : '') + '</div>' : ''}
         <ol class="rd-trans-list">
-          ${set.text.map(s => '<li><span class="rd-trans-zh" lang="zh-CN">' + ruby(s.zh) + '</span><span class="rd-trans-mean">' + esc(s.hu) + '</span></li>').join('')}
+          ${set.text.map(s => '<li><span class="rd-trans-zh" lang="zh-CN">' + line(s.zh) + '</span><span class="rd-trans-mean">' + esc(s.hu) + '</span></li>').join('')}
         </ol>
       </div>`;
   }
