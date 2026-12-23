@@ -4169,7 +4169,7 @@ function initTonesPage() {
   function updateHeader() {
     const total = run.cards.length;
     document.getElementById('tonesScore').textContent  = run.score;
-    document.getElementById('tonesStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('tonesStreak').textContent = run.streak;
     document.getElementById('tonesCardCount').textContent = `Kártya ${Math.min(run.cardIdx + 1, total)} / ${total}`;
     document.getElementById('tonesProgressFill').style.width = `${total ? (run.cardIdx / total) * 100 : 0}%`;
   }
@@ -4269,7 +4269,7 @@ function initTonesPage() {
     run.results.push({ item: it.id || it.zh, tones: it.tones || [it.tone], correct: ok,
                        errorCode: ok ? null : (info.dontKnow ? 'dont_know' : 'wrong_tone') });
     document.getElementById('tonesScore').textContent  = run.score;
-    document.getElementById('tonesStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('tonesStreak').textContent = run.streak;
     if (drillSettings.mode === 'see') play(it.zh, 0.85);       // a jelölés után meg is hallja
     if (ok) { run.advanceTimer = setTimeout(advance, AUTO_ADVANCE_MS + (drillSettings.mode === 'see' ? 500 : 0)); return; }
     renderFeedback(card, info);
@@ -4303,7 +4303,7 @@ function initTonesPage() {
         ${mine ? `<div class="pfe-row pfe-wrong"><span class="pfe-label">A te válaszod</span><span class="pfe-text">${esc(mine)}</span></div>` : ''}
         <div class="pfe-row pfe-context"><span class="pfe-label">Figyeld</span><span class="pfe-text">${tip}</span></div>
       </div>
-      <div class="tone-fb-actions"><button class="btn btn-outline" id="tonesAgain" type="button">Meghallgatom újra</button></div>
+      <div class="tone-fb-actions"><button class="btn btn-outline" id="tonesAgain" type="button">${HanziFlowPractice.PLAY} Meghallgatom</button></div>
       <button class="btn btn-primary cj-next" id="tonesNext" type="button">${isLast ? 'Eredmények' : 'Következő'}</button>`;
     document.getElementById('tonesAgain').addEventListener('click', () => play(it.zh, 0.7));
     document.getElementById('tonesNext').addEventListener('click', advance);
@@ -4346,19 +4346,11 @@ function initTonesPage() {
     const fb = document.getElementById('tonesFeedback');
     fb.classList.add('hidden'); fb.innerHTML = '';
     document.getElementById('tonesProgressFill').style.width = '100%';
-    const sEl = document.getElementById('tonesSummary');
-    sEl.classList.remove('hidden');
-    sEl.innerHTML = `
-      <div class="summary-icon">${pct === 100 ? '🏆' : pct >= 75 ? '⚡' : pct >= 50 ? '🎯' : '🌱'}</div>
-      <h3>Kör vége: ${pct}%</h3>
-      <div class="summary-score">${correct} / ${total}</div>
-      ${weak.length ? `<p class="lq-summary-note">Ezt a tónust érdemes még hallgatni: ${weak.map(t => '<strong>' + t + '. (' + TONES[t - 1].short + ')</strong>').join(', ')}.</p>` : ''}
-      <div class="kana-summary-actions">
-        <button class="btn btn-primary" id="tonesRoundAgain" type="button">Még egy kör</button>
-        <button class="btn btn-outline" id="tonesBack" type="button">Vissza a táblához</button>
-      </div>`;
-    document.getElementById('tonesRoundAgain').addEventListener('click', startRound);
-    document.getElementById('tonesBack').addEventListener('click', backToLobby);
+    HanziFlowPractice.summary('tonesSummary', {
+      correct: correct, total: total, pre: 'tones', back: 'Vissza a táblához', again: startRound, close: backToLobby,
+      note: weak.length ? 'Ezt a tónust érdemes még hallgatni: ' + weak.map(t => '<strong>' + t + '. (' + TONES[t - 1].short + ')</strong>').join(', ') + '.' : '',
+      missed: []
+    });
     if (pct === 100 && window.HanziFlowMotion && HanziFlowMotion.celebrate) {
       try { HanziFlowMotion.celebrate({ title: 'Hibátlan kör!', sub: `${total} / ${total}` }); } catch (e) {}
     }
@@ -4731,7 +4723,7 @@ function initPinyinPage() {
   function updateHeader() {
     const total = run.cards.length;
     document.getElementById('pyScore').textContent = run.score;
-    document.getElementById('pyStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('pyStreak').textContent = run.streak;
     document.getElementById('pyCardCount').textContent = `Kártya ${Math.min(run.cardIdx + 1, total)} / ${total}`;
     document.getElementById('pyProgressFill').style.width = `${total ? (run.cardIdx / total) * 100 : 0}%`;
   }
@@ -4857,7 +4849,7 @@ function initPinyinPage() {
     const code = ok ? null : (info.dontKnow ? 'dont_know' : info.res.status);
     run.results.push({ item: it.zh, correct: ok, errorCode: code });
     document.getElementById('pyScore').textContent = run.score;
-    document.getElementById('pyStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('pyStreak').textContent = run.streak;
     play(it.zh, 0.85);                                     // a válasz után a szó meg is szól
     renderFeedback(card, ok, info);
     if (ok && info.res && info.res.status === 'correct') {
@@ -4903,7 +4895,7 @@ function initPinyinPage() {
         ${info.given !== undefined && res.status !== 'correct' ? `<div class="pfe-row pfe-wrong"><span class="pfe-label">A te válaszod</span><span class="pfe-text py-mine" id="pyMine"></span></div>` : ''}
         ${toneTips.length ? `<div class="pfe-row pfe-context"><span class="pfe-label">Tónus</span><span class="pfe-text">${toneTips.join('<br>')}</span></div>` : ''}
       </div>
-      <div class="tone-fb-actions"><button class="btn btn-outline" id="pyAgain" type="button">Meghallgatom újra</button></div>
+      <div class="tone-fb-actions"><button class="btn btn-outline" id="pyAgain" type="button">${HanziFlowPractice.PLAY} Meghallgatom</button></div>
       ${auto ? '' : `<button class="btn btn-primary cj-next" id="pyNext" type="button">${isLast ? 'Eredmények' : 'Következő'}</button>`}`;
     const mine = document.getElementById('pyMine');
     if (mine) mine.textContent = P.toMarked(info.given);  // a beírás: csak textContent
@@ -4939,20 +4931,11 @@ function initPinyinPage() {
     const fb = document.getElementById('pyFeedback');
     fb.classList.add('hidden'); fb.innerHTML = '';
     document.getElementById('pyProgressFill').style.width = '100%';
-    const sEl = document.getElementById('pySummary');
-    sEl.classList.remove('hidden');
-    sEl.innerHTML = `
-      <div class="summary-icon">${pct === 100 ? '🏆' : pct >= 75 ? '⚡' : pct >= 50 ? '🎯' : '🌱'}</div>
-      <h3>Kör vége: ${pct}%</h3>
-      <div class="summary-score">${correct} / ${total}</div>
-      ${toneMiss ? `<p class="lq-summary-note">${toneMiss} szónál a betűk jók voltak, csak a tónus nem — a Tónus-tréner segít.</p>` : ''}
-      ${uniq.length ? `<div class="py-missed">${uniq.slice(0, 8).map(w => `<span class="py-missed-item"><strong lang="zh-CN">${esc(w.zh)}</strong> ${esc(P.toMarked(w.expected))}</span>`).join('')}</div>` : ''}
-      <div class="kana-summary-actions">
-        <button class="btn btn-primary" id="pyRoundAgain" type="button">Még egy kör</button>
-        <button class="btn btn-outline" id="pyBack" type="button">Vissza a táblához</button>
-      </div>`;
-    document.getElementById('pyRoundAgain').addEventListener('click', startRound);
-    document.getElementById('pyBack').addEventListener('click', backToLobby);
+    HanziFlowPractice.summary('pySummary', {
+      correct: correct, total: total, pre: 'py', back: 'Vissza a táblához', again: startRound, close: backToLobby,
+      note: toneMiss ? toneMiss + ' szónál a betűk jók voltak, csak a tónus nem — a Tónus-tréner segít.' : '',
+      missed: uniq.slice(0, 8).map(w => ({ html: '<span lang="zh-CN">' + esc(w.zh) + '</span>', hu: P.toMarked(w.expected), say: w.zh }))
+    });
     if (pct === 100 && window.HanziFlowMotion && HanziFlowMotion.celebrate) {
       try { HanziFlowMotion.celebrate({ title: 'Hibátlan kör!', sub: `${total} / ${total}` }); } catch (e) {}
     }
@@ -5005,7 +4988,7 @@ const HanziFlowZh = (function () {
     const inner = (chars.length > 1 && parts.length === chars.length)
       ? chars.map((c, i) => one(c, parts[i])).join('')
       : words ? words.map(w => w.py ? one(w.zh, w.py).replace('<ruby>', '<wbr><ruby class="rb-w">') : esc(w.zh)).join('') : one(zh, py);
-    return '<span lang="zh-CN">' + inner + '</span>';
+    return '<span lang="zh-CN"' + (chars.length <= 4 ? ' class="zh-w"' : '') + '>' + inner + '</span>';   // egy szó nem törik ketté a sor végén
   };
   // Egész mondat egyetlen jelölésben ({我是学生|wǒ shì xuésheng}): szavakra bontjuk, hogy a sor a szavak közt
   // törhető legyen (egyetlen ruby nem törik, és telefonon kilógna). Egy pinyin-szó annyi írásjegy, ahány
@@ -5053,6 +5036,7 @@ const HanziFlowZh = (function () {
 /* ====================================================
    A gyakorló oldalak közös kerete (Tónus-tréner, Pinyin-tábla, Mérőszavak, Mondat-Mester, Dátum/idő/pénz)
    ----------------------------------------------------
+     summary(id, o), ring(jó, összes)  a kör vége; a gyűrűt a leckekör és a szókincskör is ezt használja
      stats(id, [[szám, felirat], …])   a fejléc alsó sora; a 0 értékű tagok kimaradnak
      lobby(el, o)                      módválasztó + szint vagy téma + indítás; a többi az „enhance" révén a Testreszabásba kerül
        o.groups: [{ attr, label, kind: 'list' | 'chips' | 'custom', items: [{ id, name, sub? }], value, pick(id) }]
@@ -5102,7 +5086,31 @@ const HanziFlowPractice = (function () {
     document.getElementById(o.startId).addEventListener('click', o.start);
     refresh();
   }
-  return { stats: stats, lobby: lobby };
+  // a kör vége: gyűrű a találatokkal, jegyzet, gombok, alatta a hibák listája felolvasással
+  const ring = (correct, total) => `<div class="summary-score" style="--p:${total ? Math.round(correct / total * 100) : 0}"><span>${correct} / ${total}</span></div>`;
+  const PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  function summary(id, o) {   // o: { correct, total, note (html), missed: [{ html, hu, say }], pre (a gombok azonosítójához), back, again(), close() }
+    const el = document.getElementById(id), pct = o.total ? Math.round(o.correct / o.total * 100) : 0;
+    el.classList.remove('hidden');
+    el.innerHTML = `
+      ${ring(o.correct, o.total)}
+      <h3>Kör vége: ${pct}%</h3>
+      ${o.note ? `<p class="lq-summary-note">${o.note}</p>` : ''}
+      <div class="kana-summary-actions">
+        <button class="btn btn-primary" id="${o.pre}RoundAgain" type="button">Még egy kör</button>
+        <button class="btn btn-outline" id="${o.pre}Back" type="button">${esc(o.back)}</button>
+      </div>
+      ${o.missed.length ? `<h4 class="pr-missed-h">Nézd át még egyszer</h4><ul class="pr-missed">${o.missed.map((m, i) => `
+        <li><span class="pr-missed-text"><span class="pr-missed-zh">${m.html}</span><span class="pr-missed-hu">${esc(m.hu)}</span></span>
+          <button class="lp-ex-play" type="button" data-i="${i}" aria-label="Meghallgatom: ${esc(m.hu)}">${PLAY}</button></li>`).join('')}</ul>` : ''}`;
+    document.getElementById(o.pre + 'RoundAgain').addEventListener('click', o.again);
+    document.getElementById(o.pre + 'Back').addEventListener('click', o.close);
+    el.querySelectorAll('.lp-ex-play').forEach(b => b.addEventListener('click', () => {
+      b.classList.add('is-playing'); setTimeout(() => b.classList.remove('is-playing'), 1400);
+      if (window.HanziFlowAudio) HanziFlowAudio.play(o.missed[b.dataset.i].say);
+    }));
+  }
+  return { stats: stats, lobby: lobby, ring: ring, summary: summary, PLAY: PLAY };
 })();
 
 
@@ -5420,8 +5428,8 @@ function initVocabPage() {
     $('vcCard').classList.add('hidden'); $('vcCard').innerHTML = '';
     $('vcSummary').classList.remove('hidden');
     $('vcSummary').innerHTML = `
+      ${HanziFlowPractice.ring(known(), run.total)}
       <h2 class="vc-sum-t" tabindex="-1" id="vcSumT">${run.missed.length ? 'Kör vége' : 'Hibátlan kör'}</h2>
-      <p class="summary-score">${known()} / ${run.total}</p>
       <p class="lq-summary-note">${left ? 'Mára még ' + left + ' szó vár.' : 'Mára ennyi.' + (s.nextDays ? ' A következő ismétlés ' + inDays(s.nextDays) + ' jön.' : '')}</p>
       ${run.missed.length ? `<h3 class="vc-sheet-h">Ezek hamarosan visszatérnek</h3><ul class="vc-words">${run.missed.map(w => `<li><div class="vc-word">
         <span class="vc-word-zh" lang="zh-CN">${esc(w.zh)}</span><span class="vc-word-py">${esc(w.py)}</span><span class="vc-word-hu">${esc(w.hu)}</span></div></li>`).join('')}</ul>` : ''}
@@ -5751,7 +5759,7 @@ function initMeasurePage() {
   function updateHeader() {
     const total = run.cards.length;
     document.getElementById('mwScore').textContent = run.score;
-    document.getElementById('mwStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('mwStreak').textContent = run.streak;
     document.getElementById('mwCardCount').textContent = `Kártya ${Math.min(run.cardIdx + 1, total)} / ${total}`;
     document.getElementById('mwProgressFill').style.width = `${total ? (run.cardIdx / total) * 100 : 0}%`;
   }
@@ -5841,7 +5849,7 @@ function initMeasurePage() {
     const ans = answerOf(card);
     if (!ok) run.missed.push(ans);
     document.getElementById('mwScore').textContent = run.score;
-    document.getElementById('mwStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('mwStreak').textContent = run.streak;
     fillBlank(card, ok);
     play(reading(ans.zh), 0.85);
     if (ok) { run.advanceTimer = setTimeout(advance, AUTO_ADVANCE_MS); return; }
@@ -5917,20 +5925,11 @@ function initMeasurePage() {
     const fb = document.getElementById('mwFeedback');
     fb.classList.add('hidden'); fb.innerHTML = '';
     document.getElementById('mwProgressFill').style.width = '100%';
-    const sEl = document.getElementById('mwSummary');
-    sEl.classList.remove('hidden');
-    sEl.innerHTML = `
-      <div class="summary-icon">${pct === 100 ? '🏆' : pct >= 75 ? '⚡' : pct >= 50 ? '🎯' : '🌱'}</div>
-      <h3>Kör vége: ${pct}%</h3>
-      <div class="summary-score">${correct} / ${total}</div>
-      ${weak.length ? `<p class="lq-summary-note">Ezeket érdemes átnézni a táblában: ${weak.map(k => `<strong lang="zh-CN">${esc(k)}</strong> (${esc(BY[k].short)})`).join(', ')}.</p>` : ''}
-      ${run.missed.length ? `<div class="py-missed">${run.missed.slice(0, 12).map(a => `<span class="py-missed-item mw-missed-item"><span class="mw-fb-zh">${rich(a.zh)}</span> ${esc(a.hu)}</span>`).join('')}</div>` : ''}
-      <div class="kana-summary-actions">
-        <button class="btn btn-primary" id="mwRoundAgain" type="button">Még egy kör</button>
-        <button class="btn btn-outline" id="mwBack" type="button">Vissza a táblához</button>
-      </div>`;
-    document.getElementById('mwRoundAgain').addEventListener('click', startRound);
-    document.getElementById('mwBack').addEventListener('click', backToLobby);
+    HanziFlowPractice.summary('mwSummary', {
+      correct: correct, total: total, pre: 'mw', back: 'Vissza a táblához', again: startRound, close: backToLobby,
+      note: weak.length ? 'Ezeket érdemes átnézni a táblában: ' + weak.map(k => `<strong lang="zh-CN">${esc(k)}</strong> (${esc(BY[k].short)})`).join(', ') + '.' : '',
+      missed: run.missed.slice(0, 12).map(a => ({ html: rich(a.zh), hu: a.hu, say: reading(a.zh) }))
+    });
     if (pct === 100 && window.HanziFlowMotion && HanziFlowMotion.celebrate) {
       try { HanziFlowMotion.celebrate({ title: 'Hibátlan kör!', sub: `${total} / ${total}` }); } catch (e) {}
     }
@@ -6178,7 +6177,7 @@ function initSentencePage() {
   function updateHeader() {
     const total = run.cards.length;
     document.getElementById('smScore').textContent = run.score;
-    document.getElementById('smStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('smStreak').textContent = run.streak;
     document.getElementById('smCardCount').textContent = `Kártya ${Math.min(run.cardIdx + 1, total)} / ${total}`;
     document.getElementById('smProgressFill').style.width = `${total ? (run.cardIdx / total) * 100 : 0}%`;
   }
@@ -6333,7 +6332,7 @@ function initSentencePage() {
     const ans = answerOf(card);
     if (!ok) run.missed.push(ans);
     document.getElementById('smScore').textContent = run.score;
-    document.getElementById('smStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('smStreak').textContent = run.streak;
     play(reading(ans.zh), 0.85);
     if (ok) { run.advanceTimer = setTimeout(advance, AUTO_ADVANCE_MS); return; }
     renderFeedback(card, info, ans);
@@ -6401,20 +6400,11 @@ function initSentencePage() {
     const fb = document.getElementById('smFeedback');
     fb.classList.add('hidden'); fb.innerHTML = '';
     document.getElementById('smProgressFill').style.width = '100%';
-    const sEl = document.getElementById('smSummary');
-    sEl.classList.remove('hidden');
-    sEl.innerHTML = `
-      <div class="summary-icon">${pct === 100 ? '🏆' : pct >= 75 ? '⚡' : pct >= 50 ? '🎯' : '🌱'}</div>
-      <h3>Kör vége: ${pct}%</h3>
-      <div class="summary-score">${correct} / ${total}</div>
-      ${weak.length ? `<p class="lq-summary-note">Ezeket a szabályokat érdemes átnézni: ${weak.map(k => `<strong>${prose(k)}</strong>`).join(', ')}.</p>` : ''}
-      ${run.missed.length ? `<div class="py-missed">${run.missed.slice(0, 12).map(a => `<span class="py-missed-item mw-missed-item"><span class="mw-fb-zh">${rich(a.zh)}</span> ${esc(a.hu)}</span>`).join('')}</div>` : ''}
-      <div class="kana-summary-actions">
-        <button class="btn btn-primary" id="smRoundAgain" type="button">Még egy kör</button>
-        <button class="btn btn-outline" id="smBack" type="button">Vissza a szabályokhoz</button>
-      </div>`;
-    document.getElementById('smRoundAgain').addEventListener('click', startRound);
-    document.getElementById('smBack').addEventListener('click', backToLobby);
+    HanziFlowPractice.summary('smSummary', {
+      correct: correct, total: total, pre: 'sm', back: 'Vissza a szabályokhoz', again: startRound, close: backToLobby,
+      note: weak.length ? 'Ezeket a szabályokat érdemes átnézni: ' + weak.map(k => `<strong>${prose(k)}</strong>`).join(', ') + '.' : '',
+      missed: run.missed.slice(0, 12).map(a => ({ html: rich(a.zh), hu: a.hu, say: reading(a.zh) }))
+    });
     if (pct === 100 && window.HanziFlowMotion && HanziFlowMotion.celebrate) {
       try { HanziFlowMotion.celebrate({ title: 'Hibátlan kör!', sub: `${total} / ${total}` }); } catch (e) {}
     }
@@ -6918,7 +6908,7 @@ function initNumbersPage() {
   function updateHeader() {
     const total = run.cards.length;
     document.getElementById('nmScore').textContent = run.score;
-    document.getElementById('nmStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('nmStreak').textContent = run.streak;
     document.getElementById('nmCardCount').textContent = `Kártya ${Math.min(run.cardIdx + 1, total)} / ${total}`;
     document.getElementById('nmProgressFill').style.width = `${total ? (run.cardIdx / total) * 100 : 0}%`;
   }
@@ -7011,7 +7001,7 @@ function initNumbersPage() {
     const zh = toMarkup(settings.mode === 'say' ? card.it.canon : card.it.show);
     if (!ok) run.missed.push({ zh: zh, hu: card.it.label });
     document.getElementById('nmScore').textContent = run.score;
-    document.getElementById('nmStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('nmStreak').textContent = run.streak;
     const rev = document.getElementById('nmReveal');
     if (rev) rev.classList.remove('hidden');
     if (settings.mode !== 'hear') play(reading(zh), 0.85);
@@ -7079,20 +7069,11 @@ function initNumbersPage() {
     const fb = document.getElementById('nmFeedback');
     fb.classList.add('hidden'); fb.innerHTML = '';
     document.getElementById('nmProgressFill').style.width = '100%';
-    const sEl = document.getElementById('nmSummary');
-    sEl.classList.remove('hidden');
-    sEl.innerHTML = `
-      <div class="summary-icon">${pct === 100 ? '🏆' : pct >= 75 ? '⚡' : pct >= 50 ? '🎯' : '🌱'}</div>
-      <h3>Kör vége: ${pct}%</h3>
-      <div class="summary-score">${correct} / ${total}</div>
-      ${weak.length && settings.topic === 'mix' ? `<p class="lq-summary-note">Ezt a témát érdemes átnézni: ${weak.map(k => `<strong>${esc(k)}</strong>`).join(', ')}.</p>` : ''}
-      ${run.missed.length ? `<div class="py-missed">${run.missed.slice(0, 12).map(a => `<span class="py-missed-item mw-missed-item"><span class="mw-fb-zh">${rich(a.zh)}</span> ${esc(a.hu)}</span>`).join('')}</div>` : ''}
-      <div class="kana-summary-actions">
-        <button class="btn btn-primary" id="nmRoundAgain" type="button">Még egy kör</button>
-        <button class="btn btn-outline" id="nmBack" type="button">Vissza a tudnivalókhoz</button>
-      </div>`;
-    document.getElementById('nmRoundAgain').addEventListener('click', startRound);
-    document.getElementById('nmBack').addEventListener('click', backToLobby);
+    HanziFlowPractice.summary('nmSummary', {
+      correct: correct, total: total, pre: 'nm', back: 'Vissza a tudnivalókhoz', again: startRound, close: backToLobby,
+      note: weak.length && settings.topic === 'mix' ? 'Ezt a témát érdemes átnézni: ' + weak.map(k => `<strong>${esc(k)}</strong>`).join(', ') + '.' : '',
+      missed: run.missed.slice(0, 12).map(a => ({ html: rich(a.zh), hu: a.hu, say: reading(a.zh) }))
+    });
     if (pct === 100 && window.HanziFlowMotion && HanziFlowMotion.celebrate) {
       try { HanziFlowMotion.celebrate({ title: 'Hibátlan kör!', sub: `${total} / ${total}` }); } catch (e) {}
     }
@@ -9080,7 +9061,7 @@ function initLessonPage() {
   function updateBar() {
     const total = run.cards.length;
     document.getElementById('lqScore').textContent = run.score;
-    document.getElementById('lqStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('lqStreak').textContent = run.streak;
     document.getElementById('lqCount').textContent = `Kérdés ${Math.min(run.idx + 1, total)} / ${total}`;
     document.getElementById('lqFill').style.width = `${total ? (run.idx / total) * 100 : 0}%`;
   }
@@ -9151,7 +9132,7 @@ function initLessonPage() {
                          : lesson.id + ':' + (card.q.listen ? 'listen' : card.q.read ? 'read' + card.q.no : card.q.gen ? 'gen' : lesson.quiz.indexOf(card.q)), correct: ok,
                        errorCode: ok ? null : (info.dontKnow ? 'dont_know' : 'wrong_choice') });
     document.getElementById('lqScore').textContent = run.score;
-    document.getElementById('lqStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('lqStreak').textContent = run.streak;
 
     const q = card.q;
     const isLast = run.idx + 1 >= run.cards.length;
@@ -9239,9 +9220,8 @@ function initLessonPage() {
     const sEl = document.getElementById('lqSummary');
     sEl.classList.remove('hidden');
     sEl.innerHTML = `
-      <div class="summary-icon">${pct === 100 ? '🏆' : passed ? '🎯' : '🌱'}</div>
+      ${HanziFlowPractice.ring(correct, total)}
       <h3>${title}</h3>
-      <div class="summary-score">${correct} / ${total}</div>
       <p class="lq-summary-note">${note}</p>
       <div class="kana-summary-actions">
         ${missed.length ? '<button class="btn btn-primary" id="lqRetry" type="button">Hibáim újra (' + missed.length + ')</button>' : ''}
@@ -9344,9 +9324,8 @@ function initLessonPage() {
     const sEl = document.getElementById('lqSummary');
     sEl.classList.remove('hidden');
     sEl.innerHTML = `
-      <div class="summary-icon">${correct === total ? '🏆' : '🎯'}</div>
+      ${HanziFlowPractice.ring(correct, total)}
       <h3>${left ? 'Még ' + left + ' kérdés vár' : 'Megvan a mai leckeismétlés'}</h3>
-      <div class="summary-score">${correct} / ${total}</div>
       <p class="lq-summary-note">${left
         ? 'Amit elrontottál, rögtön visszajön; a többi kérdés a maga idejében tér vissza.'
         : 'Amit most tudtál, az néhány nap múlva jön újra. Mehet a következő lecke.'}</p>

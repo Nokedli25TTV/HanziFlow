@@ -51,6 +51,7 @@
   --brand-pale: #D5DEFF;        /* másodlagos szöveg a kobalt és a mélykék felületen */
   --on-brand:   #FFFFFF;
   --deep:       #12267A;        /* oldalsáv, nagy írásjegy */
+  --flame:      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6 2 12 18'%3E%3Cpath d='M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3.2 2-4 .3 1.5 1 2.3 2 2.5C11.5 9 10.5 6 12 3z'/%3E%3C/svg%3E");
   --wave-img:   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28'%3E%3Cg fill='%231D3FBF' stroke='%233154D6' stroke-width='2'%3E%3Ccircle cx='0' cy='14' r='26'/%3E%3Ccircle cx='0' cy='14' r='18'/%3E%3Ccircle cx='0' cy='14' r='10'/%3E%3Ccircle cx='56' cy='14' r='26'/%3E%3Ccircle cx='56' cy='14' r='18'/%3E%3Ccircle cx='56' cy='14' r='10'/%3E%3Ccircle cx='28' cy='28' r='26'/%3E%3Ccircle cx='28' cy='28' r='18'/%3E%3Ccircle cx='28' cy='28' r='10'/%3E%3Ccircle cx='0' cy='42' r='26'/%3E%3Ccircle cx='0' cy='42' r='18'/%3E%3Ccircle cx='0' cy='42' r='10'/%3E%3Ccircle cx='56' cy='42' r='26'/%3E%3Ccircle cx='56' cy='42' r='18'/%3E%3Ccircle cx='56' cy='42' r='10'/%3E%3C/g%3E%3C/svg%3E");
 
   /* cinóber pecsét: logó, sorozat lángja, „esedékes" jel — takarékosan */
@@ -1024,7 +1025,7 @@ body.round-active .path-banner { display: none; }
 .pr-stat:nth-of-type(1) { grid-area: score; }
 .pr-stat:nth-of-type(2) { grid-area: streak; }
 .pr-stat-label { font-size: var(--fs-2xs); font-weight: 600; color: var(--ink-faint); }
-.pr-stat:nth-of-type(2) .pr-stat-label { display: none; }
+.pr-stat:nth-of-type(2) .pr-stat-label { width: 15px; height: 18px; font-size: 0; background: var(--seal); -webkit-mask: var(--flame) center / contain no-repeat; mask: var(--flame) center / contain no-repeat; }
 .pr-stat-value { font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .conj-card {
@@ -1081,50 +1082,61 @@ body.round-active .path-banner { display: none; }
   border: 1.5px solid var(--card-border); border-bottom: 0;
   background: var(--surface);
   box-shadow: 0 -8px 28px rgb(var(--shade-rgb) / 0.14);
-  display: flex; flex-direction: column; gap: 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; align-content: start; gap: 12px;
   animation: hf-sheet-up 260ms var(--ease-out);
 }
+.conj-feedback > * { grid-column: 1 / -1; min-width: 0; }
+.conj-feedback > .pr-fb-header { grid-area: 1 / 1; }
+.conj-feedback > .tone-fb-actions { grid-area: 1 / 2; margin: 0; }   /* a meghallgatás a fejlécben: a ragadós „Következő" nem takarja */
 .conj-feedback.hidden { display: none !important; }
 @keyframes hf-sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (min-width: 760px) { .conj-feedback { bottom: 16px; border-radius: 20px; border-bottom: 1.5px solid var(--card-border); } }
-.pr-fb-correct { border-color: rgb(var(--ok-rgb) / 0.6); background: linear-gradient(rgb(var(--ok-rgb) / 0.10), rgb(var(--ok-rgb) / 0.10)), var(--surface); }
-.pr-fb-wrong { border-color: rgb(var(--err-rgb) / 0.5); background: linear-gradient(rgb(var(--err-rgb) / 0.07), rgb(var(--err-rgb) / 0.07)), var(--surface); }
-.pr-fb-dontknow { border-color: rgb(var(--amber-rgb) / 0.6); background: linear-gradient(rgb(var(--amber-rgb) / 0.09), rgb(var(--amber-rgb) / 0.09)), var(--surface); }
 .pr-fb-header { display: flex; align-items: center; gap: 10px; }
-.pr-fb-mark { font-size: var(--fs-xl); line-height: 1; }
-.pr-fb-title { font-size: var(--fs-md); font-weight: 700; }
+.pr-fb-mark { flex: none; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; font-size: 0; background: var(--amber-ink); color: var(--surface); }
+.pr-fb-mark::before { content: '!'; font-size: var(--fs-md); font-weight: 700; line-height: 1; }
+.pr-fb-correct .pr-fb-mark { background: var(--ok); }
+.pr-fb-correct .pr-fb-mark::before { content: ''; width: 14px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+.pr-fb-wrong .pr-fb-mark { background: var(--err); }
+.pr-fb-wrong .pr-fb-mark::before { content: '✕'; font-size: var(--fs-base); }
+.pr-fb-title { font-size: var(--fs-md); font-weight: 700; line-height: 1.3; text-wrap: balance; }
 .pr-fb-correct .pr-fb-title { color: var(--ok-deep); }
 .pr-fb-wrong .pr-fb-title { color: var(--err); }
-.pr-fb-explain { display: flex; flex-direction: column; gap: 6px; }
-.pfe-row { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 8px 12px; border-radius: var(--radius-sm); font-size: var(--fs-base); line-height: 1.55; }
+.pr-fb-explain { display: flex; flex-direction: column; }
+.pfe-row { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 12px 16px; font-size: var(--fs-base); line-height: 1.55; }
+.pfe-row + .pfe-row:not(.pfe-correct + .pfe-row) { border-top: 1px solid var(--line); }
 .pfe-label { font-size: var(--fs-2xs); font-weight: 700; }
 .pfe-text { font-weight: 500; }
 .pfe-text strong { font-weight: 700; }
 .pfe-text [lang="zh-CN"] { font-weight: 600; font-size: 1.12em; }
-.pfe-wrong { background: rgb(var(--err-rgb) / 0.08); }
-.pfe-correct { background: rgb(var(--ok-rgb) / 0.12); }
-.pfe-context { background: var(--seal-soft); }
-.pfe-rule { background: rgb(var(--tint-rgb) / 0.05); }
+.pfe-correct { border-radius: 14px; background: var(--ok-soft); }
 .pfe-wrong .pfe-label { color: var(--err); }
 .pfe-correct .pfe-label { color: var(--ok-deep); }
 .pfe-context .pfe-label { color: var(--brand-deep); }
 .pfe-rule .pfe-label { color: var(--ink-faint); }
-@media (min-width: 600px) { .pfe-row { grid-template-columns: 104px 1fr; gap: 12px; padding: 10px 14px; } .pfe-label { padding-top: 3px; } }
-.conj-feedback > .btn { position: sticky; z-index: 1; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; width: 100%; min-height: 52px; }
-.conj-feedback::after { content: ''; flex: 0 0 calc(14px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 600px) { .pfe-row { grid-template-columns: 104px 1fr; gap: 12px; padding: 12px 18px; } .pfe-label { padding-top: 3px; } }
+.conj-feedback > .btn { position: sticky; z-index: 1; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: 100%; min-height: 52px; box-shadow: 0 0 0 14px var(--surface); }
+.conj-feedback::after { content: ''; grid-column: 1 / -1; height: calc(2px + env(safe-area-inset-bottom, 0px)); }
 body:has(.conj-feedback:not(.hidden)) .module-main { padding-bottom: min(66vh, 580px); }
 
 /* kör vége */
-.conj-summary {
-  max-width: 720px; margin: 12px auto 0; padding: 28px 20px;
-  border-radius: var(--radius-lg); text-align: center;
-  background: var(--surface); border: 1px solid var(--card-border); box-shadow: var(--card-shadow-lg);
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-}
+.conj-summary { width: 100%; max-width: 720px; margin: 20px auto 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.conj-summary > h3 { font-size: var(--fs-xl); }
 .summary-icon { font-size: var(--fs-4xl); line-height: 1; }
-.summary-score { font-size: var(--fs-3xl); font-weight: 700; letter-spacing: -0.03em; color: var(--brand-deep); }
+.summary-score {
+  display: flex; align-items: center; justify-content: center; width: 136px; height: 136px; margin-bottom: 8px; border-radius: 50%;
+  font-size: var(--fs-xl); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+  background: radial-gradient(closest-side, var(--paper) 83%, rgb(0 0 0 / 0) 84%), conic-gradient(var(--ok) calc(var(--p, 0) * 1%), var(--line) 0);
+}
+.pr-missed-h { margin: 26px 0 4px; align-self: flex-start; font-size: var(--fs-md); }
+.pr-missed { width: 100%; list-style: none; padding: 0; border-radius: var(--radius-lg); background: var(--card-bg); text-align: left; }
+.pr-missed li { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; }
+.pr-missed li + li { border-top: 1px solid var(--line); }
+.pr-missed .lp-ex-play { flex: none; align-self: center; }
+.pr-missed-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pr-missed-zh { font-size: var(--fs-lg); line-height: 1.8; overflow-wrap: anywhere; }
+.pr-missed-hu { font-size: var(--fs-sm); color: var(--ink-soft); }
 .kana-summary-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; width: 100%; }
-.kana-summary-actions .btn { flex: 1 1 160px; }
+.kana-summary-actions .btn { flex: 1 1 210px; }
 .lq-summary-note { max-width: 40ch; margin: 6px auto 0; font-size: var(--fs-sm); color: var(--ink-soft); line-height: 1.5; }
 
 /* kilépés-megerősítő lap */
@@ -1789,7 +1801,7 @@ html.lesson-steps.ls-round .hf-tabbar { display: none; }
 .tone-glyph-py { font-size: clamp(3.2rem, 18vw, 4.5rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
 .tone-noaudio { margin-top: 8px; padding: 8px 12px; border-radius: var(--radius-sm); background: rgb(var(--amber-rgb) / 0.12); color: var(--amber-ink); font-size: var(--fs-sm); font-weight: 600; }
 .tone-fb-actions { display: flex; justify-content: flex-start; }
-.tone-fb-actions .btn { min-height: 40px; font-size: var(--fs-sm); }
+.tone-fb-actions .btn { min-height: var(--touch); padding: 0 12px; gap: 6px; font-size: var(--fs-sm); }
 
 /* ═══ 8b. PINYIN-TÁBLA (pages/pinyin.html) ═════════════ */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -1863,9 +1875,6 @@ html.lesson-steps.ls-round .hf-tabbar { display: none; }
 .py-chip.is-tone { border-color: var(--amber); color: var(--amber-ink); background: rgb(var(--amber-rgb) / 0.12); }
 .py-chip.is-bad { border-color: var(--err); color: var(--err); background: var(--err-soft); }
 .py-mine { font-weight: 600; overflow-wrap: anywhere; }
-.py-missed { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 4px; }
-.py-missed-item { padding: 6px 10px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--surface-2-edge); font-size: var(--fs-sm); }
-.py-missed-item strong { font-family: var(--font-zh); font-size: var(--fs-md); margin-right: 4px; }
 
 /* ═══ 8c. MÉRŐSZAVAK (pages/measure.html) ══════════════ */
 #measureMain rt { font-size: max(0.5em, 12px); }
@@ -1917,7 +1926,6 @@ html.lesson-steps.ls-round .hf-tabbar { display: none; }
 .mw-fb-mw { font-size: var(--fs-lg); }
 .mw-fb-zh { font-size: var(--fs-lg); line-height: 1.9; }
 .mw-fb-short { font-weight: 600; color: var(--ink-soft); }
-.mw-missed-item .mw-fb-zh { font-size: var(--fs-md); }
 
 /* ═══ 8d. MONDAT-MESTER (pages/sentence.html) ══════════ */
 #sentenceMain rt { font-size: max(0.5em, 12px); }
