@@ -17,7 +17,8 @@ const BROWSER = {                                  // fej nélküli Chromium, sa
   quiz: [['Kvíz: lecke-körök', './quiz/play-lessons'], ['Kvíz: gyakorló modulok', './quiz/play-modules'],
          ['Kvíz: dolgozatok és próbavizsgák', './quiz/play-tests']],
   regression: [['Regresszió: oldalak', './regression/pages'], ['Regresszió: tanulási út', './regression/path'],
-               ['Regresszió: navigáció', './regression/nav'], ['Regresszió: állapotjelek', './regression/state'], ['Regresszió: kilépés', './regression/exit'], ['Regresszió: szókincs', './regression/vocab'],
+               ['Regresszió: navigáció', './regression/nav'],
+               ['Regresszió: indítógomb', './regression/start-button'], ['Regresszió: állapotjelek', './regression/state'], ['Regresszió: kilépés', './regression/exit'], ['Regresszió: szókincs', './regression/vocab'],
                ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation']]
 };
 const NOT_COVERED = [

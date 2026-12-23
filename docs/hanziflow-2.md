@@ -56,6 +56,14 @@ a felületen ezt így is kell kiírni.
 - Kezdőlap: folytatás, mai ismétlés, mai cél, szókincs szintenként, tanulási sorozat. A szószám az elvégzett leckék új szavaiból jön; az 5. szakasz után a szavankénti állapotból. A tanulási út saját oldalt kap; a régi `index.html#path` cím is odavisz.
 - A Szókincs menüpont csak az 5. szakasszal együtt jelenik meg (addig nem vezethet üres oldalra).
 
+### Kiadási sorrend (user-döntés, 2026-12-23)
+
+1. Fejlesztés és böngészős tesztelés a munkaágon.
+2. Külön tesztkörnyezetben a Firebase-szabályok és a kétgépes szinkron ellenőrzése (`docs/szinkron-proba.md`).
+3. A kis kijelzőn takart indítógomb javítása — **kész** (`tests/regression/start-button.js`).
+4. A hang kipróbálása valódi telefonon.
+5. Csak ezután `main` merge és éles kiadás. A GitHub Pages forrását a fejlesztői ágra átállítani tilos.
+
 ### 4. A meglévő oldalak
 - Ismert teendők: a hatelemű szintválasztókban a HSK 6 egyedül kerül új sorba; a belépő oldal díszítő írásjegyei a szövegre csúsznak; a Tónus-tréner „Magyar" kapcsolója a többi oldalétól eltér.
 - Sorrend: lecke (kész) → **5. szakasz: szókincsmodul és napi ismétlése** → gyakorló modulok (kész) → dolgozatok és próbavizsga → statisztika → belépés.

@@ -2355,7 +2355,15 @@ button.vc-word:hover { background: var(--brand-soft); }
 .practice .lcs-sub { font-size: var(--fs-sm); color: var(--ink-soft); }
 .practice .lobby-custom-body { gap: 16px; padding: 4px 20px 20px; }
 .practice .lobby-custom-body .lobby-section { padding: 0; border: 0; background: none; }
+/* az indítógomb kis kijelzőn sem csúszhat az alsó menü alá: a menü fölött megáll, amíg a helyére nem görgetsz */
+.practice .lobby-quick { position: sticky; z-index: 5; bottom: max(16px, calc(var(--tabbar-space) - var(--tabbar-gap) + 8px)); flex: none; pointer-events: none; }
+.practice .ml-start { pointer-events: auto; box-shadow: 0 0 0 8px var(--paper); }
 @media (min-width: 760px) { .practice .ml-start { align-self: flex-start; width: auto; min-width: 320px; } }
+@media (max-width: 599px) and (max-height: 700px), (max-height: 480px) {
+  .module-hero.pr-hero { margin-bottom: 18px; padding: 14px 18px 18px; }
+  .pr-hero-desc { display: none; }
+  .pr-hero-zh { width: 52px; height: 52px; border-radius: 14px; font-size: 32px; }
+}
 
 /* tudnivalók: a fejezet az alapon áll, a kártyák egy szinten */
 .practice .tone-chart { margin-bottom: 44px; padding: 0; border-radius: 0; }

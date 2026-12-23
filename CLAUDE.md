@@ -46,6 +46,7 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
     ez így jó (nem ír tárolót), ezért a `file:` kéréseket a `browser.js`-ben ne tiltsd le. A `browser.js` módosítása után a PDF-készítést is próbáld ki.
 - **A lektor javításait nem építjük be automatikusan** (user-döntés, 2026-12-22): előbb `lektoralas/hibajegyzek.csv` (eredeti, javasolt
   javítás, indoklás), és csak a user által jóváhagyott sor javítható.
+- **A GitHub Pages forrását a fejlesztői ágra átállítani tilos** (user-döntés, 2026-12-23). A `main` merge előtti kötelező lépések sorrendje: `docs/hanziflow-2.md`, „Kiadási sorrend".
 - Kiadásnál a `sw.js` `CACHE_VERSION`-jét léptetni kell. A Service Worker csak a `hanziflow-` kezdetű
   tárakat törli (a NihonCore ugyanazon a címen fut).
 
@@ -137,7 +138,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   egy szó, sor végén nem törik ketté (`.zh-w`); a példákban a pont címének szavai kiemelve (`.zh-key`). A párbeszédben beszélőnként más buborék. 1280 px-től a tartalomjegyzék
   rögzített jobb sáv (`--ls-dock`).
 - **Gyakorló oldalak** (Tónus-tréner, Pinyin-tábla, Mérőszavak, Mondat-Mester, Dátum/idő/pénz; `main.practice`): fejléc, indító és összesítő a közös `HanziFlowPractice`-ből
-  (`stats`, `lobby`, `summary`, `ring`); új modul is ezt használja. A `data-mode` / `data-level` / `data-topic` és az `active` osztály szerződés (út, tesztek).
+  (`stats`, `lobby`, `summary`, `ring`); új modul is ezt használja. Az indítógomb a menü fölé tapad, hogy a legkisebb telefonon se takarja semmi (teszt figyeli). A `data-mode` / `data-level` / `data-topic` és az `active` osztály szerződés (út, tesztek).
   A visszajelző lap (`.conj-feedback`) és a találatgyűrű (`.summary-score`) a leckében és a szókincsben is ugyanaz.
 - Állapotcímkék a szókincshez: Tudom / Tanulom / Nehéz / Új.
 - Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px; nincs dőlt és talpas betű.

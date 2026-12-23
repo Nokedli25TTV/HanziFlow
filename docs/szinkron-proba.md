@@ -28,12 +28,14 @@ Ha egy tiltott sor átmegy, egy másik, tágabb meglévő szabály engedi: azt k
 
 ## 2. Hol próbálható
 
-A `main`-en élő változatban még nincs szókincsmodul, ezért a próbához a munkaágnak kell elérhetőnek lennie. Két lehetőség:
+**User-döntés (2026-12-23): a GitHub Pages forrását nem állítjuk át a fejlesztői ágra.** Az élő oldal minden látogatója a fejlesztés alatt álló
+változatot kapná. A próba **külön tesztkörnyezetben** történik, a `main`-be olvasztás **előtt**. Ami ehhez kell:
 
-- a GitHub Pages forrását átmenetileg a munkaágra állítani (a `main` nem változik, de az élő oldalon addig az új változat látszik), vagy
-- a próbát a `main`-be olvasztás utánra hagyni.
+- a munkaág egy másik, https-es címen (nem az élő oldalon), és
+- egy külön Firebase-projekt, hogy a próba ne érje el az éles tanulói adatokat és szabályokat.
 
-Érdemes külön próbafiókot használni, hogy a saját haladásod ne keveredjen a próbaadatokkal.
+A `js/auth.js` most az éles projektre mutat: a tesztváltozatban csak ezt a beállítást kell lecserélni, a `main`-be ez a csere nem kerülhet be.
+A tesztkörnyezet helye még nyitott; amíg nincs meg, a kétgépes próba nem végezhető el.
 
 ## 3. Két eszköz
 
