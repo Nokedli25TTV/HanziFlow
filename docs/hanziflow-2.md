@@ -68,7 +68,7 @@ a felületen ezt így is kell kiírni.
 
 - [ ] Vizsgából és dolgozatból kilépve a részeredmény bekerül az előzményekbe. A javítás csak a munkaágon van (`331048d`), a `main`-en a hiba ma is él.
 - [ ] Régi mentéssel (kiadás előtt használt eszközön) minden elvégzett lecke, jegy és ismétlés megvan.
-- [ ] Bejelentkezés, kijelentkezés, felhő-szinkron.
+- [ ] Bejelentkezés, kijelentkezés, felhő-szinkron, jelszó-visszaállító levél.
 
 - [ ] Belépés egy régi, több hete nem használt eszközön: a két eszköz haladása összeadódik, egyik sem tűnik el.
 
@@ -84,8 +84,8 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 - Ismert teendők: a hatelemű szintválasztókban a HSK 6 egyedül kerül új sorba; a Tónus-tréner „Magyar" kapcsolója a többi oldalétól eltér.
 - Sorrend: lecke (kész) → **5. szakasz: szókincsmodul és napi ismétlése** → gyakorló modulok (kész) → dolgozatok és próbavizsga (kész) → statisztika (kész) → belépés (kész).
 - Belépés: az új oldalak ugyanazokat a hívásokat küldik, mint a régiek (`tests/regression/auth.js` a régi oldalakon is lefuttatva); a `js/auth.js` az átalakításkor nem változott.
-  Hiányzó funkciók, user-döntésre várnak: jelszó-visszaállítás (a hatástalan „Elfelejtett jelszó?" link kikerült); ÁSZF és adatvédelmi nyilatkozat (az elfogadás kötelező maradt, de a két
-  dokumentum nem létezik).
+  Jelszó-visszaállítás: kész, hamis Firebase-zel próbálva; valódi levél még nem ment ki. A levél feladóját és szövegét a Firebase-konzol adja (Authentication → Templates), a NihonCore-ral közösen.
+  Hiányzik: ÁSZF és adatvédelmi nyilatkozat (az elfogadás kötelező, de a két dokumentum nem létezik).
 - A „Mai leckeismétlés" név addig marad, amíg a szókincs ismétlése el nem készül: ma csak a leckék kérdéseit tartalmazza.
 - Közben a `course.js` szintenkénti bontása. A leckék és a kvízkérdések azonosítója nem változhat.
 - Oldalanként külön commit; az elemek `id`-je marad, hogy a meglévő tesztek végig őrizzék a működést.

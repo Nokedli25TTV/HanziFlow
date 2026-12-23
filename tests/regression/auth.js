@@ -16,6 +16,7 @@ function sdk(init) {                                        // a böngészőben 
   const enter = (call, email, name) => { put(s => { s.calls.push(call); if (!init.fail) s.user = { uid: 'u1', email, displayName: name || null }; }); if (init.fail) throw { code: init.fail }; cb(wrap(get().user)); return { user: wrap(get().user) }; };
   const auth = { get currentUser() { return wrap(get().user); }, setPersistence() {}, onAuthStateChanged: f => { cb = f; setTimeout(() => f(wrap(get().user)), 0); },
     signInWithEmailAndPassword: async (e, p) => enter(['belépés', e, p], e, 'Kovács Éva'), createUserWithEmailAndPassword: async (e, p) => enter(['regisztráció', e, p], e),
+    sendPasswordResetEmail: async function (e) { put(s => { s.calls.push(['jelszó', e, this.languageCode]); }); if (init.reset) throw { code: init.reset, message: 'raw english' }; },
     signInWithPopup: async p => enter(['google', p.id], 'g@pelda.hu', 'Google Éva'), signOut: async () => { put(s => { s.calls.push(['ki']); s.user = null; }); cb(null); } };
   const A = () => auth; A.Auth = { Persistence: { LOCAL: 'local' } }; A.GoogleAuthProvider = function () { this.id = 'google.com'; };
   const F = () => ({ collection: n => ({ doc: d => ref(n + '/' + d) }), runTransaction: async f => f({ get: async r => { if (get().deny) throw { code: 'permission-denied' }; return snap(r.path); }, set: (r, v, o) => put(s => { s.docs[r.path] = o && o.merge ? deep(s.docs[r.path] || {}, v) : v; }) }) });
@@ -122,6 +123,32 @@ module.exports = () => {
     return r.check('belépés:hiba:helyi-adat', !bad.length, 'megváltozott: ' + bad) && ok;
   });
 
+  // jelszó-visszaállítás: ugyanaz a válasz létező és nem létező fióknál; a hibák érthetők; a tanulói adat és a belépés érintetlen
+  const said = {}, ask = async (page, t, mail) => { await t.go('pages/login.html'); await ready(page); await page.fill('#email', mail); await page.click('#forgotBtn'); await page.press('#resetEmail', 'Enter'); };
+  [['létező fiók', null], ['nem létező fiók', 'auth/user-not-found'], ['letiltott fiók', 'auth/user-disabled']].forEach(([n, code]) => add('jelszó: ' + n, { reset: code }, old(), async (page, r, t) => {
+    await ask(page, t, ' eva@pelda.hu ');
+    await page.locator('#resetSent').waitFor();
+    const text = said[n] = await page.innerText('#resetView');
+    let ok = r.check('jelszó:válasz:' + n, /Ha ehhez a címhez tartozik fiók/.test(text) && text.includes('eva@pelda.hu') && !(await page.isVisible('#resetBtn')) && !(await error(page)) && Object.values(said).every(x => x === text), text);
+    ok = r.check('jelszó:hívás:' + n, JSON.stringify((await server(page)).calls) === '[["jelszó","eva@pelda.hu","hu"]]', JSON.stringify((await server(page)).calls)) && ok;
+    await page.click('#resetBack');
+    ok = r.check('jelszó:vissza:' + n, await page.isVisible('#loginBtn') && !(await page.isVisible('#resetView')) && (await page.inputValue('#email')) === 'eva@pelda.hu', 'nem a belépő űrlap jött vissza') && ok;
+    await page.click('#forgotBtn');
+    ok = r.check('jelszó:újra:' + n, await page.isVisible('#resetBtn') && !(await page.isVisible('#resetSent')), 'nem kérhető újra levél') && ok;
+    return r.check('jelszó:helyi-adat:' + n, !same(await t.stored(), old()).length, 'adat változott') && ok;
+  }));
+  [['auth/invalid-email', /^Érvénytelen e-mail-cím/], ['auth/network-request-failed', /^Nincs kapcsolat/], ['auth/too-many-requests', /^Túl sok próbálkozás/], ['auth/internal-error', /^A levelet most nem sikerült/]].forEach(([code, want]) => add('jelszó: ' + code, { reset: code }, null, async (page, r, t) => {
+    await ask(page, t, 'eva@pelda.hu'); await page.locator('#resetView .auth-error-box.visible').waitFor();
+    return r.check('jelszó:hiba:' + code, want.test(await error(page)) && await page.isEnabled('#resetBtn') && (await page.innerText('#resetBtn')) === 'Levél küldése' && !(await page.isVisible('#resetSent')), await error(page));
+  }));
+  add('jelszó: hiányos cím', {}, null, async (page, r, t) => {
+    await ask(page, t, ''); let ok = r.check('jelszó:üres', /Add meg/.test(await error(page)), await error(page));
+    await page.fill('#resetEmail', 'eva@'); await page.click('#resetBtn');
+    ok = r.check('jelszó:formátum', /Érvénytelen/.test(await error(page)) && !(await server(page)).calls.length, await error(page)) && ok;
+    await page.click('#resetBack'); await page.fill('#email', 'eva@pelda.hu'); await page.click('#loginBtn');      // a hibadoboz a látható űrlapba kerül
+    return r.check('jelszó:belépés-hiba', await page.isVisible('#authForm .auth-error-box'), 'a belépés hibája nem látszik') && ok;
+  });
+
   add('nincs kapcsolat', { off: true }, old(), async (page, r, t) => {
     await t.go('pages/login.html'); await page.fill('#email', 'eva@pelda.hu'); await page.fill('#password', 'Titkos-123'); await page.click('#loginBtn');
     const ok = r.check('belépés:nem-érhető-el', /most nem érhető el/.test(await error(page)) && page.url().endsWith('login.html'), await error(page));
@@ -129,8 +156,10 @@ module.exports = () => {
   });
 
   [['mobil', { width: 320, height: 640 }], ['tablet', { width: 820, height: 1100 }], ['asztali', { width: 1280, height: 800 }]].forEach(([vn, viewport]) => jobs.push({ name: 'belépés:elrendezés:' + vn, options: { viewport }, async run(page, r, t) {
-    for (const p of ['login', 'register']) {
-      await t.go(`pages/${p}.html`);
+    for (const p of ['login', 'register', 'jelszó', 'elküldve']) {
+      if (p.length < 7 || p === 'register') await t.go(`pages/${p === 'jelszó' ? 'login' : p}.html`);
+      if (p === 'jelszó') await page.click('#forgotBtn');
+      if (p === 'elküldve') { await page.evaluate(() => { HanziFlowAuth.isEnabled = () => true; HanziFlowAuth.resetPassword = async () => {}; }); await page.fill('#resetEmail', 'nagyon.hosszu.nevu.tanulo.valaki@peldaszolgaltato.example.hu'); await page.click('#resetBtn'); await page.locator('#resetSent').waitFor(); }
       const s = await page.evaluate(() => {
         const see = n => n.getClientRects().length, m = document.querySelector('main'), box = n => n.getBoundingClientRect();
         return { over: document.documentElement.scrollWidth - innerWidth, h1: [...document.querySelectorAll('h1')].filter(see).length, dead: document.querySelectorAll('a[href="#"]').length,

@@ -2802,9 +2802,9 @@ function initAuthPages() {
       box.id = 'authErrorBox';
       box.className = 'auth-error-box';
       box.setAttribute('role', 'alert');
-      const form = document.querySelector('.auth-form');
-      if (form) form.insertBefore(box, form.firstChild);
     }
+    const form = [...document.querySelectorAll('.auth-form')].find(f => f.offsetParent);   // a látható űrlap elejére
+    if (form && box.parentNode !== form) form.insertBefore(box, form.firstChild);
     box.textContent = msg;
     box.classList.add('visible');
     shakeForm();
@@ -2916,6 +2916,39 @@ function initAuthPages() {
       }
     });
   });
+
+  // Jelszó-visszaállítás (login.html)
+  const resetView = document.getElementById('resetView');
+  if (resetView) {
+    const $ = id => document.getElementById(id), form = $('resetForm'), sent = $('resetSent'), field = $('resetEmail'), btn = $('resetBtn');
+    const show = on => {
+      clearAuthError();
+      $('loginView').hidden = on; resetView.hidden = !on; form.hidden = false; sent.hidden = true;
+      const from = $(on ? 'email' : 'resetEmail'), to = $(on ? 'resetEmail' : 'email');
+      if (from.value.trim()) to.value = from.value.trim();
+      to.focus();
+    };
+    $('forgotBtn').addEventListener('click', () => show(true));
+    $('resetBack').addEventListener('click', () => show(false));
+    btn.addEventListener('click', async () => {
+      clearAuthError();
+      const email = field.value.trim();
+      if (!email) { showAuthError('Add meg az e-mail-címedet.'); return; }
+      if (!field.checkValidity()) { showAuthError('Érvénytelen e-mail-cím.'); return; }
+      if (!AUTH || !AUTH.isEnabled()) { showAuthError(OFF); return; }
+      const text = btn.querySelector('.btn-text');
+      text.textContent = 'Küldés…'; $('resetLoader').classList.remove('hidden'); btn.disabled = true;
+      try {
+        await AUTH.resetPassword(email);
+        sent.innerHTML = '<p>Ha ehhez a címhez tartozik fiók, pár percen belül megérkezik a levél: <strong></strong></p><p>Nem jött meg? Nézd meg a levélszemét mappát, és ellenőrizd a címet.</p>';
+        sent.querySelector('strong').textContent = email;
+        form.hidden = true; sent.hidden = false; sent.focus();
+      } catch (err) {
+        const known = { 'auth/invalid-email': 'Érvénytelen e-mail-cím.', 'auth/network-request-failed': 'Nincs kapcsolat. Ellenőrizd az internetet, és próbáld újra.', 'auth/too-many-requests': 'Túl sok próbálkozás. Várj néhány percet, és próbáld újra.' };
+        showAuthError(known[err && err.code] || 'A levelet most nem sikerült elküldeni. Próbáld újra később.');
+      } finally { text.textContent = 'Levél küldése'; $('resetLoader').classList.add('hidden'); btn.disabled = false; }
+    });
+  }
 
   // Már bejelentkezve: űrlap helyett a fiók adatai. Folyamatban lévő belépésnél nem vált, mert az oldal úgyis a kezdőlapra megy.
   const card = document.querySelector('.auth-card');

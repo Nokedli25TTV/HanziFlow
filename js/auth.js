@@ -14,6 +14,7 @@
      login(email, pw)              → Promise<user>
      loginGoogle()                 → Promise<user>
      logout()                      → Promise
+     resetPassword(email)          → Promise; nem jelzi, ha a címhez nincs fiók
      onChange(cb)                  → auth-state observer (cb(user|null))
      getUser()                     → jelenlegi user vagy null
      isEnabled()                   → boolean (Firebase elérhető-e)
@@ -190,6 +191,14 @@ window.HanziFlowAuth = (function () {
     const cred = await _auth.signInWithPopup(provider);
     return cred.user;
   }
+  // Jelszó-visszaállító levél. Ha a címhez nincs (vagy le van tiltva a) fiók, akkor is sikerrel tér vissza: a hívó, és így a
+  // felület sem tudhatja meg, kinek van fiókja. Hibát csak a cím formájára, a hálózatra és a korlátozásra ad.
+  async function resetPassword(email) {
+    if (!_enabled) throw new Error('Az auth jelenleg nem elérhető (HTTP szerver kell).');
+    _auth.languageCode = 'hu';                             // a levél nyelve
+    try { await _auth.sendPasswordResetEmail(email); }
+    catch (e) { if (!['auth/user-not-found', 'auth/user-disabled'].includes(e && e.code)) throw e; }
+  }
   async function logout() {
     if (!_enabled) return;
     await _auth.signOut();
@@ -204,6 +213,6 @@ window.HanziFlowAuth = (function () {
 
   return {
     ready, isEnabled, getUser, onChange, getCachedUser,
-    register, login, loginGoogle, logout, humanError
+    register, login, loginGoogle, logout, resetPassword, humanError
   };
 })();

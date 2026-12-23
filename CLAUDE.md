@@ -157,6 +157,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   modulok és a vizsgák eredménye külön csoport (`GROUPS`), arányuk nem átlagolható; közös csak a sorozat, a naptár, a kör, a kérdés és az idő. Az oldal csak olvas (a törlés kivétel).
 - **Belépés** (`initAuthPages`, `css/auth.css`): a megjelenés változhat, a belépés és a regisztráció működése nem (user-döntés, 2026-12-23). A mezőknek ne legyen `name`-jük. Hatástalan elem
   (link vagy jelölő, amely mögött nincs funkció) ne kerüljön vissza.
+- **Jelszó-visszaállítás** (`login.html` második nézete, `HanziFlowAuth.resetPassword`): a válasz létező, nem létező és letiltott fióknál szóról szóra ugyanaz; ezt új hibaüzenet sem törheti meg.
 - Állapotcímkék a szókincshez: Tudom / Tanulom / Nehéz / Új.
 - Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px; nincs dőlt és talpas betű.
 - A kezdőlapon csak a tanuló valódi adata jelenhet meg. A szószámok (`HANZIFLOW_LEVEL_WORDS`, core.js) új lecke vagy szó után frissítendők; teszt figyeli.

@@ -101,6 +101,8 @@
 }
 .switch-link:hover { text-decoration-color: currentColor; }
 
+.link-btn { padding: 0; background: none; border: 0; font-family: var(--font-body); font-size: var(--fs-sm); cursor: pointer; justify-self: start; align-self: flex-start; }
+
 .field-error { font-size: var(--fs-xs); color: var(--err); font-weight: 600; }
 
 .form-check { display: flex; align-items: flex-start; gap: 10px; min-height: var(--touch); cursor: pointer; }
@@ -157,6 +159,11 @@ html.theme-ink .checkbox { color-scheme: dark; }
   color: var(--err); font-size: var(--fs-sm); font-weight: 600; line-height: 1.45;
 }
 .auth-error-box.visible { display: block; }
+
+/* elküldött jelszó-visszaállító levél (app.js tölti) */
+.auth-sent { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--surface); font-size: var(--fs-base); line-height: 1.5; overflow-wrap: anywhere; outline: none; }
+.auth-sent[hidden], .auth-form[hidden] { display: none; }
+.auth-sent p + p { color: var(--ink-soft); font-size: var(--fs-sm); }
 
 /* már bejelentkezve: űrlap helyett a fiók (app.js tölti) */
 .auth-card.is-signed > :not(.auth-account) { display: none; }
