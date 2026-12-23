@@ -47,7 +47,9 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 - **A lektor javításait nem építjük be automatikusan** (user-döntés, 2026-12-22): előbb `lektoralas/hibajegyzek.csv` (eredeti, javasolt
   javítás, indoklás), és csak a user által jóváhagyott sor javítható.
 - **A GitHub Pages forrását a fejlesztői ágra átállítani tilos** (user-döntés, 2026-12-23). A `main` merge előtti kötelező lépések sorrendje: `docs/hanziflow-2.md`, „Kiadási sorrend".
-- Kiadásnál a `sw.js` `CACHE_VERSION`-jét léptetni kell. A Service Worker csak a `hanziflow-` kezdetű
+- **Automatikus futás** (user-kérés, 2026-12-23): `.github/workflows/tesztek.yml` minden feltöltéskor. Feltöltés után nézd meg az eredményét; piros futást hagyni nem szabad.
+- **Offline** (`sw.js`, próba: `tests/regression/offline.js`): új oldal vagy script → az `APP_SHELL` listára. A tárban az oldalak címparaméter nélkül állnak.
+- Kiadásnál a `sw.js` `CACHE_VERSION`-jét léptetni kell (ellenőrzi: `node tests/kiadas.js`). A Service Worker csak a `hanziflow-` kezdetű
   tárakat törli (a NihonCore ugyanazon a címen fut).
 
 ## 3. Fájlszerkezet
@@ -83,7 +85,7 @@ js/data/exam.js       a próbavizsga részei szintenként és a saját feladatba
 js/data/tests.js      a dolgozatok listája, részei és a jegyhatárok; a kérdések a course.js leckéiből jönnek
 sw.js · manifest.webmanifest · img/ (ikonok)
 docs/hanziflow-2.md   a 2.0 szakaszterve · szinkron-proba.md: az éles felhő-próba lépései (az app nem tölti be)
-tests/                a tesztek (az app nem tölti be; leírás: tests/README.md)
+tests/                a tesztek · .github/workflows/tesztek.yml: automatikus futás (az app nem tölti be; leírás: tests/README.md)
 szokincs/             a szókincs adatainak készítője és a kézi döntések (leírás: szokincs/README.md)
 lektoralas/           nyomtatható lektori anyag készítője, hivatkozási tábla, hibajegyzék (leírás: lektoralas/README.md)
 ```

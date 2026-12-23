@@ -7,13 +7,14 @@ Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZC
 
 | Szakasz | Állapot |
 |---|---|
-| 1. Lezárás | a gépi tesztek kész; hang, belépés, szinkron, offline kézi próbája hátravan |
+| 1. Lezárás | a gépi tesztek kész; hang, belépés, szinkron kézi próbája hátravan |
 | 2. Arculat | kész: tokenek, betű, gombok, kártyák, önálló sötét téma |
 | 3. Kezdőlap és navigáció | kész: oldalsáv, lebegő alsó sáv, `pages/path.html`, ötblokkos kezdőlap |
 | 4. Meglévő oldalak | a leckeoldal kész (áttekintés, párbeszéd, nyelvtan, szavak, olvasás, körök); az öt gyakorló modul kész (közös fejléc, indító, visszajelzés, összesítő); a dolgozatok és a próbavizsga kész (közös vizsgakeret, áttekintő, eredmény, átnézés); a statisztika és a két belépő oldal kész |
 | 5. Szókincs és FSRS | kész: `pages/vocab.html`, saját napi ismétlés, felhő-összefésülés; 95 kártyának nincs példamondata; hátravan az éles szinkronpróba |
 | 6. Ismétlés, statisztika, szinkron | a statisztika és a szinkron kész; a közös „Ma esedékes" sor nem kezdődött el |
 | 7. | nem kezdődött el |
+| 10. Automatikus tesztek és offline | kész; telepítés valódi telefonon hátravan |
 
 **Amit a kiadás előtt csak a user végezhet el:** külön Firebase-tesztprojekt és https-es tesztcím · kétgépes szinkronpróba és valódi jelszó-visszaállító levél (`docs/szinkron-proba.md`) · hang valódi telefonon ·
 ÁSZF és adatvédelmi nyilatkozat.
@@ -47,7 +48,7 @@ a felületen ezt így is kell kiírni.
 
 ### 1. A jelenlegi változat lezárása
 - Kész: a teljes tesztcsomag hibátlan (`2079ad3`).
-- Hátravan, csak kézzel ellenőrizhető: hang valódi telefonon, belépés és szinkron két eszközön, offline mód.
+- Hátravan, csak kézzel ellenőrizhető: hang valódi telefonon, belépés és szinkron két eszközön, telepítés a kezdőképernyőre.
 
 ### 2. Arculat és elemkészlet
 - A tokenek (`css/style.css` `:root`) cseréje; a nevek maradnak, így az oldalak nem törnek el.
@@ -110,6 +111,13 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 
 ### 7. Teljes ellenőrzés
 - Telefon, tablet, asztal; világos és sötét; a teljes tesztcsomag; régi mentésből frissítés adatvesztés nélkül; betöltési idő.
+
+### 10. GitHub Actions és offline/PWA ellenőrzés (user-kérés, 2026-12-23)
+- Kész: minden feltöltéskor lefutó tesztek (`.github/workflows/tesztek.yml`), kiadás-ellenőrző (`tests/kiadas.js`), offline tesztcsomag (`tests/regression/offline.js`) öntesztekkel.
+- Az offline csomag négy hibát talált, mind javítva a munkaágon (a `main`-en a kiadásig él):
+  hálózat nélkül a még meg nem nyitott leckék helyett hibás kezdőlap jelent meg · a betűk és könyvtárak nem kerültek a tárba · ismeretlen címnél a kezdőlap törött hivatkozásokkal jött ·
+  a „Frissítés" gomb nem töltötte újra az oldalt.
+- Korlát: a kínai betűk szeletekben töltődnek, offline csak a már látott írásjegyek állnak Noto Sans SC-vel, a többi a készülék betűjével. A felolvasáshoz mindig hálózat kell.
 
 ## Adatvédelem az átállásnál
 

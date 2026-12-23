@@ -1,0 +1,64 @@
+# A HanziFlow tesztjei minden feltöltéskor. Csak ellenőriz: nem telepít, nem ír a repóba, titkot nem használ, éles Firebase-hez nem ér.
+name: Tesztek
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tesztek-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  statikus:
+    name: Adat, tartalom, szinkron (böngésző nélkül)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node tests/run.js --static
+
+  bongeszo:
+    name: Böngésző · ${{ matrix.csomag }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        csomag: [quiz, regression, self]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: tests/package-lock.json }
+      - run: npm ci
+        working-directory: tests
+      # a kínai betű a rendszerből jön: a tesztek minden hálózati kérést letiltanak
+      - run: npx playwright install --with-deps chromium && sudo apt-get install -y fonts-noto-cjk
+        working-directory: tests
+      - run: node tests/run.js --only=${{ matrix.csomag }}
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: jelentes-${{ matrix.csomag }}
+          path: tests/report/
+          retention-days: 14
+
+  kiadas:
+    name: Kiadás · a gyorstár verziója
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node tests/kiadas.js origin/${{ github.base_ref }}
