@@ -77,6 +77,7 @@ js/data/numbers.js    a Dátum, idő, pénz alapelemei és szabályai; a kínai 
 js/data/exam.js       a próbavizsga részei szintenként és a saját feladatbank (443 feladat, 11 típus; séma a fájl elején)
 js/data/tests.js      a dolgozatok listája, részei és a jegyhatárok; a kérdések a course.js leckéiből jönnek
 sw.js · manifest.webmanifest · img/ (ikonok)
+docs/hanziflow-2.md   a 2.0 szakaszterve (az app nem tölti be)
 tests/                a tesztek (az app nem tölti be; leírás: tests/README.md)
 lektoralas/           nyomtatható lektori anyag készítője, hivatkozási tábla, hibajegyzék (leírás: lektoralas/README.md)
 ```
@@ -111,6 +112,10 @@ Meleg rizspapír alap (`--paper`), tus szöveg (`--ink*`), **jáde fő szín** (
 Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px; nincs dőlt és talpas betű.
 
 ## 7. Nyitott
+
+- [ ] **HanziFlow 2.0** (user-döntés, 2026-12-23): teljes arculatváltás, utána szókincsmodul (FSRS), a mostani tananyag és minden funkció
+  megtartásával, ezen a munkaágon. Szakaszok, mérések, nyitott döntések: **`docs/hanziflow-2.md`** — új munka előtt olvasd el.
+  Az arculatterv („Kék porcelán") jóváhagyásáig az app felülete nem változik. A szókincsmodult a régi felületbe ne építsd be.
 
 - [x] HSK 1: előkészítő + mind a 15 lecke (párbeszéd, 5 nyelvtani pont, olvasmány, 16–19 kérdés leckénként).
 - [x] HSK 2: mind a 15 lecke (l16–l30; kicker és jelvény a HSK 2-n belüli sorszámot mutatja, a kereszthivatkozások „HSK 2 N. lecke" alakúak).
