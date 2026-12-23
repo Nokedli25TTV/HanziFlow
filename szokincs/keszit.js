@@ -29,6 +29,17 @@ function pinyinOf(marked, part) {
   return out;
 }
 
+// egy hosszabb jelölt szövegből egy mondat, a jelöléseivel együtt (null, ha a határ egy jelölés közepére esne)
+function cutOf(marked, part) {
+  const from = plain(marked).indexOf(part), to = from + part.length;
+  let at = 0, out = '', ok = true;
+  marked.split(/(\{[^{}]+\})/).filter(Boolean).flatMap(t => t[0] === '{' ? [t] : [...t]).forEach(t => {
+    const n = plain(t).length, a = at; at += n;
+    if (a >= from && at <= to) out += t; else if (a < to && at > from) ok = false;
+  });
+  return ok ? out : null;
+}
+
 function build(D) {
   const errors = [], C = D.HANZIFLOW_COURSE;
 
@@ -102,7 +113,7 @@ function build(D) {
   });
   Object.keys(MONDAT).forEach(k => { if (!words.some(w => w.id === k)) errors.push(`${k}: mondatdöntés van róla, de nincs ilyen szó`); });
 
-  // 4. a mondat nélküli kártyák: szófaj és mondatjelöltek (atnezes.js). A jelölt csak az app meglévő mondata lehet; az appba nem kerül, amíg nincs jóváhagyva.
+  // 4. a mondat nélküli kártyák: szófaj és mondatjelöltek (atnezes.js). A jelölt csak az app meglévő mondata lehet; az appba csak a jóváhagyott kerül.
   const loose = [];
   const put = (zh, hu, from) => typeof zh === 'string' && loose.push({ zh: zh.trim().replace(/^\{[男女]\|[^{}]+\}：/, ''), hu: hu || '', from });
   C.forEach(L => {
@@ -120,17 +131,29 @@ function build(D) {
   Object.keys(SZOFAJ).forEach(p => SZOFAJ[p].split(' ').forEach(id => { if (pos[id]) errors.push(`${id}: két szófaj az atnezes.js-ben`); pos[id] = p; }));
   const review = missing.map(w => {
     if (!pos[w.id] || (w.pos && w.pos !== pos[w.id])) errors.push(`${w.id}: mondat nélküli kártya, de az atnezes.js-ben nincs (vagy eltérő) szófaja`);
-    const cand = (JELOLTEK[w.id] || []).map(([zh, hu, view, note, state]) => {
+    const cand = (JELOLTEK[w.id] || []).map(([zh, hu, view, note, state, fixed]) => {
       const src = loose.find(s => plain(s.zh).includes(zh) && s.hu.includes(hu) && (hu || !s.hu));
       if (!src) { errors.push(`${w.id}: a jelölt nem az app meglévő mondata, vagy más a fordítása: ${zh}`); return null; }
-      if (!zh.includes(w.zh) || !note || !['megfelel', 'kérdéses', 'nem'].includes(view) || !['átnézésre vár', 'jóváhagyva', 'elutasítva'].includes(state)) errors.push(`${w.id}: hibás jelöltsor: ${zh}`);
+      if (!zh.includes(w.zh) || !note || !['megfelel', 'kérdéses', 'nem'].includes(view) || !['átnézésre vár', 'jóváhagyva', 'elutasítva', 'nem használt'].includes(state)) errors.push(`${w.id}: hibás jelöltsor: ${zh}`);
       const py = pinyinOf(src.zh, zh);
       if (/[\u3400-\u9fff]/.test(py)) errors.push(`${w.id}: a jelölt pinyinje hiányos: ${zh}`);
-      return { zh, py, hu, view, note, state, from: src.from };
+      const marked = cutOf(src.zh, zh);
+      if (state === 'jóváhagyva' && (!marked || !(fixed || hu))) errors.push(`${w.id}: a jóváhagyott mondatnak nincs teljes jelölése vagy magyar fordítása: ${zh}`);
+      return { zh, py, hu, view, note, state, fixed: fixed || '', from: src.from, marked };
     }).filter(Boolean);
     return { w, pos: pos[w.id] || '', cand };
   });
   [...Object.keys(pos), ...Object.keys(JELOLTEK)].forEach(id => { if (!missing.some(w => w.id === id)) errors.push(`${id}: az atnezes.js-ben szerepel, de van már mondata, vagy nincs ilyen kártya`); });
+  // 5. a jóváhagyott jelölt a kártya példamondata lesz; ugyanaz a mondat csak egyszer kerül az adatokba
+  const same = new Map();
+  review.forEach(x => {
+    const yes = x.cand.filter(c => c.state === 'jóváhagyva');
+    if (yes.length > 1) errors.push(`${x.w.id}: több jóváhagyott mondat`);
+    if (!yes.length) return;
+    const c = yes[0], at = /^l(\d+)/.exec(c.from), s = { zh: c.marked, hu: c.fixed || c.hu, no: at ? +at[1] : 0 }, key = s.zh + '|' + s.hu;
+    if (!same.has(key)) same.set(key, s);
+    x.done = c; picked.set(x.w.id, same.get(key));
+  });
   return { errors, words, picked, review, pool };
 }
 
@@ -154,8 +177,9 @@ ${r.words.map(w => js(w.sense ? [w.zh, w.py, w.hu, w.lessons, w.pos, w.sense] : 
   const examples = `/* ====================================================
    HanziFlow — példamondatok a szókincshez (pages/vocab.html)
    ----------------------------------------------------
-   GÉPPEL KÉSZÜL: node szokincs/keszit.js — kézzel ne szerkeszd. Minden mondat egy lecke meglévő mondata, változtatás nélkül.
-   HANZIFLOW_VOCAB_SENTENCES  [kínai jelöléssel, magyar, a forráslecke sorszáma]
+   GÉPPEL KÉSZÜL: node szokincs/keszit.js — kézzel ne szerkeszd. A mondatok az app meglévő mondatai: leckemondatok változtatás nélkül, és a
+   szokincs/atnezes.js-ben jóváhagyott mondatok (ezek magyar fordítása javított is lehet).
+   HANZIFLOW_VOCAB_SENTENCES  [kínai jelöléssel, magyar, a forráslecke sorszáma; 0 = gyakorló modulból vagy próbavizsgából]
    HANZIFLOW_VOCAB_EXAMPLES   a HANZIFLOW_VOCAB sorrendjében: a mondat sorszáma, vagy -1, ha a szónak nincs mondata
    ==================================================== */
 
@@ -167,27 +191,32 @@ const HANZIFLOW_VOCAB_EXAMPLES = ${js(r.words.map(w => r.picked.has(w.id) ? inde
 `;
   const cell = v => /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
   const best = c => c.view === 'megfelel' ? 0 : c.view === 'kérdéses' ? 1 : 2;
-  const list127 = r.review.map((x, i) => ({ no: i + 1, zh: x.w.zh, py: x.w.py.replace(/·/g, ''), hu: x.w.hu, pos: x.pos, at: x.w.lessons.map(n => 'l' + n).join(' '), cand: x.cand.slice().sort((a, b) => best(a) - best(b)) }));
-  const HEAD = ['sorszám', 'írásjegy', 'pinyin', 'magyar jelentés', 'szófaj', 'lecke', 'meglévő mondat', 'a mondat pinyinje', 'a mondat fordítása', 'forrás', 'előzetes vélemény', 'megjegyzés', 'állapot'];
-  const csv = '\ufeff' + [HEAD].concat(list127.flatMap(x => (x.cand.length ? x.cand : [null]).map(c => [String(x.no), x.zh, x.py, x.hu, x.pos, x.at].concat(c ? [c.zh, c.py, c.hu, c.from, c.view, c.note, c.state] : Array(7).fill('')))))
+  const list127 = r.review.map((x, i) => ({ no: i + 1, zh: x.w.zh, py: x.w.py.replace(/·/g, ''), hu: x.w.hu, pos: x.pos, at: x.w.lessons.map(n => 'l' + n).join(' '), done: x.done, cand: x.cand.slice().sort((a, b) => (b === x.done) - (a === x.done) || best(a) - best(b)) }));
+  const HEAD = ['sorszám', 'írásjegy', 'pinyin', 'magyar jelentés', 'szófaj', 'lecke', 'meglévő mondat', 'a mondat pinyinje', 'a mondat fordítása', 'javított fordítás', 'forrás', 'előzetes vélemény', 'megjegyzés', 'állapot'];
+  const csv = '\ufeff' + [HEAD].concat(list127.flatMap(x => (x.cand.length ? x.cand : [null]).map(c => [String(x.no), x.zh, x.py, x.hu, x.pos, x.at].concat(c ? [c.zh, c.py, c.hu, c.fixed, c.from, c.view, c.note, c.state] : Array(8).fill('')))))
     .map(row => row.map(cell).join(';')).join('\n') + '\n';
-  const row = a => '| ' + a.map(v => String(v).replace(/\|/g, '\\|')).join(' | ') + ' |', withC = list127.filter(x => x.cand.length), noC = list127.filter(x => !x.cand.length);
-  const n = v => withC.filter(x => x.cand[0].view === v).length;
-  const md = `# Példamondat nélküli kártyák
+  const row = a => '| ' + a.map(v => String(v).replace(/\|/g, '\\|')).join(' | ') + ' |';
+  const yes = list127.filter(x => x.done), withC = list127.filter(x => !x.done && x.cand.length), noC = list127.filter(x => !x.cand.length);
+  const table = rows => `${row(['#', 'Írásjegy', 'Pinyin', 'Jelentés', 'Szófaj', 'Lecke', 'Mondat', 'Forrás', 'Előzetes vélemény', 'Megjegyzés', 'Állapot'])}
+${row(Array(11).fill('---'))}
+${rows.flatMap(x => x.cand.map(c => row([x.no, x.zh, x.py, x.hu, x.pos, x.at, `${c.zh}<br>${c.py}<br>${c.fixed ? c.fixed + ' _(javított fordítás)_' : c.hu || '(nincs magyar fordítása)'}`, c.from, c.view, c.note, c.state]))).join('\n')}`;
+  const md = `# Példamondat nélküli kártyák és a mondatjelöltek
 
 Géppel készül: \`node szokincs/keszit.js\` (forrás: \`atnezes.js\`). Kézzel ne szerkeszd.
 
-- ${list127.length} kártyának nincs példamondata. Közülük ${withC.length} kártya írásjegyei előfordulnak az app valamelyik meglévő mondatában, ${noC.length} kártyáé nem.
-- A ${withC.length} kártya legjobb jelöltjének előzetes véleménye: megfelel ${n('megfelel')} · kérdéses ${n('kérdéses')} · nem ${n('nem')}.
-- Az előzetes vélemény **nem anyanyelvi ellenőrzés**. Jóváhagyás nélkül egyik mondat sem kerül az appba.
+- ${list127.length} kártyának nem volt a leckékben pontosan illő mondata; a sorszámok erre a listára vonatkoznak.
+- Közülük **${yes.length} kapott jóváhagyott mondatot**, **${withC.length + noC.length} mondat nélkül marad**: ${withC.length} kártya jelöltje nem kapott jóváhagyást, ${noC.length} kártyának nincs jelöltje.
+- Az előzetes vélemény **nem anyanyelvi ellenőrzés**, a jóváhagyás a user döntése. Jóváhagyás nélkül egyik mondat sem kerül az appba, és új mondat sem készül automatikusan.
 
-## Kártyák meglévő mondatjelölttel
+## Jóváhagyva, az appban
 
-${row(['#', 'Írásjegy', 'Pinyin', 'Jelentés', 'Szófaj', 'Lecke', 'Meglévő mondat', 'Forrás', 'Vélemény', 'Megjegyzés', 'Állapot'])}
-${row(Array(11).fill('---'))}
-${withC.flatMap(x => x.cand.map(c => row([x.no, x.zh, x.py, x.hu, x.pos, x.at, `${c.zh}<br>${c.py}<br>${c.hu || '(nincs magyar fordítása)'}`, c.from, c.view, c.note, c.state]))).join('\n')}
+${table(yes)}
 
-## Kártyák jelölt nélkül
+## Mondat nélkül marad: a jelölt nem kapott jóváhagyást
+
+${table(withC)}
+
+## Mondat nélkül marad: nincs jelölt
 
 ${row(['#', 'Írásjegy', 'Pinyin', 'Jelentés', 'Szófaj', 'Lecke'])}
 ${row(Array(6).fill('---'))}
@@ -211,5 +240,5 @@ if (require.main === module) {
   fs.writeFileSync(path.join(__dirname, 'mondat-nelkul.csv'), out.csv);
   fs.writeFileSync(path.join(__dirname, 'mondat-nelkul.md'), out.md);
   fs.writeFileSync(lockFile, locked.concat([...ids].filter(id => !locked.includes(id))).join('\n') + '\n');
-  console.log(`${new Set(r.words.map(w => w.zh)).size} szó, ${r.words.length} kártya · ${r.picked.size} mondattal (${new Set(r.picked.values()).size} különböző mondat) · ${r.review.length} mondat nélkül, ebből ${r.review.filter(x => x.cand.length).length} meglévő mondatjelölttel`);
+  console.log(`${new Set(r.words.map(w => w.zh)).size} szó, ${r.words.length} kártya · ${r.picked.size} mondattal (${new Set(r.picked.values()).size} különböző mondat) ebből ${r.review.filter(x => x.done).length} külön jóváhagyva · ${r.words.length - r.picked.size} mondat nélkül`);
 }

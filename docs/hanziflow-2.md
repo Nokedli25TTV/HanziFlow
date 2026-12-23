@@ -11,7 +11,7 @@ Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZC
 | 2. Arculat | kész: tokenek, betű, gombok, kártyák, önálló sötét téma |
 | 3. Kezdőlap és navigáció | kész: oldalsáv, lebegő alsó sáv, `pages/path.html`, ötblokkos kezdőlap |
 | 4. Meglévő oldalak | a leckeoldal kész (áttekintés, párbeszéd, nyelvtan, szavak, olvasás, körök); az öt gyakorló modul kész (közös fejléc, indító, visszajelzés, összesítő); a dolgozatok és a próbavizsga kész (közös vizsgakeret, áttekintő, eredmény, átnézés); a statisztika és a két belépő oldal kész |
-| 5. Szókincs és FSRS | kész: `pages/vocab.html`, saját napi ismétlés, felhő-összefésülés; hátravan 127 kártya példamondatának átnézése és az éles szinkronpróba |
+| 5. Szókincs és FSRS | kész: `pages/vocab.html`, saját napi ismétlés, felhő-összefésülés; 95 kártyának nincs példamondata; hátravan az éles szinkronpróba |
 | 6–7. | nem kezdődött el |
 
 ## Keretek (user-döntés, 2026-12-23)
@@ -29,8 +29,8 @@ Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZC
 |---|---|---|
 | Szó (írásalak) a leckékben | 1611 (HSK 1–6: 212 · 198 · 277 · 293 · 320 · 311) | ez a szókincsmodul induló készlete |
 | Kártya (tanulható jelentés vagy olvasat) | 1619 (212 · 198 · 284 · 294 · 320 · 311) | nyolc szónak két kártyája van; az app számlálói kártyát számolnak |
-| Kártya példamondattal | 1492 (az első, 1509-es mérés egyszerű szövegegyezés volt, szórészleteket is talált) | 127 kártyának nincs mondata; átnézésre: `szokincs/mondat-nelkul.md` |
-| Ugyanez szavakban | 1484 szónak minden kártyáján van mondat, 126-nak egyen sincs, 1-nek (花) csak az egyiken | a szavak és a kártyák száma egymásból nem vonható ki |
+| Kártya példamondattal | 1524 (1492 a szó leckéiből, 32 külön jóváhagyva) | 95 kártyának nincs mondata: `szokincs/mondat-nelkul.md` |
+| Ugyanez szavakban | 1516 szónak minden kártyáján van mondat, 95-nek egyen sincs | a szavak és a kártyák száma egymásból nem vonható ki |
 | Szólista mérete önállóan | kb. 71 KB | a szókincshez nem kell a teljes tananyag |
 | `course.js` | 2,4 MB (tömörítve 621 KB) | minden lecke megnyitása az összes leckét betölti; szintenként szét kell bontani |
 | Felhő-dokumentum korlátja | 1 MiB | a teljes szókincs állapota kb. 215 KB: a szókincsnek saját dokumentum kell |

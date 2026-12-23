@@ -19,6 +19,7 @@ const CASES = [
   ['elavult szószám', 'path', d => { d.HANZIFLOW_LEVEL_WORDS[2].words[9]++; }, 'szószám:l40'],
   ['új leckeszó a szókincs frissítése nélkül', 'vocab', d => { d.HANZIFLOW_COURSE[40].words[0].items.push({ zh: '{雨伞|yǔ·sǎn}', pinyin: 'yǔsǎn', hu: 'esernyő' }); }, 'szókincs:lecke:l40'],
   ['elveszett szó-azonosító', 'vocab', d => { d.HANZIFLOW_VOCAB[300][1] = 'x'; }, 'szókincs:megmarad:'],
+  ['nem jóváhagyott mondat a kártyán', 'vocab', d => { d.HANZIFLOW_VOCAB_EXAMPLES[d.HANZIFLOW_VOCAB.findIndex(w => w[0] === '新加坡')] = 0; }, 'szókincs:jóváhagyás:'],
   ['átírt példamondat', 'vocab', d => { d.HANZIFLOW_VOCAB_SENTENCES[0][1] = 'Más fordítás.'; }, 'szókincs:szó:'],
   ['hibás más-sorrend', 'banks', d => { d.HANZIFLOW_SM_BUILD.find(b => b[5] && b[5].length)[5][0] = '0 0 1'; }, 'sorba-rakás:'],
   ['példa a szerkezet nélkül', 'structures', d => { d.HANZIFLOW_COURSE[101].points[4].examples[0].zh = '{我|wǒ}{很|hěn}{好|hǎo}。'; }, 'szerkezet:l101.p5.1'],

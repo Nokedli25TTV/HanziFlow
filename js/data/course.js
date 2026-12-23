@@ -12302,7 +12302,7 @@ const HANZIFLOW_COURSE = [
         { zh: '{看样子|kàn yàng·zi}', pinyin: 'kàn yàngzi', hu: 'úgy néz ki' },
         { zh: '{估计|gū·jì}', pinyin: 'gūjì', hu: 'becsül; becslés' },
         { zh: '{大约|dà·yuē}', pinyin: 'dàyuē', hu: 'körülbelül' },
-        { zh: '{以上|yǐ shàng}', pinyin: 'yǐshàng', hu: 'felett, több mint' },
+        { zh: '{以上|yǐ shàng}', pinyin: 'yǐshàng', hu: 'felett, több mint; fenti, előzőleg említett' },
         { zh: '{以下|yǐ xià}', pinyin: 'yǐxià', hu: 'alatt, kevesebb mint' },
         { zh: '{以内|yǐ nèi}', pinyin: 'yǐnèi', hu: 'belül' },
         { zh: '{现金|xiàn·jīn}', pinyin: 'xiànjīn', hu: 'készpénz' },

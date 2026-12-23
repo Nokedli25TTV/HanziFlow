@@ -134,11 +134,11 @@ const TOBB_OLVASAT = {
 
 // PÉLDAMONDAT: a készítő a szó saját leckéjéből választ, pontos jelölés-egyezéssel. Itt a kézi felülbírálatok állnak:
 //   'szó|pinyin': 'a mondat szövege'   ezt a meglévő leckemondatot kapja (a gépi választás más jelentést mutatott volna)
-//   'szó|pinyin': null                 egyik meglévő mondat sem ezt a jelentést mutatja → mondat nélkül marad, és a listára kerül
+//   'szó|pinyin': null                 egyik meglévő mondat sem ezt a jelentést mutatja → a listára kerül (atnezes.js), és csak jóváhagyott mondatot kaphat
 const MONDAT = {
   '日|rì': null,                  // 早日 (mielőbb), 风吹日晒 (nap és szél): nem a keltezésben használt „nap"
   '不客气|búkèqi': null,          // 那我就不客气了: „akkor elfogadom", nem „szívesen"
-  '以上|yǐshàng': null,           // 以上原因: „a fenti okok", nem „több mint"
+  '以上|yǐshàng': null,           // 以上原因 „a fenti okok": a user 2026-12-23-án jóváhagyta (atnezes.js), a jelentés bővült
   '说明|shuōmíng': '她以自己在中国的经历为例，说明了语言和文化之间的关系。',
   '努力|nǔlì': '与其说他聪明，不如说他努力。',
   '停|tíng': '前面停一下就行。',

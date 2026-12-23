@@ -20,8 +20,8 @@ node szokincs/keszit.js
 - **Szó:** lexikai egység, egy írásalak. Most 1611.
 - **Kártya:** egy tanulható jelentés vagy olvasat; ehhez tartozik az azonosító, a példamondat és a tanuló haladása. Most 1619, mert nyolc szónak két
   kártyája van (口 站 花 交 包: két jelentés; 长 还 得: két olvasat).
-- **Mondat:** 1492 kártyának van, 127-nek nincs. Szavakban számolva 1484-nek minden kártyáján van, 126-nak egyen sincs, 1-nek (花) csak az egyiken.
-  Kártyaszámot szószámból kivonni nem szabad (1611 − 1492 nem jelent semmit).
+- **Mondat:** 1524 kártyának van (1492 a szó leckéiből, 32 külön jóváhagyva), 95-nek nincs. Szavakban számolva 1516-nak minden kártyáján van, 95-nek egyen sincs.
+  Kártyaszámot szószámból kivonni nem szabad (1611 − 1524 nem jelent semmit).
 
 ## Mikor kell futtatni
 
@@ -42,8 +42,9 @@ Ha egy leckében szó vagy példamondat változik. A `node tests/run.js --static
 - A mondat nélküli kártya teljes értékűen tanulható: ugyanúgy sorra kerül, ismételhető és számít a haladásba.
 - Minden jelöltnél öt dolgot kell ellenőrizni: a jelentés pontosan a kártyáé · a szófaj egyezik · a kínai mondat természetes · a pinyin és a tónusok helyesek · a magyar
   fordítás pontos és természetes.
-- Az `atnezes.js` előzetes véleménye (megfelel / kérdéses / nem) géppel segített első szűrés, nem anyanyelvi ellenőrzés. Az állapotot (átnézésre vár / jóváhagyva / elutasítva)
-  csak a user döntése után szabad átírni. A készítő a jelölteket nem teszi az app adataiba.
+- **Állás (user-döntés, 2026-12-23):** a 41 jelöltből 32 jóváhagyva és bekötve (hatnak a magyar fordítása javítva), 9 elutasítva. A maradék 95 kártyához mondat automatikusan nem készül.
+- Az `atnezes.js` előzetes véleménye (megfelel / kérdéses / nem) géppel segített első szűrés, nem anyanyelvi ellenőrzés. Az állapotot (átnézésre vár / jóváhagyva / elutasítva;
+  „nem használt" = a kártya másik mondatot kapott) csak a user döntése után szabad átírni. A készítő csak a jóváhagyott mondatot teszi az app adataiba; a javított magyar fordítás a sor utolsó mezője.
 - A jelölt csak az app szó szerint meglévő mondata lehet; ezt, a fordítás egyezését és a pinyin teljességét a készítő ellenőrzi.
 - Később minden szóhoz saját, természetes mondat készül, pinyinnel és magyar fordítással. Ezek is külön tartalmi ellenőrzési állapotot kapnak, és jóváhagyásig nem jelennek meg.
 

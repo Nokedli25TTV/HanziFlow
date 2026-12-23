@@ -126,10 +126,10 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 - Első készlet a leckék szókincse; az általános HSK-lista későbbi bővítés, a haladás elvesztése nélkül. Kiadott szó-azonosító (`írásjegy|pinyin`, 2. jelentéstől `|2`) nem tűnhet el.
 - Azonos írású, de más jelentésű vagy szófajú szót automatikusan összevonni tilos: minden ilyen szóról sor kell a `szokincs/dontesek.js`-be, különben a készítő megáll.
 - **Szó ≠ kártya.** Szó = lexikai egység (írásalak): 1611. Kártya = egy tanulható jelentés vagy olvasat: 1619 (nyolc szónak két kártyája van). A mondatok kártyákhoz
-  tartoznak: 1492 kártyának van, 127-nek nincs. Szavakban: 1484-nek minden kártyáján van mondat, 126-nak egyen sincs, 1-nek (花) csak az egyiken. A kettőt egymásból kivonni nem szabad.
+  tartoznak: 1524 kártyának van (ebből 32 külön jóváhagyott), 95-nek nincs. Szavakban: 1516-nak minden kártyáján van mondat, 95-nek egyen sincs. A kettőt egymásból kivonni nem szabad.
 - Példamondat csak meglévő mondat lehet, és csak jóváhagyás után. **A rossz példamondat rosszabb, mint a hiányzó**: más jelentésű mondat nem kerülhet be azért, hogy ne legyen
   üres a kártya. A mondat nélküli kártya teljes értékűen tanulható marad.
-- Mondatjelöltek: `szokincs/atnezes.js` (előzetes vélemény + állapot: átnézésre vár / jóváhagyva / elutasítva), olvasható lista: `szokincs/mondat-nelkul.md`. Öt szempont: jelentés,
+- Mondatjelöltek: `szokincs/atnezes.js` (előzetes vélemény + állapot: átnézésre vár / jóváhagyva / elutasítva / nem használt), olvasható lista: `szokincs/mondat-nelkul.md`. Öt szempont: jelentés,
   szófaj, nyelvtan, pinyin, magyar fordítás. Később minden szóhoz saját mondat készül (pinyin + magyar), külön tartalmi ellenőrzési állapottal.
 - A szókincs napi ismétlése külön halad a leckekérdésekétől (`srs_v1`): saját kártya, saját számok, az úthoz nem ír (`skipPath`).
 - Leckeszó vagy leckemondat változása után: `node szokincs/keszit.js` (a teszt jelzi, ha elavult), és szükség szerint a `HANZIFLOW_LEVEL_WORDS`.
@@ -231,7 +231,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   új szócska-család: `lit` (之 所 而 以) — ezek csak egymás rossz válaszai. Út: mw-pick-l78, sm-build-l80, sm-fill-l82, mw-sent-l84.
   Próba (scratchpad): `mw5-pools.js` (mely mérőszó lehet rossz válasz), `mw5-cards.js`, `sm5-cards.js`, `sm5-rounds.js`.
 - [ ] A NihonCore `sw.js`-ében a cache-törlést a saját előtagra kell szűkíteni (különben a HanziFlow offline-tárát is törli).
-- [ ] A példamondat nélküli 127 kártya átnézése: a jelöltekről a user dönt (`szokincs/mondat-nelkul.md`). A szókincsadatok minőségi ellenőrzése addig nem lezárt.
+- [ ] 95 kártyának nincs példamondata (a 41 jelöltről a user 2026-12-23-án döntött: 32 igen, 9 nem). Automatikusan mondat nem készülhet hozzájuk. A szókincsadatok minőségi ellenőrzése nem lezárt.
 - [ ] A szinkron (tanulói adat és szókincs) csak hamis Firestore-ral próbált: éles, hitelesített teszt és kétgépes próba kell (lépések: `docs/szinkron-proba.md`).
 - [ ] Firestore-szabály a `users/{uid}/apps/{app}` helyre — a `hanziflow` mellett a `hanziflow-szokincs` dokumentumra is (a user Firebase-konzolján).
 - [ ] A kínai mondatokat és a pinyint anyanyelvi lektor nem látta; a hangot valódi telefonon kell kipróbálni.

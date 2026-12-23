@@ -18,11 +18,16 @@ module.exports = function (D, P, r) {
   lock.forEach(id => r.check('szókincs:megmarad:' + id, set.has(id), 'kiadott azonosító tűnt el'));
   r.check('szókincs:rögzítve', ids.every(id => lock.includes(id)), 'új azonosító nincs a rögzített listán');
 
+  const approved = new Map(made.review.filter(x => x.done).map(x => [x.w.id, x.done]));
   V.forEach((w, i) => {
     const [zh, py, hu, lessons, pos] = w, bad = [];
     if (!hu || !lessons.length || lessons.some(n => !C.some(l => l.no === n))) bad.push('hiányzó jelentés vagy nem létező lecke');
     if (V.some((x, k) => k !== i && x[0] === zh) && !pos) bad.push('azonos írásjegy szófaj nélkül');
-    if (E[i] >= 0) {
+    if (E[i] >= 0 && approved.has(ids[i])) {        // nem gépi választás: csak a jóváhagyott mondat állhat itt, a jóváhagyott fordítással
+      const s = S[E[i]], c = approved.get(ids[i]);
+      if (c.state !== 'jóváhagyva' || plain(s[0]) !== c.zh || s[1] !== (c.fixed || c.hu) || !s[1]) bad.push('a mondat nem a jóváhagyott mondat');
+      if (/[\u3400-\u9fff]/.test(s[0].replace(/\{[^{}]+\}/g, '')) || !plain(s[0]).includes(zh)) bad.push('a mondat jelölése hiányos, vagy nincs benne a szó');
+    } else if (E[i] >= 0) {
       const s = S[E[i]], L = s && C.find(l => l.no === s[2]);
       const own = L && [...(L.points || []).flatMap(p => p.examples || []), ...(L.phrases || []), ...(L.dialogue ? L.dialogue.lines : []), ...(L.reading ? L.reading.text : [])];
       if (!own || !own.some(x => x.zh && x.zh.trim() === s[0] && x.hu === s[1])) bad.push('a mondat nem a megjelölt lecke változatlan mondata');
@@ -31,6 +36,7 @@ module.exports = function (D, P, r) {
     r.check('szókincs:szó:' + ids[i], !bad.length, bad.join('; '));
   });
   r.check('szókincs:mondatlista', E.length === V.length && new Set(E.filter(x => x >= 0)).size === S.length, 'a mondatok és a szavak listája nem fedi egymást');
+  made.review.forEach(x => r.check('szókincs:jóváhagyás:' + x.w.id, (E[ids.indexOf(x.w.id)] >= 0) === x.cand.some(c => c.state === 'jóváhagyva'), 'jóváhagyás nélkül került be mondat, vagy a jóváhagyott kimaradt'));
   C.forEach(L => {
     const miss = (L.words || []).flatMap(g => g.items).filter(x => { const m = /\{([^|]+)\|([^}]+)\}/.exec(x.zh); return !V.some(w => w[0] === m[1] && norm(w[1]) === norm(m[2]) && w[3].includes(L.no)); });
     r.check('szókincs:lecke:' + L.id, !miss.length, 'nincs a szókincsben: ' + miss.map(x => x.zh).join(', '));

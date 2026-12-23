@@ -905,7 +905,7 @@ const HANZIFLOW_VOCAB = [
 ["看样子","kàn yàng·zi","úgy néz ki",[65]],
 ["估计","gū·jì","becsül; becslés",[65]],
 ["大约","dà·yuē","körülbelül",[65]],
-["以上","yǐ·shàng","felett, több mint",[65]],
+["以上","yǐ·shàng","felett, több mint; fenti, előzőleg említett",[65]],
 ["以下","yǐ·xià","alatt, kevesebb mint",[65]],
 ["以内","yǐ·nèi","belül",[65]],
 ["现金","xiàn·jīn","készpénz",[65]],
