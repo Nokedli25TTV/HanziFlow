@@ -13,7 +13,7 @@ function sdk(init) {                                        // a böngészőben 
   const snap = p => { const d = get().docs[p]; return { exists: !!d, data: () => Object.assign({}, d, { updatedAt: { toMillis: () => d.updatedAt } }) }; };
   const wrap = u => u && Object.assign({ updateProfile: async x => { put(s => { s.calls.push(['profil', x.displayName]); s.user.displayName = x.displayName; }); } }, u);
   let cb = () => {};
-  const enter = (call, email, name) => { put(s => { s.calls.push(call); if (!init.fail) s.user = { uid: 'u1', email, displayName: name || null }; }); if (init.fail) throw { code: init.fail }; cb(wrap(get().user)); return { user: wrap(get().user) }; };
+  const enter = (call, email, name) => { put(s => { s.calls.push(call); if (!init.fail) s.user = { uid: /^bela@/.test(email) ? 'u2' : 'u1', email, displayName: name || null }; }); if (init.fail) throw { code: init.fail }; cb(wrap(get().user)); return { user: wrap(get().user) }; };
   const auth = { get currentUser() { return wrap(get().user); }, setPersistence() {}, onAuthStateChanged: f => { cb = f; setTimeout(() => f(wrap(get().user)), 0); },
     signInWithEmailAndPassword: async (e, p) => enter(['belépés', e, p], e, 'Kovács Éva'), createUserWithEmailAndPassword: async (e, p) => enter(['regisztráció', e, p], e),
     sendPasswordResetEmail: async function (e) { put(s => { s.calls.push(['jelszó', e, this.languageCode]); }); if (init.reset) throw { code: init.reset, message: 'raw english' }; },
@@ -83,6 +83,34 @@ module.exports = () => {
     const after = await t.stored();
     ok = r.check('belépés:kijelentkezés', !same(after, was, keys).length && !after.hanziflow_cached_user && (await server(page)).calls.pop()[0] === 'ki', 'a kijelentkezés adatot vitt magával') && ok;
     return ok;
+  });
+
+  // a teljes kör egy böngészőben: vendég haladás → regisztráció → kijelentkezés → új jelszó → belépés → másik fiók → vissza
+  add('végigjárt fiók: statisztika, regisztráció, jelszó, belépés, másik fiók', {}, old(), async (page, r, t) => {
+    const stats = async () => {
+      await t.go('pages/stats.html'); await ready(page); const out = [];
+      if (await page.evaluate(() => !!HanziFlowAuth.getUser())) await page.evaluate(() => HanziFlowSync.syncNow());
+      for (const tab of await page.$$eval('.stats-tab', b => b.map(x => x.dataset.tab))) { await page.click(`.stats-tab[data-tab="${tab}"]`); out.push(tab + ': ' + await page.innerText('#statsMain')); }
+      return out.join('\n');
+    };
+    const out = async () => { await t.go('pages/login.html'); await ready(page); await page.click('.auth-account button'); await page.locator('#authForm').waitFor(); };
+    const signup = async mail => { await t.go('pages/register.html'); await ready(page); await page.fill('#email', mail); await page.fill('#password', 'Titkos-123'); await page.fill('#passwordConfirm', 'Titkos-123'); await page.check('#terms'); await page.click('#registerBtn'); return home(page); };
+    const guest = await stats();
+    let ok = r.check('végigjárt:regisztráció', await signup('eva@pelda.hu') && (await stats()) === guest, 'a regisztráció után más a statisztika');
+    const mine = (await until(page, x => x.docs[DOC])).docs[DOC].data;
+    await out();
+    ok = r.check('végigjárt:kijelentkezve', (await stats()) === guest, 'a kijelentkezés után más a statisztika') && ok;
+    await t.go('pages/login.html'); await ready(page); await page.click('#forgotBtn'); await page.fill('#resetEmail', 'eva@pelda.hu'); await page.click('#resetBtn'); await page.locator('#resetSent').waitFor();
+    await page.click('#resetBack'); await page.fill('#password', 'Uj-Titkos-1'); await page.click('#loginBtn');
+    ok = r.check('végigjárt:új-jelszóval', await home(page) && JSON.stringify((await server(page)).calls.slice(-2)) === '[["jelszó","eva@pelda.hu","hu"],["belépés","eva@pelda.hu","Uj-Titkos-1"]]' && (await stats()) === guest, 'új jelszóval belépve más a statisztika') && ok;
+    await out();
+    ok = r.check('végigjárt:másik-fiók', await signup('bela@pelda.hu'), page.url()) && ok;
+    const other = await stats(), now = await t.stored();
+    ok = r.check('végigjárt:másik-fiók-üres', other !== guest && !/\b4 \/ 16/.test(other) && !['hanziflow_path_v1', 'hanziflow_sessions_v1', 'hanziflow_srs_v1'].some(k => k in now), 'az előző fiók haladása látszik: ' + other.slice(0, 300)) && ok;
+    const docs = (await server(page)).docs;
+    ok = r.check('végigjárt:felhő-külön', !Object.keys((docs['users/u2/apps/hanziflow'] || { data: {} }).data).length && JSON.stringify(docs[DOC].data) === JSON.stringify(mine), 'a két fiók felhős adata keveredett') && ok;
+    await out(); await page.fill('#email', 'eva@pelda.hu'); await page.fill('#password', 'Uj-Titkos-1'); await page.click('#loginBtn');
+    return r.check('végigjárt:vissza', await home(page) && (await stats()) === guest, 'az első fiók nem kapta vissza a haladását') && ok;
   });
 
   add('új felhasználó, Google-lel', {}, null, async (page, r, t) => {

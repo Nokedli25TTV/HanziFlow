@@ -26,7 +26,7 @@ const NOT_COVERED = [
   'A kínai mondatok természetessége és nyelvi helyessége: anyanyelvi lektor dolga.',
   'A magyar fordítások és magyarázatok pontossága.',
   'A hang: a teszt minden hálózati kérést letilt, a felolvasás nem szólal meg.',
-  'Belépés és szinkronizálás a valódi Firebase-szel (az oldalakat és a szókincs összefésülését hamis Firebase-zel próbáljuk), a Service Worker és az offline működés.',
+  'Belépés és szinkronizálás a valódi Firebase-szel (az oldalakat, a jelszó-visszaállítást és a szinkront hamis Firebase-zel próbáljuk; valódi levél nem megy ki), a Service Worker és az offline működés.',
   'Valódi telefon, más böngésző (Safari, Firefox) és képernyőolvasó.'
 ];
 
