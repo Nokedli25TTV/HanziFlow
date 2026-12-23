@@ -489,13 +489,20 @@ window.HanziFlowRead = (function () {
     all[id] = list.indexOf(i) >= 0 ? list : list.concat(i);
     try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) {}
   }
+  // a régi jelzőből átveszi a haladást, mielőtt az felülíródna (visszalapozás, ugrás a körökhöz)
+  function keep(id) {
+    const all = load(KEY);
+    if (Array.isArray(all[id])) return;
+    all[id] = laps(id, all);
+    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) {}
+  }
   // mely leckéket nyitotta már meg (legalább egy továbblapozással)
   function started() {
     const seen = load(KEY), pos = load(POS), out = {};
     Object.keys(seen).concat(Object.keys(pos)).forEach(id => { if (laps(id, seen, pos).length) out[id] = true; });
     return out;
   }
-  return { laps: id => laps(id), add: add, started: started };
+  return { laps: id => laps(id), add: add, keep: keep, started: started };
 })();
 
 // ── HanziFlowPath ── tanulási út (kezdőlap) ──
@@ -7974,6 +7981,8 @@ function initLessonPage() {
   const PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
   const STOP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
 
+  const GO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
   const course = (typeof HANZIFLOW_COURSE !== 'undefined') ? HANZIFLOW_COURSE : [];
   let id = null;
   try { id = new URLSearchParams(window.location.search).get('id'); } catch (e) {}
@@ -8019,25 +8028,39 @@ function initLessonPage() {
   // A könyv leckéi számot kapnak; az előkészítő és a kiegészítő leckék saját jelet (badge) és címkét (kicker, label).
   const lessonLabel = lesson.label || (lesson.no + '. lecke');
   document.title = lessonLabel + ': ' + lesson.title + ' — HanziFlow';
-  document.getElementById('lessonNo').textContent = lesson.badge || lesson.no;
   document.getElementById('lessonKicker').textContent = lesson.kicker || (lesson.book + ' · ' + lesson.no + '. lecke');
   document.getElementById('lessonTitle').textContent = lesson.title;
   document.getElementById('lessonLead').textContent = lesson.lead;
-  document.getElementById('lessonCando').innerHTML = lesson.cando.map(c => '<li>' + esc(c) + '</li>').join('');
-  if (lesson.review) {
-    const tag = document.querySelector('#lessonHero .badge-group');
-    if (tag) tag.textContent = 'Időzített ismétlés';
-  }
   if (window.HanziFlowRound && HanziFlowRound.refresh) HanziFlowRound.refresh();   // modul-név a fejlécbe
 
   /* ── A2) A lecke gyakorló lépései a tanulási útról ─ */
   //   A fejezet (HANZIFLOW_PATH_UNITS) többi lépése: ezekbe vezet a lecke az
   //   ellenőrzés után, hogy az átvett anyagot rögtön gyakorolni lehessen.
   const Path = window.HanziFlowPath;
+  const isMain = r => r.step.module === 'lesson' && !r.step.mode;
+  const ownRow = v => v.rows.find(r => isMain(r) && new RegExp('[?&]id=' + lesson.id + '$').test(r.step.href)) || null;
+  // az út következő leckéje (a hallás- és olvasás-lépések és a dolgozatok nem számítanak)
+  function nextLesson() {
+    if (!Path || lesson.review) return null;
+    const v = Path.view(), mine = ownRow(v);
+    return mine ? v.rows.slice(mine.index + 1).find(isMain) || null : null;
+  }
+  const unitTitle = row => ((typeof HANZIFLOW_PATH_UNITS !== 'undefined' && HANZIFLOW_PATH_UNITS.find(u => u.steps.indexOf(row.step.id) >= 0)) || {});
+  // a fejléc: a lecke írásjegye (ugyanaz, mint a kezdőlapon) és az állapota
+  function renderHero() {
+    const mine = Path && !lesson.review ? ownRow(Path.view()) : null;
+    document.getElementById('lessonGlyph').textContent = mine ? mine.step.glyph : lesson.badge || lesson.no;
+    const el = document.getElementById('lessonState');
+    const state = !mine ? '' : mine.done ? 'done' : mine.started ? 'part' : '';
+    el.classList.toggle('hidden', !state);
+    el.innerHTML = state ? HanziFlowState.mark(state, mine.best) + '<span>' + (state === 'done' ? 'Elvégezve' : 'Folyamatban') + (mine.best !== null ? ' · legjobb köröd: ' + Math.round(mine.best * 100) + '%' : '') + '</span>' : '';
+  }
+  renderHero();
+  document.getElementById('lessonToRounds').classList.toggle('hidden', !!lesson.review);
   function practiceRows() {
     if (!Path || typeof HANZIFLOW_PATH_UNITS === 'undefined') return [];
     const v = Path.view();
-    const mine = v.rows.find(r => r.step.module === 'lesson' && new RegExp('[?&]id=' + lesson.id + '$').test(r.step.href));
+    const mine = ownRow(v);
     if (!mine) return [];
     const unit = HANZIFLOW_PATH_UNITS.find(u => u.steps.indexOf(mine.step.id) >= 0);
     if (!unit) return [];
@@ -8052,7 +8075,7 @@ function initLessonPage() {
     const rows = practiceRows();
     if (!rows.length) return '';
     return `
-      <section class="lp-practice glass-panel" id="lpPractice">
+      <section class="lp-practice" id="lpPractice">
         <h2 class="lp-check-title">Gyakorlás</h2>
         <p class="lp-check-sub">A lecke anyaga feladatokban. Sorban érdemes haladni, de bármelyik indítható.</p>
         <ul class="lp-practice-list">
@@ -8064,13 +8087,32 @@ function initLessonPage() {
                   <span class="path-step-title">${esc(r.step.title)}</span>
                   <span class="path-step-desc">${esc(r.step.desc)}</span>
                 </span>
-                <span class="path-step-end">${r.done
-                  ? '<span class="path-state path-state-done">' + (r.best !== null ? Math.round(r.best * 100) + '%' : 'Kész') + '</span>'
-                  : '<span class="path-state path-state-next">Indítás</span>'}</span>
+                <span class="path-step-end">${r.best !== null ? '<span class="lp-practice-pct">' + Math.round(r.best * 100) + '%</span>' : ''}${HanziFlowState.mark(r.done ? 'done' : r.started ? 'part' : 'none', r.best)}<span class="sr-only">${HanziFlowState.text[r.done ? 'done' : r.started ? 'part' : 'none']}</span></span>
               </a>
             </li>`).join('')}
         </ul>
       </section>`;
+  }
+
+  function nextLessonHtml() {
+    const n = nextLesson();
+    if (!n) return '';
+    const u = unitTitle(n);
+    return `
+      <a class="lp-next-lesson" id="lpNextLesson" href="${Path.stepHref(n.step, false)}">
+        <span class="path-glyph" lang="zh-CN" aria-hidden="true">${esc(n.step.glyph)}</span>
+        <span class="lp-next-text"><span class="lp-next-kicker">Következő lecke${u.kicker ? ' · ' + esc(u.kicker) : ''}</span><strong>${esc(u.title || n.step.title)}</strong></span>
+        ${GO}
+      </a>`;
+  }
+
+  // kör után a „Gyakorlás" lista jelei is frissülnek (a sorok és a kezelőik maradnak)
+  function refreshPractice() {
+    const rows = practiceRows(), t = document.createElement('div');
+    t.innerHTML = practiceHtml();
+    const fresh = t.querySelectorAll('.path-step-end');
+    document.querySelectorAll('#lpPractice .path-step-end').forEach((el, i) => { if (rows[i] && fresh[i]) el.innerHTML = fresh[i].innerHTML; });
+    if (steps.laps.length) updateStepBar();
   }
 
   /* ── B) Nyelvtani pontok ───────────────────────── */
@@ -8140,10 +8182,14 @@ function initLessonPage() {
       <section class="lp-quick glass-panel-heavy" id="q${i + 1}" data-point="${i}"></section>`).join('');
 
     // A lecke elején: miről szól, és egy rövid párbeszéd, amelyben a lecke nyelvtana élőben látszik
-    const introHtml = lesson.intro && lesson.intro.length ? `
-      <section class="lp-intro glass-panel" id="lpIntro">
-        <h2 class="lp-sec-title">Miről szól ez a lecke?</h2>
-        ${lesson.intro.map(t => `<p class="lp-body">${rubyHtml(t)}</p>`).join('')}
+    const introHtml = (lesson.intro && lesson.intro.length) || lesson.cando.length ? `
+      <section class="lp-intro" id="lpIntro">
+        ${lesson.cando.length ? `<div class="lp-goals">
+          <h2 class="lp-sec-title">A lecke végére</h2>
+          <ul class="lp-cando">${lesson.cando.map(c => '<li>' + HanziFlowZh.rich(c) + '</li>').join('')}</ul>
+        </div>` : ''}
+        ${lesson.intro && lesson.intro.length ? `<h2 class="lp-sec-title">Miről szól ez a lecke?</h2>
+        ${lesson.intro.map(t => `<p class="lp-body">${rubyHtml(t)}</p>`).join('')}` : ''}
       </section>` : '';
     const dlg = lesson.dialogue;
     const dialogueHtml = dlg ? `
@@ -8234,7 +8280,8 @@ function initLessonPage() {
         ${canListen ? '<p class="lp-check-hint">A hallás utáni körben a lecke példamondatait hallod, és ki kell választanod, mit jelentenek.</p>' : ''}
         ${canRead ? '<p class="lp-check-hint">Az olvasásban egy rövid szöveget kapsz a lecke nyelvtanával, utána kérdéseket a tartalmáról.</p>' : ''}
       </section>
-      ${practiceHtml()}`;
+      ${practiceHtml()}
+      ${nextLessonHtml()}`;
 
     content.querySelectorAll('[data-say]').forEach(btn => btn.addEventListener('click', () => {
       if (!window.HanziFlowAudio) return;
@@ -8257,6 +8304,7 @@ function initLessonPage() {
       const i = steps.laps.findIndex(l => l.kind === 'lap' && l.els[0].id === a.getAttribute('href').slice(1));
       if (i >= 0) showLap(i);
     }));
+    document.getElementById('lessonToRounds').addEventListener('click', () => showLap(steps.laps.length - 1));
     document.getElementById('lqStart').addEventListener('click', () => startQuiz('check'));
     const listenBtn = document.getElementById('lqListen'), readBtn = document.getElementById('lqRead');
     if (listenBtn) listenBtn.addEventListener('click', () => startQuiz('listen'));
@@ -8534,18 +8582,29 @@ function initLessonPage() {
     back.classList.toggle('hidden', steps.cur === 0);
     next.textContent = steps.cur === 0 ? 'Kezdjük' : last ? (wantRoundLap === 'listen' ? 'Hallás utáni kör' : wantRoundLap === 'read' ? 'Olvasás' : 'Ellenőrző kör') : 'Következő';
     next.disabled = lap.kind === 'quick' && !quickDone[lap.point];
+    const seen = HanziFlowRead.laps(lesson.id), mine = Path && ownRow(Path.view()), all = !!(mine && mine.done);
     document.querySelectorAll('#lsList .ls-item').forEach(b => {
-      const i = parseInt(b.dataset.lap, 10);
-      const here = steps.laps[steps.cur].no === steps.laps[i].no;
+      const no = steps.laps[parseInt(b.dataset.lap, 10)].no, here = lap.no === no;
+      // egy rész akkor kész, ha minden lapját elolvasta; az utolsó (a körök) akkor, ha a lecke lépése megvan
+      const own = steps.laps.map((l, i) => i).filter(i => steps.laps[i].no === no), got = own.filter(i => seen.indexOf(i) >= 0).length;
+      const state = all || (got === own.length && no !== steps.mains) ? 'done' : got || (here && steps.cur > 0) || (no === steps.mains && mine && mine.best !== null) ? 'part' : 'none';
       b.classList.toggle('is-here', here);
-      b.classList.toggle('is-seen', !here && i < steps.cur);
-      if (here) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      b.querySelector('.ls-item-state').innerHTML = HanziFlowState.mark(state, got / own.length) + '<span class="sr-only">' + HanziFlowState.text[state] + '</span>';
+      if (here) {
+        b.setAttribute('aria-current', 'step');
+        const list = b.closest('.ls-list'), li = b.parentNode;     // a rögzített sávban az aktuális sor látszódjon
+        if (li.offsetTop < list.scrollTop || li.offsetTop + li.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = li.offsetTop - list.clientHeight / 2;
+      } else b.removeAttribute('aria-current');
     });
   }
 
   function showLap(i, quiet) {
     i = Math.max(0, Math.min(steps.laps.length - 1, i));
     stopDialogue();
+    // amelyik lapról továbblép, az elolvasott (a gyors kérdés akkor, ha megválaszolta)
+    const from = steps.laps[steps.cur];
+    HanziFlowRead.keep(lesson.id);
+    if (!quiet && from && i !== steps.cur && (from.kind !== 'quick' || quickDone[from.point])) HanziFlowRead.add(lesson.id, steps.cur);
     if (window.HanziFlowAudio) try { HanziFlowAudio.stop(); } catch (e) {}
     closeLayers();
     steps.cur = i;
@@ -8601,7 +8660,7 @@ function initLessonPage() {
     add([sec('#lpWords')], 'Szavak a leckéhez', (lesson.words || []).reduce((n, g) => n + g.items.length, 0) + ' szó', '词');
     add([sec('#lpCulture')], 'Jó tudni Kínáról', (lesson.culture || []).length + ' tudnivaló', '文');
     add([sec('#lpGlance')], 'A lecke egy pillantásra', 'összefoglaló', '要');
-    add([sec('#lpCheck'), sec('#lpPractice')], 'Ellenőrzés és gyakorlás', ROUND + ' kérdés, aztán feladatok', '✓');
+    add([sec('#lpCheck'), sec('#lpPractice'), sec('#lpNextLesson')], 'Ellenőrzés és gyakorlás', ROUND + ' kérdés, aztán feladatok', '✓');
     steps.laps = laps;
     steps.mains = no;
 
@@ -8611,6 +8670,7 @@ function initLessonPage() {
       <li><button class="ls-item" type="button" data-lap="${i}">
         <span class="ls-item-glyph" lang="zh-CN" aria-hidden="true">${esc(l.glyph)}</span>
         <span class="ls-item-text"><span class="ls-item-name">${l.nameHtml}</span>${l.sub ? `<span class="ls-item-sub">${l.sub}</span>` : ''}</span>
+        <span class="ls-item-state"></span>
       </button></li>`).join('');
     if (list.dataset.bound) { showLap(Math.min(steps.cur, laps.length - 1), true); return; }
     list.dataset.bound = '1';
@@ -8941,7 +9001,9 @@ function initLessonPage() {
     const passed = run.base ? run.base.passed : pct >= 60;
     const missed = run.cards.filter((c, i) => run.results[i] && !run.results[i].correct);
     run.missed = missed;
-    const nextPractice = practiceRows().find(r => !r.done);
+    const nextPractice = practiceRows().find(r => !r.done), follow = nextLesson();
+    renderHero();                                          // a kör után a lecke állapota is friss
+    refreshPractice();
     document.getElementById('lqCard').innerHTML = '';
     const fb = document.getElementById('lqFeedback');
     fb.classList.add('hidden'); fb.innerHTML = '';
@@ -8954,6 +9016,7 @@ function initLessonPage() {
           ? (nextPractice.step.module === 'lesson' && roundAvailable(nextPractice.step.mode)
               ? '<button class="btn ' + main + '" id="lqGoRound" type="button">Gyakorlás: ' + esc(nextPractice.step.title) + '</button>'
               : '<a class="btn ' + main + '" href="' + Path.stepHref(nextPractice.step, false) + '">Gyakorlás: ' + esc(nextPractice.step.title) + '</a>')
+          : follow ? '<a class="btn ' + main + '" id="lqNextLesson" href="' + Path.stepHref(follow.step, false) + '">Következő lecke: ' + esc(unitTitle(follow).title || follow.step.title) + '</a>'
           : '<a class="btn ' + main + '" href="path.html#itt">Tovább az úton</a>')
       : '<button class="btn ' + main + '" id="lqAgain" type="button">Új kör</button>';
     const title = retry

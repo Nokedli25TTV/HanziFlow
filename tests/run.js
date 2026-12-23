@@ -15,7 +15,7 @@ const BROWSER = {                                  // fej nélküli Chromium, sa
   quiz: [['Kvíz: lecke-körök', './quiz/play-lessons'], ['Kvíz: gyakorló modulok', './quiz/play-modules'],
          ['Kvíz: dolgozatok és próbavizsgák', './quiz/play-tests']],
   regression: [['Regresszió: oldalak', './regression/pages'], ['Regresszió: tanulási út', './regression/path'],
-               ['Regresszió: navigáció', './regression/nav'], ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation']]
+               ['Regresszió: navigáció', './regression/nav'], ['Regresszió: állapotjelek', './regression/state'], ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation']]
 };
 const NOT_COVERED = [
   'A kínai mondatok természetessége és nyelvi helyessége: anyanyelvi lektor dolga.',
