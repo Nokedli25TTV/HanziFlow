@@ -148,7 +148,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   tartoznak: 1524 kártyának van (ebből 32 külön jóváhagyott), 95-nek nincs. Szavakban: 1516-nak minden kártyáján van mondat, 95-nek egyen sincs. A kettőt egymásból kivonni nem szabad.
 - Példamondat csak meglévő mondat lehet, és csak jóváhagyás után. **A rossz példamondat rosszabb, mint a hiányzó**: más jelentésű mondat nem kerülhet be azért, hogy ne legyen
   üres a kártya. A mondat nélküli kártya teljes értékűen tanulható marad.
-- Mondatjelöltek: `szokincs/atnezes.js` (előzetes vélemény + állapot: átnézésre vár / jóváhagyva / elutasítva / nem használt), olvasható lista: `szokincs/mondat-nelkul.md`. Öt szempont: jelentés,
+- Mondatjelöltek: `szokincs/atnezes.js` (előzetes vélemény + állapot: átnézésre vár / jóváhagyva / elutasítva / nem használt), olvasható lista: `szokincs/mondat-nelkul.md`; saját tervezetek: `szokincs/sajat.js`. Öt szempont: jelentés,
   szófaj, nyelvtan, pinyin, magyar fordítás. Később minden szóhoz saját mondat készül (pinyin + magyar), külön tartalmi ellenőrzési állapottal.
 - A szókincs napi ismétlése külön halad a leckekérdésekétől (`srs_v1`): saját ütemező, saját tároló, saját számok, az úthoz nem ír (`skipPath`).
 - **Ma esedékes** (user-döntés, 2026-12-24; `HanziFlowToday`, `app.js`): a két ismétlőnek csak az áttekintője és a belépési pontja közös, az algoritmusuk külön marad. Az összeg az esedékes ismétléseké;
@@ -260,7 +260,8 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   új szócska-család: `lit` (之 所 而 以) — ezek csak egymás rossz válaszai. Út: mw-pick-l78, sm-build-l80, sm-fill-l82, mw-sent-l84.
   Próba (scratchpad): `mw5-pools.js` (mely mérőszó lehet rossz válasz), `mw5-cards.js`, `sm5-cards.js`, `sm5-rounds.js`.
 - [ ] A NihonCore `sw.js`-ében a cache-törlést a saját előtagra kell szűkíteni (különben a HanziFlow offline-tárát is törli).
-- [ ] 95 kártyának nincs példamondata (a 41 jelöltről a user 2026-12-23-án döntött: 32 igen, 9 nem). Automatikusan mondat nem készülhet hozzájuk. A szókincsadatok minőségi ellenőrzése nem lezárt.
+- [ ] 95 kártyának nincs példamondata (a 41 jelöltről a user 2026-12-23-án döntött: 32 igen, 9 nem). Mindegyikhez saját tervezet készült (`szokincs/sajat.js`, olvasható lista: `szokincs/sajat-mondatok.md`), **mind a user átnézésére vár**;
+  az appba csak a jóváhagyott sor kerülhet (teszt figyeli). A szókincsadatok minőségi ellenőrzése nem lezárt.
 - [ ] A szinkron (tanulói adat és szókincs) csak hamis Firestore-ral próbált: éles, hitelesített teszt és kétgépes próba kell (lépések: `docs/szinkron-proba.md`).
 - [ ] Firestore-szabály a `users/{uid}/apps/{app}` helyre (szövege: `tesztkornyezet/firestore.rules`): előbb a tesztprojektben, a teljes éles készlettel együtt; az élesbe csak külön jóváhagyással, és **az app kiadása előtt**.
 - [ ] A kínai mondatokat és a pinyint anyanyelvi lektor nem látta; a hangot valódi telefonon kell kipróbálni.

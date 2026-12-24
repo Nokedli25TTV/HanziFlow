@@ -2,14 +2,15 @@
 // a készítő előállít; megvan-e minden kiadott azonosító, minden leckeszó és minden leckehivatkozás.
 const { read } = require('../lib/load');
 const { build, render } = require('../../szokincs/keszit');
-const pinyinLista = require('../../szokincs/pinyin-lista');
+const pinyinLista = require('../../szokincs/pinyin-lista'), SAJAT = require('../../szokincs/sajat');
+const { checkMarkup, checkSandhi } = require('./lessons');
 const norm = py => py.replace(/[\s·'’]/g, ''), plain = zh => zh.replace(/\{([^|{}]+)\|[^{}]+\}/g, '$1');
 
 module.exports = function (D, P, r) {
   const V = D.HANZIFLOW_VOCAB, S = D.HANZIFLOW_VOCAB_SENTENCES, E = D.HANZIFLOW_VOCAB_EXAMPLES, C = D.HANZIFLOW_COURSE;
   const made = build(D), out = render(made);
   r.check('szókincs:döntések', !made.errors.length, made.errors.slice(0, 4).join(' | '));
-  [['js/data/vocab.js', out.vocab], ['js/data/pinyin-words.js', pinyinLista(C, P)], ['js/data/vocab-examples.js', out.examples], ['szokincs/mondat-nelkul.csv', out.csv], ['szokincs/mondat-nelkul.md', out.md]].forEach(([f, want]) =>
+  [['js/data/vocab.js', out.vocab], ['js/data/pinyin-words.js', pinyinLista(C, P)], ['js/data/vocab-examples.js', out.examples], ['szokincs/mondat-nelkul.csv', out.csv], ['szokincs/mondat-nelkul.md', out.md], ['szokincs/sajat-mondatok.csv', out.ownCsv], ['szokincs/sajat-mondatok.md', out.ownMd]].forEach(([f, want]) =>
     r.check('szókincs:friss:' + f, read(f) === want, 'eltér a készítő kimenetétől → node szokincs/keszit.js'));
 
   const ids = V.map(w => w[0] + '|' + norm(w[1]) + (w[5] > 1 ? '|' + w[5] : '')), set = new Set(ids);
@@ -19,7 +20,8 @@ module.exports = function (D, P, r) {
   lock.forEach(id => r.check('szókincs:megmarad:' + id, set.has(id), 'kiadott azonosító tűnt el'));
   r.check('szókincs:rögzítve', ids.every(id => lock.includes(id)), 'új azonosító nincs a rögzített listán');
 
-  const approved = new Map(made.review.filter(x => x.done).map(x => [x.w.id, x.done]));
+  const okOwn = x => !!x.own && x.own.state === 'jóváhagyva';
+  const approved = new Map(made.review.filter(x => x.done || okOwn(x)).map(x => [x.w.id, x.done || { state: x.own.state, zh: x.own.text, hu: x.own.hu }]));
   V.forEach((w, i) => {
     const [zh, py, hu, lessons, pos] = w, bad = [];
     if (!hu || !lessons.length || lessons.some(n => !C.some(l => l.no === n))) bad.push('hiányzó jelentés vagy nem létező lecke');
@@ -37,11 +39,27 @@ module.exports = function (D, P, r) {
     r.check('szókincs:szó:' + ids[i], !bad.length, bad.join('; '));
   });
   r.check('szókincs:mondatlista', E.length === V.length && new Set(E.filter(x => x >= 0)).size === S.length, 'a mondatok és a szavak listája nem fedi egymást');
-  made.review.forEach(x => r.check('szókincs:jóváhagyás:' + x.w.id, (E[ids.indexOf(x.w.id)] >= 0) === x.cand.some(c => c.state === 'jóváhagyva'), 'jóváhagyás nélkül került be mondat, vagy a jóváhagyott kimaradt'));
+  made.review.forEach(x => r.check('szókincs:jóváhagyás:' + x.w.id, (E[ids.indexOf(x.w.id)] >= 0) === (x.cand.some(c => c.state === 'jóváhagyva') || okOwn(x)), 'jóváhagyás nélkül került be mondat, vagy a jóváhagyott kimaradt'));
   C.forEach(L => {
     const miss = (L.words || []).flatMap(g => g.items).filter(x => { const m = /\{([^|]+)\|([^}]+)\}/.exec(x.zh); return !V.some(w => w[0] === m[1] && norm(w[1]) === norm(m[2]) && w[3].includes(L.no)); });
     r.check('szókincs:lecke:' + L.id, !miss.length, 'nincs a szókincsben: ' + miss.map(x => x.zh).join(', '));
   });
+
+  // saját mondatok: ugyanaz a pinyin-ellenőrzés, mint a leckéknél; ami nincs jóváhagyva, annak a szövege sem szerepelhet az app adatai között
+  const shipped = plain(['js/data/vocab.js', 'js/data/vocab-examples.js'].map(read).join('\n'));
+  made.review.filter(x => x.own).forEach(({ w, own }) => {
+    checkMarkup(own.zh, `saját.${w.id}.zh`, r, P); checkSandhi(own.zh, `saját.${w.id}`, r);
+    r.check('szókincs:saját:' + w.id, shipped.includes(own.text) === (own.state === 'jóváhagyva'), 'jóváhagyás nélkül van az appban, vagy a jóváhagyott hiányzik: ' + own.text);
+  });
+  // önpróba: jóváhagyva bekerül, más állapotban nem; a rossz sort a készítő jelzi
+  const [id, line] = Object.entries(SAJAT).find(([, l]) => !l[4]) || [];
+  if (id) {
+    const make = (change, key = id) => { const b = build(D, { [key]: Object.assign(line.slice(), change) }); return Object.assign(b, { app: plain(render(b).examples).includes(plain(line[0])) }); };
+    const yes = make({ 4: 'jóváhagyva' });
+    r.check('szókincs:saját-állapot', yes.app && !yes.errors.length && ['átnézésre vár', 'elutasítva'].every(s => !make({ 4: s }).app), 'nem az állapot dönti el, hogy a saját mondat az appba kerül-e');
+    [['más szó', { 0: '{你|nǐ}{好|hǎo}。' }], ['jelöletlen írásjegy', { 0: line[0].replace('。', '了。') }], ['nincs fordítás', { 1: '' }], ['ismeretlen állapot', { 4: 'kész' }], ['kártya nélkül', {}, 'nincs|ilyen']].forEach(([name, change, key]) =>
+      r.check('szókincs:saját-hiba:' + name, make(change, key).errors.length, 'a készítő nem vette észre'));
+  }
 
   // önpróba: azonos írású szóról döntés nélkül a készítő nem dönthet magától
   const copy = JSON.parse(JSON.stringify({ C })).C;

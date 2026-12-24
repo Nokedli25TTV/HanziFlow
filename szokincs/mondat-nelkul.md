@@ -3,8 +3,9 @@
 Géppel készül: `node szokincs/keszit.js` (forrás: `atnezes.js`). Kézzel ne szerkeszd.
 
 - 127 kártyának nem volt a leckékben pontosan illő mondata; a sorszámok erre a listára vonatkoznak.
-- Közülük **32 kapott jóváhagyott mondatot**, **95 mondat nélkül marad**: 9 kártya jelöltje nem kapott jóváhagyást, 86 kártyának nincs jelöltje.
-- Az előzetes vélemény **nem anyanyelvi ellenőrzés**, a jóváhagyás a user döntése. Jóváhagyás nélkül egyik mondat sem kerül az appba, és új mondat sem készül automatikusan.
+- Közülük **32 kapott jóváhagyott mondatot** az app meglévő mondatai közül, **95 mondat nélkül marad**: 9 kártya jelöltje nem kapott jóváhagyást, 86 kártyának nincs jelöltje.
+- Az előzetes vélemény **nem anyanyelvi ellenőrzés**, a jóváhagyás a user döntése. Jóváhagyás nélkül egyik mondat sem kerül az appba.
+- A mondat nélküli kártyákhoz külön listában áll a saját mondatok tervezete: `sajat-mondatok.md` (95 vár átnézésre).
 
 ## Jóváhagyva, az appban
 

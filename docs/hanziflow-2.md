@@ -37,7 +37,7 @@ A „Kék porcelán" arculatot a user elfogadta, a vázlat kezdőlapjával és n
 |---|---|---|
 | Szó (írásalak) a leckékben | 1611 (HSK 1–6: 212 · 198 · 277 · 293 · 320 · 311) | ez a szókincsmodul induló készlete |
 | Kártya (tanulható jelentés vagy olvasat) | 1619 (212 · 198 · 284 · 294 · 320 · 311) | nyolc szónak két kártyája van; az app számlálói kártyát számolnak |
-| Kártya példamondattal | 1524 (1492 a szó leckéiből, 32 külön jóváhagyva) | 95 kártyának nincs mondata: `szokincs/mondat-nelkul.md` |
+| Kártya példamondattal | 1524 (1492 a szó leckéiből, 32 külön jóváhagyva) | 95 kártyának nincs mondata: `szokincs/mondat-nelkul.md`; saját tervezetek átnézésre: `szokincs/sajat-mondatok.md` |
 | Ugyanez szavakban | 1516 szónak minden kártyáján van mondat, 95-nek egyen sincs | a szavak és a kártyák száma egymásból nem vonható ki |
 | Szólista mérete önállóan | kb. 71 KB | a szókincshez nem kell a teljes tananyag |
 | `course.js` (a bontás előtt) | 2,4 MB (tömörítve 621 KB) | minden lecke megnyitása az összes leckét betöltötte; szintenként szétbontva (11. szakasz) |
