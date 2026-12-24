@@ -3346,10 +3346,55 @@ function initStatsPage() {
       <p class="st-note">Csak a már kitűzött időpontok látszanak: minden válaszod új időpontot ad, az elrontott és az újonnan felvett szavak pedig növelhetik a számokat.</p>`);
   }
 
+  // „Nehéz" szavak: a lista a mentett adatból áll össze. A szólista (kiejtés, jelentés) csak akkor töltődik le, ha a tanuló a megoldásra kíváncsi.
+  const HARD_SHOWN = 10;
+  let fetching = null;
+  const hasWords = () => typeof HANZIFLOW_VOCAB !== 'undefined';
+  const loadWords = () => hasWords() ? Promise.resolve() : fetching = fetching || new Promise((ok, fail) => {
+    const s = document.createElement('script'), end = () => { fetching = null; s.remove(); if (hasWords()) ok(); else fail(new Error('vocab.js')); };
+    s.src = '../js/data/vocab.js'; s.onload = s.onerror = end;
+    document.head.appendChild(s);
+  });
+  function hardHtml() {
+    const n = HanziFlowVocab.hard().length;
+    return !n ? '' : card('Nehéz szavak', `<p class="st-note">${n} szó, amelyet legalább háromszor elfelejtettél, és még nem ismersz biztosan. Próbáld felidézni a kiejtését és a jelentését, aztán ellenőrizd.</p>
+      <ul class="st-rows is-lined" id="stHard"></ul><div class="st-hard-acts"><button class="btn btn-primary" id="stAnswers" type="button"></button>${n > HARD_SHOWN ? `<button class="btn btn-outline" id="stAllHard" type="button">Mind a ${n} szó</button>` : ''}</div>`);
+  }
+  function drawHard() {
+    const box = document.getElementById('stHard'), V = HanziFlowVocab, by = {};
+    if (!box) return;
+    if (view.answers) HANZIFLOW_VOCAB.forEach(w => { by[V.wordId(w)] = w; });
+    box.innerHTML = V.hard().slice(0, view.allHard ? Infinity : HARD_SHOWN).map(x => {
+      const w = by[x.id], next = !x.days ? 'ma' : x.days === 1 ? 'holnap' : x.days + ' nap múlva';
+      const answer = !view.answers ? '' : w ? `<strong>${esc(V.pinyin(w[1]))}</strong><span class="st-hard-hu">${esc(w[2])}${w[4] ? ` <small>${esc(w[4])}</small>` : ''}</span>` : '<span class="st-hard-hu">Ez a szó nincs a szólistában.</span>';
+      return `<li><a class="st-todo" href="vocab.html?word=${encodeURIComponent(x.id)}"><span class="st-hard-zh" lang="zh-CN">${esc(x.zh)}</span><span class="st-mod-main">${answer}<span class="st-sub st-hard-sub"><span>${x.lapses} elfelejtés ·</span> <span>ismétlés ${next}</span></span></span>${ICON.next}</a></li>`;
+    }).join('');
+    document.getElementById('stAnswers').textContent = view.answers ? 'Megoldás elrejtése' : 'Kiejtés és jelentés';
+    const all = document.getElementById('stAllHard');
+    if (all && view.allHard) all.remove();
+  }
+  function bindHard() {
+    const b = document.getElementById('stAnswers'), all = document.getElementById('stAllHard');
+    if (!b) return;
+    drawHard();
+    if (all) all.addEventListener('click', () => { view.allHard = true; drawHard(); const next = el.querySelectorAll('#stHard a')[HARD_SHOWN]; if (next) next.focus({ preventScroll: true }); });
+    b.addEventListener('click', () => {
+      const note = b.parentNode.nextElementSibling;
+      if (note) note.remove();
+      if (view.answers) { view.answers = false; drawHard(); return; }
+      if (!hasWords()) { b.disabled = true; b.textContent = 'Betöltés…'; }
+      loadWords().then(() => { view.answers = true; b.disabled = false; drawHard(); }, () => {
+        b.disabled = false; drawHard();
+        b.parentNode.insertAdjacentHTML('afterend', '<p class="load-note" role="alert">Nem sikerült betölteni a szólistát. Ellenőrizd az internetkapcsolatot, és próbáld újra.</p>');
+      });
+    });
+  }
+
   function renderOverview() {
     const has = sessions().length || HanziFlowPath.view().rows.some(r => r.done) || HanziFlowSRS.dueInfo('lesson:').total || Object.keys(HanziFlowVocab.load().cards).length;
-    el.innerHTML = has ? heroHtml() + progressHtml() + aheadHtml() + card('Aktivitás', heatmapHtml() + logNote()) + card('Mit gyakorolj most?', todoHtml())
+    el.innerHTML = has ? heroHtml() + progressHtml() + aheadHtml() + hardHtml() + card('Aktivitás', heatmapHtml() + logNote()) + card('Mit gyakorolj most?', todoHtml())
       : empty('Itt jelenik meg a haladásod', 'Még nincs mentett eredményed. Az első kör után itt látod a sorozatodat, az elvégzett leckéidet és a szókincsedet.');
+    bindHard();
     const box = document.getElementById('hmScroll'), cap = document.getElementById('hmCaption');
     if (!box) return;
     box.scrollLeft = box.scrollWidth;                                   // a legfrissebb hét látszódjon
@@ -4660,12 +4705,11 @@ function initVocabPage() {
   const PAGE = 60, AGAIN_AFTER = 3, FLIP_GUARD_MS = 250;
 
   /* ── A) Szavak ── */
-  const pinyin = raw => raw.replace(/·(?=[aeoāáǎàēéěèōóǒò])/gi, '’').replace(/·/g, '');
   const plainPy = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const squash = s => plainPy(s).replace(/[\s·'’]/g, '');
   const same = {};
   const WORDS = HANZIFLOW_VOCAB.map((w, i) => {
-    const x = { id: w[0] + '|' + w[1].replace(/[\s·'’]/g, '') + (w[5] > 1 ? '|' + w[5] : ''), zh: w[0], raw: w[1], py: pinyin(w[1]), hu: w[2], lessons: w[3], pos: w[4] || '',
+    const x = { id: V.wordId(w), zh: w[0], raw: w[1], py: V.pinyin(w[1]), hu: w[2], lessons: w[3], pos: w[4] || '',
       ex: HANZIFLOW_VOCAB_SENTENCES[HANZIFLOW_VOCAB_EXAMPLES[i]] || null };
     (same[x.zh] = same[x.zh] || []).push(x);
     x.find = [squash(x.raw), plainPy(x.hu)];
@@ -4981,14 +5025,15 @@ function initVocabPage() {
   }
   $('vcExit').addEventListener('click', () => { if (!run.active || confirm('Biztosan kilépsz a körből?')) backToLobby(); });
 
-  /* ── F) Indulás: ?lesson=12 egy lecke szavai · ?level=3 egy szint ── */
-  const params = new URLSearchParams(window.location.search), lesson = parseInt(params.get('lesson'), 10), level = parseInt(params.get('level'), 10);
+  /* ── F) Indulás: ?lesson=12 egy lecke szavai · ?level=3 egy szint · ?word=花|huā egy szó lapja (a Statisztika „Nehéz szavak" listájából) ── */
+  const params = new URLSearchParams(window.location.search), lesson = parseInt(params.get('lesson'), 10), level = parseInt(params.get('level'), 10), word = BY[params.get('word')];
   const lastOpen = Math.max.apply(null, Object.keys(V.openLessons()).map(Number).concat(0));
-  view.level = levelOf(lesson) >= 0 ? levelOf(lesson) : LEVELS[level - 1] ? level - 1 : Math.max(0, levelOf(lastOpen));
+  view.level = word ? levelOf(word.lessons[0]) : levelOf(lesson) >= 0 ? levelOf(lesson) : LEVELS[level - 1] ? level - 1 : Math.max(0, levelOf(lastOpen));
   if (levelOf(lesson) >= 0) view.open[lesson] = true;
   renderSettings();
   renderLobby();
   if (view.open[lesson]) requestAnimationFrame(() => document.querySelector('.vc-lesson[data-no="' + lesson + '"]').scrollIntoView({ block: 'start' }));
+  if (word) openSheet(word);
   // a másik eszköz haladása megérkezett: kör és nyitott szólap közben nem rajzolunk alá
   window.addEventListener('hanziflow:vocab-synced', () => { if (!run.active && !$('vcSheet').open && !$('vcHero').classList.contains('hidden')) renderLobby(); });
 

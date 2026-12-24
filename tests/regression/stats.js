@@ -1,8 +1,8 @@
 // Statisztika: csak a mentett eredmény látszik-e. A várt számokat a teszt maga számolja ki a tárolt adatból, nem az app függvényeivel.
 //   régi mentés (tests/fixtures/regi-mentes.json) · új felhasználó · vegyes adat (szókincs és lecke külön) · törlés · frissülés szinkron után ·
-//   várható ismétlések napokra bontva (rögzített órával, az óraátállítás hetén)
+//   várható ismétlések napokra bontva (rögzített órával, az óraátállítás hetén) · nehéz szavak listája, a szólista csak kérésre töltődik le
 const { read } = require('../lib/load');
-const idOf = w => w[0] + '|' + w[1] + (w[4] ? '|' + w[4] : ''), day = ts => Math.floor((ts - new Date(ts).getTimezoneOffset() * 60000) / 86400000);
+const idOf = w => w[0] + '|' + w[1].replace(/[\s·'’]/g, '') + (w[5] > 1 ? '|' + w[5] : ''), day = ts => Math.floor((ts - new Date(ts).getTimezoneOffset() * 60000) / 86400000);
 const sum = (list, k) => list.reduce((a, s) => a + s[k], 0), pct = (c, q) => Math.round(c / q * 100);
 const GROUPS = { lesson: ['lesson'], vocab: ['vocab'], drill: ['tones', 'pinyin', 'measure', 'sentence', 'numbers'], exams: ['tests', 'exam'] };
 const VIEWS = [['mobil', { width: 360, height: 760 }], ['tablet', { width: 820, height: 1100 }], ['asztali', { width: 1280, height: 800 }]];
@@ -231,6 +231,95 @@ module.exports = function (D) {
     await t.go('pages/stats.html');
     ok = r.check('statisztika:várható:nincs-ismétlés', await ahead(page) === null && (await page.innerText('#statsContent')).includes('HSK 1'), 'üres kártya látszik') && ok;
     r.feature('Statisztika', 'várható ismétlések: napváltás, üres és hiányos adat', ok ? 'verified' : 'failed');
+  } });
+
+  // 3d. nehéz szavak. Az elvárt lista a kártyákból és a szabályból jön: legalább 3 elfelejtés, 21 nap alatti stabilitás, nincs „már tudom" jelölés.
+  const word = (zh, n) => W.filter(w => w[0] === zh)[n || 0], same2 = [word('花', 0), word('花', 1), word('长', 0), word('长', 1)];
+  const HARD = same2.concat([word('西安'), word('公共汽车'), word('对不起')].filter(Boolean), W.filter(w => w[3][0] >= 31 && w[3][0] <= 34).slice(0, 9)).map((w, i) => ({ w, l: 3 + i % 4, due: (i * 5) % 7 - 2 }));
+  const HARD_IDS = HARD.map(h => idOf(h.w)), rest = W.filter(w => !HARD_IDS.includes(idOf(w))).slice(0, 6);
+  const hardCards = now0 => {
+    const D1 = day(now0), c = o => Object.assign({ s: 3, d: 8, due: D1 + 1, t: now0 - 86400000, n: 9, l: 3, f: D1 - 40, L: 1 }, o);
+    return Object.assign(Object.fromEntries(HARD.map(h => [idOf(h.w), c({ l: h.l, due: D1 + h.due, L: h.w[3][0] })])), {
+      [idOf(rest[0])]: c({ l: 2 }), [idOf(rest[1])]: c({ l: 9, s: 21 }), [idOf(rest[2])]: c({ l: 9, k: 1 }), [idOf(rest[3])]: c({ l: 0 }), [idOf(rest[4])]: { a: 1, m: 5, L: 1 } });
+  };
+  const inDays = n => n <= 0 ? 'ma' : n === 1 ? 'holnap' : n + ' nap múlva';
+  const WANT = HARD.slice().sort((a, b) => b.l - a.l || Math.max(0, a.due) - Math.max(0, b.due) || (idOf(a.w) < idOf(b.w) ? -1 : 1));
+  const plain = WANT.map(h => `${h.w[0]} ${h.l} elfelejtés · ismétlés ${inDays(h.due)}`);
+  const spoken = w => w[1].replace(/·(?=[aeoāáǎàēéěèōóǒò])/gi, '’').replace(/·/g, '');
+  const solved = WANT.map(h => `${h.w[0]} ${spoken(h.w)} ${h.w[2]}${h.w[4] ? ' ' + h.w[4] : ''} ${h.l} elfelejtés · ismétlés ${inDays(h.due)}`);
+  const hardRows = page => page.$$eval('#stHard li', x => x.map(y => y.innerText.replace(/\s+/g, ' ').trim()));
+  const hardSeed = () => Object.assign({}, calm, { hanziflow_vocab_v1: { cards: hardCards(Date.now()), lessons: {} } });
+  [['kis-telefon', { width: 320, height: 640 }]].concat(VIEWS).forEach(([vn, viewport]) => ['világos', 'sötét'].forEach(theme => jobs.push({ name: `statisztika:nehéz:${vn}:${theme}`, options: { viewport }, async run(page, r, t) {
+    const id = `${vn}:${theme}`, files = [], fits = s => s.over <= 0 && !s.small.length && !s.thin.length && !s.bad && !s.emoji;
+    page.on('request', q => { if (/\/js\/data\//.test(q.url())) files.push(q.url().split('/').pop()); });
+    await t.seed(hardSeed());
+    if (theme === 'sötét') await page.addInitScript(() => localStorage.setItem('hanziflow_theme', 'ink'));
+    await t.go('pages/stats.html');
+    const before = JSON.stringify(await t.stored()), first = await hardRows(page);
+    let ok = r.check('statisztika:nehéz:lista:' + id, first.join('|') === plain.slice(0, 10).join('|'), JSON.stringify(first));
+    const count = await page.evaluate(() => [...document.querySelectorAll('.st-states .is-hard strong')].map(x => x.innerText).join());
+    ok = r.check('statisztika:nehéz:darabszám:' + id, count === String(HARD.length) && (await page.innerText('#statsContent')).includes(HARD.length + ' szó, amelyet legalább háromszor elfelejtettél'), count) && ok;
+    let s = await shape(page);
+    ok = r.check('statisztika:nehéz:elrendezés:' + id, fits(s), JSON.stringify(s)) && ok;
+    ok = r.check('statisztika:nehéz:nincs-letöltés:' + id, files.join() === 'core.js', 'kérés nélkül is letöltött: ' + files) && ok;
+    await page.click('#stAnswers'); await page.locator('.st-hard-hu').first().waitFor();
+    ok = r.check('statisztika:nehéz:megoldás:' + id, (await hardRows(page)).join('|') === solved.slice(0, 10).join('|'), JSON.stringify(await hardRows(page))) && ok;
+    await page.click('#stAllHard');
+    ok = r.check('statisztika:nehéz:mind:' + id, (await hardRows(page)).join('|') === solved.join('|') && await page.locator('#stAllHard').count() === 0 && await page.evaluate(() => document.activeElement === document.querySelectorAll('#stHard a')[10]), JSON.stringify((await hardRows(page)).slice(10))) && ok;
+    s = await shape(page);
+    ok = r.check('statisztika:nehéz:megoldás-elrendezés:' + id, fits(s), JSON.stringify(s)) && ok;
+    const wideFont = await page.addStyleTag({ content: '#statsContent, #statsContent * { font-family: monospace !important; }' }), over = (await shape(page)).over;
+    ok = r.check('statisztika:nehéz:széles-betű:' + id, over <= 0, 'kilóg: ' + over) && ok;
+    await wideFont.evaluate(n => n.remove());
+    await page.click('#stAnswers'); const hidden = await hardRows(page); await page.click('#stAnswers'); await page.locator('.st-hard-hu').first().waitFor();
+    ok = r.check('statisztika:nehéz:elrejt:' + id, hidden.join('|') === plain.join('|') && files.join() === 'core.js,vocab.js', `letöltve: ${files}; ${hidden[0]}`) && ok;
+    const con = await page.evaluate(() => {
+      const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+      const list = document.getElementById('stHard'), bg = lum(getComputedStyle(list.closest('.st-card')).backgroundColor), rel = c => { const l = lum(c); return (Math.max(l, bg) + 0.05) / (Math.min(l, bg) + 0.05); };
+      return Math.min(...[...list.querySelectorAll('.st-hard-zh, strong, .st-hard-hu, small, .st-sub')].map(x => rel(getComputedStyle(x).color)));
+    });
+    ok = r.check('statisztika:nehéz:kontraszt:' + id, con >= 4.5, con) && ok;
+    ok = r.check('statisztika:nehéz:csak-olvas:' + id, JSON.stringify(await t.stored()) === before, 'az oldal írt a tárolóba') && ok;
+    r.feature('Statisztika', `nehéz szavak listája (${vn}, ${theme})`, ok ? 'verified' : 'failed');
+  } })));
+
+  // 3e. a szó lapja a listából; az azonos írásjegyű, de más jelentésű szó a sajátját nyitja; a nyitva hagyott oldal frissül, a megoldás nyitva marad
+  jobs.push({ name: 'statisztika:nehéz:szólap', async run(page, r, t) {
+    let ok = true;
+    await t.seed(hardSeed());
+    await t.go('pages/stats.html');
+    await page.click('#stAnswers'); await page.locator('.st-hard-hu').first().waitFor();
+    await page.evaluate(id => { const v = JSON.parse(localStorage.hanziflow_vocab_v1); v.cards[id].l = 50; localStorage.hanziflow_vocab_v1 = JSON.stringify(v); document.dispatchEvent(new Event('visibilitychange')); }, HARD_IDS[1]);
+    const top = (await hardRows(page))[0];
+    ok = r.check('statisztika:nehéz:frissül', top.startsWith('花 ') && top.includes(HARD[1].w[2]) && top.includes('50 elfelejtés'), top) && ok;
+    for (let i = 0; i < 4; i++) {
+      await t.go('pages/stats.html'); await page.click('#stAllHard');
+      await page.click(`#stHard a[href$="${encodeURIComponent(HARD_IDS[i])}"]`); await page.waitForURL(/vocab\.html/); await page.locator('#vcSheet[open]').waitFor();
+      const sheet = await page.evaluate(() => [document.getElementById('vcSheetT').innerText, document.querySelector('.vc-sheet-hu').innerText].map(x => x.trim()));
+      ok = r.check('statisztika:nehéz:szólap:' + HARD_IDS[i], sheet[0].startsWith(spoken(HARD[i].w)) && sheet[1].startsWith(HARD[i].w[2]), sheet.join(' / ')) && ok;
+    }
+    await page.click('#vcSheet [data-act="close"]');
+    ok = r.check('statisztika:nehéz:szólap-bezárva', await page.locator('#vcSheet[open]').count() === 0 && await page.locator('#vcLevels .vc-level').count() > 0, 'bezárás után nem a Szókincs látszik') && ok;
+    await t.go('pages/vocab.html?word=' + encodeURIComponent('nincs|ilyen'));
+    ok = r.check('statisztika:nehéz:ismeretlen-szó', await page.locator('#vcSheet[open]').count() === 0 && await page.locator('#vcLevels .vc-level').count() > 0, 'ismeretlen szónál nem a Szókincs nyílik') && ok;
+    r.feature('Statisztika', 'nehéz szavak: a szó lapja, frissülés', ok ? 'verified' : 'failed');
+  } });
+
+  // 3f. a szólista nem jön meg: üzenet, a lista marad, és újra lehet próbálni; nehéz szó nélkül nincs kártya; a szólistában nem szereplő szó sem töri el
+  const net = { off: false, files: { 'js/data/vocab.js': null } };
+  jobs.push({ name: 'statisztika:nehéz:hiba', net, async run(page, r, t) {
+    const v = hardSeed(); v.hanziflow_vocab_v1.cards['龘|dá'] = Object.assign({}, v.hanziflow_vocab_v1.cards[HARD_IDS[0]], { l: 90 });
+    await t.seed(v); await t.go('pages/stats.html');
+    await page.click('#stAnswers'); await page.locator('.st-card .load-note').waitFor();
+    let ok = r.check('statisztika:nehéz:hiba-üzenet', (await page.innerText('.st-card .load-note')).startsWith('Nem sikerült betölteni a szólistát') && await page.isEnabled('#stAnswers') && (await page.innerText('#stAnswers')) === 'Kiejtés és jelentés' && (await hardRows(page)).length === 10, 'nincs üzenet, vagy eltűnt a lista');
+    delete net.files['js/data/vocab.js'];
+    await page.click('#stAnswers'); await page.locator('.st-hard-hu').first().waitFor();
+    const rows = await hardRows(page);
+    ok = r.check('statisztika:nehéz:újra', await page.locator('.st-card .load-note').count() === 0 && rows[0].startsWith('龘 Ez a szó nincs a szólistában.') && rows[1] === solved[0], rows.slice(0, 2).join(' | ')) && ok;
+    const c = hardCards(Date.now()); HARD_IDS.forEach(id => { delete c[id]; });
+    await t.seed({ hanziflow_vocab_v1: { cards: c, lessons: {} } }); await t.go('pages/stats.html');
+    ok = r.check('statisztika:nehéz:nincs', await page.locator('#stHard').count() === 0 && !(await page.innerText('#statsContent')).includes('Nehéz szavak'), 'nehéz szó nélkül is látszik a kártya') && ok;
+    r.feature('Statisztika', 'nehéz szavak: sikertelen letöltés, üres állapot', ok ? 'verified' : 'failed');
   } });
 
   // 4. előzmények törlése: csak a napló tűnik el; frissülés, ha a felhőből új adat jön

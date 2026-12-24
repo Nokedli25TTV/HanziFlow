@@ -95,6 +95,9 @@ window.HanziFlowVocab = (function () {
   const dayOf = ts => { const d = new Date(ts); return Math.floor((ts - d.getTimezoneOffset() * 60000) / 86400000); };
   const today = () => dayOf(Date.now());
   const seen = c => !!c && c.n > 0;
+  // a szólista (js/data/vocab.js) egy sorából: a szó azonosítója és a kiírt pinyin (szótaghatár csak ott, ahol az írásmód kéri)
+  const wordId = w => w[0] + '|' + w[1].replace(/[\s·'’]/g, '') + (w[5] > 1 ? '|' + w[5] : '');
+  const pinyin = raw => raw.replace(/·(?=[aeoāáǎàēéěèōóǒò])/gi, '’').replace(/·/g, '');
   const after = ts => Math.max(Date.now(), (ts || 0) + 1);        // visszaállított óra mellett is későbbi, mint az előző
 
   // new: még nem került sorra · learn: Tanulom · hard: Nehéz · known: Tudom
@@ -212,7 +215,14 @@ window.HanziFlowVocab = (function () {
     return out;
   }
 
+  // A „Nehéz" szavak a mentett adatból, a szólista nélkül; elöl a legtöbbször elfelejtett, azonos számnál a hamarabb esedékes.
+  function hard() {
+    const cards = load().cards, day = today();
+    return Object.keys(cards).filter(id => status(cards[id]) === 'hard').map(id => ({ id: id, zh: id.split('|')[0], lapses: cards[id].l, days: Math.max(0, cards[id].due - day) || 0 }))
+      .sort((a, b) => b.lapses - a.lapses || a.days - b.days || (a.id < b.id ? -1 : 1));
+  }
+
   return { KEY: KEY, SETTINGS_KEY: SETTINGS_KEY, KNOWN_DAYS: KNOWN_DAYS, PER_DAY: PER_DAY, SIZES: SIZES,
     outcomes: outcomes, load: load, merge: merge, status: status, isDue: isDue, seen: seen, preview: preview, review: review, flag: flag, addLesson: addLesson, clear: clear,
-    settings: settings, saveSettings: saveSettings, openLessons: openLessons, isFresh: isFresh, summary: summary, ahead: ahead, today: today, dayOf: dayOf };
+    settings: settings, saveSettings: saveSettings, openLessons: openLessons, isFresh: isFresh, summary: summary, ahead: ahead, hard: hard, wordId: wordId, pinyin: pinyin, today: today, dayOf: dayOf };
 })();

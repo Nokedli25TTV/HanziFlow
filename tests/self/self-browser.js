@@ -100,25 +100,28 @@ const oldTabJobs = (D, P) => OLD_TAB_FAULTS.map(([name, job, file, from, to, exp
   } });
 });
 
-// Szándékosan elrontott előrejelzés: a statisztika próbájának jeleznie KELL
-const AHEAD_FAULTS = [
-  ['a lejárt szavak kimaradnak', 'mobil:világos', 'js/vocab.js', 'seen(c) && !c.k ? Math.max(0, c.due - day) : NaN; if (i <= n)', 'seen(c) && !c.k ? c.due - day : NaN; if (i >= 0 && i <= n)', 'statisztika:várható:számok'],
-  ['a „már tudom" szó is beleszámít', 'mobil:világos', 'js/vocab.js', 'seen(c) && !c.k ? Math.max', 'seen(c) ? Math.max', 'statisztika:várható:számok'],
-  ['a nem létező kérdés is beleszámít', 'mobil:világos', 'js/app.js', "|| !exists(k)) return;\n      const i = Math.max", "|| false) return;\n      const i = Math.max", 'statisztika:várható:számok'],
-  ['naptári nap helyett 24 órával számol', 'mobil:világos', 'js/app.js', 'HanziFlowVocab.dayOf(all[k].nextDueTs || 0) - day);', 'Math.floor(((all[k].nextDueTs || 0) - Date.now()) / DAY_MS));', 'statisztika:várható:számok'],
-  ['a két oszlop léptéke eltér', 'asztali:világos', 'css/style.css', '.st-ahead { width: 100%; table-layout: fixed;', '.st-ahead { width: 100%;', 'statisztika:várható:sávok'],
-  ['éjfél után a tegnapi nap marad', 'napváltás', 'js/app.js', ".concat(HanziFlowVocab.today(), ", '.concat(', 'statisztika:várható:éjfél-csak-szókincs']
+// Szándékosan elrontott statisztika (várható ismétlések, nehéz szavak): a próbájának jeleznie KELL
+const STATS_FAULTS = [
+  ['a lejárt szavak kimaradnak', 'várható:mobil:világos', 'js/vocab.js', 'seen(c) && !c.k ? Math.max(0, c.due - day) : NaN; if (i <= n)', 'seen(c) && !c.k ? c.due - day : NaN; if (i >= 0 && i <= n)', 'statisztika:várható:számok'],
+  ['a „már tudom" szó is beleszámít', 'várható:mobil:világos', 'js/vocab.js', 'seen(c) && !c.k ? Math.max', 'seen(c) ? Math.max', 'statisztika:várható:számok'],
+  ['a nem létező kérdés is beleszámít', 'várható:mobil:világos', 'js/app.js', "|| !exists(k)) return;\n      const i = Math.max", "|| false) return;\n      const i = Math.max", 'statisztika:várható:számok'],
+  ['naptári nap helyett 24 órával számol', 'várható:mobil:világos', 'js/app.js', 'HanziFlowVocab.dayOf(all[k].nextDueTs || 0) - day);', 'Math.floor(((all[k].nextDueTs || 0) - Date.now()) / DAY_MS));', 'statisztika:várható:számok'],
+  ['a két oszlop léptéke eltér', 'várható:asztali:világos', 'css/style.css', '.st-ahead { width: 100%; table-layout: fixed;', '.st-ahead { width: 100%;', 'statisztika:várható:sávok'],
+  ['éjfél után a tegnapi nap marad', 'várható:napváltás', 'js/app.js', ".concat(HanziFlowVocab.today(), ", '.concat(', 'statisztika:várható:éjfél-csak-szókincs'],
+  ['a szólista kérés nélkül is letöltődik', 'nehéz:mobil:világos', 'js/app.js', 'if (!b) return;\n    drawHard();', 'if (!b) return;\n    drawHard(); loadWords();', 'statisztika:nehéz:nincs-letöltés'],
+  ['a már tudott szó is a nehezek között áll', 'nehéz:mobil:világos', 'js/vocab.js', "status(cards[id]) === 'hard')", 'cards[id].l >= HARD_LAPSES)', 'statisztika:nehéz:lista'],
+  ['a két azonos írású szó összekeveredik', 'nehéz:szólap', 'js/vocab.js', "+ (w[5] > 1 ? '|' + w[5] : '');", ';', 'statisztika:nehéz:']
 ];
-const aheadJobs = (D, P) => AHEAD_FAULTS.map(([name, job, file, from, to, expectId]) => {
-  const src = read(file), j = require('../regression/stats')(D, P).find(x => x.name === 'statisztika:várható:' + job);
-  return Object.assign({}, j, { name: 'önteszt:várható:' + name, net: { off: false, files: { [file]: src.replace(from, () => to) } }, async run(page, r, t) {
+const statsJobs = (D, P) => STATS_FAULTS.map(([name, job, file, from, to, expectId]) => {
+  const src = read(file), j = require('../regression/stats')(D, P).find(x => x.name === 'statisztika:' + job);
+  return Object.assign({}, j, { name: 'önteszt:statisztika:' + name, net: { off: false, files: { [file]: src.replace(from, () => to) } }, async run(page, r, t) {
     const rep = createReport([]);
     try { await j.run(page, rep.scope('x'), t); } catch (e) { rep.scope('x').check('megszakadt', false, String(e && e.message)); }
-    r.check('önteszt:várható:' + name, src.split(from).length === 2 && rep.failures().some(f => f.id.startsWith(expectId)), 'a próba nem vette észre a hibát (' + expectId + '), jelzett: ' + rep.failures().map(f => f.id));
+    r.check('önteszt:statisztika:' + name, src.split(from).length === 2 && rep.failures().some(f => f.id.startsWith(expectId)), 'a próba nem vette észre a hibát (' + expectId + '), jelzett: ' + rep.failures().map(f => f.id));
   } });
 });
 
-module.exports = (D, P) => saveJobs(D, P).concat(swJobs(D, P), eraseJobs(D, P), oldTabJobs(D, P), aheadJobs(D, P), CASES.map(([name, file, jobName, spoil, expectId]) => ({
+module.exports = (D, P) => saveJobs(D, P).concat(swJobs(D, P), eraseJobs(D, P), oldTabJobs(D, P), statsJobs(D, P), CASES.map(([name, file, jobName, spoil, expectId]) => ({
   name: 'önteszt:' + name,
   async run(page, r, t) {
     const d = loadData(); spoil(d);

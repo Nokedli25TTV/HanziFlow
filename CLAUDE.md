@@ -58,7 +58,7 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 index.html            kezdőlap: szintválasztó, utána folytatás · ma esedékes (szókincs + leckekérdések) · mai cél · sorozat · szókincs szintenként
 pages/path.html       a tanulási út térképe és tartalomjegyzéke (#itt = a következő lépéshez görget; a régi index.html#path ide visz)
 pages/lesson.html     lecke (?id=l0…l110 · l1–l15 HSK 1, l16–l30 HSK 2, l31–l50 HSK 3, l51–l70 HSK 4, l71–l90 HSK 5, l91– HSK 6 · &round=listen | read · ?review=1 = napi ismétlés)
-pages/vocab.html      Szókincs (mai kör · beállítások · szintenkénti állapot · szólista leckénként, keresés, szólap; ?lesson=12, ?level=3)
+pages/vocab.html      Szókincs (mai kör · beállítások · szintenkénti állapot · szólista leckénként, keresés, szólap; ?lesson=12, ?level=3, ?word=azonosító)
 pages/tones.html      Tónus-tréner (hallás után · jelölés · szópárok)
 pages/pinyin.html     Pinyin-tábla (a tábla a négy tónussal · beírás és diktálás élő ellenőrzéssel)
 pages/measure.html    Mérőszavak (tábla csoportonként · párosítás · mondatban · számolás)
@@ -177,6 +177,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 - **Statisztika** (`initStatsPage`; user-döntés, 2026-12-23): csak ténylegesen mentett eredmény; becsült vagy összevont pontszám nem kerülhet vissza. A leckekérdések, a szókincs, a gyakorló
   modulok és a vizsgák eredménye külön csoport (`GROUPS`), arányuk nem átlagolható; közös csak a sorozat, a naptár, a kör, a kérdés és az idő. Az oldal csak olvas (a törlés kivétel).
   „Várható ismétlések" (user-kérés, 2026-12-24): ma és a következő 7 nap, csak a már kitűzött időpontokból (`HanziFlowVocab.ahead`, `HanziFlowSRS.ahead`), a két ismétlő külön oszlopban; jóslat nem kerülhet bele.
+  „Nehéz szavak" (user-kérés, 2026-12-24): a lista a mentett adatból (`HanziFlowVocab.hard`); a szólista csak a „Kiejtés és jelentés" gombra töltődik le, máskor az oldal nem kérheti le (teszt figyeli).
 - **Belépés** (`initAuthPages`, `css/auth.css`): a megjelenés változhat, a belépés és a regisztráció működése nem (user-döntés, 2026-12-23). A mezőknek ne legyen `name`-jük. Hatástalan elem
   (link vagy jelölő, amely mögött nincs funkció) ne kerüljön vissza.
 - **Jelszó-visszaállítás** (`login.html` második nézete, `HanziFlowAuth.resetPassword`): a válasz létező, nem létező és letiltott fióknál szóról szóra ugyanaz; ezt új hibaüzenet sem törheti meg.
@@ -194,7 +195,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 - [ ] **Hang** (user-döntés, 2026-12-24): fizetős szolgáltatót egyelőre nem választunk; a készülék saját kínai hangjáról a telefonos próba után döntünk (`docs/telefonos-proba.md`, E rész).
 - [ ] **HanziFlow 2.0** (user-döntés, 2026-12-23): teljes arculatváltás, utána szókincsmodul (FSRS), a mostani tananyag és minden funkció
   megtartásával, ezen a munkaágon. Szakaszok, mérések, nyitott döntések: **`docs/hanziflow-2.md`** — új munka előtt olvasd el.
-  A user sorrendje (2026-12-24): várható ismétlések (kész) → „Nehéz" szókártyák listája a Statisztikában (előbb megvizsgálni, hogyan tölthető be a szólista fölösleges letöltés nélkül) → tananyag-minőségi munkák. A kiadáshoz hátravan a kiadás előtti kézi próbák sora. Minden nagyobb UI-átalakítás külön commit.
+  A user sorrendje (2026-12-24): várható ismétlések (kész) → „Nehéz" szókártyák listája a Statisztikában (kész) → tananyag-minőségi munkák. A kiadáshoz hátravan a kiadás előtti kézi próbák sora. Minden nagyobb UI-átalakítás külön commit.
 
 - [x] HSK 1: előkészítő + mind a 15 lecke (párbeszéd, 5 nyelvtani pont, olvasmány, 16–19 kérdés leckénként).
 - [x] HSK 2: mind a 15 lecke (l16–l30; kicker és jelvény a HSK 2-n belüli sorszámot mutatja, a kereszthivatkozások „HSK 2 N. lecke" alakúak).

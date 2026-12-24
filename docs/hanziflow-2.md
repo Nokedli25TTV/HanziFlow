@@ -13,7 +13,7 @@ A „Kék porcelán" arculatot a user elfogadta, a vázlat kezdőlapjával és n
 | 3. Kezdőlap és navigáció | kész: oldalsáv, lebegő alsó sáv, `pages/path.html`, ötblokkos kezdőlap |
 | 4. Meglévő oldalak | a leckeoldal kész (áttekintés, párbeszéd, nyelvtan, szavak, olvasás, körök); az öt gyakorló modul kész (közös fejléc, indító, visszajelzés, összesítő); a dolgozatok és a próbavizsga kész (közös vizsgakeret, áttekintő, eredmény, átnézés); a statisztika és a két belépő oldal kész |
 | 5. Szókincs és FSRS | kész: `pages/vocab.html`, saját napi ismétlés, felhő-összefésülés; 95 kártyának nincs példamondata; hátravan az éles szinkronpróba |
-| 6. Ismétlés, statisztika, szinkron | kész: statisztika (várható ismétlésekkel), szinkron, közös „Ma esedékes" |
+| 6. Ismétlés, statisztika, szinkron | kész: statisztika (várható ismétlések, nehéz szavak), szinkron, közös „Ma esedékes" |
 | 7. Teljes ellenőrzés | a gépi része kész; a valódi eszközös próbák hátravannak |
 | 10. Automatikus tesztek és offline | kész; telepítés valódi telefonon hátravan |
 | 11. Tananyag szintenként | kész |
@@ -111,7 +111,7 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 ### 6. Ismétlés, statisztika, szinkron
 - Közös „Ma esedékes" sor: kész (12. szakasz).
 - Statisztika (kész): csak mentett eredmény, összevont pontszám nincs; leckekérdések, szókincs, gyakorló modulok és vizsgák külön csoportban.
-- Várható ismétlések (kész): 13. szakasz. Később: nehéz szavak listája.
+- Várható ismétlések (kész): 13. szakasz. Nehéz szavak listája (kész): 14. szakasz.
 - A szókincs saját felhő-dokumentumban, szavanként összefésülve: két eszköz nem írhatja felül egymást.
 
 ### 7. Teljes ellenőrzés
@@ -156,6 +156,14 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 - Az oldal csak olvas, új adatfájlt nem tölt le. A nyitva hagyott oldal visszatéréskor frissül, így éjfél után is a mai nap áll az élen.
 - Közben javítva: egy üres (sérült) szókártya-bejegyzéstől a szókincs összesítője leállt, és vele a kezdőlap meg a Statisztika is; most átlépi.
 - Próba: `tests/regression/stats.js` (rögzített órával, az őszi óraátállítás hetén; 320, 360, 820 és 1280 px-en, világos és sötét témában), önteszt: `tests/self/self-browser.js`.
+
+### 14. Nehéz szavak listája (user-kérés, 2026-12-24)
+- A Statisztika áttekintésén: a „Nehéz" állapotú szavak (legalább háromszor elfelejtve, 21 nap alatti stabilitás, nincs „már tudom" jelölés), elöl a legtöbbször elfelejtett. Tíz látszik, gombra mind.
+- **Betöltés.** A lista a tanuló mentett adatából áll össze (`HanziFlowVocab.hard`): az írásjegy a szó azonosítójában, az elfelejtések száma és a következő időpont a kártyán van. A kiejtéshez és a jelentéshez kell a szólista
+  (`js/data/vocab.js`, tömörítve 34 KB). Ez csak a „Kiejtés és jelentés" gombra töltődik le, egyszer; a példamondatok (82 KB) soha. Nehéz szó nélkül a kártya sem látszik. Az első nézet így felidézésre is jó.
+- A pinyint az azonosítóból kiírni nem szabad: abból hiányzik a szóköz és az elválasztó jel (`Xī’ān`).
+- Sikertelen letöltésnél üzenet, a lista marad, a gomb újra nyomható. A szóra koppintva a Szókincsben a szó lapja nyílik meg (`vocab.html?word=花|huā|2`).
+- Próba: `tests/regression/stats.js`, önteszt: `tests/self/self-browser.js`.
 
 ## Adatvédelem az átállásnál
 
