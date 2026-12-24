@@ -14,13 +14,16 @@ module.exports = async function attach(ctx, net, state) {
     let now = null, cb = () => {};
     const auth = { get currentUser() { return user(now); }, setPersistence() {}, onAuthStateChanged: f => { cb = f; call('who').then(uid => { now = uid; f(user(uid)); }); }, signOut: async () => { await call('out'); now = null; cb(null); } };
     const A = () => auth; A.Auth = { Persistence: { LOCAL: 'local' } }; A.GoogleAuthProvider = function () {};
-    const ref = path => ({ path, collection: n => ({ doc: d => ref(`${path}/${n}/${d}`) }) });
+    // a tranzakció előtti (régi) app közvetlenül olvas és ír: get, set
+    const snap = d => ({ exists: !!d, data: () => { const o = JSON.parse(JSON.stringify(d)); ['updatedAt', 'at'].forEach(k => { const t = o && o[k]; if (t !== undefined) o[k] = { toMillis: () => t }; }); return o; } });
+    const ref = path => ({ path, collection: n => ({ doc: d => ref(`${path}/${n}/${d}`) }), get: async () => snap(await call('read', path)),
+      set: async (data, o) => { await call('commit', {}, [{ path, data, merge: !!(o && o.merge) }]); } });
     const F = () => ({ collection: n => ({ doc: d => ref(`${n}/${d}`) }), runTransaction: async f => {
       for (let turn = 0; turn < 5; turn++) {
         const reads = {}, writes = [];
         const v = await f({ get: async r => {
           const d = await call('read', r.path); reads[r.path] = d ? JSON.stringify(d) : null;
-          return { exists: !!d, data: () => { const o = JSON.parse(JSON.stringify(d)); ['updatedAt', 'at'].forEach(k => { const t = o && o[k]; if (t !== undefined) o[k] = { toMillis: () => t }; }); return o; } };
+          return snap(d);
         }, set: (r, data, o) => { writes.push({ path: r.path, data, merge: !!(o && o.merge) }); }, delete: r => { writes.push({ path: r.path, del: true }); } });
         if (await call('commit', reads, writes)) return v;
       }

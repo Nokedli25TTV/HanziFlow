@@ -135,4 +135,18 @@ async function cacheFirstRuntime(req) {
 
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data && event.data.type === 'CLOSE_OLD_TABS') event.waitUntil(closeOldTabs());
 });
+
+// A teljes adattörlés után kéri a js/sync.js: a nyitva maradt lapok közül az nem felel a kérdésre, amelyiken még a 2.0 előtti app fut. Az a törlésről
+// nem tud, és feltölthetne; ezért újratöltjük, így már az új változat nyílik meg. Csak a saját lapjainkat látjuk: a NihonCore-éihoz nem nyúl.
+const answers = client => new Promise(done => {
+  const line = new MessageChannel();
+  line.port1.onmessage = () => done(true);
+  setTimeout(() => done(false), 3000);
+  client.postMessage({ type: 'WHICH_APP' }, [line.port2]);
+});
+async function closeOldTabs() {
+  const tabs = await self.clients.matchAll({ type: 'window' });
+  await Promise.all(tabs.map(async tab => { if (!(await answers(tab))) await tab.navigate(tab.url.split('#')[0]).catch(() => {}); }));
+}

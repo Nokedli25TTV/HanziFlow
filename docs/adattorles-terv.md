@@ -55,10 +55,11 @@ tanulási adat nélkül), a `users/{uid}` dokumentum (NihonCore) és a fiók.
 | `vocab_v1` | `cached_user`: a fiók neve a fejlécben; a belépés megmarad |
 | `lesson_pos_v1`, `lesson_seen_v1`, `path_seen_v1` | `account_<másik uid>`: **egy másik ember adata, hozzányúlni tilos** |
 | `backup_v1`, `sync_updatedAt`, a saját `account_<uid>` | minden, ami nem `hanziflow_` kezdetű (`nihoncore_…`, `nc_…`, a Firebase belépési adatai) |
+| `focus_hint`, `last_readiness_tier`, `listening_profile_v1`: a 2.0 előtti app tanulásból származó kulcsai | `sync_epoch`: a lapjel; megmondja, melyik néven áll az érvényes adat (5. pont) |
 | `sync_v2`: új, üres nyilvántartás az új generációval | |
 
 - A törlés név szerinti listából dolgozik. `localStorage.clear()` és előtag szerinti tömeges törlés tilos.
-- Teszt gyűjti ki a kódból az összes `hanziflow_` kulcsot: amelyik nincs besorolva, azon elbukik. Így új kulcs nem maradhat ki csendben.
+- Teszt gyűjti ki a kódból az összes `hanziflow_` kulcsot: amelyik nincs besorolva, azon elbukik. A `main` kulcsait is nézi. Így új kulcs nem maradhat ki csendben.
 - A Service Worker tárában és a Firestore könyvtárában nincs tanulói adat (a Firestore helyi tára nincs bekapcsolva), ott nincs teendő.
 
 ## 4. A protokoll: generációszám
@@ -107,8 +108,8 @@ A jel olvasása **ugyanabban a tranzakcióban** van, mint a feltöltés; külön
 - A felhőből kapott eredményt helyben csak akkor szabad beírni, ha a fiók **és a generáció** még ugyanaz (a mostani `owned()` bővítése). Enélkül egy folyamatban lévő szókincsletöltés visszaírhatna a törlés után.
 - 1. generációtól `before` és `backup_v1` mentés nem készül: ezek csak a régi adatformátumról való átállásra szolgálnak.
 
-**Korlát:** ha valaki a böngésző fejlesztői eszközével egy aktuális generációjú eszköz tárolójába kézzel beleír egy régi kulcsot, azt az app nem ismeri fel. Az appnak nincs ilyen betöltő funkciója, és ne is legyen
-generációellenőrzés nélkül.
+**Korlát:** a törlés után a szokásos néven visszaírt régi kulcsot az app nem olvassa, és eltakarítja (5. pont). Aki viszont a böngésző fejlesztői eszközével a **mostani** lapjelhez kötött névre ír régi adatot, azt az app
+nem ismeri fel. Az appnak nincs ilyen betöltő funkciója, és ne is legyen generációellenőrzés nélkül.
 
 ### A szerver is ellenőriz
 
@@ -147,14 +148,30 @@ tanulttal együtt; és mi marad meg (a fiók, a NihonCore, a téma, a hang, a se
 | Közben más eszközön már törölték | A szám nem nő még egyszer, csak az itteni régi adat törlődik, és ezt meg is mondja: a törlés óta máshol szerzett haladás megmaradt, mert azt a tanuló itt nem is látta. Ha azt is törölné, újra indíthatja. |
 | Az itteni adat fiók nélküli (nem igazolt), a fiókban már volt törlés | Előbb a 4. pont választása jön: így nem törlődik olyasmi, amit a tanuló nem lát. |
 
+### A hely az eszközön is generációnként más
+
+A helyi tároló közös minden megnyitott lappal, és ott a kiadás után a `main` régi kódja is futhat egy nyitva maradt lapon. Az a törlésről és a lapjelről nem tud, ezért **bármikor és bármennyit írhat a szokásos kulcsokba**.
+Az első megvalósításban emiatt a törlés után mentett összes régi eredmény az új generáció adatának látszott, és a felhőbe is felkerült (a user találta meg, 2026-12-24; a `main` valódi kódjával igazolva).
+
+A javítás elve ugyanaz, mint a felhőben: nem felismerni kell a régi app írását, hanem **más helyre** kell tenni az érvényes adatot.
+
+| | Hol áll a tanulói adat |
+|---|---|
+| Az eszközön még nem volt teljes törlés | a szokásos néven: `hanziflow_path_v1` |
+| Volt | a lapjelhez kötött néven: `hanziflow_path_v1@1.x7k2p9` |
+
+A lapjel (`hanziflow_sync_epoch`) = hányadik törlés ezen az eszközön, és egy véletlen rész. A nevet a `sync.js` őre fordítja, az oldalak a szokásos nevet használják. Amit a régi app a szokásos névre ír, azt senki nem olvassa,
+és az új változat eltakarítja: a tároló változásakor azonnal, különben a következő indulásnál vagy szinkronnál. Aki soha nem töröl, annál semmi nem változik.
+
 **A helyi törlés** ugyanaz a kód a kezdeményező és a többi eszközön:
 
-1. A `sync_v2` helyére új, üres nyilvántartás kerül az új `gen` értékkel és egy „törlés folyamatban" jellel. Ez rövidebb a réginél, ezért megtelt tárolónál is elfér.
-2. **Zárolás:** új lapjel (`hanziflow_sync_epoch`) kerül a tárolóba. Minden lap megjegyzi, melyikkel indult, és **minden tanulói írás előtt** összeveti: ha más, az írás elmarad, és a lap újratölt. Ez a félbehagyott
-   kört is kizárja, eseményre várás nélkül, a többi nyitott lapon is (P6).
-3. A 3. pont kulcsai törlődnek, az oldal újratölt.
-4. Induláskor, még az `app.js` előtt, a „folyamatban" jel láttán a törlés újra lefut, és csak utána kerül le a jel. Így félbeszakadt törlés (bezárt lap, lemerült telefon) sem hagy maradékot.
-5. **A többi nyitott lap** nemcsak íráskor néz utána, hanem a tároló változásakor, előtérbe kerüléskor és a Vissza gombbal előhozva is; ha a lapjel más, zárol és újratölt.
+1. Az új név alá bekerül az új, üres nyilvántartás (`sync_v2`) az új `gen` értékkel. Megtelt tárolónál előbb a régi adat törlődik, hogy elférjen.
+2. **Egyetlen írás teszi érvényessé:** az új lapjel. Előtte minden a régi, utána semmi régi nem látszik; félkész állapot nincs. Ha a tároló nem ír, a törlés hibát jelez.
+3. A korábbi nevű kulcsok törlődnek, az oldal újratölt. Ha ez félbeszakad (bezárt lap, lemerült telefon), a következő indulás fejezi be, még az `app.js` előtt.
+4. **Zárolás:** minden új változatú lap megjegyzi, melyik lapjellel indult, és **minden tanulói írás előtt** összeveti: ha más, az írás elmarad, és a lap újratölt. Ez a félbehagyott kört is kizárja, eseményre várás nélkül (P6).
+   A lapok nemcsak íráskor néznek utána, hanem a tároló változásakor, előtérbe kerüléskor és a Vissza gombbal előhozva is.
+5. **A nyitva maradt régi lapok bezárása:** a Service Worker minden HanziFlow-lapot megkérdez, és amelyik nem felel, azon még a régi kód fut: azt újratölti. Ez második védelem: az eszközön enélkül sem látszik, amit a régi lap ír,
+   de az egy olyan fiókba, amelyben nem volt törlés, maga is feltölthetne.
 
 Utána a kezdőlap a szintválasztóval indul, mint új tanulónál. A másik eszközön egyszer megjelenik, hogy a törlést mikor kérte a tanuló egy másik eszközén, és ezért innen is eltűntek az adatok.
 
@@ -166,7 +183,8 @@ Utána a kezdőlap a szintválasztóval indul, mint új tanulónál. A másik es
 | A `main` mostani változata, nyitva maradt lapon | A régi helyre próbál írni, a szabály elutasítja. Ott hibajelzés látszik, a helyi adat megmarad, amíg az app nem frissül. |
 | Ugyanez, frissülés után | Ha ugyanaz a fiók van belépve: 0. generáció, törlődik. A régi változat nem jegyezte fel, melyik fióké az itteni adat; ezért ha a frissüléskor senki vagy más van belépve, nem törlődik kérdés nélkül, hanem külön marad, és a tanuló dönt. A fiókhoz akkor sem kerülhet. |
 | Közös gép, más van belépve | A félretett csomagban a `gen` is benne van. Visszalépéskor a képernyő csak a jel ellenőrzése után frissül belőle (ha a felhő nem érhető el, ellenőrizni sem lehet, ezért addig a régi látszik); a régi generációjú csomag törlődik, és a felhőbe sem kerül belőle semmi. Amíg a tulajdonosa vissza nem lép, a csomag az eszközön marad. |
-| Ugyanezen a gépen a régi app is nyitva van egy lapon | Az a kód a lapjelet nem ismeri: a futó köre a helyi tárolóba még beíródhat. A törölt haladást ez sem hozza vissza (a tároló addigra üres), legfeljebb az az egy kör jelenik meg. |
+| Ugyanabban a böngészőben a régi app is nyitva van egy lapon | Amit a törlés után ment (leckét, kört, dolgozatot, bármennyit), az a szokásos kulcsokba kerül: az új változat nem olvassa, nem tölti fel, és eltakarítja (5. pont). A régi lapot a Service Worker újratölti. A felhőben a saját feltöltését a szabály utasítja el. |
+| Ugyanez, de a régi lap olyan fiókba tölt fel, amelyben **nem volt** törlés (fiók nélküli törlés, majd belépés; vagy fiókváltás) | Ott a szabály nem állítja meg, mert annak a fióknak a 0. generáció az érvényes. Ezért kell a régi lap újratöltése. **Maradék korlát:** ahol nincs Service Worker (például egyes böngészők privát ablaka), vagy a tanuló a lap elhagyását kérdező ablakban a maradást választja, ott a régi lap a bezárásáig feltölthet. Ugyanez törlés nélkül is fennáll: közös gépen, fiókváltáskor egy nyitva maradt régi lap az előző ember eredményét a másik fiókhoz keverheti (a `main` mai hibája, a régi lapok eltűnésével megszűnik). |
 | Soha többé nem kapcsolódó eszköz | Ott az adat megmarad. Ezt a leírásnak és a nyilatkozatnak is ki kell mondania. |
 
 A régi változat csak nyitva maradt lapon él tovább: a `main` és a munkaág Service Workere is előbb a hálózatról tölt, így a következő megnyitás már az új kódot hozza.
@@ -177,7 +195,7 @@ A régi változat csak nyitva maradt lapon él tovább: a `main` és a munkaág 
 |---|---|
 | `hanziflow_backup_v1` | A törlés elviszi. A `restoreBackup()` előbb a jelet olvassa: ha volt törlés, nem állít vissza, hanem a mentést is törli. Fiókhoz kötött eszközön hálózat nélkül nem fut. A visszaállított adat kötése (`uid`, `gen`) megmarad, így egy későbbi törlés arra is érvényes. |
 | `before` a felhőben | A dokumentummal együtt törlődik. |
-| Telefon vagy böngésző visszaállított mentése | A `sync_v2` is visszaáll a régi számmal, így a következő szinkron törli. |
+| Telefon vagy böngésző visszaállított mentése | A lapjel és a `sync_v2` is visszaáll, a régi számmal, így a következő szinkron törli. |
 | Kézi másolat a nyilvántartás nélkül (P5) | A generációja nem igazolt: a 4. pont szerint a fiókhoz nem kerülhet, bármilyen időbélyeg áll benne. |
 | Az adatbázis időponthoz kötött visszaállítása (PITR, legfeljebb 7 nap; alapból kikapcsolva) vagy mentése | A jel is visszaállhat. Ha van olyan eszköz, amely az új számot ismeri, visszaírja. Erre számítani nem szabad, ezért az üzemeltető dolga: visszaállítás előtt a `hanziflow-torles` dokumentumokat ki kell menteni, és utána visszaírni. |
 
@@ -233,7 +251,8 @@ A NihonCore helyi adatainak törlése külön feladat (a NihonCore repójában),
 | Szerveren elveszett jel | Az eszköz visszaírja, a régebbi adat törlődik. |
 | Aki soha nem töröl | A felhő tanulói dokumentumai és az eszköz tanulói kulcsai bájtra ugyanazok, mint a törlés előtti szinkronnal (egyszeri összevetés, 2026-12-24); a meglévő szinkrontesztek változatlanul zöldek. |
 | Megszakadás a helyi törlés minden egyes lépésénél | A következő indulás befejezi. |
-| Véletlen műveletsorok (törlés, régi app, elveszett válasz, egyidejű szinkron) | A végén minden eszközön pontosan az látszik, amit az utolsó törlés után tanult a tanuló. |
+| Régi app nyitva maradt lapon, közös tárolóval: a törlő és a másik eszközön, tároló-eseménnyel és anélkül, laza szabállyal, épp letöltés közben, üresen belépő eszközön, fiók nélkül | Minden régi kulcsba ír, a teljes régi mentést is visszaírja. Az új app egyiket sem látja, nem tölti fel, eltakarítja; a közben szerzett új haladás bájtra ugyanaz marad. |
+| Véletlen műveletsorok (törlés, régi app külön eszközön és nyitva maradt lapon, elveszett válasz, egyidejű szinkron) | A végén minden eszközön pontosan az látszik, amit az utolsó törlés után tanult a tanuló. |
 
 **B. Visszaállítási tesztek** ✅ (`torles.js`): minden 7. pontbeli másolat a törlés **előtt** készül, és utána kerül vissza: `backup_v1`; teljes tárolómentés; nyilvántartás nélküli mentés; félretett fiók; a felhő régi dokumentumai jellel és jel
 nélkül. Mindegyik után két szinkron, egy új eszköz belépése, és a törölt lépések, szavak, jegyek egyike sem jelenhet meg.
@@ -241,8 +260,11 @@ nélkül. Mindegyik után két szinkron, egy új eszköz belépése, és a tör�
 **C. Böngésző** ✅ (`tests/regression/torles-lap.js`): a párbeszédablak és a beírt szó; P6 mindkét lapon; megszakított törlés, majd újraindulás; Vissza gombbal előhozott lap; a kezdőlap új tanulóként indul; a NihonCore kulcsai változatlanok; minden
 `hanziflow_` kulcs be van sorolva; mobil és asztali, világos és sötét.
 
-**D. Önteszt** ✅ (`tests/self/torles-hibak.js`, `self-browser.js`): 24 szándékosan elrontott változat (kihagyott generációellenőrzés, kihagyott zárolás, kimaradt kulcs, más adatát is elvivő törlés…) mellett a megnevezett
-próbának el kell buknia. A szabályoknál hét elrontott szabályfájl (`tests/data/szabalyok.js`).
+**C2. Régi és új lap egy böngészőben** ✅ (`tests/regression/regi-lap.js`): a `main` valódi kódja (a git-történetből, `tests/lib/old-app.js`) és az új változat egy tárolón. A törlés után a régi lapok saját gombjaikkal leckét, kört és
+dolgozatot mentenek; az új változat újraindul és szinkronizál. Régi eredmény se helyben, se a felhőben; más appok adata bájtra azonos. Külön a valódi `sw.js`-sel: a régi lapok újratöltődnek, a mellettük tanuló új lap nem.
+
+**D. Önteszt** ✅ (`tests/self/torles-hibak.js`, `self-browser.js`): 33 szándékosan elrontott változat (kihagyott generációellenőrzés, kihagyott zárolás, lapjelhez nem kötött kulcsnév, elmaradt takarítás, kimaradt kulcs, más adatát is
+elvivő törlés…) mellett a megnevezett próbának el kell buknia. A szabályoknál hét elrontott szabályfájl (`tests/data/szabalyok.js`).
 
 **E. Tesztprojekt, kézzel** ⏳ (lépések: `docs/szinkron-proba.md`, 4. pont): a **teljes** szabálykészlet (az éles konzolból kimásolt szabályok és az új blokk együtt), minden sora saját és idegen fiókkal; a jel és a törlések csak együtt mennek át; a régi app elutasított írása; két valódi eszköz, az egyik repülő üzemmódban; telepített appban is; a 9. pont végigjátszva próbafiókkal.
 
@@ -253,7 +275,8 @@ próbának el kell buknia. A szabályoknál hét elrontott szabályfájl (`tests
 3. Tesztprojekt: új szabályok, az E rész és a `docs/szinkron-proba.md` teljes sora.
 4. Éles kiadáskor **előbb a szabályok, utána az app**: olvasható törlési jel nélkül az új változat nem szinkronizál (a haladás ilyenkor az eszközön megmarad). Az új szabály a régi appal is működik, amíg valaki nem töröl.
 
-**Ha vissza kell állni a régi változatra:** aki nem törölt, annál semmi nem változik. Aki törölt, annak a haladása az eszközein megmarad, de a felhőmentése szünetel, amíg az új változat vissza nem kerül.
+**Ha vissza kell állni a régi változatra:** aki nem törölt, annál semmi nem változik. Aki törölt, annál a régi változat **üresen indul**: a törlés utáni haladását nem látja (az eszközein és a felhőben megmarad), felhőmentése nincs, és
+amit a régi változatban tanul, az az új visszatérésekor eltűnik. Ez az ára annak, hogy a régi kód ne írhasson az új adatok közé.
 
 **Miért az első 2.0-s kiadásban:** így csak egyféle régi eszközzel kell számolni. Ha a 2.0 a generációszám nélkül menne ki, később azt is külön kezelni kellene.
 

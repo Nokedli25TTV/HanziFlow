@@ -21,7 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # teljes történet: a régi app-változatot (tests/lib/old-app.js) a próbák a gitből veszik
       - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: node tests/run.js --static
@@ -36,6 +38,7 @@ jobs:
         csomag: [quiz, regression, self]
     steps:
       - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm, cache-dependency-path: tests/package-lock.json }
       - run: npm ci

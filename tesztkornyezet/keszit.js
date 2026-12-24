@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // A HanziFlow tesztváltozata: az app másolata, amely egy KÜLÖN Firebase-projektre mutat. Leírás: tesztkornyezet/README.md
 //   node tesztkornyezet/keszit.js      a tesztkornyezet/beallitas.txt alapján a tesztkornyezet/ki/ mappába készít
+//   … --regi                           ugyanez a kiadott (main) app-változattal, a git-történetből: a régi és az új lap közös próbájához (docs/szinkron-proba.md, 21. és 26. lépés)
 // A repó app-fájljaihoz nem nyúl. Ha az éles projekt azonosítója bárhol megmaradna a másolatban, megáll.
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
@@ -25,19 +26,21 @@ function parse(text) {
   return c;
 }
 
-function build(config, out, rules) {
-  const no = live(), files = execFileSync('git', ['-C', ROOT, 'ls-files', '-z', '--', ...APP]).toString().split('\0').filter(Boolean);
+// old: { fájl: szöveg }, a régi app (tests/lib/old-app.js); a képek a mostaniak
+function build(config, out, rules, old) {
+  const no = live(), now = execFileSync('git', ['-C', ROOT, 'ls-files', '-z', '--', ...APP]).toString().split('\0').filter(Boolean);
+  const files = old ? Object.keys(old).concat(now.filter(f => f.startsWith('img/'))) : now;
   fs.rmSync(out, { recursive: true, force: true });
   for (const rel of files) {
     const to = path.join(out, 'app', rel);
     fs.mkdirSync(path.dirname(to), { recursive: true });
     if (!/\.(html|js|css|webmanifest)$/.test(rel)) { fs.copyFileSync(path.join(ROOT, rel), to); continue; }
-    let s = read(rel);
+    let s = old ? old[rel] : read(rel);
     if (rel === 'js/auth.js') s = s.replace(BLOCK, () => 'const firebaseConfig = ' + JSON.stringify(config, null, 2) + ';');
     // jól látható jel, hogy ne lehessen összetéveszteni az élő oldallal
-    if (rel.endsWith('.html')) s = s.replace('<title>', '<title>TESZT · ');
+    if (rel.endsWith('.html')) s = s.replace('<title>', () => '<title>TESZT · ' + (old ? 'RÉGI · ' : ''));
     if (rel === 'manifest.webmanifest') { const m = JSON.parse(s); m.name = 'TESZT · ' + m.name; m.short_name = 'HF TESZT'; s = JSON.stringify(m, null, 2); }
-    if (rel === 'css/style.css') s += '\n/* csak a tesztváltozatban */\nbody::after { content: "TESZT"; position: fixed; top: 0; left: 50%; z-index: 9999; transform: translateX(-50%); padding: 1px 10px; border-radius: 0 0 8px 8px; background: #D63B22; color: #FFFFFF; font-size: 12px; font-weight: 700; pointer-events: none; }\n';
+    if (rel === 'css/style.css') s += '\n/* csak a tesztváltozatban */\nbody::after { content: "TESZT' + (old ? ' · RÉGI' : '') + '"; position: fixed; top: 0; left: 50%; z-index: 9999; transform: translateX(-50%); padding: 1px 10px; border-radius: 0 0 8px 8px; background: #D63B22; color: #FFFFFF; font-size: 12px; font-weight: 700; pointer-events: none; }\n';
     if (s.includes(no.projectId) || s.includes(no.messagingSenderId)) throw new Error('Az éles projekt azonosítója megmaradt: ' + rel);
     fs.writeFileSync(to, s);
   }
@@ -61,7 +64,7 @@ if (require.main === module) {
   const src = path.join(__dirname, 'beallitas.txt'), out = path.join(__dirname, 'ki');
   try {
     if (!fs.existsSync(src)) throw new Error('Nincs meg a tesztkornyezet/beallitas.txt. Másold bele a tesztprojekt firebaseConfig részletét (README, 1. lépés).');
-    const c = parse(fs.readFileSync(src, 'utf8')), n = build(c, out), full = fs.existsSync(path.join(__dirname, 'szabalyok-teljes.rules'));
-    console.log(`Kész: ${n} fájl, projekt: ${c.projectId}\nSzabályok: ${full ? 'a teljes éles készlet másolata (szabalyok-teljes.rules)' : '🔴 csak a HanziFlow blokkja; a teljes éles készlet próbájához: README, „A szabályok”'}\nKövetkezik:\n  cd tesztkornyezet/ki\n  npx firebase-tools deploy --only hosting,firestore:rules\nCím a feltöltés után: https://${c.projectId}.web.app`);
+    const c = parse(fs.readFileSync(src, 'utf8')), old = process.argv.includes('--regi') && require('../tests/lib/old-app')(), n = build(c, out, null, old), full = fs.existsSync(path.join(__dirname, 'szabalyok-teljes.rules'));
+    console.log(`Kész${old ? ' (a RÉGI, kiadott változat)' : ''}: ${n} fájl, projekt: ${c.projectId}\nSzabályok: ${full ? 'a teljes éles készlet másolata (szabalyok-teljes.rules)' : '🔴 csak a HanziFlow blokkja; a teljes éles készlet próbájához: README, „A szabályok”'}\nKövetkezik:\n  cd tesztkornyezet/ki\n  npx firebase-tools deploy --only hosting,firestore:rules\nCím a feltöltés után: https://${c.projectId}.web.app`);
   } catch (e) { console.error('Megállt: ' + e.message); process.exit(1); }
 }

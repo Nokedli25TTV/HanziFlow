@@ -3,6 +3,7 @@
 //   client(() => uid)   egy eszköz firebase-objektuma, azzal a belépett felhasználóval; read, commit: ugyanez a böngészős próbáknak
 //   hooks.fail     minden kérés elutasítva (hibakód)         hooks.between  egyszer lefut az olvasás és az írás között
 //   hooks.deny     csak ez a dokumentum elutasítva           hooks.conflictFirst  ütközésnél a szabály helyett előbb az ütközést jelzi (a valódi sorrend nem ismert)
+//   hooks.hold     a régi app olvasásának válasza eddig úton van (ígéret)
 //   hooks.after    egyszer lefut a mentés után, mielőtt az eszköz megkapná a választ
 //   hooks.lost     az írás megtörténik, de a válasz elvész    writes         sikeres írások száma     log  minden elfogadott írás: { uid, op, path, data }
 const { read: file } = require('./load'), { compile } = require('./rules');
@@ -37,7 +38,7 @@ module.exports = function cloud(clock, rules) {
     return true;
   }
   function client(who) {
-    const ref = p => ({ path: p, collection: n => ({ doc: d => ref(`${p}/${n}/${d}`) }), get: async () => snapshot(read(who(), p)), set: async (v, o) => { commit(who(), {}, [{ path: p, data: v, merge: !!(o && o.merge) }]); }, delete: async () => { commit(who(), {}, [{ path: p, del: true }]); } });
+    const ref = p => ({ path: p, collection: n => ({ doc: d => ref(`${p}/${n}/${d}`) }), get: async () => { const s = snapshot(read(who(), p)); if (hooks.hold) await hooks.hold; return s; }, set: async (v, o) => { commit(who(), {}, [{ path: p, data: v, merge: !!(o && o.merge) }]); }, delete: async () => { commit(who(), {}, [{ path: p, del: true }]); } });
     const firestore = () => ({ collection: n => ({ doc: d => ref(`${n}/${d}`) }),
       runTransaction: async fn => {
         check();

@@ -68,9 +68,9 @@ const swJobs = (D, P) => SW_FAULTS.map(([name, job, from, to, expectId]) => {
 
 // Szándékosan elrontott adattörlés a böngészőben: a felület próbájának jeleznie KELL (a Node-os párja: torles-hibak.js)
 const ERASE_FAULTS = [
-  ['a félbehagyott kör visszaíródik', 'félbehagyott kör két lapon', 'js/sync.js', 'GUARDED[k] && stale()', 'false', 'törlés-lap:kör:nem-ír-vissza'],
+  ['a félbehagyott kör visszaíródik', 'félbehagyott kör két lapon', 'js/sync.js', "        if (stale()) return;\n        return op === 'setItem' ? was.call(this, named(k, _epoch), v)", "        return op === 'setItem' ? was.call(this, named(k, RAW.getItem(EPOCH_KEY)), v)", 'törlés-lap:kör:nem-ír-vissza'],
   ['a szó beírása nélkül is töröl', 'a fiókmenüből, mobil', 'js/app.js', "input.value.trim().toLocaleUpperCase('hu') === WORD", 'true', 'törlés-lap:mobil:'],
-  ['a törlés minden kulcsot elvisz', 'a fiókmenüből, mobil', 'js/sync.js', 'const dropLocal = uid => {', "const dropLocal = uid => { Object.keys(localStorage).filter(k => !k.startsWith('hanziflow_sync')).forEach(k => RAW.removeItem(k));", 'törlés-lap:mobil:megmarad']
+  ['a törlés minden kulcsot elvisz', 'a fiókmenüből, mobil', 'js/sync.js', '    sweep(next);\n', "    sweep(next); Object.keys(localStorage).filter(k => !k.startsWith('hanziflow_sync')).forEach(k => RAW.removeItem(k));", 'törlés-lap:mobil:megmarad']
 ];
 const eraseJobs = (D, P) => ERASE_FAULTS.map(([name, job, file, from, to, expectId]) => {
   const src = read(file), j = require('../regression/torles-lap')(D, P).find(x => x.name === 'törlés-lap:' + job);
@@ -81,7 +81,25 @@ const eraseJobs = (D, P) => ERASE_FAULTS.map(([name, job, file, from, to, expect
   } });
 });
 
-module.exports = (D, P) => saveJobs(D, P).concat(swJobs(D, P), eraseJobs(D, P), CASES.map(([name, file, jobName, spoil, expectId]) => ({
+// Régi app-változat nyitva maradt lapon (a main valódi kódja): ha a törlés utáni védelemből kimarad valami, a régi lap próbájának jeleznie KELL
+const OLD_TAB_FAULTS = [
+  // a javítás előtti állapot: a törlés egyszer takarít, de a kulcsok neve nem változik
+  ['a régi app a törlés után az új adatok közé ír', 'lecke, kör és dolgozat a törlés után', 'js/sync.js', [["epoch && GUARDED[k] ? k + '@' + epoch : k;", 'k;'], ['if (GUARDED[k] && (only ? e !== only : order(e) < now)) found', 'if (only && GUARDED[k] && k !== META_KEY) found']], null, ['régi-lap:helyben', 'régi-lap:felhő']],
+  ['a régi lap a törlés után is fut', 'sw: a törlés újratölti a régi lapot, az újat nem', 'sw.js', 'if (!(await answers(tab)))', 'if (false)', 'sw:régi-lap-újratöltve'],
+  ['a takarítás az új lapokat is újratölti', 'sw: az új változatú lap megmarad', 'sw.js', 'if (!(await answers(tab)))', 'if (true)', 'régi-lap:sw:új-lap-megmarad'],
+  ['az új változat nem felel a Service Worker kérdésére', 'sw: az új változatú lap megmarad', 'js/sync.js', 'e.ports[0].postMessage(2);', ';', 'régi-lap:sw:új-lap-megmarad']
+];
+const oldTabJobs = (D, P) => OLD_TAB_FAULTS.map(([name, job, file, from, to, expectId]) => {
+  const src = read(file), swaps = Array.isArray(from) ? from : [[from, to]], expected = [].concat(expectId);
+  const j = require('../regression/regi-lap')(D, P, () => true, { [file]: swaps.reduce((s, x) => s.replace(x[0], () => x[1]), src) }).find(x => x.name === 'régi-lap:' + job);
+  return Object.assign({}, j, { name: 'önteszt:régi-lap:' + name, async run(page, r, t) {
+    const rep = createReport([]);
+    try { await j.run(page, rep.scope('x'), t); } catch (e) { rep.scope('x').check('megszakadt', false, String(e && e.message)); }
+    r.check('önteszt:régi-lap:' + name, swaps.every(x => src.split(x[0]).length === 2) && expected.every(id => rep.failures().some(f => f.id.includes(id))), 'a próba nem vette észre a hibát (' + expectId + '), jelzett: ' + rep.failures().map(f => f.id));
+  } });
+});
+
+module.exports = (D, P) => saveJobs(D, P).concat(swJobs(D, P), eraseJobs(D, P), oldTabJobs(D, P), CASES.map(([name, file, jobName, spoil, expectId]) => ({
   name: 'önteszt:' + name,
   async run(page, r, t) {
     const d = loadData(); spoil(d);

@@ -28,6 +28,11 @@ module.exports = function (D, P, r) {
     const attempt = block => { fs.writeFileSync(mine, rules.slice(0, end) + block + rules.slice(end)); try { build(parse(conf('hf-proba', '12345')), out, mine); return ''; } catch (e) { return e.message; } };
     r.check('tesztkörnyezet:teljes-szabálykészlet', attempt('    match /users/{uid} { allow read, write: if request.auth.uid == uid; }\n') === '' && get('firestore.rules').includes('match /users/{uid} {'), 'nem a megadott készlet került át');
     r.check('tesztkörnyezet:tág-szabálynál-megáll', attempt('    match /users/{uid}/{doc=**} { allow read, write: if request.auth.uid == uid; }\n').includes('eltér a tervtől'), 'a túl tág készletet is feltöltené');
+    // --regi: a kiadott változat ugyanarra a címre, a régi és az új lap közös próbájához
+    build(parse(conf('hf-proba', '12345')), out, null, require('../lib/old-app')());
+    const lost = /const APP_SHELL = \[([\s\S]*?)\];/.exec(get('app/sw.js'))[1].match(/'[^']+'/g).map(x => x.slice(1, -1)).filter(x => !x.endsWith('/') && !fs.existsSync(path.join(out, 'app', x)));
+    r.check('tesztkörnyezet:régi-változat', !lost.length && !get('app/js/sync.js').includes('hanziflow_sync_epoch') && get('app/index.html').includes('<title>TESZT · RÉGI') && get('app/js/auth.js').includes('"projectId": "hf-proba"')
+      && !walk(out).some(f => fs.readFileSync(f).includes(no.projectId)), 'hiányzik: ' + lost.join(', ') + ' (vagy nem a régi változat, vagy az éles projektre mutat)');
     r.check('tesztkörnyezet:eredeti-érintetlen', fs.readFileSync(path.join(ROOT, 'js/auth.js'), 'utf8') === before, 'a készítő módosította az app fájlját');
   } finally { fs.rmSync(out, { recursive: true, force: true }); fs.rmSync(out + '.rules', { force: true }); }
 };

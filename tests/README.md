@@ -87,6 +87,9 @@ kezdőlapi próba terhelés alatt véletlenszerűen elbukott; az app nem volt hi
 
 - `lib/cloud.js`: hamis Firestore a memóriában, több dokumentumos tranzakcióval. Minden kérésnél a `tesztkornyezet/firestore.rules` szövegét értékeli ki (`lib/rules.js`); ismeretlen szerkezetnél megáll, nem találgat.
 - `lib/devices.js`: Node-os eszközök és lapok (`regression/sync.js`, `regression/torles.js`); `lib/fb-page.js`: ugyanez a felhő böngészőben (`regression/torles-lap.js`).
+- `regression/regi-lap.js`: a kiadott app-változat és az új egyszerre, egy böngészőben. A régi kód a git-történetből jön (`lib/old-app.js`), ezért **teljes klón** kell (`git fetch --unshallow`); enélkül a próba hibát jelez, nem marad ki.
+- Teljes törlés után a tanulói kulcsok a lapjelhez kötött néven állnak (`…@1.x7k2p9`). A próbák ezért az app szemével néznek: `t.view()` és `t.untilStored()` böngészőben, `b.val()` és `b.get()` a Node-os eszközökön; `t.stored()` és
+  `b.data` a tároló nyers tartalma.
 - `regression/torles.js`: a törölt haladás semmilyen úton nem térhet vissza. Több véletlen műveletsor: `SYNC_RUNS=2000 SYNC_SEED=5 node tests/run.js --only=regression --static`.
 - `self/torles-hibak.js`: ha a `sync.js` egy itt felsorolt sora változik, az önteszt jelzi; a sort igazítani kell, nem törölni.
 - `node tests/szabalyok.js [fájl]`: egy teljes szabálykészlet összevetése a tervvel (`lib/rule-table.js`). A Google saját kiértékelőjét nem helyettesíti.

@@ -2,7 +2,7 @@
 const box = require('./vocab-box'), cloud = require('./cloud'), { read } = require('./load');
 const K = n => 'hanziflow_' + n, SES = K('sessions_v1'), SRS = K('srs_v1'), PATH = K('path_v1'), EXAM = K('exam_profile_v1'), TESTS = K('tests_profile_v1'), TONES = K('tones_profile_v1'), GOAL = K('goal_v1'), VOCAB = K('vocab_v1');
 const KEYS = read('js/sync.js').match(/EXACT_KEYS = \[([\s\S]*?)\];/)[1].match(/'hanziflow_\w+'/g).map(k => k.slice(1, -1));
-const DOC = 'users/u1/apps/hanziflow', MIN = 60000, DAY = 86400000, T0 = 1.8e12;
+const EPOCH = K('sync_epoch'), DOC = 'users/u1/apps/hanziflow', MIN = 60000, DAY = 86400000, T0 = 1.8e12;
 const tick = async () => { for (let i = 0; i < 30; i++) await new Promise(f => setImmediate(f)); };
 const user = uid => uid && { uid, displayName: uid, email: uid + '@pelda.hu' };
 const J = x => JSON.parse(x || 'null');
@@ -21,6 +21,7 @@ function world(rules, src) {
     Object.keys(data || {}).forEach(k => { b.data[k] = typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k]); });
     // a lap megnyitása vagy újratöltése: új futó kód ugyanazon a tárolón
     b.open = file => {
+      b.isOld = !!file;
       if (b.page) { b.page.closed = true; store.pages.splice(store.pages.indexOf(b.page), 1); }
       const cached = () => me && { displayName: me, email: me + '@pelda.hu' };        // az auth.js ennyit ment, uid-et nem
       const p = box(clock, { firebase: net.client(() => me), HanziFlowAuth: { onChange: f => { cb = f; }, isEnabled: () => true, getUser: () => user(me), getCachedUser: cached } }, store);
@@ -34,7 +35,11 @@ function world(rules, src) {
     b.login = async uid => { me = uid || 'u1'; cb(user(me)); await b.settle(); };
     b.logout = () => { me = null; cb(null); };
     b.sync = async () => { await b.S.syncNow(); await b.settle(); };
-    b.get = k => J(b.data[k]);
+    // b.data: a tároló, ahogy fizikailag áll · b.val, b.get: amit a futó app lát (teljes törlés után a tanulói kulcsok a lapjelhez kötött néven állnak: b.at)
+    b.at = k => { const e = b.data[EPOCH]; return e && !b.isOld ? k + '@' + e : k; };
+    b.val = k => { const v = b.w.localStorage.getItem(k); return v === null ? undefined : v; };
+    b.get = k => J(b.val(k));
+    b.has = k => Object.keys(b.data).some(n => n.split('@')[0] === k);        // bármelyik néven ott van-e még
     const put = (k, v) => { b.w.localStorage.setItem(k, JSON.stringify(v)); b.S.schedulePush(); };
     b.put = put;
     // ugyanúgy írnak, mint az oldalak (app.js)
@@ -59,6 +64,6 @@ function world(rules, src) {
   }
   return { clock, net, device, doc: () => net.docs[DOC], at: ms => { clock.now += ms; } };
 }
-const state = b => KEYS.filter(k => k in b.data).map(k => k + '=' + canon(J(b.data[k]))).join('\n');
+const state = b => KEYS.filter(k => b.val(k) !== undefined).map(k => k + '=' + canon(b.get(k))).join('\n');
 
-module.exports = { world, state, tick, J, canon, K, KEYS, SES, SRS, PATH, EXAM, TESTS, TONES, GOAL, VOCAB, DOC, MIN, DAY, T0 };
+module.exports = { world, state, tick, J, canon, K, KEYS, EPOCH, SES, SRS, PATH, EXAM, TESTS, TONES, GOAL, VOCAB, DOC, MIN, DAY, T0 };

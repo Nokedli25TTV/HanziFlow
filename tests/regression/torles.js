@@ -1,6 +1,6 @@
 // „HanziFlow-adataim törlése": több eszköz, hamis Firestore a valódi szabályfájllal, Node-ban, hálózat nélkül. Terv és követelmények: docs/adattorles-terv.md.
 // A mérce: a törlés előtt szerzett haladás semmilyen úton nem térhet vissza, sem eszközre, sem a felhőbe. Minden régi adat neve „regi" vagy 旧, így bárhol felismerhető.
-const { read } = require('../lib/load'), { world, state, tick, J, canon, K, KEYS, SES, SRS, PATH, EXAM, TESTS, TONES, GOAL, VOCAB, DOC, MIN, DAY, T0 } = require('../lib/devices');
+const { read } = require('../lib/load'), { world, state, tick, J, canon, K, KEYS, EPOCH, SES, SRS, PATH, EXAM, TESTS, TONES, GOAL, VOCAB, DOC, MIN, DAY, T0 } = require('../lib/devices');
 const APPS = 'users/u1/apps/', MARK = APPS + 'hanziflow-torles', META = K('sync_v2'), BACKUP = K('backup_v1'), STAMP = K('sync_updatedAt'), POS = K('lesson_pos_v1'), SEEN = K('lesson_seen_v1');
 const OLD = /regi|旧/, W_OLD = { id: '旧|jiù', lessons: [1] }, W_NEW = { id: '新|xīn', lessons: [2] };
 // a NihonCore és egy másik ember adata, amelyhez nyúlni tilos
@@ -45,7 +45,7 @@ function suite(rep, src, runs) {
     check('alap:felhő', canon(Object.keys(w.net.docs).filter(p => p.startsWith(APPS))) === canon([MARK]) && canon(w.net.docs[MARK]) === canon({ gen: 1, at: w.clock.now }), w.net.docs);
     // az eszközön csak a nem tanulói kulcsok maradnak, bájtra változatlanul, és a szinkron új, üres nyilvántartása
     const left = Object.keys(a.data).filter(k => !(k in OTHERS)).sort();
-    check('alap:eszköz', canon(left) === canon([K('sync_epoch'), META]) && !OLD.test(a.data[META]), left);
+    check('alap:eszköz', canon(left) === canon([EPOCH, a.at(META)]) && !OLD.test(a.data[a.at(META)]), left);
     check('alap:idegen-adat', Object.keys(OTHERS).every(k => a.data[k] === OTHERS[k]) && JSON.stringify([w.net.docs['users/u1'], w.net.docs['users/u2/apps/hanziflow']]) === others, 'a NihonCore vagy más adata változott');
     a.page.reload = true; await a.settle();
     check('alap:tiszta-indulás', state(a) === '' || !OLD.test(state(a)) && !a.get(PATH), state(a));
@@ -76,7 +76,8 @@ function suite(rep, src, runs) {
     const x = await pair(); await erase(x.a); x.w.at(MIN); x.b.V.review(W_OLD, 4); await x.b.S.syncVocab(false); await x.b.settle();
     await stays(check, 'P1:szókincs', x.w, x.a, x.b);
     // az app magában is véd, nem csak a szerver szabálya
-    const z = await pair(LOOSE); await erase(z.a); z.w.at(MIN); z.b.V.review(W_OLD, 4); await z.b.S.syncVocab(false); await z.b.settle();
+    const z = await pair(LOOSE); await erase(z.a); z.w.at(MIN); learn(z.a, 'uj'); await z.a.sync(); z.b.V.review(W_OLD, 4); await z.b.S.syncVocab(false); await z.b.settle();
+    check('P1:laza-szabály-új-haladás', !z.w.net.log.some(x => x.op === 'delete' && /-g1$/.test(x.path)) && z.b.steps() === 'uj1' && z.a.steps() === 'uj1', [z.a.steps(), z.b.steps()]);
     await stays(check, 'P1:laza-szabály', z.w, z.a, z.b);
     // kijelentkezve tanult tovább, majd belép
     const y = await pair(); y.b.logout(); await erase(y.a); y.w.at(DAY); y.b.step('regi-ki', 0.9); await y.b.login();
@@ -99,18 +100,18 @@ function suite(rep, src, runs) {
 
   scene('P3: a helyi biztonsági mentés nem állítható vissza', async check => {
     const { w, a, b } = await pair(); w.at(MIN); b.step('regi2', 0.9); await b.sync();
-    const copy = b.data[BACKUP]; await erase(a);
-    check('P3:törlő-eszköz', !(BACKUP in a.data) && await a.S.restoreBackup() === false, Object.keys(a.data));
+    const copy = b.val(BACKUP); await erase(a);
+    check('P3:törlő-eszköz', !a.has(BACKUP) && await a.S.restoreBackup() === false, Object.keys(a.data));
     check('P3:lemaradt-eszköz', !!copy && await b.S.restoreBackup() === false, 'a másik eszköz visszaállította'); await b.settle(); await b.S.resume(); await b.settle();
-    check('P3:lemaradt-mentés-törölve', !(BACKUP in b.data) && !b.data[K('sync_off')], Object.keys(b.data));
+    check('P3:lemaradt-mentés-törölve', !b.has(BACKUP) && !b.data[K('sync_off')], Object.keys(b.data));
     // a kézzel visszatett mentés-kulcs sem használható
-    a.data[BACKUP] = copy && copy.replace('{', '{"x":"regi",'); check('P3:visszatett-kulcs', await a.S.restoreBackup() === false && !(BACKUP in a.data), a.data[BACKUP]); await a.settle();
+    for (const key of [BACKUP, a.at(BACKUP)]) { a.data[key] = copy && copy.replace('{', '{"x":"regi",'); check('P3:visszatett-kulcs:' + (key === BACKUP ? 'szokásos' : 'új') + '-néven', await a.S.restoreBackup() === false && !a.val(BACKUP), a.val(BACKUP)); await a.settle(); await a.sync(); check('P3:visszatett-kulcs-eltűnik', !a.has(BACKUP), Object.keys(a.data)); }
     await stays(check, 'P3', w, a, b);
     // visszaállítás a törlés ELŐTT, a törlés közben a szinkron áll, utána indul újra
     const x = await pair(); check('P3:előtte', await x.b.S.restoreBackup() === true, 'törlés nélkül a visszaállításnak működnie kell');
     await erase(x.a); x.w.at(MIN); x.b.step('regi3', 0.9); await x.b.S.resume(); await x.b.settle();
     await stays(check, 'P3:közben-törölve', x.w, x.a, x.b);
-    const z = await pair(LOOSE); await erase(z.a); check('P3:laza-szabály', await z.b.S.restoreBackup() === false && !(BACKUP in z.b.data), 'a másik eszköz visszaállította'); await z.b.settle();
+    const z = await pair(LOOSE); await erase(z.a); check('P3:laza-szabály', await z.b.S.restoreBackup() === false && !z.b.has(BACKUP), 'a másik eszköz visszaállította'); await z.b.settle();
     await stays(check, 'P3:laza-szabály-után', z.w, z.a, z.b);
     // visszaállítás közben ugyanezen az eszközön nem indulhat törlés; egy másik eszközön indulhat, és az az erősebb
     const q = await pair(), tab = q.w.device(null, { tabOf: q.b }); await tab.login(); let meantime; q.w.net.hooks.after = async () => { meantime = await q.b.S.eraseAll(); await q.a.S.eraseAll(); };
@@ -124,14 +125,14 @@ function suite(rep, src, runs) {
   scene('P4: közös gépen félretett régi haladás', async check => {
     const { w, a, b } = await pair(); await b.login('u2'); b.step('masik', 0.9); await b.sync(); b.logout();
     await erase(a); w.at(MIN);
-    const shown = []; b.w.addEventListener('hanziflow:synced', () => shown.push(b.data[PATH] || ''));
+    const shown = []; b.w.addEventListener('hanziflow:synced', () => shown.push(b.val(PATH) || ''));
     await b.login('u1');
     check('P4:nem-villan-fel', !shown.some(x => OLD.test(x)), shown);
     await stays(check, 'P4', w, a, b);
     await b.login('u2'); check('P4:a-másik-megvan', b.steps() === 'masik' && J(w.net.docs['users/u2/apps/hanziflow'].data[PATH]).steps.masik.done, b.steps());
     // a másik ember töröl: az első félretett adata bájtra azonos marad
     const x = await pair(); await x.b.login('u2'); x.b.step('masik', 0.9); await x.b.sync(); const kept = x.b.data[K('account_u1')], doc = JSON.stringify(x.w.net.docs[DOC]);
-    check('P4:másik-töröl', (await erase(x.b)).ok && x.b.data[K('account_u1')] === kept && !!kept && JSON.stringify(x.w.net.docs[DOC]) === doc && !x.b.data[PATH], 'az első fiók adatához nyúlt');
+    check('P4:másik-töröl', (await erase(x.b)).ok && x.b.data[K('account_u1')] === kept && !!kept && JSON.stringify(x.w.net.docs[DOC]) === doc && !x.b.has(PATH), 'az első fiók adatához nyúlt');
     await x.b.login('u1'); check('P4:első-visszakapja', x.b.steps() === 'regi1' && state(x.b) === state(x.a), x.b.steps());
   });
 
@@ -141,9 +142,9 @@ function suite(rep, src, runs) {
     // minden időbélyege a jövőben (elállított óra): a fiókhoz akkor sem kerülhet
     const future = Object.fromEntries(Object.entries(bare).map(([k, v]) => [k, v.replace(/1[78]\d{11}/g, String(w.clock.now + 9 * DAY))]));
     for (const [n, data] of [['másolat', bare], ['jövőbeli-idők', future]]) {
-      const c = w.device(data), was = state(c) + c.data[VOCAB]; await c.login(); await c.sync(); c.step('regi-megint', 0.9); await c.S.push(false); await c.S.syncVocab(true); await tick();
+      const c = w.device(data), was = state(c) + c.val(VOCAB); await c.login(); await c.sync(); c.step('regi-megint', 0.9); await c.S.push(false); await c.S.syncVocab(true); await tick();
       check('P5:felhő:' + n, !traces(w), traces(w));
-      check('P5:nem-tűnik-el:' + n, !!c.get(PATH).steps.regi1 && c.data[VOCAB] === bare[VOCAB].replace(/x{99}/, '') || n !== 'másolat' && !!c.get(PATH).steps.regi1, was.slice(0, 200));
+      check('P5:nem-tűnik-el:' + n, !!c.get(PATH).steps.regi1 && c.val(VOCAB) === bare[VOCAB].replace(/x{99}/, '') || n !== 'másolat' && !!c.get(PATH).steps.regi1, was.slice(0, 200));
       check('P5:választhat:' + n, c.status.includes('apart') && !!c.S.apart() && !c.S.apart().kept, [c.status, c.S.apart()]);
       c.S.keepApart(); c.open(); await c.login(); await c.sync();
       check('P5:külön-marad:' + n, c.S.apart().kept && !traces(w) && !!c.get(PATH).steps.regi1, c.S.apart());
@@ -223,13 +224,13 @@ function suite(rep, src, runs) {
   });
 
   scene('hiba közben: nincs féltörlés', async check => {
-    const { w, a, b } = await pair(), was = state(a) + a.data[VOCAB], cloudWas = inCloud(w);
+    const { w, a, b } = await pair(), was = state(a) + a.val(VOCAB), cloudWas = inCloud(w);
     for (const [n, hook, why] of [['hálózat', 'unavailable', 'unsure'], ['elutasítva', 'permission-denied', 'denied']]) {
       w.net.hooks.fail = hook; const r = await a.S.eraseAll(); w.net.hooks.fail = null;
-      check('hiba:' + n, !r.ok && r.why === why && state(a) + a.data[VOCAB] === was && inCloud(w) === cloudWas && !a.page.reload, r);
+      check('hiba:' + n, !r.ok && r.why === why && state(a) + a.val(VOCAB) === was && inCloud(w) === cloudWas && !a.page.reload, r);
     }
-    a.w.navigator.onLine = false; const off = await a.S.eraseAll(); a.w.navigator.onLine = true; check('hiba:offline', off.why === 'offline' && state(a) + a.data[VOCAB] === was, off);
-    a.logout(); const out = await a.S.eraseAll(); check('hiba:kijelentkezve', out.why === 'login' && state(a) + a.data[VOCAB] === was, out); await a.login();
+    a.w.navigator.onLine = false; const off = await a.S.eraseAll(); a.w.navigator.onLine = true; check('hiba:offline', off.why === 'offline' && state(a) + a.val(VOCAB) === was, off);
+    a.logout(); const out = await a.S.eraseAll(); check('hiba:kijelentkezve', out.why === 'login' && state(a) + a.val(VOCAB) === was, out); await a.login();
     a.data[K('sync_off')] = '1'; const halt = await a.S.eraseAll(); check('hiba:szinkron-áll', halt.why === 'off' && !!a.get(PATH), halt); delete a.data[K('sync_off')];
     // elveszett válasz: a szerveren megtörtént
     w.net.hooks.lost = true; const lost = await erase(a); check('hiba:elveszett-válasz', lost.ok && w.net.docs[MARK].gen === 1, lost); await stays(check, 'hiba:elveszett-válasz-után', w, a, b);
@@ -280,6 +281,36 @@ function suite(rep, src, runs) {
     for (const ev of ['pageshow', 'visibilitychange']) { const { w, a } = await pair(), tab = w.device(null, { tabOf: a }); await tab.login(); const fire = tab.page.fire; tab.page.fire = () => {}; await erase(a); fire({ type: ev, persisted: true }); await tick(); check('lapok:' + ev, tab.page.reload === true, 'nem töltött újra'); }
   });
 
+  scene('régi app-változat nyitva maradt lapon, ugyanazon az eszközön', async check => {
+    // o: a main mostani szinkronja, közös tárolóval; a lapjelet nem ismeri, ezért a törlés után is ír. Minden kulcsba, a régi app sajátjaiba is.
+    const junk = o => { learn(o, 'regi'); ['focus_hint', 'last_readiness_tier', 'listening_profile_v1', 'backup_v1', 'path_seen_v1'].forEach(k => o.put(K(k), { n: 'regi' })); o.w.localStorage.setItem(STAMP, '5'); };
+    for (const [n, rules, deaf] of [['', null, false], [':esemény-nélkül', null, true], [':laza-szabály', LOOSE, true]]) for (const other of [false, true]) {
+      const { w, a, b } = await pair(rules), d = other ? b : a, id = 'régi-lap' + (other ? ':másik' : ':törlő') + n, o = w.device(null, { tabOf: d, old: true }); await o.login();
+      if (deaf) d.page.fire = () => {};
+      await erase(a); if (other) await b.sync(); if (deaf) d.page.fire = () => {};
+      junk(o); check(id + ':tényleg-ír', OLD.test(d.data[PATH]) && OLD.test(d.data[SES]), 'a próba nem azt vizsgálja, amit kell: a régi lap nem írt');
+      check(id + ':nem-látszik', !OLD.test(KEYS.concat(VOCAB, BACKUP).map(k => d.val(k)).join()), d.steps()); await tick();
+      if (!deaf) check(id + ':azonnal-eltakarítja', !OLD.test(inDev(d)), Object.keys(d.data).filter(k => OLD.test(d.data[k])));
+      junk(o); if (!rules) await o.S.push(true); await tick();
+      const s = state(d); d.open(); check(id + ':indulás-takarít', !OLD.test(inDev(d)), Object.keys(d.data).filter(k => OLD.test(d.data[k]))); await d.login(); check(id + ':újraindulás', state(d) === s && !OLD.test(inDev(d)), Object.keys(d.data));
+      // az új haladást a régi lap se látni, se elrontani nem tudja
+      learn(d, 'uj'); const want = state(d) + d.val(VOCAB); junk(o); KEYS.forEach(k => o.w.localStorage.removeItem(k)); junk(o);
+      check(id + ':új-adat-sértetlen', state(d) + d.val(VOCAB) === want, d.steps()); await d.sync();
+      if (rules) Object.keys(w.net.docs).filter(p => !/-g1$|torles$/.test(p)).forEach(p => delete w.net.docs[p]);
+      await stays(check, id + ':után', w, a, b); check(id + ':új-haladás', a.steps() === 'uj1' && b.steps() === 'uj1', [a.steps(), b.steps()]);
+    }
+    // a régi lap épp letölt, amikor a másik lap töröl: a megérkező TELJES régi mentést írja be
+    const { w, a, b } = await pair(), o = w.device(null, { tabOf: a, old: true }); let go; w.net.hooks.hold = new Promise(f => { go = f; }); const late = o.login(); await tick();
+    let wrote = ''; const set = o.raw.setItem; o.raw.setItem = (k, v) => { wrote += v; return set(k, v); };
+    await erase(a); go(); w.net.hooks.hold = null; await late; await tick(); check('régi-lap:késő-letöltés-ír', OLD.test(wrote), 'a régi lap nem írta be a letöltött mentést');
+    await stays(check, 'régi-lap:késő-letöltés', w, a, b);
+    // olyan eszközön, amely a törlés után, üresen lépett be a fiókba (itt nem volt mit törölni)
+    const n = w.device(), on = w.device(null, { tabOf: n, old: true }); await n.login(); n.page.fire = () => {}; junk(on); await n.sync();
+    check('régi-lap:új-eszközön', n.steps() === '' && !OLD.test(inDev(n)) && n.reloads === 0, [n.steps(), n.reloads]); await stays(check, 'régi-lap:új-eszközön-után', w, a, n);
+    // fiók nélküli törlés, utána belépés
+    const v = start(), g = v.device(OTHERS); learn(g, 'regi'); const og = v.device(null, { tabOf: g, old: true }); await erase(g); junk(og); await g.login(); await stays(check, 'régi-lap:fiók-nélkül', v, g);
+  });
+
   scene('a tároló nem ír: nincs végtelen újratöltés', async check => {
     const { w, a, b } = await pair(); await erase(a); b.raw.setItem = () => {}; b.status.length = 0; await b.S.syncNow(); await tick();
     check('néma-tároló', !b.page.reload && b.status.includes('error') && !OLD.test(inCloud(w)), [b.page.reload, b.status]);
@@ -297,7 +328,7 @@ function suite(rep, src, runs) {
     check('elveszett-jel:csak-az', x.b.steps() === 'uj1' && x.w.net.docs[MARK].gen === 1, x.b.steps()); await stays(check, 'elveszett-jel:csak-az-után', x.w, x.a, x.b);
   });
 
-  // Véletlen műveletsorok törléssel, régi app-pal, visszaállítással, elveszett válasszal. Az elvárás pontos: a végén az utolsó törlés után, naprakész
+  // Véletlen műveletsorok törléssel, régi app-pal (külön eszközön és nyitva maradt lapon), visszaállítással, elveszett válasszal. Az elvárás pontos: a végén az utolsó törlés után, naprakész
   // eszközön szerzett haladás látszik mindenhol, és semmi más. (A régi app saját haladása ugyanebből a generációból el is veszhet — maybe —: azt a szinkronja
   // a mai main-en is felülírhatja; törölt generációból viszont az sem térhet vissza.)
   scene('véletlen műveletsorok', async check => {
@@ -310,7 +341,7 @@ function suite(rep, src, runs) {
       const add = async old => { const d = w.device({}, { old }); d.old = old; dev.push(d); await d.login(); };
       await add(); await add(); await add(true);
       for (let i = 0; i < 45; i++) {
-        w.at(1000 + rnd(DAY)); const d = dev[rnd(dev.length)], x = rnd(12);
+        w.at(1000 + rnd(DAY)); const d = dev[rnd(dev.length)], x = rnd(13);
         if (x < 5) { const id = 'x' + no++, word = { id: id + '|w', lessons: [1] }, ok = genOf(d) === live() && !(d.old && live()); d.step(id, 0.9); d.V.review(word, 3); if (ok) (d.old ? maybe : truth).add(id); log.push(`${dev.indexOf(d)}:${id}${ok ? '' : '(régi)'}`); }
         else if (x === 5 && rnd(2) && !d.old) { const g = live(), lag = genOf(d) !== g; if (rnd(3) === 0) w.net.hooks.lost = true; await erase(d); w.net.hooks.lost = false; if (live() > g && !lag) { truth = new Set(); maybe = new Set(); } log.push(`${dev.indexOf(d)}:TÖRLÉS→${live()}`); }
         else if (x === 6 && dev.length < 5) await add();
@@ -318,12 +349,15 @@ function suite(rep, src, runs) {
         else if (x === 8 && !d.old) { const e = dev[rnd(dev.length)]; if (e !== d && !e.old) { const g = live(), mine = genOf(e) === g; w.net.hooks.between = async () => { if (rnd(3)) await e.sync(); else { await e.S.eraseAll(); e.page.reload = true; } }; await d.sync(); w.net.hooks.between = null; await e.settle(); if (live() > g && mine) { truth = new Set(); maybe = new Set(); } } }
         else if (x === 9 && !d.old && rnd(3) === 0) { w.net.hooks.fail = 'unavailable'; await d.sync(); await erase(d); w.net.hooks.fail = null; }
         else if (x === 10 && !d.old) { d.open(); await d.login(); }
+        // régi app-változat nyitva maradt lapon, ugyanazon az eszközön; a törlés után belépve is (előtte nem: a saját letöltése a közös tárolóban ma is felülírhat)
+        else if (x === 12 && !d.old) { const o = d.tab = d.tab || w.device(null, { tabOf: d, old: true }), id = 'l' + no++, ok = genOf(d) === live() && !d.data[EPOCH]; o.step(id, 0.9); if (ok) maybe.add(id); if (live() && rnd(2)) await o.login(); await tick(); log.push(`${dev.indexOf(d)}:régi-lap:${id}${ok ? '' : '(régi)'}`); }
         else await d.sync();
       }
       dev.forEach(d => { if (d.old) { d.old = false; d.open(); } }); for (const d of dev) await d.login();
       for (let i = 0; i < 3; i++) for (const d of dev) await d.sync();
       const firm = s => s.split(',').filter(x => x && !maybe.has(x)).sort().join(), want = [...truth].sort().join(), seen = dev.map(d => d.steps()), words = dev.map(d => Object.keys(d.V.load().cards).map(k => k.split('|')[0]).sort().join());
-      if (seen.concat(words).some(s => firm(s) !== want) || dev.some(d => state(d) !== state(dev[0]))) bad = `${run}. sor: elvárt ${want} | út ${JSON.stringify(seen)} | szavak ${JSON.stringify(words)} | ${log.join(' ')}`;
+      const left = dev.filter(d => d.data[EPOCH] && KEYS.concat(VOCAB, BACKUP, STAMP, META).some(k => k in d.data)).length;
+      if (left || seen.concat(words).some(s => firm(s) !== want) || dev.some(d => state(d) !== state(dev[0]))) bad = `${run}. sor: ${left ? left + ' eszközön régi nevű kulcs maradt; ' : ''}elvárt ${want} | út ${JSON.stringify(seen)} | szavak ${JSON.stringify(words)} | ${log.join(' ')}`;
     }
     check('véletlen', !bad, bad.slice(0, 1500));
   });
