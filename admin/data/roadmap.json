@@ -1,0 +1,14 @@
+{
+  "stages": [
+    { "id": "arculat", "name": "Arculat és felület", "goal": "A „Kék porcelán” arculat minden oldalon, telefonon is első osztályú felülettel." },
+    { "id": "tananyag", "name": "HSK 1–6 tananyag", "goal": "110 lecke és az előkészítő: párbeszéd, nyelvtan, olvasmány, kvíz, saját szöveggel." },
+    { "id": "szokincs", "name": "Szókincs és FSRS", "goal": "A leckék teljes szókincse kártyákon, saját ütemezővel és minden kártyán példamondattal." },
+    { "id": "modulok", "name": "Gyakorlómodulok és vizsgák", "goal": "Öt gyakorlómodul, dolgozatok és próbavizsgák minden szinten." },
+    { "id": "szinkron", "name": "Statisztika, szinkron, offline", "goal": "Csak valódi eredmény a statisztikában, és egyetlen eszközön se vesszen el haladás." },
+    { "id": "ellenorzes", "name": "Tesztek és automatizálás", "goal": "Minden feltöltés géppel ellenőrzött, a fejlesztés átlátható." },
+    { "id": "nyelv", "name": "Nyelvi minőség", "goal": "Pontos pinyin, fordítás és szóhasználat, visszakövethető döntésekkel." },
+    { "id": "kiadas", "name": "Kiadás előtti ellenőrzés", "goal": "Amit gép nem tud igazolni: valódi eszközök, valódi fiókok, jogi szövegek, jóváhagyás." },
+    { "id": "utana", "name": "Kiadás utáni ellenőrzés", "goal": "Az élő oldalon, közvetlenül a kiadás után." },
+    { "id": "kesobb", "name": "Későbbi fejlesztések", "goal": "A 2.0 kiadását nem tartják vissza." }
+  ]
+}

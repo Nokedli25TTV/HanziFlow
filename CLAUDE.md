@@ -1,7 +1,7 @@
 # HanziFlow — Claude projekt-kontextus
 
 > Rövid, aktuális leírás: mi a projekt, hol mi van, milyen szabályok szerint dolgozunk.
-> Utoljára rendbe téve: 2026-12-22.
+> Utoljára rendbe téve: 2026-12-24.
 
 ## 1. Mi a projekt
 
@@ -48,6 +48,9 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
   javítás, indoklás), és csak a user által jóváhagyott sor javítható.
 - **A GitHub Pages forrását a fejlesztői ágra átállítani tilos** (user-döntés, 2026-12-23). A `main` merge előtti kötelező lépések sorrendje: `docs/hanziflow-2.md`, „Kiadási sorrend".
 - **Automatikus futás** (user-kérés, 2026-12-23): `.github/workflows/tesztek.yml` minden feltöltéskor. Feltöltés után nézd meg az eredményét; piros futást hagyni nem szabad.
+- **Fejlesztői központ** (`admin/`; user-kérés, 2026-12-24; leírás: `admin/README.md`): minden lezárt munkánál frissítsd az `admin/data/tasks.json` és a `worklog.json` fájlt, majd `node admin/keszit.js`. A commit a saját
+  azonosítóját nem ismerheti, ezt a következő commit írja be. Százalék csak a nyilvántartott feladatokból számolható, becslés nem. `done` csak bizonyíték alapján (commit vagy `evidence`), kézi próba csak akkor, ha valóban megtörtént.
+  A tanulói felülettel nem keveredhet: az app nem hivatkozhat rá. A repó nyilvános: személyes adat, kulcs ide nem kerülhet. Helyi használatra való; interneten csak valódi hozzáférés-védelemmel tehető elérhetővé (user-döntés).
 - **Offline** (`sw.js`, próba: `tests/regression/offline.js`): új oldal vagy script → az `APP_SHELL` listára. A tárban az oldalak címparaméter nélkül állnak.
 - Kiadásnál a `sw.js` `CACHE_VERSION`-jét léptetni kell (ellenőrzi: `node tests/kiadas.js`). A Service Worker csak a `hanziflow-` kezdetű
   tárakat törli (a NihonCore ugyanazon a címen fut).
@@ -87,6 +90,8 @@ js/data/exam.js       a próbavizsga részei szintenként és a saját feladatba
 js/data/tests.js      a dolgozatok listája, részei és a jegyhatárok; a kérdések a leckékből jönnek
 sw.js · manifest.webmanifest · img/ (ikonok)
 docs/                 hanziflow-2.md: a 2.0 szakaszterve · szinkron-proba.md, telefonos-proba.md: a kézi próbák lépései · adatkezeles-tenyek.md: alapanyag a jogi szövegekhez · adattorles-terv.md: az adattörlés terve
+admin/                fejlesztői központ: állapot, roadmap, napló, feladatok, kiadás, statisztika (az app nem tölti be; leírás: admin/README.md)
+_config.yml           GitHub Pages: a fejlesztői mappák kizárása az élő oldalról; új fejlesztői mappa → ide is
 tesztkornyezet/       a tesztváltozat készítője: külön Firebase-projekt, https-es cím (az app nem tölti be; leírás: tesztkornyezet/README.md)
 tests/                a tesztek · .github/workflows/tesztek.yml: automatikus futás (az app nem tölti be; leírás: tests/README.md)
 szokincs/             a szókincs adatainak készítője és a kézi döntések (leírás: szokincs/README.md)

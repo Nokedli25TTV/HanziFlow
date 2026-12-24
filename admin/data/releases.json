@@ -1,0 +1,22 @@
+{
+  "next": {
+    "name": "HanziFlow 2.0",
+    "branch": "claude/nice-maxwell-sc54xt",
+    "base": "main",
+    "stage": "kiadas",
+    "rule": "A main és a GitHub Pages addig nem változik, amíg minden kézi próba nem sikerült, és nincs külön jóváhagyás.",
+    "steps": [
+      { "title": "Fejlesztés és gépi tesztelés a munkaágon", "tasks": ["K-01", "K-12"] },
+      { "title": "Firebase-tesztkörnyezet, szabályok, két eszköz", "tasks": ["K-02", "K-03", "K-04", "K-05", "K-06"] },
+      { "title": "Valódi telefon: hang, telepítés, offline", "tasks": ["K-07", "K-08", "K-09"] },
+      { "title": "Jogi szövegek és ellenőrzésük", "tasks": ["K-10", "K-11"] },
+      { "title": "Jóváhagyás és élesítés: előbb a szabályok, utána az app", "tasks": ["K-13", "K-14", "K-15"] }
+    ]
+  },
+  "history": [
+    { "date": "2026-10-19", "commit": "a4a3689", "version": "v57-2026-10-19-hsk6-l97-98", "deploys": 29, "live": true,
+      "title": "HSK 4 és 5 teljes, HSK 6 az első 8 leckével", "what": "Ez az élő változat ma is: új arculat, szókincsmodul és új szinkron nélkül." },
+    { "date": "2026-10-18", "commit": "9ae9d10", "version": "v28-2026-10-18-hsk4-l51-52", "deploys": 29,
+      "title": "HSK 1–3 teljes, öt gyakorlómodul, próbavizsga, dolgozatok", "what": "Az első nap, amikor az app a GitHub Pagesen elérhető volt." }
+  ]
+}

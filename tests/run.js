@@ -7,13 +7,13 @@ const { createReport, render } = require('./lib/report');
 const STATIC = {                                   // Node-ban futnak, böngésző nélkül
   data: [['Adat: leckék', './data/lessons'], ['Adat: út és dolgozatok', './data/path'], ['Adat: feladatbankok', './data/banks'],
          ['Adat: szókincs', './data/vocab'], ['Szókincs: ütemező', './data/fsrs'], ['Tesztkörnyezet: készítő', './data/tesztkornyezet'],
-         ['Tesztkörnyezet: Firestore-szabályok', './data/szabalyok']],
+         ['Tesztkörnyezet: Firestore-szabályok', './data/szabalyok'], ['Fejlesztői központ: nyilvántartás', './data/admin']],
   content: [['Tartalom: szerkezetek, hivatkozások', './content/structures']],
   quiz: [['Kvíz: kérdések szerkezete', './quiz/static'], ['Kvíz: pinyin-válaszok', './quiz/pinyin-engine']],
   regression: [['Regresszió: szókincs-szinkron', './regression/vocab-sync'], ['Regresszió: adatszinkron', './regression/sync'],
                ['Regresszió: adattörlés', './regression/torles'], ['Regresszió: a szókincs készítője és a jóváhagyási kapu', './regression/szokincs-keszito']],
   self: [['Önteszt: jeleznek-e az ellenőrzések', './self/self'], ['Önteszt: elbukik-e a hibás adattörlés', './self/torles-hibak'],
-         ['Önteszt: elbukik-e a hibás jóváhagyási kapu', './self/kapu-hibak']]
+         ['Önteszt: elbukik-e a hibás jóváhagyási kapu', './self/kapu-hibak'], ['Önteszt: elbukik-e a hibás fejlesztői nyilvántartás', './self/admin-hibak']]
 };
 const BROWSER = {                                  // fej nélküli Chromium, saját http:// eredet, szerver nélkül
   self: [['Önteszt: észreveszik-e a hibát a böngészős próbák', './self/self-browser']],
@@ -26,7 +26,7 @@ const BROWSER = {                                  // fej nélküli Chromium, sa
                ['Regresszió: indítógomb', './regression/start-button'],
                ['Regresszió: vizsgakeret', './regression/paper'], ['Regresszió: állapotjelek', './regression/state'], ['Regresszió: kilépés', './regression/exit'], ['Regresszió: szókincs', './regression/vocab'],
                ['Regresszió: statisztika', './regression/stats'], ['Regresszió: belépés', './regression/auth'], ['Regresszió: adattörlés a felületen', './regression/torles-lap'], ['Regresszió: régi lap a törlés után', './regression/regi-lap'], ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation'],
-               ['Regresszió: offline és frissítés', './regression/offline']]
+               ['Regresszió: offline és frissítés', './regression/offline'], ['Regresszió: fejlesztői központ', './regression/admin']]
 };
 const NOT_COVERED = [
   'A kínai mondatok természetessége és nyelvi helyessége: anyanyelvi lektor dolga.',

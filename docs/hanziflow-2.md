@@ -167,6 +167,12 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 - Sikertelen letöltésnél üzenet, a lista marad, a gomb újra nyomható. A szóra koppintva a Szókincsben a szó lapja nyílik meg (`vocab.html?word=花|huā|2`).
 - Próba: `tests/regression/stats.js`, önteszt: `tests/self/self-browser.js`.
 
+### 15. Fejlesztői központ (user-kérés, 2026-12-24)
+- Külön oldal az `admin/` mappában, keretrendszer nélkül; az app nem hivatkozik rá. Leírás és munkarend: `admin/README.md`. A feladatok, a kiadási ellenőrzőlista és a munkanapló ettől kezdve ott vezetett.
+- Fájlból, szerver nélkül nyílik meg, ezért a négy JSON-nyilvántartásból és a git-történetből egy készítő (`admin/keszit.js`) állít elő pillanatképet; a friss commitokat és a gépi futásokat az oldal kulcs nélkül kéri le a GitHubról.
+- A GitHub Pages a teljes `main` ágat kiszolgálja, ezért a `_config.yml` a fejlesztői mappákat kizárja. Helyi Jekyll-próbával ellenőrizve (az app minden fájlja változatlan); az élő címen csak a kiadás után ellenőrizhető.
+- Próba: `tests/data/admin.js`, `tests/self/admin-hibak.js`, `tests/regression/admin.js`.
+
 ## Adatvédelem az átállásnál
 
 - A meglévő `hanziflow_*` kulcsok neve és szerkezete nem változik; az új adat új kulcsba kerül.
