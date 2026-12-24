@@ -269,7 +269,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   Próba (scratchpad): `mw5-pools.js` (mely mérőszó lehet rossz válasz), `mw5-cards.js`, `sm5-cards.js`, `sm5-rounds.js`.
 - [ ] A NihonCore `sw.js`-ében a cache-törlést a saját előtagra kell szűkíteni (különben a HanziFlow offline-tárát is törli).
 - [x] Minden kártyának van példamondata: a 41 jelöltből a user 32-t fogadott el (2026-12-23), a maradék 95 kártya saját mondatát mind jóváhagyta (2026-12-24; `szokincs/sajat.js`).
-- [ ] A 95 saját mondatot mesterséges intelligencia írta; a jóváhagyás **nem anyanyelvi lektorálás**, ezt sehol ne állítsuk másként. A szókincsadatok minőségi ellenőrzése nem lezárt; a hibajegyzék 17–20. sora (分公司, 守岁, 新能源) jóváhagyva és javítva, nyitott a 21. (`lektoralas/hibajegyzek.csv`).
+- [ ] A 95 saját mondatot mesterséges intelligencia írta; a jóváhagyás **nem anyanyelvi lektorálás**, ezt sehol ne állítsuk másként. A szókincsadatok minőségi ellenőrzése nem lezárt; a hibajegyzék 17–21. sora (分公司, 守岁, 年夜饭, 新能源) jóváhagyva és javítva, nyitott sor nincs (`lektoralas/hibajegyzek.csv`).
 - [ ] A szinkron (tanulói adat és szókincs) csak hamis Firestore-ral próbált: éles, hitelesített teszt és kétgépes próba kell (lépések: `docs/szinkron-proba.md`).
 - [ ] Firestore-szabály a `users/{uid}/apps/{app}` helyre (szövege: `tesztkornyezet/firestore.rules`): előbb a tesztprojektben, a teljes éles készlettel együtt; az élesbe csak külön jóváhagyással, és **az app kiadása előtt**.
 - [ ] A kínai mondatokat és a pinyint anyanyelvi lektor nem látta; a hangot valódi telefonon kell kipróbálni.

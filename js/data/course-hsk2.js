@@ -2955,7 +2955,7 @@ HANZIFLOW_COURSE.push(
       ] }
   ],
   culture: [
-    { title: 'A tavaszünnep', text: 'A {春节|Chūnjié} Kína legnagyobb ünnepe: a holdnaptár szerinti újév, január vége és február közepe között. A családok összegyűlnek, szilveszterkor közös vacsorát esznek ({年夜饭|niányèfàn}), a gyerekek piros borítékban pénzt kapnak, éjfélkor tűzijáték szól. Az ünnep előtti hetekben százmilliók utaznak haza — ez a világ legnagyobb éves népvándorlása.' },
+    { title: 'A tavaszünnep', text: 'A {春节|Chūnjié} Kína legnagyobb ünnepe: a holdnaptár szerinti újév, január vége és február közepe között. A családok összegyűlnek, a holdújév előestéjén közös vacsorát esznek ({年夜饭|niányèfàn}), a gyerekek piros borítékban pénzt kapnak, éjfélkor tűzijáték szól. Az ünnep előtti hetekben százmilliók utaznak haza — ez a világ legnagyobb éves népvándorlása.' },
     { title: 'Ajándékozás illemtana', text: 'Órát ({钟|zhōng}) nem illik ajándékozni: a {送钟|sòng zhōng} „órát ad" úgy hangzik, mint a {送终|sòngzhōng} „utolsó útjára kísér". Párnak nem adnak körtét ({梨|lí}), mert a {离|lí} „elválik" szóra emlékeztet. Az ajándékot a kínaiak gyakran nem bontják ki az ajándékozó előtt, és udvariasságból először el is hárítják.' }
   ],
   reading: {

@@ -14,9 +14,17 @@ const has = (patterns, text) => patterns.some(parts => { let from = 0; return pa
   const at = text.indexOf(p, from); if (at >= 0) { from = at + p.length; return true; }
   return p.length > 1 && inOrder(p, text.slice(from)); }); });
 
-// jóváhagyott szóhasználat (user-döntés, 2026-12-24; lektoralas/hibajegyzek.csv, 17–20. sor): a szót tanító lecke egészében és az út lépésein
-// nem állhat a téves magyar megfelelő; a kártyákat és a példamondatokat a data/vocab.js nézi ugyanezzel a listával
+// jóváhagyott szóhasználat (user-döntés, 2026-12-24; lektoralas/hibajegyzek.csv, 17–21. sor). Két ellenőrzés: a szót tanító lecke egészében és az út lépésein
+// nem állhat a téves magyar megfelelő; és bárhol az app adataiban, ahol a szó előfordul, a mellette álló szövegben sem. A kártyákat és a példamondatokat a data/vocab.js is nézi
 const TERMS = [['除夕', /szilveszt|óév/i], ['年夜饭', /szilveszt|óév/i], ['守岁', /szilveszt|óév/i], ['分公司', /leányváll/i], ['新能源', /megújuló/i]];
+
+// az összetartozó szövegek (egy objektum vagy sor saját szövegmezői: zh + hu, title + text) együtt: [hely, szöveg]
+function* units(o, at) {
+  if (!o || typeof o !== 'object') return;
+  const own = Object.values(o).filter(x => typeof x === 'string');
+  if (own.length) yield [at, own.join(' ')];
+  for (const k of Object.keys(o)) yield* units(o[k], Array.isArray(o) ? `${at}[${k}]` : at + '.' + k);
+}
 
 module.exports = function (D, P, r, inScope) {
   const C = D.HANZIFLOW_COURSE;
@@ -29,6 +37,19 @@ module.exports = function (D, P, r, inScope) {
     r.check(`szóhasználat:${l.id}:${zh}`, !bad, `téves magyar megfelelő: „${bad && text.slice(Math.max(0, bad.index - 40), bad.index + 40)}"`);
     if (zh === '新能源') r.check(`szóhasználat:${l.id}:tágabb-fogalom`, l.words.some(g => g.note && strip(g.note).includes(zh) && /tágabb/.test(g.note)), 'a leckéből eltűnt a magyarázat, hogy a fogalom tágabb a megújuló energiánál');
   }));
+  const places = C.filter(inScope).map(l => [l, l.id]).concat(Object.keys(D).filter(k => k !== 'HANZIFLOW_COURSE').map(k => [D[k], k]));
+  for (const [data, id] of places) for (const [at, raw] of units(data, id)) {
+    const text = strip(raw);
+    // a „tágabb fogalom, mint a megújuló energia" magyarázat jó: ott a szó épp a különbséget mutatja
+    TERMS.filter(([zh]) => text.includes(zh) && !(zh === '新能源' && /tágabb/.test(text))).forEach(([zh, wrong]) =>
+      r.check(`szóhasználat-mező:${at}:${zh}`, !wrong.test(text), `téves magyar megfelelő a szó mellett: „${text.slice(0, 160)}"`));
+  }
+  // hibajegyzék, 21. sor: a HSK 2 15. lecke nem tanítja a 年夜饭 szót, csak a kulturális része említi
+  const l30 = C.find(l => l.id === 'l30');
+  if (inScope(l30)) {
+    const text = strip(l30.culture[0].text);
+    r.check('szóhasználat:l30.culture[0].text', /a holdújév előestéjén közös vacsorát esznek \(年夜饭\)/.test(text) && !/szilveszt|óév/i.test(text), 'nem a jóváhagyott mondat áll itt: ' + text);
+  }
   C.filter(inScope).forEach(l => {
     l.points.forEach((p, i) => {
       const at = `${l.id}.p${i + 1}`;
