@@ -9,7 +9,7 @@ module.exports = function (D, P, inScope) {
   steps.filter(s => s.module !== 'lesson').forEach(s => jobs.push({ name: 'út-lépés:' + s.id, async run(page, r, t) {
     await t.go(href(s));
     const set = (s.preset || {}).set || {};
-    const g = await page.evaluate(({ s, set, x }) => {
+    const g = await page.evaluate(async ({ s, set, x }) => {
       const M = x ? window[x[1]] : s.module === 'exam' ? window._exam : window._tests;
       if (!M) return { none: true };
       const st = M.settings || M.drillSettings, diff = Object.keys(set).filter(k => JSON.stringify(st[k]) !== JSON.stringify(set[k])).map(k => `${k}: ${JSON.stringify(st[k])} ≠ ${JSON.stringify(set[k])}`);
@@ -19,6 +19,7 @@ module.exports = function (D, P, inScope) {
       // a beállított szint a lobbiban is létezik-e (különben az app csendben a HSK 1-re esne vissza)
       const lv = s.module !== 'tests' && set.level, tab = !lv || !!document.querySelector(`main [data-level="${lv}"].active`);
       btn.click();
+      if (s.module === 'tests') await __T.until(() => M.run.qs.length);      // a dolgozat szintje ekkor töltődik be
       return { diff, tab, btn: true, n: (M.run.cards || M.run.qs).length, want: set.cardCount || null, banner: !!document.querySelector('.path-banner') };
     }, { s: { module: s.module, href: s.href }, set, x: X[s.module] || null });
     const ok = r.check('út-beállítás:' + s.id, !g.none && g.btn && g.tab && !g.diff.length && g.n > 0 && (!g.want || g.n === g.want) && g.banner, JSON.stringify(g));

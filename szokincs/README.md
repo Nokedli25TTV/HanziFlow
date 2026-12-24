@@ -1,6 +1,6 @@
 # A szókincs adatainak készítése
 
-Az app nem tölti be ezt a mappát. A Szókincs oldal két adatfájlja innen készül, **kézzel egyiket se szerkeszd**:
+Az app nem tölti be ezt a mappát. A Szókincs oldal két adatfájlja és a Pinyin-tábla szólistája innen készül, **kézzel egyiket se szerkeszd**:
 
 ```bash
 node szokincs/keszit.js
@@ -10,9 +10,11 @@ node szokincs/keszit.js
 |---|---|
 | `dontesek.js` | a kézi döntések: azonos írású szavak összevonása vagy szétválasztása, szófaj, a mondatválasztás felülbírálatai |
 | `keszit.js` | a leckék szólistáiból és a döntésekből előállítja a kimenetet |
+| `pinyin-lista.js` | a Pinyin-tábla szavainak és hangpéldáinak szabályai (a `keszit.js` hívja) |
 | `atnezes.js` | a mondat nélküli kártyák szófaja és a mondatjelöltek: előzetes vélemény, megjegyzés, állapot |
 | `mondat-nelkul.md`, `mondat-nelkul.csv` | kimenet: a mondat nélküli kártyák és a jelöltek, átnézésre (olvasható, illetve táblázatkezelőbe való) |
 | `../js/data/vocab.js`, `../js/data/vocab-examples.js` | kimenet: a szavak és a példamondatok |
+| `../js/data/pinyin-words.js` | kimenet: a Pinyin-tábla szavai és hangpéldái |
 | `../tests/fixtures/szokincs-azonositok.txt` | a kiadott azonosítók; csak bővülhet |
 
 ## Szó és kártya

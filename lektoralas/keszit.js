@@ -1,6 +1,6 @@
 // Nyomtatható A4-es lektori anyag a leckékből + a hivatkozások visszakereső táblája.
 // Futtatás a repó gyökeréből:  cd lektoralas && npm install && cd .. && node lektoralas/keszit.js [első] [utolsó]
-// Csak olvassa a js/data/course.js-t, az appot nem módosítja. Leírás: lektoralas/README.md
+// Csak olvassa a leckéket (js/data/course-hsk6.js), az appot nem módosítja. Leírás: lektoralas/README.md
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { ROOT, read, loadData } = require('../tests/lib/load');
@@ -8,10 +8,11 @@ const { ROOT, read, loadData } = require('../tests/lib/load');
 const FIRST = +(process.argv[2] || 99), LAST = +(process.argv[3] || 110);
 const LEVEL_START = 90;                       // az l91 a HSK 6 1. leckéje
 const C = loadData().HANZIFLOW_COURSE.filter(l => l.no >= FIRST && l.no <= LAST);
-const SRC = read('js/data/course.js').split('\n');
+const FILE = 'js/data/course-hsk6.js';           // a nyomtatott leckék szintfájlja
+const SRC = read(FILE).split('\n');
 const git = (...a) => execFileSync('git', a, { cwd: ROOT }).toString().trim();
-const COMMIT = git('log', '-1', '--format=%h', '--', 'js/data/course.js');
-if (git('status', '--porcelain', '--', 'js/data/course.js')) throw new Error('A course.js-ben nem commitolt változás van: a nyomtatott anyagnak egy commithoz kell tartoznia.');
+const COMMIT = git('log', '-1', '--format=%h', '--', FILE);
+if (git('status', '--porcelain', '--', FILE)) throw new Error('A ' + FILE + '-ben nem commitolt változás van: a nyomtatott anyagnak egy commithoz kell tartoznia.');
 const DATE = new Date().toISOString().slice(0, 10);
 const no6 = l => l.no - LEVEL_START;
 const NAME = `hsk6-${String(FIRST - LEVEL_START).padStart(2, '0')}-${String(LAST - LEVEL_START).padStart(2, '0')}`;
@@ -149,7 +150,7 @@ const lessons = C.map(lesson);
 const fontCss = f => read('lektoralas/node_modules/@fontsource/' + f).replace(/url\(\.\/files\//g, `url(file://${encodeURI(__dirname)}/node_modules/@fontsource/${f.split('/')[0]}/files/`);
 const FONTS = ['noto-sans/400.css', 'noto-sans/700.css', 'noto-sans-sc/400.css', 'noto-sans-sc/500.css'].map(fontCss).join('\n');
 const TITLE = 'HanziFlow – HSK 6 kínai nyelvi lektorálás';
-const mb = (name, right) => `@page ${name}{@top-left{content:"${TITLE}"}@top-right{content:"${right}"}@bottom-left{content:"Forrás: course.js · ${COMMIT} · ${DATE}"}@bottom-right{content:counter(page) " / " counter(pages)}}`;
+const mb = (name, right) => `@page ${name}{@top-left{content:"${TITLE}"}@top-right{content:"${right}"}@bottom-left{content:"Forrás: ${path.basename(FILE)} · ${COMMIT} · ${DATE}"}@bottom-right{content:counter(page) " / " counter(pages)}}`;
 const CSS = `${FONTS}
 @page{size:A4;margin:17mm 13mm 15mm 15mm;font:7.5pt "Noto Sans";color:#555}
 @page cim{margin:22mm 20mm}
@@ -191,7 +192,7 @@ function front(pages) {
   const EX = 'L' + String(FIRST).padStart(3, '0');
   return `<section style="page:cim"><div style="height:32mm"></div><h1>HanziFlow<br>HSK 6 kínai nyelvi lektorálás</h1>
 <p style="font-size:13pt;margin:0 0 12mm">${no6(C[0])}–${no6(C[C.length - 1])}. lecke · ${C.length} lecke</p>
-<p style="font-size:10pt">${count.mondat} mondat, ${count.kerdes} kérdés, ${count.valasz} válaszlehetőség.<br>Forrás: js/data/course.js, ${COMMIT} változat. Készült: ${DATE}.</p>
+<p style="font-size:10pt">${count.mondat} mondat, ${count.kerdes} kérdés, ${count.valasz} válaszlehetőség.<br>Forrás: ${FILE}, ${COMMIT} változat. Készült: ${DATE}.</p>
 <p style="font-size:10pt;border-left:2pt solid #222;padding-left:3mm;margin:8mm 0">A tananyagot anyanyelvi vagy külső lektor eddig nem ellenőrizte. A kínai mondatok és a pinyin a leckék saját, eredeti szövegei.</p>
 <div style="margin-top:14mm">${['A lektor neve', 'Kínai nyelvi háttér (anyanyelvi / szint)', 'Magyar nyelvtudás', 'Átnézett leckék', 'Dátum, aláírás'].map(x => `<div class="fld"><span>${x}</span><b></b></div>`).join('')}</div></section>
 <section class="txt" style="page:elo"><h2>Tartalom</h2><table class="toc"><tr><td>Útmutató a lektornak</td><td>3</td></tr><tr><td><b>I. rész · Tananyag és kérdések</b> (válaszok jelölése nélkül)</td><td></td></tr>
@@ -238,7 +239,7 @@ const csv = rows => '\ufeff' + rows.map(r => r.map(x => `"${String(x).replace(/"
     fs.writeFileSync(path.join(__dirname, 'node_modules', '.lektor.txt'), t.join('\f')); console.log('Oldalak:', t.length - 1, JSON.stringify(b));
   } }], 1);
   if (failed.length) { console.error(failed.join('\n')); process.exit(1); }
-  fs.writeFileSync(path.join(__dirname, NAME + '-hivatkozasok.csv'), csv([['hivatkozás', 'lecke', 'mező a course.js-ben', `sor (${COMMIT})`, 'szöveg'], ...refs]));
+  fs.writeFileSync(path.join(__dirname, NAME + '-hivatkozasok.csv'), csv([['hivatkozás', 'lecke', 'mező a ' + path.basename(FILE) + '-ben', `sor (${COMMIT})`, 'szöveg'], ...refs]));
   if (process.env.SEGED) console.log(guessed.join('\n'));
   console.log('Hivatkozások:', refs.length, JSON.stringify(count), '\n' + OUT);
 })();

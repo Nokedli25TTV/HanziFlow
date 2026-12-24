@@ -1,4 +1,5 @@
 // Adatellenőrzés: a tanulási út lépései és fejezetei, valamint a dolgozatok leckelistája.
+const { read, COURSE_FILES } = require('../lib/load');
 module.exports = function (D, P, r, inScope) {
   const steps = D.HANZIFLOW_PATH, units = D.HANZIFLOW_PATH_UNITS, C = D.HANZIFLOW_COURSE;
   const ids = new Set(steps.map(s => s.id));
@@ -25,6 +26,11 @@ module.exports = function (D, P, r, inScope) {
   const listed = D.HANZIFLOW_LEVEL_WORDS.flatMap(lv => lv.words.map((n, i) => [lv.from + i, n]));
   r.check('szószám:leckék', listed.map(x => x[0]).join() === C.map(l => l.no).join(), 'a HANZIFLOW_LEVEL_WORDS nem fedi le pontosan a leckéket');
   listed.forEach(([no, n]) => r.check('szószám:l' + no, fresh[no] === n, `a vocab.js szerint ${fresh[no]}, a core.js szerint ${n}`));
+  // szintenkénti fájlok: mindegyikben pontosan a saját leckéi, és a kérdésszámok táblája egyezik (ebből tudja az ismétlés, mely kérdések léteznek)
+  COURSE_FILES.forEach((f, i) => { const lv = D.HANZIFLOW_LEVEL_WORDS[i], ids = [...read(f).matchAll(/^\s*id: 'l(\d+)', no: (\d+)/gm)].map(m => m[1] + ':' + m[2]);
+    r.check('szintfájl:' + f, ids.join() === lv.words.map((_, k) => `${lv.from + k}:${lv.from + k}`).join(), 'nem a szint leckéi állnak benne, sorban: ' + ids); });
+  r.check('kérdésszám:leckék', D.HANZIFLOW_QUIZ_COUNTS.length === C.length, 'a HANZIFLOW_QUIZ_COUNTS nem fedi le a leckéket');
+  C.forEach(l => r.check('kérdésszám:' + l.id, D.HANZIFLOW_QUIZ_COUNTS[l.no] === l.quiz.length, `a leckében ${l.quiz.length}, a core.js szerint ${D.HANZIFLOW_QUIZ_COUNTS[l.no]}`));
   D.HANZIFLOW_TESTS.forEach(t => {
     t.lessons.forEach(n => r.check(`dolgozat:lecke:${t.id}:${n}`, C.some(l => l.no === n), 'nem létező lecke'));
     r.check('dolgozat:út:' + t.id, steps.some(s => s.module === 'tests' && s.href.includes('test=' + t.id)), 'nincs az úton');

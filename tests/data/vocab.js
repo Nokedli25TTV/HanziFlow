@@ -2,13 +2,14 @@
 // a készítő előállít; megvan-e minden kiadott azonosító, minden leckeszó és minden leckehivatkozás.
 const { read } = require('../lib/load');
 const { build, render } = require('../../szokincs/keszit');
+const pinyinLista = require('../../szokincs/pinyin-lista');
 const norm = py => py.replace(/[\s·'’]/g, ''), plain = zh => zh.replace(/\{([^|{}]+)\|[^{}]+\}/g, '$1');
 
 module.exports = function (D, P, r) {
   const V = D.HANZIFLOW_VOCAB, S = D.HANZIFLOW_VOCAB_SENTENCES, E = D.HANZIFLOW_VOCAB_EXAMPLES, C = D.HANZIFLOW_COURSE;
   const made = build(D), out = render(made);
   r.check('szókincs:döntések', !made.errors.length, made.errors.slice(0, 4).join(' | '));
-  [['js/data/vocab.js', out.vocab], ['js/data/vocab-examples.js', out.examples], ['szokincs/mondat-nelkul.csv', out.csv], ['szokincs/mondat-nelkul.md', out.md]].forEach(([f, want]) =>
+  [['js/data/vocab.js', out.vocab], ['js/data/pinyin-words.js', pinyinLista(C, P)], ['js/data/vocab-examples.js', out.examples], ['szokincs/mondat-nelkul.csv', out.csv], ['szokincs/mondat-nelkul.md', out.md]].forEach(([f, want]) =>
     r.check('szókincs:friss:' + f, read(f) === want, 'eltér a készítő kimenetétől → node szokincs/keszit.js'));
 
   const ids = V.map(w => w[0] + '|' + norm(w[1]) + (w[5] > 1 ? '|' + w[5] : '')), set = new Set(ids);

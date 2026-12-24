@@ -1,7 +1,7 @@
 // Offline mód: a valódi sw.js települ egy https:// címen (Service Worker csak ott indul), a hálózatot a net kapcsolója adja és veszi el.
 // Telepítés, tárak, megnyitás hálózat nélkül, mentés offline, visszatérő hálózat, frissítés, félbemaradt frissítés. Valódi telefont nem próbál.
 const fs = require('fs'), path = require('path');
-const { read, ROOT } = require('../lib/load');
+const { read, ROOT, COURSE_FILES } = require('../lib/load');
 const APP = 'https://hanziflow.test/HanziFlow/';
 const PAGES = ['index.html'].concat(fs.readdirSync(path.join(ROOT, 'pages')).filter(f => f.endsWith('.html')).map(f => 'pages/' + f));
 const VERSION = /CACHE_PREFIX \+ '([^']+)'/.exec(read('sw.js'))[1];
@@ -31,7 +31,7 @@ module.exports = (D, P, inScope, sw) => {
     const c = await t.caches(), shell = c[`hanziflow-${VERSION}-shell`] || [];
     let ok = r.check('offline:tárak', 'nihoncore-v9-shell' in c && !('hanziflow-v1-shell' in c), Object.keys(c).join());
     // minden, amit a lapok betöltenek, benne van az előtöltésben
-    const need = new Set(PAGES.concat('manifest.webmanifest'));
+    const need = new Set(PAGES.concat('manifest.webmanifest', COURSE_FILES));
     PAGES.forEach(p => { for (const m of read(p).matchAll(/(?:src|href)="((?:\.\.\/)?(?:js|css|img)\/[^"?#]+)"/g)) need.add(m[1].replace('../', '')); });
     const miss = [...need].filter(f => !shell.includes(APP + f));
     ok = r.check('offline:előtöltés', !miss.length, 'nincs az sw.js listáján: ' + miss) && ok;
@@ -49,7 +49,7 @@ module.exports = (D, P, inScope, sw) => {
       ok = r.check('offline:oldal:' + p, (await page.title()) === (/<title>([^<]*)/.exec(read(p)) || [])[1] && (!want || await page.locator('#' + want).count()), 'más oldal nyílt meg: ' + await page.title()) && ok;
     }
     // még soha meg nem nyitott lecke és szűrt szókincs: a cím paraméterével is a saját oldala jön
-    for (const id of ['l1', 'l57', 'l110']) {
+    for (const id of ['l1', 'l20', 'l40', 'l57', 'l80', 'l110']) {
       const L = D.HANZIFLOW_COURSE.find(l => l.id === id); await t.go(`pages/lesson.html?id=${id}`);
       ok = r.check('offline:lecke:' + id, await page.locator('#lessonMain').count() && (await page.innerText('#lessonMain')).includes(L.title), 'nem a lecke nyílt meg: ' + await page.title()) && ok;
     }
@@ -58,6 +58,16 @@ module.exports = (D, P, inScope, sw) => {
     // ismeretlen cím: a kezdőlapra visz, működő hivatkozásokkal
     await t.go('pages/nincs-ilyen.html');
     return r.check('offline:ismeretlen', page.url() === APP + 'index.html' && await page.locator('#homeMain').count() > 0, page.url()) && ok;
+  });
+
+  add('dolgozat és napi leckeismétlés hálózat nélkül', async (page, r, t) => {
+    await t.install(); t.net.off = true;
+    // dolgozat és napi leckeismétlés: a leckéik szintje csak az indításkor kell, hálózat nélkül is
+    await t.go('pages/tests.html'); await page.click('#tsLobby [data-level="5"]'); await page.click('#tsLobby [data-test="h5b"]');
+    const ok = r.check('offline:dolgozat', await page.waitForSelector('#tsCard .ex-option').then(() => true, () => false), 'nem indult el');
+    await page.evaluate(() => localStorage.setItem('hanziflow_srs_v1', '{"lesson:l33:2":{"box":1,"reps":1,"lapses":0,"lastTs":1,"nextDueTs":2}}'));
+    await t.go('pages/lesson.html?review=1'); await page.click('#lqStart');
+    return r.check('offline:leckeismétlés', await page.waitForFunction(() => _lesson.run.cards.length === 1).then(() => true, () => false), 'nem indult el') && ok;
   });
 
   add('tanulás és mentés offline, visszatérő hálózattal', async (page, r, t) => {

@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // A szókincs adatainak készítője. Futtatás a repó gyökeréből: node szokincs/keszit.js   (leírás: szokincs/README.md)
-// A leckék szólistáiból (js/data/course.js) és a kézi döntésekből (dontesek.js) állítja elő:
+// A leckék szólistáiból (js/data/course-hsk1…6.js) és a kézi döntésekből (dontesek.js) állítja elő:
 //   js/data/vocab.js            a szavak · js/data/vocab-examples.js  a példamondatok
+//   js/data/pinyin-words.js     a Pinyin-tábla szavai és hangpéldái (pinyin-lista.js)
 //   szokincs/mondat-nelkul.md · .csv   a példamondat nélküli kártyák és a mondatjelöltek (atnezes.js), átnézésre
 //   tests/fixtures/szokincs-azonositok.txt  a kiadott azonosítók (csak bővülhet)
 const fs = require('fs'), path = require('path');
-const { ROOT, loadData } = require('../tests/lib/load');
+const { ROOT, loadData, loadPinyin } = require('../tests/lib/load');
+const pinyinLista = require('./pinyin-lista');
 const { AZONOS, TOBB_OLVASAT, MONDAT } = require('./dontesek');
 const { SZOFAJ, JELOLTEK } = require('./atnezes');
 
@@ -227,7 +229,7 @@ ${noC.map(x => row([x.no, x.zh, x.py, x.hu, x.pos, x.at])).join('\n')}
 module.exports = { build, render };
 
 if (require.main === module) {
-  const r = build(loadData());
+  const D = loadData(), r = build(D);
   const lockFile = path.join(ROOT, 'tests/fixtures/szokincs-azonositok.txt');
   const locked = fs.existsSync(lockFile) ? fs.readFileSync(lockFile, 'utf8').trim().split('\n') : [];
   const ids = new Set(r.words.map(w => w.id));
@@ -237,6 +239,7 @@ if (require.main === module) {
   const out = render(r);
   fs.writeFileSync(path.join(ROOT, 'js/data/vocab.js'), out.vocab);
   fs.writeFileSync(path.join(ROOT, 'js/data/vocab-examples.js'), out.examples);
+  fs.writeFileSync(path.join(ROOT, 'js/data/pinyin-words.js'), pinyinLista(D.HANZIFLOW_COURSE, loadPinyin()));
   fs.writeFileSync(path.join(__dirname, 'mondat-nelkul.csv'), out.csv);
   fs.writeFileSync(path.join(__dirname, 'mondat-nelkul.md'), out.md);
   fs.writeFileSync(lockFile, locked.concat([...ids].filter(id => !locked.includes(id))).join('\n') + '\n');

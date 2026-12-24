@@ -23,6 +23,9 @@
    HANZIFLOW_LEVEL_WORDS — hány szókártya (js/data/vocab.js) szerepel először egy-egy leckében, szintenként (from: a szint első leckéjének sorszáma). A kezdőlap
    ebből számol, hogy a szólistát ne kelljen betöltenie; a tests/data/path.js ellenőrzi, hogy egyezik-e vele.
 
+   HANZIFLOW_QUIZ_COUNTS — hány kérdés van egy-egy lecke quiz tömbjében, l0-tól sorban. Ebből tudja az ismétlés, mely kérdések léteznek
+   ('lesson:l5:3'), a leckék betöltése nélkül. Új kérdés után itt is növelni kell (tests/data/path.js ellenőrzi); csökkenni nem csökkenhet.
+
    HANZIFLOW_PATH_UNITS — fejezetek (a térkép ezek szerint tagol):
      id · kicker (a fejléc kis címkéje) · title · sub · steps: [lépés-azonosítók]
    ==================================================== */
@@ -1738,4 +1741,13 @@ const HANZIFLOW_LEVEL_WORDS = [
   { name: 'HSK 4', from: 51, words: [11, 11, 13, 11, 11, 14, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 15, 16] },
   { name: 'HSK 5', from: 71, words: [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16] },
   { name: 'HSK 6', from: 91, words: [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 15, 16, 16, 15, 15, 12, 14] }
+];
+
+const HANZIFLOW_QUIZ_COUNTS = [
+  16, 16, 16, 18, 18, 19, 18, 18, 18, 16, 16, 16, 16, 16, 16, 16,
+  17, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
+  16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
+  16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
+  16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
+  16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16
 ];

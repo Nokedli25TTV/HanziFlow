@@ -17,6 +17,7 @@ const CASES = [
   ['fejezet nélküli lépés', 'path', d => { d.HANZIFLOW_PATH_UNITS[3].steps.pop(); }, 'út:fejezetben:'],
   ['lépés nem létező leckére', 'path', d => { d.HANZIFLOW_PATH.find(s => s.module === 'lesson').href = 'pages/lesson.html?id=l999'; }, 'út:lecke:'],
   ['elavult szószám', 'path', d => { d.HANZIFLOW_LEVEL_WORDS[2].words[9]++; }, 'szószám:l40'],
+  ['elavult kérdésszám', 'path', d => { d.HANZIFLOW_COURSE[40].quiz.push(d.HANZIFLOW_COURSE[40].quiz[0]); }, 'kérdésszám:l40'],
   ['új leckeszó a szókincs frissítése nélkül', 'vocab', d => { d.HANZIFLOW_COURSE[40].words[0].items.push({ zh: '{雨伞|yǔ·sǎn}', pinyin: 'yǔsǎn', hu: 'esernyő' }); }, 'szókincs:lecke:l40'],
   ['elveszett szó-azonosító', 'vocab', d => { d.HANZIFLOW_VOCAB[300][1] = 'x'; }, 'szókincs:megmarad:'],
   ['nem jóváhagyott mondat a kártyán', 'vocab', d => { d.HANZIFLOW_VOCAB_EXAMPLES[d.HANZIFLOW_VOCAB.findIndex(w => w[0] === '新加坡')] = 0; }, 'szókincs:jóváhagyás:'],

@@ -75,14 +75,16 @@ js/auth.js · sync.js  HanziFlowAuth (Firebase Auth) · HanziFlowSync (Firestore
 js/pinyin.js          HanziFlowPinyin — pinyin-motor (a pages/pinyin.html használja)
 js/vocab.js           HanziFlowVocab — a szókincs ütemezője (FSRS-6) és tárolója; a sync.js elé kell betölteni
 js/data/vocab.js      a szókincs szavai · vocab-examples.js: a példamondataik (mindkettő készül: node szokincs/keszit.js)
-js/data/core.js       HANZIFLOW_PATH + HANZIFLOW_PATH_UNITS (a tanulási út) + HANZIFLOW_LEVEL_WORDS (új szavak leckénként)
-js/data/course.js     HANZIFLOW_COURSE (a leckék; a séma a fájl elején)
+js/data/core.js       HANZIFLOW_PATH + HANZIFLOW_PATH_UNITS (a tanulási út) + HANZIFLOW_LEVEL_WORDS (új szavak leckénként) + HANZIFLOW_QUIZ_COUNTS (kérdések leckénként)
+js/course.js          a leckék sémája és HanziFlowCourse: a szintek betöltése igény szerint (need, byId)
+js/data/course-hsk1…6.js  a leckék szintenként (HANZIFLOW_COURSE.push); az l0 a hsk1-ben
+js/data/pinyin-words.js   a Pinyin-tábla szavai és hangpéldái (készül: node szokincs/keszit.js)
 js/data/tones.js      a Tónus-tréner adatai
 js/data/measure.js    a Mérőszavak adatai (62 mérőszó HSK 1–6, főnevek, mondatok, szabályok; a séma a fájl elején)
 js/data/sentence.js   a Mondat-Mester adatai (41 szabály, 87 sorba rakós és 72 szócskás mondat, HSK 1–6; séma a fájl elején)
 js/data/numbers.js    a Dátum, idő, pénz alapelemei és szabályai; a kínai alakot az app.js generátora állítja elő
 js/data/exam.js       a próbavizsga részei szintenként és a saját feladatbank (443 feladat, 11 típus; séma a fájl elején)
-js/data/tests.js      a dolgozatok listája, részei és a jegyhatárok; a kérdések a course.js leckéiből jönnek
+js/data/tests.js      a dolgozatok listája, részei és a jegyhatárok; a kérdések a leckékből jönnek
 sw.js · manifest.webmanifest · img/ (ikonok)
 docs/hanziflow-2.md   a 2.0 szakaszterve · szinkron-proba.md: az éles felhő-próba lépései (az app nem tölti be)
 tests/                a tesztek · .github/workflows/tesztek.yml: automatikus futás (az app nem tölti be; leírás: tests/README.md)
@@ -103,7 +105,10 @@ a szó után, folyó szövegben; `reading`: felolvasáshoz).
 - Ha egy jelölésben egész mondat áll (`{我是学生|wǒ shì xuésheng}`), a `HanziFlowZh.splitWords` szavakra bontja, hogy telefonon törhető legyen.
 - Minden kínai szöveg `lang="zh-CN"` (különben japán írásjegy-változat jelenhet meg). Betű: Noto Sans SC.
 - A `不` és `一` tónusváltását a pinyin a ténylegesen ejtett tónussal írja (bú kèqi), a 3+3 változást nem (nǐ hǎo).
-- 🔴 A lecke `quiz` tömbjének sorrendje azonosító (ismétlés-ütemező kulcs: `lesson:<id>:<sorszám>`): új kérdés a végére.
+- 🔴 A lecke `quiz` tömbjének sorrendje azonosító (ismétlés-ütemező kulcs: `lesson:<id>:<sorszám>`): új kérdés a végére, és a `HANZIFLOW_QUIZ_COUNTS` is nő (core.js).
+- **Szintenkénti betöltés** (user-kérés, 2026-12-24): egy oldal csak a szükséges HSK-szint leckéit töltheti be, az összeset egyszerre soha. Leckét olvasó új kód a `withLessons(sorszámok, hely, fn)`-en
+  (`app.js`) át kérje: ez kezeli a várakozást, a hibát és az újrapróbálást. Ami minden szintből kell (szólista, kérdésszám), az kis, géppel ellenőrzött kivonatból jöjjön. Próba: `tests/regression/course-load.js`.
+  Az offline tár telepítéskor mind a hat szintet letölti a háttérben, hogy hálózat nélkül minden lecke megnyíljon.
 
 ## 5. Tárolás (localStorage, minden kulcs `hanziflow_` előtagú)
 
@@ -136,7 +141,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 - Mondatjelöltek: `szokincs/atnezes.js` (előzetes vélemény + állapot: átnézésre vár / jóváhagyva / elutasítva / nem használt), olvasható lista: `szokincs/mondat-nelkul.md`. Öt szempont: jelentés,
   szófaj, nyelvtan, pinyin, magyar fordítás. Később minden szóhoz saját mondat készül (pinyin + magyar), külön tartalmi ellenőrzési állapottal.
 - A szókincs napi ismétlése külön halad a leckekérdésekétől (`srs_v1`): saját kártya, saját számok, az úthoz nem ír (`skipPath`).
-- Leckeszó vagy leckemondat változása után: `node szokincs/keszit.js` (a teszt jelzi, ha elavult), és szükség szerint a `HANZIFLOW_LEVEL_WORDS`.
+- Lecke szövegének változása után: `node szokincs/keszit.js` (a Pinyin-tábla kivonatát is ez készíti; a teszt jelzi, ha elavult), és szükség szerint a `HANZIFLOW_LEVEL_WORDS`.
 - Egy szó akkor kerül sorra, ha valamelyik leckéje elvégzett, vagy ha a tanuló felveszi. Tudom: 21 napos stabilitástól vagy kézi jelöléssel; Nehéz: 3 elfelejtéstől.
 
 ## 6. Design: „Kék porcelán" (user-döntés, 2026-12-23; `style.css` `:root`)

@@ -15,6 +15,7 @@ Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZC
 | 6. Ismétlés, statisztika, szinkron | a statisztika és a szinkron kész; a közös „Ma esedékes" sor nem kezdődött el |
 | 7. | nem kezdődött el |
 | 10. Automatikus tesztek és offline | kész; telepítés valódi telefonon hátravan |
+| 11. Tananyag szintenként | kész |
 
 **Amit a kiadás előtt csak a user végezhet el:** külön Firebase-tesztprojekt és https-es tesztcím · kétgépes szinkronpróba és valódi jelszó-visszaállító levél (`docs/szinkron-proba.md`) · hang valódi telefonon ·
 ÁSZF és adatvédelmi nyilatkozat.
@@ -37,7 +38,7 @@ Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZC
 | Kártya példamondattal | 1524 (1492 a szó leckéiből, 32 külön jóváhagyva) | 95 kártyának nincs mondata: `szokincs/mondat-nelkul.md` |
 | Ugyanez szavakban | 1516 szónak minden kártyáján van mondat, 95-nek egyen sincs | a szavak és a kártyák száma egymásból nem vonható ki |
 | Szólista mérete önállóan | kb. 71 KB | a szókincshez nem kell a teljes tananyag |
-| `course.js` | 2,4 MB (tömörítve 621 KB) | minden lecke megnyitása az összes leckét betölti; szintenként szét kell bontani |
+| `course.js` (a bontás előtt) | 2,4 MB (tömörítve 621 KB) | minden lecke megnyitása az összes leckét betöltötte; szintenként szétbontva (11. szakasz) |
 | Felhő-dokumentum korlátja | 1 MiB | a teljes szókincs állapota kb. 215 KB: a szókincsnek saját dokumentum kell |
 | Mostani betű (Figtree) | hiányzik belőle: ǐ ǒ ǔ ǖ ǘ ǚ ǜ | ma ezek másik betűvel jelennek meg; az Onest mindet tudja |
 
@@ -93,7 +94,7 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
   Jelszó-visszaállítás: kész, hamis Firebase-zel próbálva; valódi levél még nem ment ki. A levél feladóját és szövegét a Firebase-konzol adja (Authentication → Templates), a NihonCore-ral közösen.
   Hiányzik: ÁSZF és adatvédelmi nyilatkozat (az elfogadás kötelező, de a két dokumentum nem létezik).
 - A „Mai leckeismétlés" név addig marad, amíg a szókincs ismétlése el nem készül: ma csak a leckék kérdéseit tartalmazza.
-- Közben a `course.js` szintenkénti bontása. A leckék és a kvízkérdések azonosítója nem változhat.
+- A `course.js` szintenkénti bontása: kész (11. szakasz).
 - Oldalanként külön commit; az elemek `id`-je marad, hogy a meglévő tesztek végig őrizzék a működést.
 
 ### 5. Szókincs és FSRS
@@ -118,6 +119,21 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
   hálózat nélkül a még meg nem nyitott leckék helyett hibás kezdőlap jelent meg · a betűk és könyvtárak nem kerültek a tárba · ismeretlen címnél a kezdőlap törött hivatkozásokkal jött ·
   a „Frissítés" gomb nem töltötte újra az oldalt.
 - Korlát: a kínai betűk szeletekben töltődnek, offline csak a már látott írásjegyek állnak Noto Sans SC-vel, a többi a készülék betűjével. A felolvasáshoz mindig hálózat kell.
+
+### 11. Tananyag szintenként (user-kérés, 2026-12-24)
+- A 2,4 MB-os `course.js` helyett hat fájl: `js/data/course-hsk1.js` … `course-hsk6.js` (313–479 KB, tömörítve 82–142 KB). A 111 lecke és az 1790 kérdés tartalma, azonosítója és sorrendje
+  a bontás után betűre ugyanaz (a régi fájllal összevetve).
+
+| Oldal | Előtte | Most |
+|---|---|---|
+| Lecke | mind a hat szint, 2379 KB | a lecke szintje, 313–479 KB |
+| Dolgozat | 2379 KB megnyitáskor | megnyitáskor semmi, indításkor a dolgozat szintje |
+| Napi leckeismétlés | 2379 KB | azok a szintek, amelyekből a kör tíz kérdése jön |
+| Pinyin-tábla | 2379 KB | saját kivonat, 100 KB (`js/data/pinyin-words.js`) |
+
+- Sikertelen letöltésnél üzenet és újrapróbálás; üres kör nem indul, a tárolt adat nem változik.
+- Offline: a Service Worker telepítéskor a háttérben mind a hat szintet letölti, így hálózat nélkül minden lecke megnyílik. Ez a letöltés összesen ugyanakkora, mint korábban.
+- Próba: `tests/regression/course-load.js`, `offline.js`, `tests/data/path.js`.
 
 ## Adatvédelem az átállásnál
 

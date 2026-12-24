@@ -1486,6 +1486,11 @@ body.helpers-no-pinyin .lesson-content :is(.lp-pattern, .lp-glance-pattern, .lp-
 .lp-check-sub { max-width: 52ch; margin: 6px 0 14px; font-size: var(--fs-base); line-height: 1.55; color: var(--ink-soft); }
 .lp-check .lp-check-sub { margin: 6px auto 18px; }
 .lp-check .btn { width: 100%; }
+/* lecke betöltése közben, vagy ha nem sikerült (app.js: withLessons) */
+.load-note { margin: 12px 0 0; color: var(--ink-soft); font-size: var(--fs-sm); line-height: 1.55; }
+.lesson-main:has(#lessonContent > div.load-note) :is(.helpers-bar, .lesson-hero) { display: none; }
+.load-note .btn { margin-top: 14px; }
+.ts-card > .load-note { grid-column: 1 / -1; }
 .lp-check-actions { display: grid; gap: 10px; max-width: 340px; margin: 0 auto; }
 .lp-check-hint { max-width: 56ch; margin: 14px auto 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-soft); }
 .lp-check-hint + .lp-check-hint { margin-top: 6px; }

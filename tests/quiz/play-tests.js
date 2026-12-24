@@ -130,6 +130,7 @@ async function paper({ test, key, plan, limit }) {
   const ok = (c, m) => { asserts++; if (!c) bad.push(m); return c; };
   document.querySelector(`#tsLobby .py-tab[data-level="${test.level}"]`).click();
   document.querySelector(`#tsLobby [data-test="${test.id}"]`).click();
+  await T.until(() => run.qs.length);                  // a szint leckéi ekkor töltődnek be
   const n = run.qs.length;
   // ennyi jó válasz kell: a határ felett éppen annyi, amennyivel a kerekített százalék eléri; alatta eggyel kevesebb
   let need = 0; while (Math.round(need / n * 100) < limit) need++;

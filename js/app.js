@@ -3745,20 +3745,18 @@ function initTonesPage() {
    Gépelés közben a mező jelzi, hogy a betűk jó irányba mennek-e (checkLive),
    alatta a beírás ékezetes alakja látszik (toMarked); beküldéskor a check()
    szótagonként megmondja, mi jó: a betű, a tónus.
-   A szavak a leckék szólistáiból jönnek (words[].items).
+   A szavak és a hangpéldák a leckékből készülnek előre: js/data/pinyin-words.js (szokincs/pinyin-lista.js).
    A beírt szöveg csak textContent-tel kerül az oldalra, innerHTML-lel soha.
    Beállítás: 'hanziflow_pinyin_settings_v1' (mód, szint, tónus, kártyák száma).
    ==================================================== */
 function initPinyinPage() {
   const P = window.HanziFlowPinyin;
   if (!P) return;
-  const COURSE = typeof HANZIFLOW_COURSE !== 'undefined' ? HANZIFLOW_COURSE : [];
   const SETTINGS_KEY = 'hanziflow_pinyin_settings_v1';
   const AUTO_ADVANCE_MS = 1100;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const PLAY = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
   const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const isHanzi = ch => { const c = ch.codePointAt(0); return c >= 0x3400 && c <= 0x9fff; };
   const marked = s => P.toMarked(s.base + (s.tone || 5));      // { base, tone } → jeles alak
 
   /* ── A) Beállítások ────────────────────────────── */
@@ -3787,86 +3785,11 @@ function initPinyinPage() {
   }
 
   /* ── B) Adatok a leckékből ─────────────────────── */
-  // '{学生|xué·sheng}{们|men}' → [{ zh: '学生', py: 'xué·sheng' }, { zh: '们', py: 'men' }]
-  function tokens(markup) {
-    const out = [];
-    const s = String(markup || '');
-    let i = s.indexOf('{');
-    while (i >= 0) {
-      const bar = s.indexOf('|', i), end = s.indexOf('}', i);
-      if (bar > i && end > bar) {
-        out.push({ zh: s.slice(i + 1, bar), py: s.slice(bar + 1, end) });
-        i = s.indexOf('{', end);
-      } else {
-        i = s.indexOf('{', i + 1);
-      }
-    }
-    return out;
-  }
-  function eachString(v, fn) {
-    if (typeof v === 'string') fn(v);
-    else if (Array.isArray(v)) v.forEach(x => eachString(x, fn));
-    else if (v && typeof v === 'object') Object.keys(v).forEach(k => eachString(v[k], fn));
-  }
-
-  // A gyakorlás szavai: { zh, expected, py, hu, no } — csak az olyan szavak, ahol
-  // a pinyin szótagszáma = írásjegyek száma (az erhuás 玩儿 és a tulajdonnevek egy része kimarad)
-  const WORDS = [];
-  (function buildWords() {
-    const seen = {};
-    COURSE.forEach(lesson => {
-      const no = parseInt(String(lesson.id).slice(1), 10) || 0;
-      (lesson.words || []).forEach(group => (group.items || []).forEach(it => {
-        const tk = tokens(it.zh);
-        if (!tk.length) return;
-        const zh = tk.map(t => t.zh).join('');
-        if (!zh || seen[zh] || [...zh].some(ch => !isHanzi(ch))) return;
-        const expected = tk.map(t => t.py).join(' ');
-        if (P.parse(expected).length !== [...zh].length) return;
-        seen[zh] = true;
-        WORDS.push({ zh: zh, expected: expected, py: it.pinyin || P.toMarked(expected), hu: it.hu || '', no: no });
-      }));
-    });
-  })();
+  const WORDS = HANZIFLOW_PINYIN_WORDS.map(w => ({ zh: w[0], expected: w[1], py: w[2], hu: w[3], no: w[4] }));
   function poolFor(levelId) {
     const lv = LEVELS.find(l => l.id === levelId) || LEVELS[0];
     const pool = WORDS.filter(w => w.no >= lv.from && w.no <= lv.to);
     return pool.length >= 4 ? pool : WORDS;
-  }
-
-  // Szótag + tónus → egy írásjegy a leckékből, hogy a táblában meg is szólaljon: 'ma3' → '马'.
-  // A felolvasó egy magányos írásjegyet az alapolvasatával mond ki, ezért minden írásjegy
-  // csak a leckékben leggyakoribb olvasatához lehet példa (长 = cháng, nem zhǎng), a hangot
-  // váltó 不 és 一 pedig csak alaptónusban (bù, yī). A többszótagú jelölések is számítanak
-  // (觉得 jué·de → 觉 = jue2), ha a szótagszám egyezik az írásjegyekével.
-  let sayIndex = null;
-  function getSayIndex() {
-    if (sayIndex) return sayIndex;
-    const counts = {};                                     // írásjegy → { 'jue2': 12, 'jiao4': 3 }
-    eachString(COURSE, str => tokens(str).forEach(t => {
-      const chars = [...t.zh];
-      if (!chars.length || chars.some(ch => !isHanzi(ch))) return;
-      const syl = P.parse(t.py);
-      if (syl.length !== chars.length) return;
-      chars.forEach((ch, i) => {
-        const key = syl[i].base + syl[i].tone;
-        const c = counts[ch] = counts[ch] || {};
-        c[key] = (c[key] || 0) + 1;
-      });
-    }));
-    const best = {};                                       // 'jue2' → { ch, n }
-    Object.keys(counts).forEach(ch => {
-      const c = counts[ch];
-      let top = null;
-      Object.keys(c).forEach(k => { if (!top || c[k] > c[top]) top = k; });
-      if (ch === '不') top = c.bu4 ? 'bu4' : null;
-      if (ch === '一') top = c.yi1 ? 'yi1' : null;
-      if (!top || top.slice(-1) === '0') return;           // semleges tónus: nem jó hangpélda
-      if (!best[top] || c[top] > best[top].n) best[top] = { ch: ch, n: c[top] };
-    });
-    sayIndex = {};
-    Object.keys(best).forEach(k => { sayIndex[k] = best[k].ch; });
-    return sayIndex;
   }
 
   /* ── C) A tábla ────────────────────────────────── */
@@ -3965,7 +3888,7 @@ function initPinyinPage() {
       el.innerHTML = '<p class="py-detail-hint">Válassz egy szótagot a táblából.</p>';
       return;
     }
-    const say = getSayIndex();
+    const say = HANZIFLOW_PINYIN_SAY;                      // 'ma3' → '马'
     const tones = [1, 2, 3, 4].map(t => {
       const zh = say[sel.base + t];
       return `
@@ -4314,7 +4237,7 @@ function initPinyinPage() {
   renderChart();
   renderTips();
 
-  window._pinyin = { WORDS, spell, poolFor, getSayIndex, settings, run, startRound, submit: v => submit(run.cards[run.cardIdx], v) };
+  window._pinyin = { WORDS, spell, poolFor, settings, run, startRound, submit: v => submit(run.cards[run.cardIdx], v) };
 }
 
 
@@ -7061,13 +6984,10 @@ function initTestsPage() {
   const PARTS  = (typeof HANZIFLOW_TEST_PARTS !== 'undefined') ? HANZIFLOW_TEST_PARTS : [];
   const GRADES = (typeof HANZIFLOW_TEST_GRADES !== 'undefined') ? HANZIFLOW_TEST_GRADES : [[0, 1, 'elégtelen']];
   const MINUTES = (typeof HANZIFLOW_TEST_MINUTES !== 'undefined') ? HANZIFLOW_TEST_MINUTES : { normal: 20, final: 30 };
-  const COURSE = (typeof HANZIFLOW_COURSE !== 'undefined') ? HANZIFLOW_COURSE : [];
-  if (!TESTS.length || !COURSE.length) return;
+  if (!TESTS.length) return;
   const { esc, rich, prose, reading } = HanziFlowZh;
   const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
   const LETTERS = 'ABCD';
-  const BYNO = {};
-  COURSE.forEach(l => { BYNO[parseInt(l.id.slice(1), 10)] = l; });
   const BYID = {};
   TESTS.forEach(t => { BYID[t.id] = t; });
   const norm = s => String(s).toLowerCase().replace(/\{([^|{}]+)\|[^|{}]+\}/g, '$1').replace(/[\s.,;:!?„"'()–—-]/g, '');
@@ -7113,7 +7033,7 @@ function initTestsPage() {
   function unitPools(test) {
     const words = [], sents = [], gram = [], reads = [];
     const seenW = {}, seenS = {};
-    test.lessons.map(n => BYNO[n]).filter(Boolean).forEach(l => {
+    test.lessons.map(n => HanziFlowCourse.byId('l' + n)).filter(Boolean).forEach(l => {
       (l.words || []).forEach(g => (g.items || []).forEach(w => {
         const z = reading(w.zh || '');
         if (!z || !w.hu || seenW[z]) return;
@@ -7239,7 +7159,7 @@ function initTestsPage() {
     on('timer', v => { settings.timer = v === '1'; });
     on('pinyin', v => { settings.pinyin[lv] = v === '1'; });
     el.querySelector('details').addEventListener('toggle', e => { optionsOpen = e.target.open; });
-    el.querySelectorAll('[data-test]').forEach(b => b.addEventListener('click', () => startTest(b.dataset.test)));
+    el.querySelectorAll('[data-test]').forEach(b => b.addEventListener('click', () => openTest(b.dataset.test, b)));
     const stepCard = el.querySelector('.ts-card.is-step');
     if (stepCard && !stepScrolled) { stepScrolled = true; stepCard.scrollIntoView({ block: 'center' }); }
   }
@@ -7263,6 +7183,8 @@ function initTestsPage() {
   /* ── D) A dolgozat menete ──────────────────────── */
   const run = { inLobby: true, test: null, qs: [], idx: 0, startTs: 0, deadline: 0, timerId: null, finished: false, timedOut: false };
 
+  // a dolgozat szintjének leckéi csak az indításkor töltődnek be
+  const openTest = (id, btn) => withLessons(BYID[id].lessons, btn, () => startTest(id));
   function startTest(id) {
     const test = BYID[id];
     if (!test) return;
@@ -7484,7 +7406,7 @@ function initTestsPage() {
 /* ====================================================
    9d. LESSON PAGE — a tanulási út magyarázó oldala (lesson.html)
    ----------------------------------------------------
-   A lecke szövege a js/data/course.js-ben van (HANZIFLOW_COURSE); az oldal
+   A lecke szövege a szintje fájljában van (js/data/course-hsk1…6.js, a js/course.js tölti be); az oldal
    a ?id=<lecke-id> paraméter szerint rajzolja ki:
      · fejléc: a lecke száma, címe, „a végére…" pontok
      · nyelvtani pontok: minta, magyarázat, meghallgatható példamondatok
@@ -7492,12 +7414,20 @@ function initTestsPage() {
    Az ellenőrző kör a statisztikába 'lesson' / 'check' néven kerül, és a
    tanulási út ezzel teljesíti a lecke lépését (legalább 60%).
      · további körök: hallás utáni ('listen') és olvasás ('read': a lecke
-       rövid szövege kérdésekkel — course.js: reading); saját lépésük van az úton
+       rövid szövege kérdésekkel — a séma: js/course.js, reading); saját lépésük van az úton
 
    Kínai szöveg: a {汉字|hànzì} jelölésből a hanzi fölé pinyin kerül, a
    felolvasáshoz pedig maga az írásjegyes szöveg megy (zh-CN hang).
    ==================================================== */
 function initLessonPage() {
+  const q = new URLSearchParams(window.location.search), no = /^l(\d+)$/.exec(q.get('id') || '');
+  const review = q.get('review') === '1';
+  withLessons(review || !no ? [] : [+no[1]], document.getElementById('lessonContent'), () => {
+    document.documentElement.classList.toggle('lesson-steps', !review);     // sikertelen betöltés után a lépés-sáv visszajön
+    renderLessonPage();
+  });
+}
+function renderLessonPage() {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const RB = /\{([^|{}]+)\|([^|{}]+)\}/g;
   // Ha a pinyin szóközzel tagolt, és annyi tagja van, ahány írásjegy, írásjegyenként kerül fölé
@@ -7550,7 +7480,6 @@ function initLessonPage() {
 
   const GO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
-  const course = (typeof HANZIFLOW_COURSE !== 'undefined') ? HANZIFLOW_COURSE : [];
   let id = null;
   try { id = new URLSearchParams(window.location.search).get('id'); } catch (e) {}
   // Ismétlő mód (lesson.html?review=1): nincs lecke, a kör a korábbi leckék esedékes kérdéseiből áll.
@@ -7560,13 +7489,14 @@ function initLessonPage() {
     ? { id: 'review', review: true, no: '', badge: '复', kicker: 'Ismétlés', label: 'Ismétlés', title: 'Mai leckeismétlés',
         lead: 'A korábbi leckék kérdései térnek vissza, egyre ritkábban: amit tudsz, az 1, 3, 7, 14, majd 30 nap múlva jön újra; amit elrontasz, az rögtön.',
         cando: [], points: [], quiz: [], ownOnly: true }
-    : course.find(l => l.id === id);
+    : HanziFlowCourse.byId(id);
   if (isReview) document.documentElement.classList.remove('lesson-steps');
 
   // Ismétlés-ütemezés: a leckék saját kérdései a közös ütemezőbe (HanziFlowSRS) kerülnek.
   const SRS_PREFIX = 'lesson:';
   const srsOf = new Map();                                 // kérdés → { id, lesson }
-  course.forEach(l => (l.quiz || []).forEach((q, qi) => srsOf.set(q, { id: SRS_PREFIX + l.id + ':' + qi, lesson: l })));
+  const indexQuestions = () => HANZIFLOW_COURSE.forEach(l => l.quiz.forEach((q, qi) => srsOf.set(q, { id: SRS_PREFIX + l.id + ':' + qi, lesson: l })));
+  indexQuestions();                                        // az ismétlő mód a körhöz betöltött szintek után újra hívja
   // jó válasz csak akkor lépteti előre, ha a kérdés már esedékes volt (egy napon belüli újrázás nem „tanulás")
   function srsMark(q, ok) {
     const src = srsOf.get(q);
@@ -8644,7 +8574,8 @@ function initLessonPage() {
 
   /* ── D) Ismétlő mód ─────────────────────────────── */
   //   Az esedékes kérdések (a legrégebben esedékes elöl); ha nincs elég, a már elvégzett
-  //   leckék még nem látott kérdéseivel telik fel a kör.
+  //   leckék még nem látott kérdéseivel telik fel a kör. A készlet csak azonosítókból áll ('lesson:l5:3'),
+  //   így a leckékből csak annak a szintnek kell betöltődnie, amelyikből a kör kérdései jönnek.
   function reviewPool() {
     const now = Date.now();
     const due = [], fresh = [];
@@ -8653,17 +8584,25 @@ function initLessonPage() {
       const m = r.done && r.step.module === 'lesson' && !r.step.mode && /[?&]id=(\w+)/.exec(r.step.href || '');
       if (m) doneLessons[m[1]] = true;
     });
-    srsOf.forEach((src, q) => {
-      const st = window.HanziFlowSRS ? HanziFlowSRS.getItemState(src.id) : null;
-      if (st) { if ((st.nextDueTs || 0) <= now) due.push({ q: q, ts: st.nextDueTs || 0 }); }
-      else if (doneLessons[src.lesson.id]) fresh.push(q);
+    const all = HANZIFLOW_QUIZ_COUNTS.flatMap((n, no) => Array.from({ length: n }, (_, i) => ({ id: SRS_PREFIX + 'l' + no + ':' + i, no: no })));
+    const states = HanziFlowSRS.getStateBatch(all.map(x => x.id));
+    all.forEach(x => {
+      const st = states[x.id];
+      if (st) { if ((st.nextDueTs || 0) <= now) due.push(Object.assign(x, { ts: st.nextDueTs || 0 })); }
+      else if (doneLessons['l' + x.no]) fresh.push(x);
     });
     due.sort((a, b) => a.ts - b.ts);
-    return { due: due.map(x => x.q), fresh: fresh };
+    return { due: due, fresh: fresh };
+  }
+  let picks = [];                                          // a következő ismétlő kör kérdései
+  function startReview(btn) {
+    const pool = reviewPool();
+    picks = pool.due.slice(0, ROUND).concat(shuffle(pool.fresh)).slice(0, ROUND);
+    withLessons(picks.map(x => x.no), btn, () => { indexQuestions(); startQuiz('review'); });
   }
   function buildReviewRound() {
-    const pool = reviewPool();
-    const qs = pool.due.slice(0, ROUND).concat(shuffle(pool.fresh)).slice(0, ROUND);
+    const ids = {}; picks.forEach(x => { ids[x.id] = true; });
+    const qs = []; srsOf.forEach((src, q) => { if (ids[src.id]) qs.push(q); });
     return shuffle(qs).map(q => ({ q: q, options: shuffle([q.a].concat(q.wrong)) }));
   }
   function renderReview() {
@@ -8692,7 +8631,8 @@ function initLessonPage() {
         </div>
       </section>`;
     const start = document.getElementById('lqStart');
-    if (start) start.addEventListener('click', () => startQuiz('review'));
+    if (start) start.addEventListener('click', () => startReview(start));
+    HanziFlowCourse.need(pool.due.slice(0, ROUND).map(x => x.no)).catch(() => {});   // az esedékes kérdések szintje már most, hogy a kör azonnal induljon
   }
   function showReviewSummary() {
     const total = run.results.length;
@@ -8715,7 +8655,7 @@ function initLessonPage() {
                : '<a class="btn btn-primary" href="path.html#itt">Tovább a tanulási úton</a><button class="btn btn-ghost" id="lqBack" type="button">Vissza</button>'}
       </div>`;
     const again = document.getElementById('lqAgain');
-    if (again) again.addEventListener('click', () => startQuiz('review'));
+    if (again) again.addEventListener('click', () => startReview(again));
     const back = document.getElementById('lqBack');
     if (back) back.addEventListener('click', backToLesson);
     if (correct === total && total >= 5 && window.HanziFlowMotion && HanziFlowMotion.celebrate) {
@@ -8735,6 +8675,28 @@ function initLessonPage() {
    ----------------------------------------------------
    A switch egy függvénybe csomagolva (window.HanziFlowInitPage).
    ==================================================== */
+
+// Leckék betöltése, utána fn. Ha a szint már megvan, azonnal fut. host: a megnyomott gomb, vagy az oldal tartalmi eleme;
+// sikertelen betöltésnél itt jelenik meg az üzenet, és innen lehet újra próbálni.
+let loadTurn = 0;                                          // ha közben másikat indítanak, csak az utolsó kezdődik el
+function withLessons(nos, host, fn) {
+  const turn = ++loadTurn;
+  if (HanziFlowCourse.ready(nos)) { fn(); return; }
+  const btn = host.tagName === 'BUTTON', text = host.textContent, next = btn ? host.nextElementSibling : null;
+  if (next && next.classList.contains('load-note')) next.remove();
+  const fail = 'Nem sikerült betölteni a tananyagot. Ellenőrizd az internetkapcsolatot, és próbáld újra.';
+  host.setAttribute('aria-busy', 'true');
+  if (btn) { host.disabled = true; host.textContent = 'Betöltés…'; }
+  else host.innerHTML = '<p class="load-note" role="status">A lecke betöltése…</p>';
+  const end = () => { host.removeAttribute('aria-busy'); if (btn) { host.disabled = false; host.textContent = text; } };
+  HanziFlowCourse.need(nos).then(() => { end(); if (turn === loadTurn) fn(); }, () => {
+    end();
+    if (btn) { host.insertAdjacentHTML('afterend', '<p class="load-note" role="alert">' + fail + '</p>'); host.nextElementSibling.scrollIntoView({ block: 'center' }); return; }
+    document.documentElement.classList.remove('lesson-steps');          // a rendes fejléccel és menüvel, hogy innen is legyen tovább
+    host.innerHTML = '<div class="load-note" role="alert"><p>' + fail + '</p><button class="btn btn-primary" type="button">Újra</button></div>';
+    host.querySelector('button').addEventListener('click', () => withLessons(nos, host, fn));
+  });
+}
 
 function initCurrentPage() {
   if (document.getElementById('statsMain')) {

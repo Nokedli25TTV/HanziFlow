@@ -1,7 +1,7 @@
 /* ====================================================
    HanziFlow — a dolgozatok (témazárók) leírása (pages/tests.html)
    ----------------------------------------------------
-   A kérdések a leckék saját anyagából jönnek (js/data/course.js): szólisták, példamondatok,
+   A kérdések a leckék saját anyagából jönnek (js/data/course-hsk1…6.js): szólisták, példamondatok,
    ellenőrző kérdések és olvasmányok. Itt csak a dolgozatok összeállítása és a jegyek állnak.
 
    HANZIFLOW_TESTS        { id, level, title, lessons: [leckeszámok], topics, final? }
