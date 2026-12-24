@@ -47,3 +47,18 @@ Előtte: az app megnyitása wifin, várakozás kb. egy percig (a leckék a hátt
 | D1 | Minden gyakorló modul elindítása. | Az indítógombot semmi nem takarja. | | |
 | D2 | Pinyin beírása, nyitott billentyűzettel. | A mező és az ellenőrző gomb látszik. | | |
 | D3 | Sötét téma, a rendszer nagyított betűmérete. | Semmi nem lóg ki, minden olvasható. | | |
+
+## E. A készülék saját kínai hangja (döntéshez)
+
+Hálózattal az app a Google hangját játssza, ezért ezt **repülő üzemmódban** kell kipróbálni, az app teljes bezárása és újranyitása után. A csend is eredmény: írd fel, ha nem szól, és hogy jött-e üzenet.
+Ha nem szól, nézd meg a telefon beállításaiban, van-e letöltött kínai (kínai szárazföldi, 普通话) felolvasóhang, és azzal is próbáld meg.
+
+| # | Lépés | Mit írj fel | Android | iPhone |
+|---|---|---|---|---|
+| E1 | Egy HSK 1-es lecke mondata. | Szól-e; mandarin-e (nem kantoni); kellett-e hozzá hangot letölteni. | | |
+| E2 | Tónus-tréner → hallás után, 10 kérdés. | Hány tónus volt tisztán felismerhető a 10-ből. | | |
+| E3 | Pinyin-tábla: egy szótag négy tónussal. | Egy-egy szótagnál is jól szól-e, vagy elnyeli a tónust. | | |
+| E4 | Egy párbeszéd végig. | Természetes-e a tempó, sorban jönnek-e a mondatok. | | |
+| E5 | Ugyanez a mondat hálózattal, a Google hangjával. | Melyik jobb, és mennyivel. | | |
+
+A döntés ezután születik meg; fizetős szolgáltatót addig nem választunk (user-döntés, 2026-12-24).

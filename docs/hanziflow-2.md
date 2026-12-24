@@ -124,7 +124,7 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 - Korlát: a kínai betűk szeletekben töltődnek, offline csak a már látott írásjegyek állnak Noto Sans SC-vel, a többi a készülék betűjével. A felolvasáshoz mindig hálózat kell.
 
 ### 11. Tananyag szintenként (user-kérés, 2026-12-24)
-- A 2,4 MB-os `course.js` helyett hat fájl: `js/data/course-hsk1.js` … `course-hsk6.js` (313–479 KB, tömörítve 82–142 KB). A 111 lecke és az 1790 kérdés tartalma, azonosítója és sorrendje
+- A 2,4 MB-os `course.js` helyett hat fájl: `js/data/course-hsk1.js` … `course-hsk6.js` (313–479 KB, tömörítve 82–142 KB). A 110 lecke, az `l0` előkészítő és az összesen 1790 kérdés tartalma, azonosítója és sorrendje
   a bontás után betűre ugyanaz (a régi fájllal összevetve).
 
 | Oldal | Előtte | Most |

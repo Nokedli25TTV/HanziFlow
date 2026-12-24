@@ -178,6 +178,8 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 
 - [ ] **Kiadás előtti próbák** (user-döntés, 2026-12-24): új funkció nem készül, amíg ezek nincsenek meg. Tesztkörnyezet (`tesztkornyezet/README.md`) → fiók és szinkron (`docs/szinkron-proba.md`) →
   telefon (`docs/telefonos-proba.md`) → ÁSZF és adatvédelem (tények: `docs/adatkezeles-tenyek.md`), majd jogi ellenőrzés. A `main` és a GitHub Pages addig érintetlen, és az élesítéshez a user külön jóváhagyása kell.
+- [ ] **Fióktörlés** (user-döntés, 2026-12-24): előbb terv, csak utána kód. A fiók közös a NihonCore-ral, ezért rossz törlés ott is adatvesztést okoz. Hogy mit töröljön, arról a user dönt; tények: `docs/adatkezeles-tenyek.md`, 6. pont.
+- [ ] **Hang** (user-döntés, 2026-12-24): fizetős szolgáltatót egyelőre nem választunk; a készülék saját kínai hangjáról a telefonos próba után döntünk (`docs/telefonos-proba.md`, E rész).
 - [ ] **HanziFlow 2.0** (user-döntés, 2026-12-23): teljes arculatváltás, utána szókincsmodul (FSRS), a mostani tananyag és minden funkció
   megtartásával, ezen a munkaágon. Szakaszok, mérések, nyitott döntések: **`docs/hanziflow-2.md`** — új munka előtt olvasd el.
   Minden tervezett fejlesztés kész (a tananyag szintenként és a „Ma esedékes" is); hátravan a kiadás előtti kézi próbák sora. Minden nagyobb UI-átalakítás külön commit.
