@@ -9,7 +9,7 @@
       {"kind":"fix","title":"Legkisebb telefon: semmi nem lóg ki","what":"Tartalék betűvel is elfér minden 320 képponton.","commits":["3b2cbe9","628d64c","1654a9e"],"tasks":["A-10","X-03"]},
       {"kind":"content","title":"95 saját példamondat","what":"Tervezet, észrevételek, jóváhagyás. Mind az 1619 kártyának van mondata; ez nem anyanyelvi lektorálás.","commits":["fed8849","57baf1e","9593db7"],"tasks":["S-05","S-07"]},
       {"kind":"fix","title":"Jóváhagyott fordításjavítások","what":"除夕, 年夜饭, 守岁, 分公司, 新能源: a hibajegyzék 17–20. sora.","commits":["7cfeec0","9b055fc"],"tasks":["N-02"]},
-      {"kind":"feature","title":"Fejlesztői központ","what":"Külön oldal a projekt állapotáról: áttekintés, roadmap, napló, feladatok, kiadási központ, statisztika. Az app nem hivatkozik rá.","tasks":["E-07"]},
+      {"kind":"feature","title":"Fejlesztői központ","what":"Külön oldal a projekt állapotáról: áttekintés, roadmap, napló, feladatok, kiadási központ, statisztika. Az app nem hivatkozik rá.","commits":["d046595"],"tasks":["E-07","K-12"]},
       {"kind":"test","title":"Hamis Firestore a valódi szabályfájllal","what":"A szinkron és a törlés próbái; a régi lapok lezárásának próbája nem mehet át üresen.","commits":["987a43f","7653e78"],"tasks":["E-04","X-08"]},
       {"kind":"infra","title":"Külön tesztkörnyezet készítője","what":"Az app másolata külön Firebase-projekthez, hogy a kézi próba ne érjen éles adathoz.","commits":["fbcea85"],"tasks":["E-05","K-01"]},
       {"kind":"infra","title":"Fejlesztői mappák kizárása az élő oldalról","what":"A kiadás után az admin, a tesztek és a leírások nem kapnak nyilvános címet.","tasks":["K-12"]},
