@@ -2,55 +2,7 @@
 // A régi mentés a tests/fixtures/regi-mentes.json másolata; saját mentés próbája: tests/fixtures/sajat/*.json (nem kerül a repóba).
 // A valódi Firebase-t és a szabályait ez nem próbálja.
 const fs = require('fs'), path = require('path');
-const box = require('../lib/vocab-box'), cloud = require('../lib/cloud'), { read, ROOT } = require('../lib/load');
-const K = n => 'hanziflow_' + n, SES = K('sessions_v1'), SRS = K('srs_v1'), PATH = K('path_v1'), EXAM = K('exam_profile_v1'), TESTS = K('tests_profile_v1'), TONES = K('tones_profile_v1'), GOAL = K('goal_v1'), VOCAB = K('vocab_v1');
-const KEYS = read('js/sync.js').match(/EXACT_KEYS = \[([\s\S]*?)\];/)[1].match(/'hanziflow_\w+'/g).map(k => k.slice(1, -1));
-const DOC = 'users/u1/apps/hanziflow', MIN = 60000, DAY = 86400000, T0 = 1.8e12;
-const tick = async () => { for (let i = 0; i < 30; i++) await new Promise(f => setImmediate(f)); };
-const J = x => JSON.parse(x || 'null');
-const canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(i => [i, v[i]])) : v);
-
-function world() {
-  const clock = { now: T0 }, net = cloud(clock);
-  let no = 0;
-  function device(data, opt) {
-    opt = opt || {};
-    let cb = () => {}, me = null;
-    const b = box(clock, Object.assign({ firebase: net.client(() => me), HanziFlowAuth: { onChange: f => { cb = f; } } }, opt.tabOf ? { localStorage: opt.tabOf.w.localStorage } : {}));
-    if (opt.tabOf) b.data = opt.tabOf.data;                // második lap ugyanazon az eszközön: közös tároló
-    Object.keys(data || {}).forEach(k => { b.data[k] = typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k]); });
-    b.status = [];
-    b.open = file => { b.load(file || 'js/sync.js'); b.S = b.w.HanziFlowSync; b.S.onStatus(s => b.status.push(s)); };
-    b.open(opt.old ? 'tests/fixtures/sync-regi.js' : null);
-    b.login = async uid => { me = uid || 'u1'; cb({ uid: me, email: 'proba@pelda.hu' }); await tick(); };
-    b.logout = () => { me = null; cb(null); };
-    b.sync = async () => { await b.S.syncNow(); await tick(); };
-    b.get = k => J(b.data[k]);
-    const put = (k, v) => { b.data[k] = JSON.stringify(v); b.S.schedulePush(); };
-    b.put = put;
-    // ugyanúgy írnak, mint az oldalak (app.js)
-    const round = (module, extra) => { const s = Object.assign({ id: 's' + clock.now + '-' + no++, ts: clock.now, module, mode: 'x', questionCount: 10, correctCount: 7 }, extra); put(SES, (b.get(SES) || []).concat(s)); return s; };
-    const count = (o, id, n, c) => { const x = o[id] = o[id] || { attempts: 0, correct: 0 }; x.attempts += n; x.correct += c; };
-    b.round = round;
-    b.step = (id, best) => { const p = b.get(PATH) || { level: null, steps: {} }, was = p.steps[id] || {}; p.steps[id] = { best: Math.max(was.best || 0, best), done: !!was.done || best >= 0.6, ts: clock.now }; put(PATH, p); };
-    b.level = l => { const p = b.get(PATH) || { level: null, steps: {} }; p.level = l; put(PATH, p); };
-    b.srs = (id, ok) => { const all = b.get(SRS) || {}, c = all[id] || { box: 0, reps: 0, lapses: 0, lastTs: 0, nextDueTs: 0 }; c.reps++; if (ok) c.box = Math.min(5, c.box + 1); else { c.box = 0; c.lapses++; } c.lastTs = Math.max(clock.now, c.lastTs + 1); c.nextDueTs = c.lastTs + [0, 1, 3, 7, 14, 30][c.box] * DAY; all[id] = c; put(SRS, all); };
-    b.drill = (tone, n, c) => { round('tones'); const p = b.get(TONES) || { toneStats: {}, totalAttempts: 0, totalCorrect: 0, bestStreak: 0 }; count(p.toneStats, tone, n, c); p.totalAttempts += n; p.totalCorrect += c; p.bestStreak = Math.max(p.bestStreak, c); put(TONES, p); };
-    b.test = (id, pct, legacy) => { const s = round('tests', { score: pct }), g = Math.max(1, Math.ceil(pct / 20)), n = Math.round(pct / 10), p = b.get(TESTS) || { tests: {}, partStats: {}, recent: {}, totalAttempts: 0, totalCorrect: 0 }, was = p.tests[id];
-      p.tests[id] = { best: Math.max(was ? was.best : 0, pct), grade: Math.max(was ? was.grade : 1, g), last: pct, lastGrade: g, attempts: (was ? was.attempts : 0) + 1, lastTs: s.ts };
-      count(p.partStats, 'Szavak', 10, n); p.totalAttempts += 10; p.totalCorrect += n; p.recent[id] = [s.id];
-      if (!legacy) (p.tries = p.tries || {})[s.id] = { k: id, ts: s.ts, p: pct, g, s: { Szavak: [10, n] } };
-      put(TESTS, p); return s; };
-    b.exam = (lv, score, legacy) => { const s = round('exam', { score }), n = Math.round(score / 20), p = b.get(EXAM) || { sectionStats: {}, best: {}, last: {}, exams: {}, recent: {}, totalAttempts: 0, totalCorrect: 0 };
-      count(p.sectionStats, 'Hallás', 10, n); p.totalAttempts += 10; p.totalCorrect += n; p.best[lv] = Math.max(p.best[lv] || 0, score); p.last[lv] = score; p.exams[lv] = (p.exams[lv] || 0) + 1; p.recent[lv] = [s.id];
-      if (!legacy) (p.tries = p.tries || {})[s.id] = { k: lv, ts: s.ts, p: score, s: { Hallás: [10, n] } };
-      put(EXAM, p); return s; };
-    b.steps = () => Object.keys((b.get(PATH) || { steps: {} }).steps).sort().join();
-    return b;
-  }
-  return { clock, net, device, doc: () => net.docs[DOC], at: ms => { clock.now += ms; } };
-}
-const state = b => KEYS.filter(k => k in b.data).map(k => k + '=' + canon(J(b.data[k]))).join('\n');
+const { read, ROOT } = require('../lib/load'), { world, state, tick, J, canon, K, KEYS, SES, SRS, PATH, EXAM, TESTS, TONES, GOAL, VOCAB, DOC, MIN, DAY, T0 } = require('../lib/devices');
 
 module.exports = async function (D, P, rep) {
   async function scene(name, f) {

@@ -3,6 +3,7 @@
 //   client(() => uid)   egy eszköz firebase-objektuma, azzal a belépett felhasználóval; read, commit: ugyanez a böngészős próbáknak
 //   hooks.fail     minden kérés elutasítva (hibakód)         hooks.between  egyszer lefut az olvasás és az írás között
 //   hooks.deny     csak ez a dokumentum elutasítva           hooks.conflictFirst  ütközésnél a szabály helyett előbb az ütközést jelzi (a valódi sorrend nem ismert)
+//   hooks.after    egyszer lefut a mentés után, mielőtt az eszköz megkapná a választ
 //   hooks.lost     az írás megtörténik, de a válasz elvész    writes         sikeres írások száma     log  minden elfogadott írás: { uid, op, path, data }
 const { read: file } = require('./load'), { compile } = require('./rules');
 const RULES = 'tesztkornyezet/firestore.rules', TS = { __ido: 1 };
@@ -45,6 +46,7 @@ module.exports = function cloud(clock, rules) {
             set: (q, v, o) => { writes.push({ path: q.path, data: copy(v), merge: !!(o && o.merge) }); }, delete: q => { writes.push({ path: q.path, del: true }); } });
           if (hooks.between) { const f = hooks.between; hooks.between = null; await f(); }
           if (!commit(who(), reads, writes)) continue;
+          if (hooks.after) { const f = hooks.after; hooks.after = null; await f(); }
           if (hooks.lost) { hooks.lost = false; throw { code: 'unavailable' }; }
           return result;
         }

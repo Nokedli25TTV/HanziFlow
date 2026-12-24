@@ -26,8 +26,14 @@
      · törlés             erase(): törlési jel marad utána, így a régi adat egy később szinkronizáló eszközről sem tér vissza
    Ha a felhőbe régi app-változat írt, a data többlete megmarad, a hiánya nem töröl semmit.
 
+   „HanziFlow-adataim törlése" (2026-12-24, terv: docs/adattorles-terv.md): generáció = hányszor törölte a tanuló az összes adatát.
+     users/{uid}/apps/hanziflow-torles  →  { gen, at }   a törlési jel: csak nő, és a tanulói adatokkal ellentétben megmarad
+     az adat helye generációnként más: hanziflow, hanziflow-szokincs (0.), törlés után hanziflow-g1, hanziflow-szokincs-g1, …
+     Minden tranzakció a jellel kezdődik. Ha az itteni adat régebbi generációból való, semmi nem megy fel belőle, hanem törlődik. Hogy melyikből való,
+     azt csak az eszköz kötése (META.uid, META.gen) igazolja, időbélyeg soha. A szabály (tesztkornyezet/firestore.rules) ugyanezt a szerveren is kikényszeríti.
+
    Eszköz-helyi: hanziflow_sync_v2 (META alább) · hanziflow_backup_v1 (az eredeti mentés az első összefésülés előtt) ·
-     hanziflow_account_<uid> (egy másik fiók félretett adata ezen az eszközön).
+     hanziflow_account_<uid> (egy másik fiók félretett adata ezen az eszközön) · hanziflow_sync_epoch (lapjel: a teljes törlés cseréli le).
 
    Eszköz-specifikus kulcsok NINCSENEK szinkronizálva:
      theme, helpers, audio_on, focus_hint, last_readiness_tier, pwa_dismiss
@@ -65,6 +71,10 @@ window.HanziFlowSync = (function () {
   const LEVEL = PATH + '#level';                           // a tanuló szintje: beállításként fésülődik
   const DEVICE_KEYS = ['hanziflow_lesson_pos_v1', 'hanziflow_lesson_seen_v1', 'hanziflow_path_seen_v1'];
   const META_KEY = 'hanziflow_sync_v2', BACKUP_KEY = 'hanziflow_backup_v1', STAMP = 'hanziflow_sync_updatedAt', OFF_KEY = 'hanziflow_sync_off';
+  const ACCOUNT = 'hanziflow_account_', EPOCH_KEY = 'hanziflow_sync_epoch';
+  // A teljes törlés ezeket viszi el, név szerint (a META helyére új, üres kerül). Minden más kulcs marad: a megjelenés beállításai, más fiók félretett
+  // adata, és a NihonCore, amely ugyanazon a címen fut. Új tanulói kulcs → ide is; a tests/regression/torles-lap.js jelzi, ha egy kulcs nincs besorolva.
+  const WIPED = EXACT_KEYS.concat(DEVICE_KEYS, VOCAB_KEY, BACKUP_KEY, STAMP);
   const SESSION_BYTES = 500000, DOC_BYTES = 900000;        // egy Firestore-dokumentum legfeljebb 1 MiB, UTF-8 bájtban
 
   let _db = null;
@@ -72,11 +82,14 @@ window.HanziFlowSync = (function () {
   let _user = null;
   let _sign = '';                                          // az utoljára egyeztetett állapot
   let _pushTimer = null;
+  let _late = false;                                       // félretett csomag került vissza, de a képernyő még nem tud róla
+  let _erasing = false;
+  let _wasEmail = null;                                    // ki volt belépve a lap megnyitásakor (az auth.js mentett neve és címe; uid nincs benne)
   const _statusCallbacks = [];
 
   function onStatus(cb) { if (typeof cb === 'function') _statusCallbacks.push(cb); }
   function _emitStatus(state, detail) {
-    // state: 'idle' | 'syncing' | 'synced' | 'error' | 'offline'
+    // state: 'idle' | 'syncing' | 'synced' | 'error' | 'offline' | 'apart' (az itteni haladás nem a fiókhoz tartozik, lásd apart())
     _statusCallbacks.forEach(cb => { try { cb(state, detail); } catch (e) {} });
   }
 
@@ -96,6 +109,45 @@ window.HanziFlowSync = (function () {
     let h = 0;
     for (let i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
     return String(h);
+  }
+
+  /* ── Lapzár és helyi törlés ────────────────────────────
+     Minden lap megjegyzi, melyik lapjellel (EPOCH) indult. A teljes törlés új jelet ír; ettől kezdve egy korábban megnyitott lap tanulói kulcsba nem írhat,
+     a félbehagyott kört sem, hanem újratölt. Az ellenőrzés minden írásnál lefut, a storage-esemény csak gyorsít rajta. */
+  const RAW = {}, GUARDED = {};
+  WIPED.concat(META_KEY).forEach(k => { GUARDED[k] = 1; });
+  (function guard() {
+    const host = typeof Storage === 'function' ? Storage.prototype : localStorage;
+    ['setItem', 'removeItem'].forEach(name => {
+      const was = host[name];
+      RAW[name] = function () { return was.apply(localStorage, arguments); };
+      host[name] = function (k) { if (this === localStorage && GUARDED[k] && stale()) return; return was.apply(this, arguments); };
+    });
+  })();
+  const dropLocal = uid => { WIPED.concat(uid ? ACCOUNT + uid : []).forEach(k => RAW.removeItem(k)); };
+  // Félbeszakadt törlés (bezárt lap, lemerült készülék) befejezése, mielőtt az app bármit olvasna.
+  (function finishWipe() {
+    const m = parse(get(META_KEY));
+    if (!isObj(m) || !m.wipe) return;
+    dropLocal(m.uid);
+    delete m.wipe;
+    RAW.setItem(META_KEY, JSON.stringify(m));
+  })();
+  const _epoch = get(EPOCH_KEY);
+  let _locked = false;
+  function lock() { _locked = true; clearTimeout(_pushTimer); stopAutoPush(); }
+  const restart = () => { window.location.reload(); };
+  function stale() {
+    if (!_locked && get(EPOCH_KEY) !== _epoch) { lock(); Promise.resolve().then(restart); }
+    return _locked;
+  }
+  // to: az új nyilvántartás ({ uid, gen, … }). Előbb a jel, utána a törlés: ha közben megszakad, a finishWipe() befejezi.
+  function wipe(to) {
+    const force = (k, v) => { try { RAW.setItem(k, v); } catch (e) { dropLocal(to.uid); RAW.setItem(k, v); } };       // megtelt tároló: előbb hely kell
+    force(META_KEY, JSON.stringify(Object.assign({}, to, { wipe: 1 })));
+    force(EPOCH_KEY, Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+    lock();
+    dropLocal(to.uid);
   }
 
   /* ── Számlálók ─────────────────────────────────────────
@@ -140,13 +192,16 @@ window.HanziFlowSync = (function () {
   /* ── Az eszköz saját nyilvántartása (META) ─────────────
      { dev: eszköz-azonosító, uid: a fiók, akié az itteni adat, lu: STAMP az utolsó egyeztetéskor,
        by: { profil: { eszköz: számlálók } } — ki mennyi választ adott (a dev alatt a sajátjaink), base: { profil: számlálók } — az utoljára látott összes,
-       set: { kulcs: { v, m } } — beállítás és a módosítása ideje, tomb: { kulcs: { t, x, e } } — törlési jelek }
+       set: { kulcs: { v, m } } — beállítás és a módosítása ideje, tomb: { kulcs: { t, x, e } } — törlési jelek,
+       gen: melyik generációhoz tartozik az itteni adat (hiányzik: 0), guest: 1 — fiók nélkül keletkezett, a generációja még nem igazolt,
+       apart: 1 | 2 — nem kerülhet a fiókhoz (a tanuló még nem döntött | külön tartja), live: a fiók generációja, told: { at, here } — még nem látott értesítés a teljes törlésről }
      tomb: t = eddig (lastTs / ts) minden törölve · x = { azonosító: idő } egyenként · e = a számlálók nullázásának ideje. */
   const settingOf = k => k === LEVEL ? obj(parse(get(PATH))).level || null : get(k);
   function loadMeta() {
     const m = parse(get(META_KEY));
     if (isObj(m) && m.dev) return Object.assign({ by: {}, base: {}, set: {}, tomb: {} }, m);
     const linked = num(parse(get(STAMP))), fresh = { dev: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), uid: null, lu: linked, by: {}, base: {}, set: {}, tomb: {} };
+    Object.assign(fresh, obj(m));                          // teljes törlés vagy visszaállítás után: a kötés (uid, gen) megvan, a többi újraindul
     // Az első indulás ezzel a változattal. Ha az eszköz már szinkronizált, a számai a felhőben is benne lehetnek: nem sajátként
     // indulnak, hanem a merge() veszi át a többletüket. Ha soha, akkor minden itteni válasz ezé az eszközé.
     if (linked) Object.keys(PROFILES).forEach(k => { if (get(k) !== null) fresh.base[k] = countsOf(k, parse(get(k))); });
@@ -315,8 +370,18 @@ window.HanziFlowSync = (function () {
     return 'Firestore hiba: ' + (code || (e && e.message) || 'ismeretlen');
   }
 
-  // Azé a fióké-e az itteni adat, amelyikkel egyeztetünk? Közben egy másik lap is válthatott fiókot.
-  const owned = uid => loadMeta().uid === uid;
+  /* ── Generáció ── */
+  const suffix = gen => gen ? '-g' + gen : '';
+  const appRef = (uid, name) => _db.collection('users').doc(uid).collection('apps').doc(name);
+  const mainRef = (uid, gen) => appRef(uid, 'hanziflow' + suffix(gen)), vocabRef = (uid, gen) => appRef(uid, 'hanziflow-szokincs' + suffix(gen)), markRef = uid => appRef(uid, 'hanziflow-torles');
+  const stamp = () => firebase.firestore.FieldValue.serverTimestamp();
+  async function readMark(tx, uid) {
+    const snap = await tx.get(markRef(uid)), d = snap.exists ? snap.data() || {} : {};
+    return { gen: num(d.gen), at: d.at && d.at.toMillis ? d.at.toMillis() : 0 };
+  }
+  const dropCloud = (tx, uid, gen) => { tx.delete(mainRef(uid, gen)); tx.delete(vocabRef(uid, gen)); };
+  // Azé a fióké és abból a generációból való-e az itteni adat, amelyikkel egyeztetünk? Közben egy másik lap is válthatott fiókot vagy törölhetett.
+  const owned = (uid, gen) => { const m = loadMeta(); return !_locked && !m.wipe && !m.guest && m.uid === uid && num(m.gen) === gen; };
 
   // ── Szókincs: oda-vissza, saját dokumentumban ─────────
   //   Tranzakció: beolvassa a felhőt, szavanként összefésüli az itteni állapottal, és az eredményt írja vissza.
@@ -325,22 +390,26 @@ window.HanziFlowSync = (function () {
   let _vocabSynced = null, _vocabBusy = null;
   function syncVocab(force) {
     const V = window.HanziFlowVocab;
-    if (!_enabled || !_user || !V || get(OFF_KEY)) return Promise.resolve();
+    if (!_enabled || !_user || !V || _erasing || stale() || get(OFF_KEY)) return Promise.resolve();
     if (_vocabBusy) return _vocabBusy;
     if (!force && localStorage.getItem(VOCAB_KEY) === _vocabSynced) return Promise.resolve();
-    const uid = _user.uid, ref = _db.collection('users').doc(uid).collection('apps').doc('hanziflow-szokincs');
-    if (!owned(uid)) return Promise.resolve();             // a fiókváltás nem sikerült: az itteni szavak még az előző fióké
+    const uid = _user.uid;
+    if (!owned(uid, num(loadMeta().gen))) return Promise.resolve();            // még az előző fióké, vagy nem tartozik a fiókhoz
+    let behind = false;
     _vocabBusy = _db.runTransaction(async tx => {
-      const snap = await tx.get(ref), cloud = snap.exists ? (snap.data() || {}).vocab || null : null;
-      if (!owned(uid)) return null;
+      const gen = (await readMark(tx, uid)).gen;
+      behind = !owned(uid, gen);
+      if (behind) return null;
+      const ref = vocabRef(uid, gen), snap = await tx.get(ref), cloud = snap.exists ? (snap.data() || {}).vocab || null : null;
+      if (!owned(uid, gen)) return null;
       const local = localStorage.getItem(VOCAB_KEY);
       if (!cloud && !local) return null;
       const merged = V.merge(cloud, local);
-      if (merged !== cloud) tx.set(ref, { vocab: merged, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-      return merged;
-    }).then(merged => {
-      if (merged === null || !_user || _user.uid !== uid || !owned(uid)) return;
-      const before = localStorage.getItem(VOCAB_KEY), now = V.merge(merged, before);
+      if (merged !== cloud) tx.set(ref, { vocab: merged, updatedAt: stamp() });
+      return { merged: merged, gen: gen };
+    }).then(r => {
+      if (!r || !_user || _user.uid !== uid || !owned(uid, r.gen)) return;
+      const merged = r.merged, before = localStorage.getItem(VOCAB_KEY), now = V.merge(merged, before);
       _vocabSynced = merged;                               // ha közben új válasz jött, now ≠ merged: a következő kör viszi fel
       if (now !== before) {
         localStorage.setItem(VOCAB_KEY, now);
@@ -349,35 +418,56 @@ window.HanziFlowSync = (function () {
     }).catch(e => {
       console.warn('[Sync] SZÓKINCS HIBA:', fsError(e), e);
       _emitStatus('error', fsError(e));
-    }).then(() => { _vocabBusy = null; });
+    }).then(() => { _vocabBusy = null; return behind ? sync(true) : undefined; });       // más generáció: a fő szinkron rendezi
     return _vocabBusy;
   }
 
   /* ── A fő dokumentum szinkronja ── */
-  const mainRef = uid => _db.collection('users').doc(uid).collection('apps').doc('hanziflow');
   const signNow = () => { const m = loadMeta(); return hash(JSON.stringify([collectLocal(), m.by, m.set, m.tomb])); };
 
-  // Más fiók lépett be ezen az eszközön: az előző fiók adata nem keveredhet az újéba. Félretesszük, és ha ő lép be újra, visszakapja.
+  // Más fiók lépett be ezen az eszközön: az előző fiók adata nem keveredhet az újéba. Félretesszük, és ha ő lép be újra, visszakapja, a kötésével
+  // (uid, gen) együtt. A képernyő csak a törlési jel ellenőrzése után tud róla (_late): egy időközben törölt haladás fel sem villanhat.
   function adopt(uid) {
     const m = note();
     if (m.uid === uid) return;
     if (m.uid) {
-      const keys = EXACT_KEYS.concat(DEVICE_KEYS, VOCAB_KEY, STAMP, META_KEY, BACKUP_KEY), kept = {}, back = obj(parse(get('hanziflow_account_' + uid)));
+      const keys = EXACT_KEYS.concat(DEVICE_KEYS, VOCAB_KEY, STAMP, META_KEY, BACKUP_KEY), kept = {}, back = obj(parse(get(ACCOUNT + uid)));
       keys.forEach(k => { if (get(k) !== null) kept[k] = get(k); });
-      put('hanziflow_account_' + m.uid, JSON.stringify(kept));                 // ha nem fér el, kivétel: semmi nem változik
+      put(ACCOUNT + m.uid, JSON.stringify(kept));                              // ha nem fér el, kivétel: semmi nem változik
       keys.forEach(k => put(k, back[k]));
-      put('hanziflow_account_' + uid, null);
-      _vocabSynced = null; _sign = '';
-      window.dispatchEvent(new CustomEvent('hanziflow:synced'));
+      put(ACCOUNT + uid, null);
+      _vocabSynced = null; _sign = ''; _late = true;
     }
     const own = loadMeta();
-    // először belépő eszköz: a fiókban mentett beállítás elsőbbséget kap, az itteni csak a hiányzót pótolja
-    if (!m.uid && !m.lu) each(own.set, (k, x) => { x.m = 0; });
-    own.uid = uid; saveMeta(own);
+    if (own.uid !== uid) {
+      // először belépő eszköz: a fiókban mentett beállítás elsőbbséget kap, az itteni csak a hiányzót pótolja
+      if (!m.uid && !m.lu) each(own.set, (k, x) => { x.m = 0; });
+      // Ha a régi app szinkronizált itt (STAMP), és a lap megnyitásakor is ez a fiók volt belépve, az adat az övé, a 0. generációból (a régi app mást nem
+      // ismer). Különben semmi nem igazolja, melyik fiók melyik generációjából való: a settle() dönt.
+      Object.assign(own, { uid: uid, gen: 0 }, m.lu && !m.uid && _wasEmail && _wasEmail === _user.email ? {} : { guest: 1 });
+    }
+    saveMeta(own);
   }
-  // az eredeti mentés másolata, egyszer, az első összefésülés előtt; ha nem sikerül, szinkron sincs
+  // Van-e itt olyan haladás, amelynek az elvesztése fájna? (A puszta beállítás nem az.)
+  function progress() {
+    const some = o => Object.keys(obj(o)).length > 0, read = k => parse(get(k)), V = obj(read(VOCAB_KEY));
+    return (read(SESSIONS) || []).length > 0 || some(read(SRS)) || some(obj(read(PATH)).steps) || some(V.cards) || some(V.lessons)
+      || Object.keys(PROFILES).some(k => num(obj(read(k)).totalAttempts) > 0 || some(obj(read(k)).tries))
+      || Object.values(obj(read(DEVICE_KEYS[0]))).some(n => n > 0) || Object.values(obj(read(DEVICE_KEYS[1]))).some(l => (l || []).length > 0);
+  }
+  // Az itteni adat nem a felhő generációjából való: mi legyen vele? → 'wiped' (törölve, újratöltés) | 'apart' (a tanuló dönt) | 'again' (rendezve, új kör)
+  function settle(mark) {
+    const m = loadMeta();
+    if (!m.guest && num(m.gen) < mark.gen) { wipe({ uid: m.uid, gen: mark.gen, told: { at: mark.at, here: 0 } }); return 'wiped'; }
+    if (m.guest && mark.gen && progress()) { if (!m.apart || m.live !== mark.gen) { m.apart = m.apart || 1; m.live = mark.gen; saveMeta(m); } return 'apart'; }
+    if (m.guest && mark.gen) { EXACT_KEYS.concat(DEVICE_KEYS, VOCAB_KEY, BACKUP_KEY).forEach(k => put(k, null)); saveMeta({ uid: m.uid, gen: mark.gen }); _late = true; }
+    else if (m.guest) { ['guest', 'apart', 'live'].forEach(k => delete m[k]); saveMeta(m); }
+    return 'again';
+  }
+  // az eredeti mentés másolata, egyszer, az első összefésülés előtt; ha nem sikerül, szinkron sincs. Törlés után nincs mit megőrizni.
   function backup() {
-    if (get(BACKUP_KEY) !== null) return;
+    const m = loadMeta();
+    if (get(BACKUP_KEY) !== null || m.guest || num(m.gen)) return;
     const data = {};
     EXACT_KEYS.concat(VOCAB_KEY, STAMP).forEach(k => { if (get(k) !== null) data[k] = get(k); });
     put(BACKUP_KEY, JSON.stringify({ ts: Date.now(), data: data }));
@@ -386,35 +476,60 @@ window.HanziFlowSync = (function () {
   let _busy = null, _again = false;
   // force: akkor is egyeztet, ha itt nem változott semmi (a másik eszköz írhatott)
   function sync(force) {
-    if (!_enabled || !_user || get(OFF_KEY)) return Promise.resolve();
+    if (!_enabled || !_user || _erasing || stale() || get(OFF_KEY)) return Promise.resolve();
     if (_busy) { if (force) _again = true; return _busy; }
     try { note(); } catch (e) {}
     if (!force && signNow() === _sign) return Promise.resolve();
     _busy = (async () => { do { _again = false; await once(); } while (_again); })().then(() => { _busy = null; });
     return _busy;
   }
+  // Egy tranzakció: előbb a törlési jel; az összefésülés csak akkor, ha az itteni adat ugyanabból a generációból való. Különben a jelet adja vissza.
+  const exchange = (uid, email) => _db.runTransaction(async tx => {
+    const mark = await readMark(tx, uid), gen = mark.gen, m = loadMeta();
+    if (_locked || m.uid !== uid) return null;
+    if (!owned(uid, gen)) {
+      if (m.guest) return mark;
+      dropCloud(tx, uid, Math.min(gen, num(m.gen)));                           // a lezárt generáció maradéka, ha egy lazább szabály mellett odakerült volna
+      if (num(m.gen) > gen) tx.set(markRef(uid), { gen: num(m.gen), at: stamp() });       // a szerver elvesztette a jelet (visszaállított adatbázis)
+      return mark;
+    }
+    const ref = mainRef(uid, gen), snap = await tx.get(ref), doc = snap.exists ? snap.data() || {} : {}, data = obj(doc.data);
+    if (!owned(uid, gen)) return null;
+    const first = !gen && snap.exists && !doc.sync && !doc.before ? JSON.stringify(Object.assign({}, data, { [SESSIONS]: undefined })) : null;
+    const cloud = { data: data, sync: doc.sync, at: doc.updatedAt && doc.updatedAt.toMillis ? doc.updatedAt.toMillis() : 0 };
+    const extra = bytes(first || doc.before || ''), out = fit(merge(cloud, collectLocal(), note()), extra);
+    if (out.sync !== doc.sync || Object.keys(out.data).some(k => out.data[k] !== data[k]))
+      tx.set(ref, Object.assign({ data: out.data, sync: out.sync, updatedAt: stamp(), email: email }, first ? { before: first } : {}), { merge: true });
+    return { gen: gen, data: out.data, sync: out.sync, extra: extra };
+  });
+  const redraw = () => { if (_late) { _late = false; window.dispatchEvent(new CustomEvent('hanziflow:synced')); } };
   async function once() {
     const uid = _user && _user.uid;
     if (!uid) return;
     _emitStatus('syncing');
     try {
-      adopt(uid); backup();
-      const ref = mainRef(uid), email = _user.email || null;
-      const done = await _db.runTransaction(async tx => {
-        const snap = await tx.get(ref), doc = snap.exists ? snap.data() || {} : {}, data = obj(doc.data);
-        if (!owned(uid)) return null;
-        const first = snap.exists && !doc.sync && !doc.before ? JSON.stringify(Object.assign({}, data, { [SESSIONS]: undefined })) : null;
-        const cloud = { data: data, sync: doc.sync, at: doc.updatedAt && doc.updatedAt.toMillis ? doc.updatedAt.toMillis() : 0 };
-        const extra = bytes(first || doc.before || ''), out = fit(merge(cloud, collectLocal(), note()), extra);
-        if (out.sync !== doc.sync || Object.keys(out.data).some(k => out.data[k] !== data[k]))
-          tx.set(ref, Object.assign({ data: out.data, sync: out.sync, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), email: email }, first ? { before: first } : {}), { merge: true });
-        return { data: out.data, sync: out.sync, extra: extra };
-      });
-      if (!done || !_user || _user.uid !== uid || !owned(uid)) { _emitStatus('idle', 'account-changed'); return; }
-      apply(done);
-      _emitStatus('synced', 'merged');
+      adopt(uid);
+      for (let turn = 0; turn < 6; turn++) {
+        backup();
+        let r;
+        // elutasítás: lehet, hogy a jel épp most változott, és a szabály már az új generációt nézi; egyszer elölről
+        try { r = await exchange(uid, _user.email || null); } catch (e) { if (turn || !e || e.code !== 'permission-denied') throw e; continue; }
+        if (_erasing || !r || !_user || _user.uid !== uid) { _emitStatus('idle', 'account-changed'); return; }
+        if (r.data) {
+          if (!owned(uid, r.gen)) { _emitStatus('idle', 'account-changed'); return; }
+          apply(r); redraw();
+          _emitStatus('synced', 'merged');
+          return;
+        }
+        if (loadMeta().uid !== uid || stale()) { _emitStatus('idle', 'account-changed'); return; }
+        const next = settle(r);
+        if (next === 'wiped') { _emitStatus('idle', 'wiped'); restart(); return; }
+        if (next === 'apart') { _sign = signNow(); redraw(); _emitStatus('apart'); return; }
+      }
+      throw { code: 'aborted' };
     } catch (e) {
       console.warn('[Sync] HIBA:', fsError(e), e);
+      redraw();
       _emitStatus(e && e.code === 'unavailable' ? 'offline' : 'error', fsError(e));
     }
   }
@@ -448,7 +563,7 @@ window.HanziFlowSync = (function () {
   /* ── Szándékos törlés ──
      erase(kulcs) a kulcs egész tartalma · erase(kulcs, azonosítók) csak a megadott körök (sessions_v1) vagy kérdések (srs_v1).
      Fiókhoz kötött eszközön törlési jel marad utána. Annyit töröl, amennyi itt látszott: a másik eszközön később szerzett eredmény megmarad. */
-  const linked = () => { const m = loadMeta(); return !!(m.uid || m.lu); };
+  const linked = () => { const m = loadMeta(); return !!((m.uid && !m.apart) || m.lu); };
   function erase(k, ids) {
     const m = note(), raw = parse(get(k)), now = Date.now(), times = {};
     if (k === SESSIONS) (Array.isArray(raw) ? raw : []).forEach(s => { times[s.id] = num(s.ts); });
@@ -474,24 +589,93 @@ window.HanziFlowSync = (function () {
      Az eszköz és a felhő fő dokumentuma az első összefésülés előtti állapotába kerül, a szinkron pedig megáll a resume() hívásáig.
      Az összefésülés ezután újra lefuttatható, ugyanazzal az eredménnyel. */
   async function restoreBackup() {
-    const saved = parse(get(BACKUP_KEY));
-    if (!isObj(saved) || !isObj(saved.data)) return false;
+    const saved = parse(get(BACKUP_KEY)), m = loadMeta();
+    if (!isObj(saved) || !isObj(saved.data) || stale()) return false;
+    // A mentés a 0. generációból való. Fiókhoz kötött eszközön előbb a törlési jelet kell látni: hálózat vagy belépés nélkül nincs visszaállítás.
+    if (linked() && (!_enabled || !_user || m.uid !== _user.uid)) return false;
     put(OFF_KEY, '1');
     if (_busy) await _busy;
-    if (_enabled && _user) {
-      const ref = mainRef(_user.uid);
-      await _db.runTransaction(async tx => {
-        const snap = await tx.get(ref), doc = snap.exists ? snap.data() || {} : {}, before = parse(doc.before);
-        if (!before) return;
-        if (obj(doc.data)[SESSIONS]) before[SESSIONS] = doc.data[SESSIONS];
-        tx.set(ref, { data: before, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), email: doc.email || null });
-      });
+    let erased = num(m.gen) > 0;
+    if (_enabled && _user && !erased) {
+      try {
+        await _db.runTransaction(async tx => {
+          erased = (await readMark(tx, _user.uid)).gen > 0;
+          if (erased) return;
+          const ref = mainRef(_user.uid, 0), snap = await tx.get(ref), doc = snap.exists ? snap.data() || {} : {}, before = parse(doc.before);
+          if (!before) return;
+          if (obj(doc.data)[SESSIONS]) before[SESSIONS] = doc.data[SESSIONS];
+          tx.set(ref, { data: before, updatedAt: stamp(), email: doc.email || null });
+        });
+      } catch (e) { console.warn('[Sync] A visszaállítás nem indult el:', fsError(e), e); put(OFF_KEY, null); return false; }
     }
+    if (erased) { put(BACKUP_KEY, null); put(OFF_KEY, null); await sync(true); return false; }      // a tanuló azóta mindent törölt
     EXACT_KEYS.concat(VOCAB_KEY, STAMP).forEach(k => put(k, saved.data[k]));
-    [META_KEY, BACKUP_KEY].forEach(k => put(k, null));
+    put(BACKUP_KEY, null);
+    // a kötés megmarad: egy későbbi teljes törlés a visszaállított adatra is érvényes
+    put(META_KEY, m.uid ? JSON.stringify(Object.assign({ uid: m.uid, gen: num(m.gen) }, m.guest ? { guest: 1 } : {})) : null);
     return true;
   }
   function resume() { put(OFF_KEY, null); return syncNow(); }
+
+  /* ── „HanziFlow-adataim törlése" ──
+     Egy tranzakció lépteti a jelet, és törli a két dokumentumot; utána itt is törlődik minden tanulói kulcs. A közös fiókhoz, a belépéshez és a NihonCore
+     adataihoz nem nyúl. Siker után ez a lap zárolt: a hívónak azonnal új oldalt kell nyitnia.
+     → { ok: true, already? } — already: egy másik eszközön már törölték (ekkor); az azóta szerzett haladás megmarad
+       { ok: false, why } — offline | login | off (a szinkron áll) | apart (előbb dönteni kell az itteni haladásról) | denied | failed (semmi nem történt) |
+                            unsure (a válasz elveszett: a következő szinkronkor derül ki) | busy */
+  async function eraseAll() {
+    const no = why => ({ ok: false, why: why }), A = window.HanziFlowAuth;
+    if (_erasing || stale()) return no('busy');
+    if (get(OFF_KEY)) return no('off');
+    if (!_user) {
+      if (loadMeta().uid || linked() || (A && A.getCachedUser && A.getCachedUser())) return no(A && A.isEnabled && A.isEnabled() ? 'login' : 'offline');
+      wipe({ uid: null, gen: 0, told: { at: Date.now(), here: 1 } });          // soha nem volt fiókhoz kötve: a felhőben nincs mit törölni
+      return { ok: true };
+    }
+    if (!_enabled || (window.navigator && navigator.onLine === false)) return no('offline');
+    const uid = _user.uid;
+    if (!owned(uid, num(loadMeta().gen))) {                                    // most lépett be: előbb derüljön ki, kié és melyik generációból való az itteni adat
+      await sync(true);
+      if (_locked) return { ok: true, already: obj(told()).at || Date.now() };
+      if (!owned(uid, num(loadMeta().gen))) return no(loadMeta().apart ? 'apart' : 'failed');
+    }
+    const seen = num(loadMeta().gen);
+    _erasing = true;
+    clearTimeout(_pushTimer);
+    try {
+      let r;
+      try {
+        r = await _db.runTransaction(async tx => {
+          const mark = await readMark(tx, uid);
+          if (mark.gen > seen) return { gen: mark.gen, already: mark.at || Date.now() };
+          dropCloud(tx, uid, mark.gen);
+          if (seen > mark.gen) dropCloud(tx, uid, seen);
+          tx.set(markRef(uid), { gen: seen + 1, at: stamp() });
+          return { gen: seen + 1 };
+        });
+      } catch (e) {
+        console.warn('[Sync] TÖRLÉS:', fsError(e), e);
+        const denied = e && e.code === 'permission-denied';
+        // elveszett válasz vagy elutasítás: a jel megmondja, megtörtént-e
+        let mark;
+        try { mark = await _db.runTransaction(tx => readMark(tx, uid)); } catch (x) { return no(denied ? 'denied' : 'unsure'); }
+        if (mark.gen <= seen) return no(denied ? 'denied' : 'failed');
+        r = { gen: mark.gen };
+      }
+      if (loadMeta().uid !== uid) RAW.removeItem(ACCOUNT + uid);               // közben egy másik lapon más lépett be: az ő adatához nem nyúlunk
+      else if (!_locked) wipe({ uid: uid, gen: r.gen, told: r.already ? { at: r.already, here: 0 } : { at: Date.now(), here: 1 } });
+      return Object.assign({ ok: true }, r.already ? { already: r.already } : {});
+    } finally { _erasing = false; }
+  }
+  // Értesítés a teljes törlésről (egyszer): { at, here: 1 ezen az eszközön törölték | 0 egy másikon }
+  const told = () => obj(parse(get(META_KEY))).told || null;
+  function toldSeen() { const m = loadMeta(); delete m.told; saveMeta(m); }
+  // Fiók nélkül szerzett haladás olyan fiókban, ahol már volt teljes törlés: nem igazolható, hogy nem a törölt adat másolata, ezért a fiókhoz nem kerülhet.
+  //   → null, vagy { kept: a tanuló már úgy döntött, hogy külön marad }
+  const apart = () => { const m = loadMeta(); return m.apart && _user && m.uid === _user.uid ? { kept: m.apart === 2 } : null; };
+  function keepApart() { const m = loadMeta(); if (m.apart) { m.apart = 2; saveMeta(m); } }
+  // tiszta kezdés a fiókkal: az itteni, külön haladás törlődik; a következő szinkron letölti a fiókét. A lap utána zárolt.
+  function startClean() { const m = loadMeta(); if (!m.apart || stale()) return false; wipe({ uid: m.uid, gen: num(m.live) }); return true; }
 
   // V19: a Firestore SDK lazy-betöltése — CSAK az első bejelentkezéskor
   //   (a ~300 KB firestore-compat nem terheli a bejelentkezés nélküli
@@ -578,7 +762,15 @@ window.HanziFlowSync = (function () {
   function _onHide() { if (document.visibilityState === 'hidden') { sync(false); syncVocab(false); } }
   function _onUnload() { sync(false); syncVocab(false); }
 
-  try { note(); } catch (e) {}                             // az oldal induló állapota, még mielőtt bármi írna bele
+  try {                                                    // az oldal induló állapota, még mielőtt bármi írna bele
+    note();
+    const A = window.HanziFlowAuth, was = A && A.getCachedUser && A.getCachedUser();
+    _wasEmail = was && was.email || null;
+  } catch (e) {}
+  // közben egy másik lap mindent törölt: ez a lap is újraindul (az írásokat a guard() akkor is megfogja, ha ez az esemény késik)
+  window.addEventListener('storage', e => { if (!e.key || e.key === EPOCH_KEY) stale(); });
+  window.addEventListener('pageshow', () => { stale(); });
+  document.addEventListener('visibilitychange', () => { stale(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { note(); } catch (e) {} } });
 
   if (document.readyState === 'loading') {
@@ -590,6 +782,7 @@ window.HanziFlowSync = (function () {
   return {
     isEnabled: () => _enabled,
     pull: () => sync(true), push: sync, syncNow, syncVocab, schedulePush, onStatus, erase, linked, restoreBackup, resume,
+    eraseAll, told, toldSeen, apart, keepApart, startClean, locked: () => _locked,
     getUser: () => _user
   };
 })();

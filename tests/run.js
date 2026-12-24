@@ -10,8 +10,9 @@ const STATIC = {                                   // Node-ban futnak, böngész
          ['Tesztkörnyezet: Firestore-szabályok', './data/szabalyok']],
   content: [['Tartalom: szerkezetek, hivatkozások', './content/structures']],
   quiz: [['Kvíz: kérdések szerkezete', './quiz/static'], ['Kvíz: pinyin-válaszok', './quiz/pinyin-engine']],
-  regression: [['Regresszió: szókincs-szinkron', './regression/vocab-sync'], ['Regresszió: adatszinkron', './regression/sync']],
-  self: [['Önteszt: jeleznek-e az ellenőrzések', './self/self']]
+  regression: [['Regresszió: szókincs-szinkron', './regression/vocab-sync'], ['Regresszió: adatszinkron', './regression/sync'],
+               ['Regresszió: adattörlés', './regression/torles']],
+  self: [['Önteszt: jeleznek-e az ellenőrzések', './self/self'], ['Önteszt: elbukik-e a hibás adattörlés', './self/torles-hibak']]
 };
 const BROWSER = {                                  // fej nélküli Chromium, saját http:// eredet, szerver nélkül
   self: [['Önteszt: észreveszik-e a hibát a böngészős próbák', './self/self-browser']],
