@@ -6,7 +6,7 @@ const { createReport, render } = require('./lib/report');
 
 const STATIC = {                                   // Node-ban futnak, böngésző nélkül
   data: [['Adat: leckék', './data/lessons'], ['Adat: út és dolgozatok', './data/path'], ['Adat: feladatbankok', './data/banks'],
-         ['Adat: szókincs', './data/vocab'], ['Szókincs: ütemező', './data/fsrs']],
+         ['Adat: szókincs', './data/vocab'], ['Szókincs: ütemező', './data/fsrs'], ['Tesztkörnyezet: készítő', './data/tesztkornyezet']],
   content: [['Tartalom: szerkezetek, hivatkozások', './content/structures']],
   quiz: [['Kvíz: kérdések szerkezete', './quiz/static'], ['Kvíz: pinyin-válaszok', './quiz/pinyin-engine']],
   regression: [['Regresszió: szókincs-szinkron', './regression/vocab-sync'], ['Regresszió: adatszinkron', './regression/sync']],

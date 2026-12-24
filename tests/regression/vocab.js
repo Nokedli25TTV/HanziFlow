@@ -141,7 +141,7 @@ module.exports = function (D) {
       const want = W.filter(w => w[3].includes(L.no)).map(w => idOf(w) + '=' + w[2]), got = rows.out[L.no] || [];
       ok = r.check('szókincs:szólista:' + L.id, got[0] && got.slice(1).join('\n') === want.join('\n'), `${got.length - 1} sor, várt: ${want.length}`) && ok;
     });
-    r.feature('Szókincs', 'mind a 111 lecke szólistája', ok ? 'verified' : 'failed');
+    r.feature('Szókincs', 'a 110 lecke és az előkészítő szólistája', ok ? 'verified' : 'failed');
   } });
 
   // kezdőlap: a „Ma esedékes" szókincssora és a szintenkénti sáv; a számok egyeznek a Szókincs oldallal (a közös kártya próbája: today.js)

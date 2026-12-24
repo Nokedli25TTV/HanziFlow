@@ -1,0 +1,11 @@
+rules_version = '2';
+// Csak a tesztprojekt szabálya. Az éles projektben a NihonCore szabályai is élnek: oda csak a belső match-blokk kerül, a meglévők mellé.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/apps/{app} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == uid
+                         && app in ['hanziflow', 'hanziflow-szokincs'];
+    }
+  }
+}

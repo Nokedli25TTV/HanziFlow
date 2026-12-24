@@ -34,8 +34,8 @@ változatot kapná. A próba **külön tesztkörnyezetben** történik, a `main`
 - a munkaág egy másik, https-es címen (nem az élő oldalon), és
 - egy külön Firebase-projekt, hogy a próba ne érje el az éles tanulói adatokat és szabályokat.
 
-A `js/auth.js` most az éles projektre mutat: a tesztváltozatban csak ezt a beállítást kell lecserélni, a `main`-be ez a csere nem kerülhet be.
-A tesztkörnyezet helye még nyitott; amíg nincs meg, a kétgépes próba nem végezhető el.
+Mindkettőt egyetlen külön Firebase-projekt adja; a beállítás és a feltöltés lépései: `tesztkornyezet/README.md`. A készítő a beállítást csak a másolatban cseréli le, a repóban
+a `js/auth.js` változatlan marad. A projektet a tulajdonos hozza létre; amíg nincs meg, a kétgépes próba nem végezhető el.
 
 ## 3. Két eszköz
 
@@ -59,6 +59,8 @@ A tanulói adat ugyanígy, ugyanazzal a fiókkal:
 | 9 | A: Statisztika → Előzmények törlése, szinkron. B: szinkron. | B-n is eltűnnek a körök; a leckék, jegyek megmaradnak. |
 | 10 | A: kijelentkezés, belépés egy **másik** próbafiókkal, majd vissza az elsővel. | A másik fiók üresen indul; visszatérve az első fiók haladása hiánytalan. |
 | 11 | Jelszó-visszaállítás a próbafiókkal: levél kérése, új jelszó, belépés. | A levél magyarul megérkezik, a haladás változatlan. |
+| 12 | Hálózattal, egyszerre: A és B ugyanabban a percben fejez be egy-egy kört, majd mindkettőn „Szinkronizálás most". | Egyik kör sem vész el; még egy szinkron után a két eszköz számai egyeznek. |
+| 13 | Jelszó-visszaállítás olyan címre, amelyhez nincs fiók. | Szóról szóra ugyanaz az üzenet, mint a 11. lépésnél; levél nem jön. |
 
 ## 4. Próba a saját mentésed másolatával
 

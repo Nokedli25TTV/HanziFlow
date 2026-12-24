@@ -14,3 +14,7 @@ lektoralas/*.pdf
 
 # Saját mentés a szinkron próbájához (valódi tanulói adat)
 tests/fixtures/sajat/
+
+# Tesztkörnyezet: a tesztprojekt beállítása és az elkészült másolat
+tesztkornyezet/beallitas.txt
+tesztkornyezet/ki/

@@ -16,7 +16,7 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 - **Fiók:** ugyanaz a Firebase-projekt, mint a NihonCore-é (egy belépés mindkettőhöz). A HanziFlow a
   `users/{uid}/apps/hanziflow` dokumentumba ír — a Firestore-szabályokban ezt a helyet engedélyezni kell.
 - **A user nyelve magyar: válaszolj magyarul**, a felület magyar.
-- **Írás:** egyszerűsített (简体). **Állapot:** HSK 1–6 kész (111 lecke, l0–l110; témazárók, szintzárók, próbavizsgák, gyakorló modulok). A `main`-en még a HSK 6 előtti változat él.
+- **Írás:** egyszerűsített (简体). **Állapot:** HSK 1–6 kész (110 lecke: l1–l110, előttük az l0 előkészítő, amely nem számozott lecke; együtt 111 adatelem; témazárók, szintzárók, próbavizsgák, gyakorló modulok). A `main`-en még a HSK 6 előtti változat él.
 
 ## 2. Munkaszabályok (user-döntések)
 
@@ -86,7 +86,8 @@ js/data/numbers.js    a Dátum, idő, pénz alapelemei és szabályai; a kínai 
 js/data/exam.js       a próbavizsga részei szintenként és a saját feladatbank (443 feladat, 11 típus; séma a fájl elején)
 js/data/tests.js      a dolgozatok listája, részei és a jegyhatárok; a kérdések a leckékből jönnek
 sw.js · manifest.webmanifest · img/ (ikonok)
-docs/hanziflow-2.md   a 2.0 szakaszterve · szinkron-proba.md: az éles felhő-próba lépései (az app nem tölti be)
+docs/                 hanziflow-2.md: a 2.0 szakaszterve · szinkron-proba.md, telefonos-proba.md: a kézi próbák lépései · adatkezeles-tenyek.md: alapanyag a jogi szövegekhez
+tesztkornyezet/       a tesztváltozat készítője: külön Firebase-projekt, https-es cím (az app nem tölti be; leírás: tesztkornyezet/README.md)
 tests/                a tesztek · .github/workflows/tesztek.yml: automatikus futás (az app nem tölti be; leírás: tests/README.md)
 szokincs/             a szókincs adatainak készítője és a kézi döntések (leírás: szokincs/README.md)
 lektoralas/           nyomtatható lektori anyag készítője, hivatkozási tábla, hibajegyzék (leírás: lektoralas/README.md)
@@ -175,6 +176,8 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 
 ## 7. Nyitott
 
+- [ ] **Kiadás előtti próbák** (user-döntés, 2026-12-24): új funkció nem készül, amíg ezek nincsenek meg. Tesztkörnyezet (`tesztkornyezet/README.md`) → fiók és szinkron (`docs/szinkron-proba.md`) →
+  telefon (`docs/telefonos-proba.md`) → ÁSZF és adatvédelem (tények: `docs/adatkezeles-tenyek.md`), majd jogi ellenőrzés. A `main` és a GitHub Pages addig érintetlen, és az élesítéshez a user külön jóváhagyása kell.
 - [ ] **HanziFlow 2.0** (user-döntés, 2026-12-23): teljes arculatváltás, utána szókincsmodul (FSRS), a mostani tananyag és minden funkció
   megtartásával, ezen a munkaágon. Szakaszok, mérések, nyitott döntések: **`docs/hanziflow-2.md`** — új munka előtt olvasd el.
   Minden tervezett fejlesztés kész (a tananyag szintenként és a „Ma esedékes" is); hátravan a kiadás előtti kézi próbák sora. Minden nagyobb UI-átalakítás külön commit.

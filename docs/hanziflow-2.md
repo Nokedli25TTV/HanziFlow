@@ -67,10 +67,11 @@ a felületen ezt így is kell kiírni.
 ### Kiadási sorrend (user-döntés, 2026-12-23)
 
 1. Fejlesztés és böngészős tesztelés a munkaágon.
-2. Külön tesztkörnyezetben a Firebase-szabályok és a kétgépes szinkron ellenőrzése (`docs/szinkron-proba.md`).
+2. Külön tesztkörnyezetben a Firebase-szabályok és a kétgépes szinkron ellenőrzése (`tesztkornyezet/README.md`, `docs/szinkron-proba.md`).
 3. A kis kijelzőn takart indítógomb javítása — **kész** (`tests/regression/start-button.js`).
-4. A hang kipróbálása valódi telefonon.
-5. Csak ezután `main` merge és éles kiadás. A GitHub Pages forrását a fejlesztői ágra átállítani tilos.
+4. Valódi telefonon: hang, telepítés, offline leckék és ismétlés (`docs/telefonos-proba.md`).
+5. ÁSZF és adatvédelmi nyilatkozat, majd jogi ellenőrzés (alapanyag: `docs/adatkezeles-tenyek.md`; user-döntés, 2026-12-24).
+6. Csak ezután, a user külön jóváhagyásával, `main` merge és éles kiadás. A GitHub Pages forrását a fejlesztői ágra átállítani tilos.
 
 **Kiadás utáni ellenőrzőlista az élő oldalon** (user-kérés, 2026-12-23):
 
