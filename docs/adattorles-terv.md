@@ -1,6 +1,7 @@
 # „HanziFlow-adataim törlése" — műszaki terv
 
-**Állapot: átnézésre vár. Kód nem készült, az `auth.js`, a `sync.js` és az adatbázis szabályai változatlanok** (user-döntés, 2026-12-24). Megvalósítani csak a terv jóváhagyása után szabad.
+**Állapot: jóváhagyva** (user-döntés, 2026-12-24: D1–D5 és a megvalósítás a munkaágon, tesztekkel kezdve), négy kötelező pontosítással: P-1…P-4 az 1. pontban.
+**Nem engedélyezett** külön jóváhagyás nélkül: a `main` módosítása, a GitHub Pages élesítése, a valódi Firebase-szabályok átírása vagy telepítése.
 A ★ jelű állítás a Firebase saját viselkedése: a tesztprojektben kell igazolni.
 
 ## 1. Mit kell tudnia
@@ -13,6 +14,15 @@ A ★ jelű állítás a Firebase saját viselkedése: a tesztprojektben kell ig
 | K4 | Szerveroldali törlési jel vagy generációszám, amelyet minden eszköz a feltöltés előtt ellenőriz. | 4. |
 | K5 | Régi biztonsági másolat visszaállítása sem éleszti újjá a törölt haladást. | 7. |
 | K6 | Utána a HanziFlow tiszta állapotból indul. | 5. |
+
+**A legfontosabb elfogadási feltétel** (user): se egy régi eszköz, se egy régi mentés, se egy félbehagyott kör ne tudja visszahozni a már törölt HanziFlow-adatokat.
+
+| Kötelező pontosítás (user, 2026-12-24) | Hol teljesül |
+|---|---|
+| **P-1** A generációhoz tartozás bizonyítéka nem lehet időbélyeg: az eszköz órája vagy egy visszaállított mentés is befolyásolja. Ami nem igazolhatóan az aktuális generációban keletkezett, automatikusan nem kerülhet a fiókhoz. | 4. „Mi igazolja a generációt?" |
+| **P-2** A szabály csak az aktuális generáció dokumentumait és a törlési jelet engedi olvasni; a régi generációk a kliensnek nem hozzáférhetők. | 4. „A szerver is ellenőriz" |
+| **P-3** A teljes fióktörlés nem ígérhet többet a tényleges törlésnél: a NihonCore helyi adatainak eltávolítása nincs megoldva. | 9. |
+| **P-4** A tesztprojektben a teljes, tényleges szabálykészletet kell vizsgálni, és a törlési jel meg a dokumentumtörlések atomikus együttműködését is (`getAfter`). | 4., 10. E |
 
 **Korlát, amelyet a felület is kimond:** az éppen offline eszközről távolról nem lehet törölni. Ott az adat a következő kapcsolódásig megmarad, akkor viszont a törlési jel az erősebb.
 
@@ -55,7 +65,7 @@ tanulási adat nélkül), a `users/{uid}` dokumentum (NihonCore) és a fiók.
 **Generáció** = hányszor törölte a tanuló a HanziFlow-adatait. Ma mindenki a 0.-ban van. A törlés eggyel növeli, és soha nem csökken.
 
 ```
-users/{uid}/apps/hanziflow-torles        { gen: 1, at: <szerveridő> }     a jel; nincs, amíg senki nem törölt
+users/{uid}/apps/hanziflow-torles        { gen: 1, at: <szerveridő> }     a jel; nincs, amíg a tanuló nem törölt
 users/{uid}/apps/hanziflow               a 0. generáció adata (a mostani helyek, változatlanul)
 users/{uid}/apps/hanziflow-szokincs
 users/{uid}/apps/hanziflow-g1            az 1. generáció adata, ugyanazzal a szerkezettel
@@ -65,7 +75,17 @@ users/{uid}/apps/hanziflow-szokincs-g1
 **Miért külön dokumentumnév, és miért nem mező?** A `main`-en élő változat a jelet nem ismeri, és a mezőt megőrizve ír a dokumentumba (P2). Külön névnél a régi app a régi helyre ír, amelyet az új már nem olvas, és
 amelyet a szabály is elutasít. Aki soha nem töröl, annál semmi nem változik: marad a két mostani hely és a visszaállás lehetősége.
 
-**Az eszközön** a `sync_v2` kap egy `gen` mezőt: melyik generációhoz tartozik az itteni adat. Ha hiányzik, de az eszköz már szinkronizált (`uid` vagy `sync_updatedAt` van), az 0.
+### Mi igazolja a generációt?
+
+Csak az eszköz nyilvántartása (`sync_v2`): **melyik fiókhoz és melyik generációhoz kötött** az itteni adat (`uid`, `gen`). A kötés akkor jön létre, amikor az eszköz a jelet a szerverről elolvasta, és ettől kezdve
+az itt keletkező adat ahhoz a generációhoz tartozik, kijelentkezve is. Időbélyeg (`ts`, `lastTs`, `at`, `sync_updatedAt`) sehol nem dönt: a `sync_updatedAt`-nek csak a **léte** számít.
+
+| Az itteni adat | Mit tudunk róla | Generáció |
+|---|---|---|
+| `uid` egyezik, `gen` megvan | Ebben a generációban, ehhez a fiókhoz kötve keletkezett. | `gen` |
+| `uid` egyezik, `gen` nincs | A generációszám bevezetése előtti változat írta. | bizonyíthatóan 0 |
+| nincs `uid`, van `sync_updatedAt` | A régi app szinkronizálta; az csak a 0. generációt ismeri. | bizonyíthatóan 0 |
+| nincs `uid`, nincs `sync_updatedAt` | Fiók nélküli tanulás, vagy kézi másolat (P5). **Nem különböztethető meg.** | nem igazolt |
 
 ### Minden szinkron ezzel kezdődik
 
@@ -74,41 +94,39 @@ A jel olvasása **ugyanabban a tranzakcióban** van, mint a feltöltés; külön
 | Itteni | Felhő | Teendő |
 |---|---|---|
 | azonos | azonos | A mostani összefésülés, az adott generáció dokumentumaival. |
-| kisebb | nagyobb | **Feltöltés tilos.** Helyi törlés (5. pont), utána az új generáció letöltése. |
+| kisebb | nagyobb | **Feltöltés tilos.** Helyi törlés (5. pont), utána az új generáció letöltése. Ugyanaz a tranzakció a lemaradt generáció dokumentumait is törli, ha lazább szabály mellett bármi odakerült volna. |
 | nagyobb | kisebb vagy nincs jel | A szerver elvesztette a jelet (például visszaállított adatbázis). Az eszköz visszaírja a nagyobb számot, és törli a régebbi dokumentumokat. |
-| nem kötött (fiók nélküli tanulás) | 0 | Mint ma: a helyi haladás a fiókhoz kerül. |
-| nem kötött | 1 vagy több | Csak akkor kerül a fiókhoz, ha **minden időbélyege a törlés utáni**. Különben a tanuló választ: tiszta lappal a fiókban, vagy kilépés, és az adat itt marad, fiók nélkül. |
+| nem igazolt | 0 | Mint ma: a helyi haladás a fiókhoz kerül. Itt még nem volt törlés, nincs mit visszahozni. |
+| nem igazolt, van benne haladás | 1 vagy több | **Nem kerül a fiókhoz.** Az adat az eszközön marad, fiók nélküli állapotban, ezen az eszközön nincs felhőmentés, és a tanuló választ: „Maradjon külön", vagy „Tiszta kezdés a fiókommal" (az itteni törlődik, a fiók adata letöltődik). Feltöltési lehetőség nincs, mert a régi másolat és a valódi vendég-haladás nem különböztethető meg. |
+| nem igazolt, csak beállítás van benne | 1 vagy több | Tiszta kezdés kérdés nélkül: haladás nem vész el. |
 | bármi | nem olvasható | Se feltöltés, se törlés; hibajelzés, később újra. |
 
-- Törlés és feltöltés versenye: ha a jel az olvasás és az írás között változik, a Firestore a tranzakciót újrakezdi ★, és az már az új számot látja. Ha a feltöltés volt az első, a törlés azt is elviszi.
+- Törlés és feltöltés versenye: a tranzakció a csak olvasott dokumentumokat is visszaellenőrzi a mentéskor (a használt 10.12.2-es SDK forrásában: `VerifyMutation`), ezért ha a jel közben változott, a mentés meghiúsul, és
+  az újrafutás már az új számot látja. Ha a szerver a szabályt nézi előbb, elutasítást kapunk: ilyenkor az app egyszer elölről kezdi. Ha a feltöltés volt az első, a törlés azt is elviszi.
 - A felhőből kapott eredményt helyben csak akkor szabad beírni, ha a fiók **és a generáció** még ugyanaz (a mostani `owned()` bővítése). Enélkül egy folyamatban lévő szókincsletöltés visszaírhatna a törlés után.
-- 1. generációtól a felhőbe `before` mentés nem készül: az csak a régi adatformátumról való átállásra szolgál.
+- 1. generációtól `before` és `backup_v1` mentés nem készül: ezek csak a régi adatformátumról való átállásra szolgálnak.
+
+**Korlát:** ha valaki a böngésző fejlesztői eszközével egy aktuális generációjú eszköz tárolójába kézzel beleír egy régi kulcsot, azt az app nem ismeri fel. Az appnak nincs ilyen betöltő funkciója, és ne is legyen
+generációellenőrzés nélkül.
 
 ### A szerver is ellenőriz
 
-A kliens ellenőrzése az új változatot köti, a szabály a régit is. Tervezet, a tesztprojektben kipróbálandó ★:
+A kliens ellenőrzése az új változatot köti, a szabály a régit is. A szabály teljes szövege: `tesztkornyezet/firestore.rules` (a tesztprojekté; az élesbe csak külön jóváhagyással kerülhet).
 
-```
-match /users/{uid}/apps/{app} {
-  function own()   { return request.auth != null && request.auth.uid == uid; }
-  function jel()   { return /databases/$(database)/documents/users/$(uid)/apps/hanziflow-torles; }
-  function gen()   { return exists(jel()) ? get(jel()).data.gen : 0; }
-  function veg()   { return gen() == 0 ? '' : '-g' + string(gen()); }
-  function adat()  { return app.matches('hanziflow(-szokincs)?(-g[1-9][0-9]*)?'); }
-  function jelJo() { return request.resource.data.keys().hasOnly(['gen', 'at']) && request.resource.data.gen is int
-                         && request.resource.data.gen >= 1 && request.resource.data.at == request.time; }
+| Művelet a saját `apps/…` dokumentumokon | Engedélyezve |
+|---|---|
+| olvasás | a törlési jel, és **csak az aktuális generáció** két dokumentuma (P-2) |
+| létrehozás, módosítás | csak az aktuális generáció két dokumentuma |
+| törlés | régi generáció dokumentuma: mindig. Az aktuálisé: **csak ha ugyanabban a tranzakcióban a jel is nő** (`getAfter`) |
+| a jel írása | csak nagyobb számra, `{ gen, at }` tartalommal, szerveridővel, és **csak ha a tranzakció után a lezárt generáció egyik dokumentuma sem létezik** (`existsAfter`) |
+| a jel törlése | soha |
 
-  allow read:           if own() && (adat() || app == 'hanziflow-torles');
-  allow create, update: if own() && (app == 'hanziflow' + veg() || app == 'hanziflow-szokincs' + veg());
-  allow delete:         if own() && adat();                                  // a jelet a tanuló sem törölheti
-  allow create:         if own() && app == 'hanziflow-torles' && jelJo();
-  allow update:         if own() && app == 'hanziflow-torles' && jelJo() && request.resource.data.gen > resource.data.gen;
-}
-```
+Így a jel és a törlés csak együtt mehet át (P-4): jel nélkül törölni, vagy törlés nélkül jelet léptetni a szerver sem enged, hibás kliensnek sem.
 
-- 🔴 A szabályok összeadódnak ★: ha az éles projektben egy tágabb szabály a `users/{uid}` alatt mindent enged, ez a korlátozás hatástalan. Az éles szabályokat ezért kiadás előtt a konzolban meg kell nézni.
+- 🔴 A szabályok összeadódnak: ha egy tágabb szabály a `users/{uid}` alatt mindent enged, ezt a specifikusabb nem tudja szűkíteni. Ezért a tesztprojektbe a **teljes éles szabálykészlet másolata** kerül az új blokkal
+  együtt, nem csak az új részlet. Előzetes ellenőrzés: `node tests/szabalyok.js <a teljes szabályfájl>` ugyanazt a táblázatot futtatja le bármely szabályfájlon, és kiírja, melyik tiltott művelet megy át.
 - A `users/{uid}` szabályához (NihonCore) nem nyúlunk.
-- Költség: egy szinkron egy olvasással több, írásnál a szabály is olvas egyet ★. Tétlen eszköz ma sem kérdez, ezután sem fog.
+- Költség: egy szinkron egy olvasással több, írásnál a szabály is olvas ★. Tétlen eszköz ma sem kérdez, ezután sem fog.
 
 ## 5. A törlés menete
 
@@ -125,15 +143,17 @@ match /users/{uid}/apps/{app} {
 | Soha nem volt fiókhoz kötve | Csak helyi törlés, hálózat nélkül is. |
 | A szinkron vészleállítva (`sync_off`) | Nem indul el, megmondja, miért. |
 | A válasz elveszett | „Nem biztos, hogy sikerült." A következő szinkron a jelből eldönti: vagy befejezi a helyi törlést, vagy újra lehet kérni. |
-| Közben más eszközön már törölték | A szám nem nő még egyszer (a jel már nagyobb az ittenénél), csak a helyi törlés fut le. |
+| Közben más eszközön már törölték | A szám nem nő még egyszer, csak az itteni régi adat törlődik, és ezt meg is mondja: a törlés óta máshol szerzett haladás megmaradt, mert azt a tanuló itt nem is látta. Ha azt is törölné, újra indíthatja. |
+| Az itteni adat fiók nélküli (nem igazolt), a fiókban már volt törlés | Előbb a 4. pont választása jön: így nem törlődik olyasmi, amit a tanuló nem lát. |
 
 **A helyi törlés** ugyanaz a kód a kezdeményező és a többi eszközön:
 
 1. A `sync_v2` helyére új, üres nyilvántartás kerül az új `gen` értékkel és egy „törlés folyamatban" jellel. Ez rövidebb a réginél, ezért megtelt tárolónál is elfér.
-2. **Zárolás:** ez a lap innentől tanulói kulcsba nem írhat (P6).
+2. **Zárolás:** új lapjel (`hanziflow_sync_epoch`) kerül a tárolóba. Minden lap megjegyzi, melyikkel indult, és **minden tanulói írás előtt** összeveti: ha más, az írás elmarad, és a lap újratölt. Ez a félbehagyott
+   kört is kizárja, eseményre várás nélkül, a többi nyitott lapon is (P6).
 3. A 3. pont kulcsai törlődnek, az oldal újratölt.
 4. Induláskor, még az `app.js` előtt, a „folyamatban" jel láttán a törlés újra lefut, és csak utána kerül le a jel. Így félbeszakadt törlés (bezárt lap, lemerült telefon) sem hagy maradékot.
-5. **A többi nyitott lap** megjegyzi, melyik generációval indult. A tároló változásakor, előtérbe kerüléskor és a Vissza gombbal előhozva is ellenőrzi; ha a szám más, zárol és újratölt.
+5. **A többi nyitott lap** nemcsak íráskor néz utána, hanem a tároló változásakor, előtérbe kerüléskor és a Vissza gombbal előhozva is; ha a lapjel más, zárol és újratölt.
 
 Utána a kezdőlap a szintválasztóval indul, mint új tanulónál. A másik eszközön egyszer megjelenik: „A HanziFlow-adataidat ekkor törölted: … Ez az eszköz is tiszta lappal indul."
 
@@ -144,7 +164,8 @@ Utána a kezdőlap a szintválasztóval indul, mint új tanulónál. A másik es
 | Új változat, a törlés óta offline | A következő szinkronnál törlődik. **Az is elvész, amit a törlés után, még offline tanult rajta:** a régi állapotra épült, és nem választható szét. |
 | A `main` mostani változata, nyitva maradt lapon | A régi helyre próbál írni, a szabály elutasítja. Ott hibajelzés látszik, a helyi adat megmarad, amíg az app nem frissül. |
 | Ugyanez, frissülés után | Van `sync_updatedAt`, nincs `gen`: 0. generáció, törlődik. A régi változat nem jegyezte fel, melyik fióké az itteni adat: ha közös gépen valaki más tanult utoljára, az ő fel nem töltött eredménye is elveszhet, a felhőmentése nem. |
-| Közös gép, más van belépve | A félretett csomagban a `gen` is benne van. Visszalépéskor a jel dönt, **mielőtt** a csomag visszakerülne: a régi csomag eldobva. |
+| Közös gép, más van belépve | A félretett csomagban a `gen` is benne van. Visszalépéskor a csomag csak a jel ellenőrzése után jelenik meg; a régi generációjú csomag törlődik, és a felhőbe sem kerül belőle semmi. Amíg a tulajdonosa vissza nem lép, a csomag az eszközön marad. |
+| Ugyanezen a gépen a régi app is nyitva van egy lapon | Az a kód a lapjelet nem ismeri: a futó köre a helyi tárolóba még beíródhat. A törölt haladást ez sem hozza vissza (a tároló addigra üres), legfeljebb az az egy kör jelenik meg. |
 | Soha többé nem kapcsolódó eszköz | Ott az adat megmarad. Ezt a leírásnak és a nyilatkozatnak is ki kell mondania. |
 
 A régi változat csak nyitva maradt lapon él tovább: a `main` és a munkaág Service Workere is előbb a hálózatról tölt, így a következő megnyitás már az új kódot hozza.
@@ -153,10 +174,10 @@ A régi változat csak nyitva maradt lapon él tovább: a `main` és a munkaág 
 
 | Másolat | Védelem |
 |---|---|
-| `hanziflow_backup_v1` | A törlés elviszi. Kap `gen` mezőt; a `restoreBackup()` előbb a jelet olvassa, és régebbi generációjú mentést nem állít vissza, hanem töröl. Fiókhoz kötött eszközön hálózat nélkül nem fut. |
+| `hanziflow_backup_v1` | A törlés elviszi. A `restoreBackup()` előbb a jelet olvassa: ha volt törlés, nem állít vissza, hanem a mentést is törli. Fiókhoz kötött eszközön hálózat nélkül nem fut. A visszaállított adat kötése (`uid`, `gen`) megmarad, így egy későbbi törlés arra is érvényes. |
 | `before` a felhőben | A dokumentummal együtt törlődik. |
 | Telefon vagy böngésző visszaállított mentése | A `sync_v2` is visszaáll a régi számmal, így a következő szinkron törli. |
-| Kézi másolat a nyilvántartás nélkül (P5) | „Nem kötött" adat, törlés előtti időbélyegekkel: a 4. pont táblázata szerint a fiókhoz nem kerülhet. |
+| Kézi másolat a nyilvántartás nélkül (P5) | A generációja nem igazolt: a 4. pont szerint a fiókhoz nem kerülhet, bármilyen időbélyeg áll benne. |
 | Az adatbázis időponthoz kötött visszaállítása (PITR, legfeljebb 7 nap; alapból kikapcsolva) vagy mentése | A jel is visszaállhat. Ha van olyan eszköz, amely az új számot ismeri, visszaírja. Erre számítani nem szabad, ezért az üzemeltető dolga: visszaállítás előtt a `hanziflow-torles` dokumentumokat ki kell menteni, és utána visszaírni. |
 
 Üzemeltetői teendő: megnézni a konzolban, hogy az éles adatbázison van-e PITR vagy ütemezett mentés; a nyilatkozatnak ezt az időt is tartalmaznia kell.
@@ -168,20 +189,31 @@ A régi változat csak nyitva maradt lapon él tovább: a `main` és a munkaág 
 - A segítségben ne szerepeljen a „webhelyadatok törlése" tanács: az a NihonCore helyi haladását is elvinné.
 - Teszt: a NihonCore kulcsai és dokumentuma a törlés előtt és után bájtra azonosak.
 
-## 9. Teljes fióktörlés: kézi folyamat (átmeneti)
+## 9. A közös fiók törlése kérelemre: kézi folyamat (átmeneti)
 
 E-mailes kérésre, az üzemeltető végzi. **A jogi megfelelőséget, a határidőt és a nyilvántartás tartalmát jogász ellenőrzi.** Kipróbálni csak a tesztprojektben szabad.
 
-1. Azonosítás: a kérés a fiók e-mail-címéről jöjjön, vagy arra küldött levélre válaszoljon. A válasz mondja ki, hogy a kínai **és** a japán haladás is törlődik, és hogy ez végleges.
-2. A tanuló előbb a HanziFlowban futtassa le az adattörlést, és nyissa meg az appot a többi eszközén. A NihonCore-nak nincs ilyen funkciója: ott a helyi adat az eszközökön marad.
+🔴 **Ez nem „teljes adattörlés mindkét alkalmazásban", és így nevezni sem szabad** (P-3), sem a felületen, sem a jogi szövegben, sem a válaszlevélben, amíg a NihonCore helyi adatainak eltávolítása nincs megoldva:
+
+| | HanziFlow | NihonCore |
+|---|---|---|
+| Fiók (közös) | törlődik | törlődik |
+| Felhőben tárolt haladás | törlődik | törlődik |
+| Az eszközökön tárolt haladás | törlődik, ha a tanuló előtte lefuttatja az adattörlést, és minden eszközén megnyitja az appot | **megmarad**; nincs rá funkció |
+
+A NihonCore helyi adatainak törlése külön feladat (a NihonCore repójában), a HanziFlow törlési funkciójába nem keverjük bele.
+
+1. Azonosítás: a kérés a fiók e-mail-címéről jöjjön, vagy arra küldött levélre válaszoljon. A válasz sorolja fel a fenti táblázatot: mi törlődik, és mi marad az eszközökön; és mondja ki, hogy a törlés végleges.
+2. A tanuló előbb a HanziFlowban futtassa le az adattörlést, és nyissa meg az appot a többi eszközén.
 3. Konzol → Authentication: a fiók **letiltása**. A már kiadott belépések legfeljebb egy óráig még írhatnak.
 4. Legalább egy óra múlva: Firestore → `users/{uid}` törlése a konzolban. A konzol az alatta lévő `apps` dokumentumokat is törli; kódból ez nem így van.
 5. Ellenőrzés: a `users/{uid}` és az `apps` alatta üres.
-6. Authentication: a fiók végleges törlése, utána értesítés a tanulónak.
+6. Authentication: a fiók végleges törlése, utána értesítés a tanulónak, ismét a megmaradó helyi adatokkal együtt.
 
 ## 10. Tesztek
 
-**A. Hamis Firestore, Node** (`tests/regression/torles.js`, és a `sync.js` bővítése). A `tests/lib/cloud.js` ma tranzakciónként egy dokumentumot kezel: több dokumentum, törlés és a 4. pont szabályának utánzata kell bele.
+**A. Hamis Firestore, Node** (`tests/regression/torles.js`, és a `sync.js` bővítése). A `tests/lib/cloud.js` több dokumentumos tranzakciót,
+törlést és a **valódi szabályfájl kiértékelését** kapja (`tests/lib/rules.js` a `tesztkornyezet/firestore.rules` szövegét futtatja, nem egy külön utánzatot).
 
 | Próba | Elvárás |
 |---|---|
@@ -194,7 +226,9 @@ E-mailes kérésre, az üzemeltető végzi. **A jogi megfelelőséget, a határi
 | A jel nem olvasható | Se feltöltés, se törlés. |
 | Régi app-változat (`tests/fixtures/sync-regi.js`) törlés előtt, közben, után | Nem éleszti újjá; frissülés után törlődik. |
 | Félretett fiók; közös gépen másik ember adata | A saját régi csomag eldobva, a másiké bájtra azonos. |
-| Fiók nélküli tanulás, belépés 1. generációjú fiókba | Csak a törlés utáni adat kerül a fiókhoz; a régi sem oda, sem csendben kukába. |
+| Fiók nélküli tanulás, belépés 1. generációjú fiókba | Semmi nem kerül a fiókhoz, akkor sem, ha minden időbélyege a törlés utáni; és nem is tűnik el csendben. A tanuló választ. |
+| Elállított óra: a régi adat minden időbélyege a jövőben, a jelé a múltban | Az eredmény ugyanaz: az idő sehol nem dönt. |
+| Szabályok: minden művelet, saját és idegen fiókkal, régi és aktuális generációval | A 4. pont táblázata szerint. Jel törlés nélkül, törlés jel nélkül: elutasítva. Tágabb szabály a fájlban: a próba jelzi. |
 | Szerveren elveszett jel | Az eszköz visszaírja, a régebbi adat törlődik. |
 | Aki soha nem töröl | A felhő és az eszköz tartalma bájtra ugyanaz, mint a mostani kóddal; a meglévő szinkrontesztek változatlanul zöldek. |
 | Véletlen sorrendű próba | A mostani véletlenes teszt törléssel és visszaállítással bővítve. |
@@ -207,12 +241,12 @@ nélkül. Mindegyik után két szinkron, egy új eszköz belépése, és a tör�
 
 **D. Önteszt:** szándékosan elrontott kód (kihagyott generációellenőrzés, kihagyott zárolás, kimaradt kulcs, `clear()` a lista helyett) mellett a teszteknek el kell bukniuk.
 
-**E. Tesztprojekt, kézzel:** a szabály minden sora saját és idegen fiókkal; a régi app elutasított írása; két valódi eszköz, az egyik repülő üzemmódban; telepített appban is; a 9. pont végigjátszva próbafiókkal.
+**E. Tesztprojekt, kézzel:** a **teljes** szabálykészlet (az éles konzolból kimásolt szabályok és az új blokk együtt), minden sora saját és idegen fiókkal; a jel és a törlések csak együtt mennek át; a régi app elutasított írása; két valódi eszköz, az egyik repülő üzemmódban; telepített appban is; a 9. pont végigjátszva próbafiókkal.
 
 ## 11. Bevezetés
 
-1. A terv jóváhagyása.
-2. Tesztek és a hamis Firestore bővítése, utána a szinkron, végül a felület: külön commitok a munkaágon.
+1. A terv jóváhagyása. ✅ 2026-12-24
+2. Tesztek és a hamis Firestore bővítése, utána a szinkron és a generációk, a helyi törlés és zárolás, végül a felület: külön commitok a munkaágon.
 3. Tesztprojekt: új szabályok, az E rész és a `docs/szinkron-proba.md` teljes sora.
 4. Éles kiadáskor **előbb a szabályok, utána az app**: a jelet a `docs/szinkron-proba.md` szerinti mostani szabály nem engedi olvasni (az éleset csak a konzolban lehet megnézni), és olvasható jel nélkül az új változat nem szinkronizál. Az új szabály a régi appal is működik, amíg valaki nem töröl.
 
@@ -220,12 +254,12 @@ nélkül. Mindegyik után két szinkron, egy új eszköz belépése, és a tör�
 
 **Miért az első 2.0-s kiadásban:** így csak egyféle régi eszközzel kell számolni. Ha a 2.0 a generációszám nélkül menne ki, később azt is külön kezelni kellene.
 
-## 12. Jóváhagyandó döntések
+## 12. Döntések (user, 2026-12-24: mind jóváhagyva)
 
-| # | Kérdés | Javaslat |
+| # | Döntés | A user feltétele |
 |---|---|---|
-| D1 | Az offline eszközön a törlés **után** szerzett haladás is elvesszen? | Igen. A régi állapotra épült, megbízhatóan nem választható szét. |
-| D2 | A modulbeállítások és a napi cél is törlődjenek? | Igen. A téma, a hang és a segédletek kapcsolói maradjanak. |
-| D3 | Megerősítés: beírt `TÖRLÉS` szó, jelszó nélkül? | Igen. Jelszókéréshez a belépés kódját kellene módosítani. |
-| D4 | Fiók nélküli, törlés előtti haladás ne kerülhessen a fiókhoz? | Igen. Másképp a kézi másolat nem különböztethető meg tőle. |
-| D5 | Az első 2.0-s kiadásban benne legyen? | Igen, a kétgépes próbák előtt elkészülve, hogy azok már ezt is vizsgálják. |
+| D1 | Az offline eszközön a törlés **után** szerzett haladás is elvész. | A következő szinkronkor a régi generációhoz tartozó **teljes** állapot törlődik, az offline tanulással együtt. |
+| D2 | A modulbeállítások és a napi cél is törlődnek. | A téma, a hang és a segédletek kapcsolói megmaradnak. |
+| D3 | Megerősítés: beírt `TÖRLÉS` szó, jelszó nélkül. | A végleges következményeknek előtte egyértelműen meg kell jelenniük. |
+| D4 | Fiók nélküli, régi haladás nem kerülhet a fiókba. | A bizonyíték a generáció, nem az időbélyeg (P-1). |
+| D5 | Benne van az első 2.0-s kiadásban. | |

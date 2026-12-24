@@ -178,8 +178,9 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 
 - [ ] **Kiadás előtti próbák** (user-döntés, 2026-12-24): új funkció nem készül, amíg ezek nincsenek meg. Tesztkörnyezet (`tesztkornyezet/README.md`) → fiók és szinkron (`docs/szinkron-proba.md`) →
   telefon (`docs/telefonos-proba.md`) → ÁSZF és adatvédelem (tények: `docs/adatkezeles-tenyek.md`), majd jogi ellenőrzés. A `main` és a GitHub Pages addig érintetlen, és az élesítéshez a user külön jóváhagyása kell.
-- [ ] **Adattörlés** (user-döntés, 2026-12-24): a HanziFlowban csak a HanziFlow-adatok törölhetők („HanziFlow-adataim törlése"); a közös fiók és a NihonCore adatai maradnak. A teljes fióktörlés induláskor e-mailes
-  kérelem, mindkét app adataival. Terv: `docs/adattorles-terv.md`. 🔴 Az `auth.js`, a `sync.js` és az adatbázis-szabályok a terv jóváhagyásáig nem módosíthatók.
+- [ ] **Adattörlés** (user-döntés, 2026-12-24): a HanziFlowban csak a HanziFlow-adatok törölhetők („HanziFlow-adataim törlése"); a közös fiók és a NihonCore adatai maradnak. Terv, D1–D5 és a
+  négy kötelező pontosítás (P-1…P-4): `docs/adattorles-terv.md`, jóváhagyva; a megvalósítás a munkaágon folyik. A közös fiók törlése induláskor e-mailes kérelem; mindkét appra kiterjedő teljes törlésnek nem nevezhető,
+  amíg a NihonCore helyi adatai megmaradnak. 🔴 A valódi Firebase-szabályokat átírni vagy telepíteni csak külön jóváhagyással szabad.
 - [ ] **Hang** (user-döntés, 2026-12-24): fizetős szolgáltatót egyelőre nem választunk; a készülék saját kínai hangjáról a telefonos próba után döntünk (`docs/telefonos-proba.md`, E rész).
 - [ ] **HanziFlow 2.0** (user-döntés, 2026-12-23): teljes arculatváltás, utána szókincsmodul (FSRS), a mostani tananyag és minden funkció
   megtartásával, ezen a munkaágon. Szakaszok, mérések, nyitott döntések: **`docs/hanziflow-2.md`** — új munka előtt olvasd el.

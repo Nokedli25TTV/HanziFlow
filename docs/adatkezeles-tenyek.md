@@ -51,8 +51,9 @@ A kész szöveget jogásznak kell ellenőriznie.
 
 ## 6. Fióktörlés: tények a döntéshez
 
-**Döntés (user, 2026-12-24): B.** A HanziFlowban csak a HanziFlow-adatok törölhetők; a teljes fióktörlés induláskor e-mailes kérelem, amely mindkét app adatait érinti, és csak átmeneti megoldás.
-Részletes terv: `docs/adattorles-terv.md` (jóváhagyásra vár, kód nem készült). Forrás: a két app kódja (HanziFlow munkaág, NihonCore `eddf822`). A Firebase saját viselkedését (★) a tesztprojektben kell igazolni.
+**Döntés (user, 2026-12-24): B.** A HanziFlowban csak a HanziFlow-adatok törölhetők; a közös fiók törlése induláskor e-mailes kérelem, és csak átmeneti megoldás.
+🔴 A kérelem a fiókot és mindkét app **felhőben** tárolt adatát törli; a NihonCore haladása az eszközökön megmarad, amíg annak nincs törlési funkciója. Mindkét appra kiterjedő teljes adattörlésnek ezért
+nem nevezhető (user-döntés, 2026-12-24). Részletes terv: `docs/adattorles-terv.md` (jóváhagyva, a megvalósítás a munkaágon folyik). Forrás: a két app kódja (HanziFlow munkaág, NihonCore `eddf822`). A Firebase saját viselkedését (★) a tesztprojektben kell igazolni.
 
 | Mi | Hol | Kié |
 |---|---|---|
@@ -80,5 +81,5 @@ Amire a terv épül:
 | Mihez kell nyúlni | mindkét app, valószínűleg szerveroldali takarítás is | csak a HanziFlow |
 | Mi marad meg | semmi | a fiók (e-mail-cím) és a NihonCore adatai |
 
-**Elfogadott irány:** B készül el az appban, „HanziFlow-adataim törlése" néven, és ne „Fiók törlése" legyen a felirata, mert a fiók megmarad. A teljes törlés külön út: a kiadáskor e-mailben kérhető, és az
-üzemeltető végzi a Firebase-konzolban; saját gomb csak akkor, ha a NihonCore is felkészült rá. A nyilatkozatnak mindkét utat le kell írnia.
+**Elfogadott irány:** B készül el az appban, „HanziFlow-adataim törlése" néven, és ne „Fiók törlése" legyen a felirata, mert a fiók megmarad. A közös fiók törlése külön út: a kiadáskor e-mailben kérhető, és az
+üzemeltető végzi a Firebase-konzolban; saját gomb csak akkor, ha a NihonCore is felkészült rá. A nyilatkozatnak mindkét utat le kell írnia, azzal együtt, hogy mi marad meg az eszközökön.
