@@ -1,30 +1,27 @@
 # Az éles szinkronpróba
 
-A haladás két Firestore-dokumentumba kerül: `users/{uid}/apps/hanziflow` (út, jegyek, napló, ismétlés, beállítások) és `users/{uid}/apps/hanziflow-szokincs` (szókincs).
-A tesztcsomag mindkettőt hamis Firestore-ral ellenőrzi (`tests/regression/sync.js`, `vocab-sync.js`). Hogy a **valódi** szabályok átengedik-e, és a valódi tranzakció két eszközön
+A haladás két Firestore-dokumentumba kerül: `users/{uid}/apps/hanziflow` (út, jegyek, napló, ismétlés, beállítások) és `users/{uid}/apps/hanziflow-szokincs` (szókincs). A „HanziFlow-adataim törlése"
+után ezek új néven indulnak (`…-g1`, `…-g2`), és mellettük áll a törlési jel (`hanziflow-torles`).
+A tesztcsomag ezt hamis Firestore-ral ellenőrzi (`tests/regression/sync.js`, `vocab-sync.js`, `torles.js`). Hogy a **valódi** szabályok átengedik-e, és a valódi tranzakció két eszközön
 is jól fut-e, azt csak bejelentkezve lehet kipróbálni. **Állapot: még nem történt meg.**
 
 ## 1. A Firestore-szabály
 
-Firebase-konzol → Firestore Database → Rules. A meglévő szabályok maradjanak; a `match /databases/{database}/documents { … }` blokkon belülre kerüljön:
+A szabály szövege: `tesztkornyezet/firestore.rules`. A tesztprojektbe a **teljes éles szabálykészlet másolata** kerül, benne ezzel a blokkal; a lépések: `tesztkornyezet/README.md`, „A szabályok".
+Előzetes ellenőrzés hálózat nélkül: `node tests/szabalyok.js <fájl>`. Az éles projekt szabályaihoz a próba alatt nem nyúlunk.
 
-```
-match /users/{uid}/apps/{app} {
-  allow read, write: if request.auth != null
-                     && request.auth.uid == uid
-                     && app in ['hanziflow', 'hanziflow-szokincs'];
-}
-```
-
-A szabályt először a konzol Rules Playground részében próbáld ki, mindkét dokumentumra:
+Feltöltés után a tesztprojekt konzoljában, a Rules Playground részben (A és B két próbafiók uid-je):
 
 | Művelet | Bejelentkezve | Várt eredmény |
 |---|---|---|
-| get és update: `/users/A/apps/hanziflow-szokincs` | A felhasználóként | engedélyezve |
-| get és update: `/users/A/apps/hanziflow-szokincs` | B felhasználóként | tiltva |
-| get: `/users/A/apps/hanziflow-szokincs` | bejelentkezés nélkül | tiltva |
+| get és update: `/users/A/apps/hanziflow-szokincs` | A | engedélyezve |
+| get és update: `/users/A/apps/hanziflow-szokincs` | B, majd bejelentkezés nélkül | tiltva |
+| get: `/users/A/apps/hanziflow-torles` | A | engedélyezve |
+| get: `/users/A/apps/hanziflow-g1`, amíg A nem törölt | A | tiltva |
+| delete: `/users/A/apps/hanziflow` | A | tiltva (törölni csak a jellel együtt lehet) |
+| create: `/users/A/apps/hanziflow-torles`, `{ gen: 1 }` | A | tiltva |
 
-Ha egy tiltott sor átmegy, egy másik, tágabb meglévő szabály engedi: azt kell szűkíteni.
+Ha egy tiltott sor átmegy, egy másik, tágabb szabály engedi: azt kell szűkíteni.
 
 ## 2. Hol próbálható
 
@@ -62,7 +59,27 @@ A tanulói adat ugyanígy, ugyanazzal a fiókkal:
 | 12 | Hálózattal, egyszerre: A és B ugyanabban a percben fejez be egy-egy kört, majd mindkettőn „Szinkronizálás most". | Egyik kör sem vész el; még egy szinkron után a két eszköz számai egyeznek. |
 | 13 | Jelszó-visszaállítás olyan címre, amelyhez nincs fiók. | Szóról szóra ugyanaz az üzenet, mint a 11. lépésnél; levél nem jön. |
 
-## 4. Próba a saját mentésed másolatával
+## 4. „HanziFlow-adataim törlése"
+
+Csak próbafiókkal. Előkészület: A és B eszközön ugyanaz a fiók, mindkettőn van haladás (lecke, dolgozat, szókincs), és szinkronizálva vannak. Ugyanebben a böngészőben a NihonCore tesztadata is legyen meg, ha
+elérhető ugyanazon a címen; ha nem, a konzolban vegyél fel egy `users/{uid}` dokumentumot egy tetszőleges mezővel.
+
+| # | Lépés | Várt eredmény |
+|---|---|---|
+| 14 | B: repülő üzemmód, egy lecke elvégzése. A: fiók menü → „HanziFlow-adataim törlése" → Tovább. | A lap felsorolja, mi törlődik és mi marad. „Mégsem" után minden megvan. |
+| 15 | A: újra, a szó beírása, „Végleges törlés". | Kezdőlap a szintválasztóval, belépve marad. A téma és a hang beállítása változatlan. |
+| 16 | A konzolban: `users/{uid}/apps`. | Csak a `hanziflow-torles` van ott (`gen: 1`). A `users/{uid}` dokumentum változatlan. |
+| 17 | A: egy lecke elvégzése, szinkronizálás. | Megjelenik a `hanziflow-g1`; a régi nevű dokumentumok nem. |
+| 18 | B: hálózat vissza, az app megnyitása. | Üzenet a törlésről, a dátummal. A régi haladás és az offline tanult lecke is eltűnt; csak A új leckéje látszik. |
+| 19 | A és B: még két szinkronizálás, majd belépés egy harmadik böngészőben. | A régi haladás sehol nem jelenik meg. |
+| 20 | A: két lapon egy-egy megkezdett kör; az egyiken törlés. | A másik lap magától újraindul; egyik félbehagyott kör sem kerül a Statisztikába. |
+| 21 | Régi app-változat nyitva (a `main` másolata a tesztprojekt beállításával), törlés egy másik eszközön, majd a régiben egy kör. | A régi hibát jelez a szinkronnál; a felhőben nem jelenik meg régi nevű dokumentum. |
+| 22 | Új böngészőben fiók nélkül egy lecke, majd belépés ezzel a fiókkal. | Kérdez: „Maradjon külön" vagy „Tiszta kezdés". A lecke egyik esetben sem kerül a felhőbe. |
+| 23 | Repülő üzemmódban: törlés indítása. | Megmondja, hogy semmi nem törlődött. |
+| 24 | Kijelentkezés, majd Statisztika → Előzmények → „HanziFlow-adataim törlése". | Belépést kér, semmi nem törlődik. |
+| 25 | Telepített appban a 15. és a 18. lépés. | Ugyanaz. |
+
+## 5. Próba a saját mentésed másolatával
 
 A böngésző konzoljában (az élő oldalon, F12) ez csak olvas, és a vágólapra másolja a mentést:
 `copy(JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter(k => /^hanziflow_.*_v1$/.test(k) && k !== 'hanziflow_backup_v1').map(k => [k, JSON.parse(localStorage[k])])), null, 1))`
@@ -70,10 +87,11 @@ A böngésző konzoljában (az élő oldalon, F12) ez csak olvas, és a vágóla
 Mentsd el `tests/fixtures/sajat/enyem.json` néven (a mappa nem kerül a repóba), majd `node tests/run.js --only=regression --static`: az átalakítás, az ismétlés és a visszaállítás
 ezzel a másolattal is lefut. Az élő adathoz a próba nem fér hozzá.
 
-## 5. Visszaállítás
+## 6. Visszaállítás
 
 - **Régi app-változatra** semmi teendő: a felhő `data` mezőjét a régi változat is olvassa.
 - **Az első összefésülés előtti állapotra**, eszközönként, belépve, a konzolból: `await HanziFlowSync.restoreBackup()`. Ez a felhő dokumentumát is visszaállítja, és megállítja a szinkront
   azon az eszközön. Az azóta szerzett eredmény ezzel elvész (a körök naplója nem), ezért csak végszükségre. Újraindítás: `HanziFlowSync.resume()`.
+  Ha a tanuló azóta törölte a HanziFlow-adatait, a visszaállítás nem fut le (`false`), és a mentés is törlődik; hálózat nélkül sem fut.
 
 Ha a fiók menüben hiba látszik, vagy a böngésző konzolján `[Sync] HIBA` vagy `[Sync] SZÓKINCS HIBA` áll, a szabály nem engedi az írást. A haladás ilyenkor is megmarad az eszközön.

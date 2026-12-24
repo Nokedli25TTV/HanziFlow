@@ -53,7 +53,7 @@ A kész szöveget jogásznak kell ellenőriznie.
 
 **Döntés (user, 2026-12-24): B.** A HanziFlowban csak a HanziFlow-adatok törölhetők; a közös fiók törlése induláskor e-mailes kérelem, és csak átmeneti megoldás.
 🔴 A kérelem a fiókot és mindkét app **felhőben** tárolt adatát törli; a NihonCore haladása az eszközökön megmarad, amíg annak nincs törlési funkciója. Mindkét appra kiterjedő teljes adattörlésnek ezért
-nem nevezhető (user-döntés, 2026-12-24). Részletes terv: `docs/adattorles-terv.md` (jóváhagyva, a megvalósítás a munkaágon folyik). Forrás: a két app kódja (HanziFlow munkaág, NihonCore `eddf822`). A Firebase saját viselkedését (★) a tesztprojektben kell igazolni.
+nem nevezhető (user-döntés, 2026-12-24). Részletes terv: `docs/adattorles-terv.md` (a munkaágon megvalósítva; a valódi Firebase-próba még hátravan). Forrás: a két app kódja (HanziFlow munkaág, NihonCore `eddf822`). A Firebase saját viselkedését (★) a tesztprojektben kell igazolni.
 
 | Mi | Hol | Kié |
 |---|---|---|

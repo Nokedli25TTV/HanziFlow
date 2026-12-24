@@ -71,7 +71,7 @@ a felületen ezt így is kell kiírni.
 3. A kis kijelzőn takart indítógomb javítása — **kész** (`tests/regression/start-button.js`).
 4. Valódi telefonon: hang, telepítés, offline leckék és ismétlés (`docs/telefonos-proba.md`).
 5. ÁSZF és adatvédelmi nyilatkozat, majd jogi ellenőrzés (alapanyag: `docs/adatkezeles-tenyek.md`; user-döntés, 2026-12-24).
-6. Csak ezután, a user külön jóváhagyásával, `main` merge és éles kiadás. A GitHub Pages forrását a fejlesztői ágra átállítani tilos.
+6. Csak ezután, a user külön jóváhagyásával, `main` merge és éles kiadás. **Előbb a kipróbált Firestore-szabályok, utána az app** (`docs/adattorles-terv.md`, 11. pont): fordítva az új változat nem tudna szinkronizálni. A GitHub Pages forrását a fejlesztői ágra átállítani tilos.
 
 **Kiadás utáni ellenőrzőlista az élő oldalon** (user-kérés, 2026-12-23):
 

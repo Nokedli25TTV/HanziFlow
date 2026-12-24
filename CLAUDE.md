@@ -14,7 +14,7 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 - **Stack:** sima HTML / CSS / JS, nincs keretrendszer, nincs build. Élesítés: GitHub Pages a `main` ágról
   (`github.com/Nokedli25TTV/HanziFlow`).
 - **Fiók:** ugyanaz a Firebase-projekt, mint a NihonCore-é (egy belépés mindkettőhöz). A HanziFlow a
-  `users/{uid}/apps/hanziflow` dokumentumba ír — a Firestore-szabályokban ezt a helyet engedélyezni kell.
+  `users/{uid}/apps/hanziflow…` dokumentumokba ír (szabály: `tesztkornyezet/firestore.rules`).
 - **A user nyelve magyar: válaszolj magyarul**, a felület magyar.
 - **Írás:** egyszerűsített (简体). **Állapot:** HSK 1–6 kész (110 lecke: l1–l110, előttük az l0 előkészítő, amely nem számozott lecke; együtt 111 adatelem; témazárók, szintzárók, próbavizsgák, gyakorló modulok). A `main`-en még a HSK 6 előtti változat él.
 
@@ -115,7 +115,7 @@ a szó után, folyó szövegben; `reading`: felolvasáshoz).
 
 Szinkronizált: `sessions_v1` (munkamenet-napló), `srs_v1` (ismétlés), `path_v1` (út), `goal_v1` (napi cél),
 `tones_profile_v1`, `tones_settings_v1`, `pinyin_settings_v1`, `measure_profile_v1`, `measure_settings_v1`, `sentence_profile_v1`, `sentence_settings_v1`, `numbers_profile_v1`, `numbers_settings_v1`, `exam_profile_v1`, `exam_settings_v1`, `tests_profile_v1`, `tests_settings_v1`, `vocab_settings_v1`; külön
-felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléssel: `vocab_v1`. Eszköz-helyi: `sync_v2` (a szinkron nyilvántartása), `backup_v1`, `theme`, `helpers_*`, `audio_on`, `toc_v1`, `lesson_pos_v1` (hol tart), `lesson_seen_v1` (elolvasott lapok, `HanziFlowRead`; ha nincs bejegyzés, a `lesson_pos_v1` előtti lapok számítanak olvasottnak) stb.
+felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléssel: `vocab_v1`. Eszköz-helyi: `sync_v2` (a szinkron nyilvántartása), `sync_epoch` (lapjel), `backup_v1`, `theme`, `helpers_*`, `audio_on`, `toc_v1`, `lesson_pos_v1` (hol tart), `lesson_seen_v1` (elolvasott lapok, `HanziFlowRead`; ha nincs bejegyzés, a `lesson_pos_v1` előtti lapok számítanak olvasottnak) stb.
 Új szinkronizálandó kulcs → a `sync.js` `EXACT_KEYS` listájára (beállításként fésülődik; modulprofilnál a `PROFILES`-ba is).
 
 ### Szinkron (`js/sync.js`; user-döntés, 2026-12-23)
@@ -130,6 +130,12 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   gazdája (`META.uid`, `owned()`) a belépett fiók: a félretétel meghiúsulhat (megtelt tároló), és közben egy másik lap is válthat fiókot.
 - A dokumentum mérete miatt a legrégebbi körök csak a **felhőből** maradhatnak ki (`fit()`), a helyi naplóból soha.
 - Próba: `tests/regression/sync.js` (Node, 4 mp). Szinkronhoz nyúlni csak ennek a bővítésével szabad.
+- **„HanziFlow-adataim törlése"** (user-döntés, 2026-12-24; terv: `docs/adattorles-terv.md`; felület: `HanziFlowErase`, `app.js`): `HanziFlowSync.eraseAll()` egy tranzakcióban lépteti a törlési jelet (`apps/hanziflow-torles`, `gen`)
+  és törli a két dokumentumot; az adat új helyre kerül (`hanziflow-g1`…). Minden tranzakció a jel olvasásával kezdődik, és csak `owned(uid, gen)` adat mehet fel vagy íródhat be.
+  - A generációt az eszköz kötése (`META.uid`, `META.gen`) igazolja, **időbélyeg soha**. Nem igazolt haladás a fiókhoz nem kerülhet: külön marad, a tanuló dönt (`apart`).
+  - Lapzár: `sync_epoch`; a törlés előtt megnyitott lap tanulói kulcsba nem írhat. Új tanulói kulcs → a `sync.js` `EXACT_KEYS` vagy `DEVICE_KEYS` listájára, különben túlélné a törlést (teszt figyeli).
+  - `localStorage.clear()` és előtag szerinti törlés tilos: a NihonCore és más fiók félretett adata ugyanitt van.
+  - Próba: `tests/regression/torles.js` (Node), `torles-lap.js` (böngésző), önteszt: `tests/self/torles-hibak.js`; a szabályok: `node tests/szabalyok.js`.
 
 ### Szókincsmodul (user-döntések, 2026-12-23)
 
@@ -179,7 +185,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 - [ ] **Kiadás előtti próbák** (user-döntés, 2026-12-24): új funkció nem készül, amíg ezek nincsenek meg. Tesztkörnyezet (`tesztkornyezet/README.md`) → fiók és szinkron (`docs/szinkron-proba.md`) →
   telefon (`docs/telefonos-proba.md`) → ÁSZF és adatvédelem (tények: `docs/adatkezeles-tenyek.md`), majd jogi ellenőrzés. A `main` és a GitHub Pages addig érintetlen, és az élesítéshez a user külön jóváhagyása kell.
 - [ ] **Adattörlés** (user-döntés, 2026-12-24): a HanziFlowban csak a HanziFlow-adatok törölhetők („HanziFlow-adataim törlése"); a közös fiók és a NihonCore adatai maradnak. Terv, D1–D5 és a
-  négy kötelező pontosítás (P-1…P-4): `docs/adattorles-terv.md`, jóváhagyva; a megvalósítás a munkaágon folyik. A közös fiók törlése induláskor e-mailes kérelem; mindkét appra kiterjedő teljes törlésnek nem nevezhető,
+  négy kötelező pontosítás (P-1…P-4): `docs/adattorles-terv.md`. A munkaágon megvalósítva és hamis Firestore-ral tesztelve; hátravan a tesztprojekt a **teljes** éles szabálykészlettel (`docs/szinkron-proba.md`, 1. és 4. pont). A közös fiók törlése induláskor e-mailes kérelem; mindkét appra kiterjedő teljes törlésnek nem nevezhető,
   amíg a NihonCore helyi adatai megmaradnak. 🔴 A valódi Firebase-szabályokat átírni vagy telepíteni csak külön jóváhagyással szabad.
 - [ ] **Hang** (user-döntés, 2026-12-24): fizetős szolgáltatót egyelőre nem választunk; a készülék saját kínai hangjáról a telefonos próba után döntünk (`docs/telefonos-proba.md`, E rész).
 - [ ] **HanziFlow 2.0** (user-döntés, 2026-12-23): teljes arculatváltás, utána szókincsmodul (FSRS), a mostani tananyag és minden funkció
@@ -251,5 +257,5 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 - [ ] A NihonCore `sw.js`-ében a cache-törlést a saját előtagra kell szűkíteni (különben a HanziFlow offline-tárát is törli).
 - [ ] 95 kártyának nincs példamondata (a 41 jelöltről a user 2026-12-23-án döntött: 32 igen, 9 nem). Automatikusan mondat nem készülhet hozzájuk. A szókincsadatok minőségi ellenőrzése nem lezárt.
 - [ ] A szinkron (tanulói adat és szókincs) csak hamis Firestore-ral próbált: éles, hitelesített teszt és kétgépes próba kell (lépések: `docs/szinkron-proba.md`).
-- [ ] Firestore-szabály a `users/{uid}/apps/{app}` helyre — a `hanziflow` mellett a `hanziflow-szokincs` dokumentumra is (a user Firebase-konzolján).
+- [ ] Firestore-szabály a `users/{uid}/apps/{app}` helyre (szövege: `tesztkornyezet/firestore.rules`): előbb a tesztprojektben, a teljes éles készlettel együtt; az élesbe csak külön jóváhagyással, és **az app kiadása előtt**.
 - [ ] A kínai mondatokat és a pinyint anyanyelvi lektor nem látta; a hangot valódi telefonon kell kipróbálni.
