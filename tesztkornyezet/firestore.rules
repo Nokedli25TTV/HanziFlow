@@ -1,11 +1,35 @@
 rules_version = '2';
-// Csak a tesztprojekt szabálya. Az éles projektben a NihonCore szabályai is élnek: oda csak a belső match-blokk kerül, a meglévők mellé.
+// A TESZTPROJEKT szabálya. Az éles projektbe csak külön jóváhagyással kerülhet, és oda is csak a belső match-blokk, a NihonCore meglévő szabályai mellé.
+// 🔴 A szabályok összeadódnak: ha bármely másik blokk tágabban engedi a users/{uid} alatti helyeket, ez a korlátozás hatástalan. Ezért a tesztprojektbe
+// a TELJES éles szabálykészlet másolata kerül ezzel a blokkal együtt. Előzetes ellenőrzés: node tests/szabalyok.js <a teljes szabályfájl>
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // HanziFlow. A törlési jel (hanziflow-torles) száma a generáció; az adat helye: hanziflow, hanziflow-szokincs, törlés után …-g1, …-g2. Terv: docs/adattorles-terv.md
     match /users/{uid}/apps/{app} {
-      allow read, write: if request.auth != null
-                         && request.auth.uid == uid
-                         && app in ['hanziflow', 'hanziflow-szokincs'];
+      function sajat()    { return request.auth != null && request.auth.uid == uid; }
+      function hely(nev)  { return /databases/$(database)/documents/users/$(uid)/apps/$(nev); }
+      function jel()      { return hely('hanziflow-torles'); }
+      function gen()      { return exists(jel()) ? get(jel()).data.gen : 0; }
+      function genUtana() { return existsAfter(jel()) ? getAfter(jel()).data.gen : 0; }
+      function veg()      { return gen() == 0 ? '' : '-g' + string(gen()); }
+      function aktualis() { return app == 'hanziflow' + veg() || app == 'hanziflow-szokincs' + veg(); }
+      function adat()     { return app.matches('hanziflow(-szokincs)?(-g[1-9][0-9]*)?'); }
+      // a jel csak nőhet, és csak úgy, hogy a lezárt generáció egyik dokumentuma sem marad meg
+      function ujJel()    {
+        return app == 'hanziflow-torles'
+          && request.resource.data.keys().hasOnly(['gen', 'at'])
+          && request.resource.data.gen is int
+          && request.resource.data.gen > gen()
+          && request.resource.data.at == request.time
+          && !existsAfter(hely('hanziflow' + veg()))
+          && !existsAfter(hely('hanziflow-szokincs' + veg()));
+      }
+
+      allow get:            if sajat() && (app == 'hanziflow-torles' || aktualis());
+      allow create, update: if sajat() && (aktualis() || ujJel());
+      // az aktuális generáció csak a jellel együtt törölhető; a régi maradéka mindig; a jel soha
+      allow delete:         if sajat() && adat() && (!aktualis() || genUtana() > gen());
     }
   }
 }

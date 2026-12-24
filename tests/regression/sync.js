@@ -15,15 +15,15 @@ function world() {
   let no = 0;
   function device(data, opt) {
     opt = opt || {};
-    let cb = () => {};
-    const b = box(clock, Object.assign({ firebase: net.firebase, HanziFlowAuth: { onChange: f => { cb = f; } } }, opt.tabOf ? { localStorage: opt.tabOf.w.localStorage } : {}));
+    let cb = () => {}, me = null;
+    const b = box(clock, Object.assign({ firebase: net.client(() => me), HanziFlowAuth: { onChange: f => { cb = f; } } }, opt.tabOf ? { localStorage: opt.tabOf.w.localStorage } : {}));
     if (opt.tabOf) b.data = opt.tabOf.data;                // második lap ugyanazon az eszközön: közös tároló
     Object.keys(data || {}).forEach(k => { b.data[k] = typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k]); });
     b.status = [];
     b.open = file => { b.load(file || 'js/sync.js'); b.S = b.w.HanziFlowSync; b.S.onStatus(s => b.status.push(s)); };
     b.open(opt.old ? 'tests/fixtures/sync-regi.js' : null);
-    b.login = async uid => { cb({ uid: uid || 'u1', email: 'proba@pelda.hu' }); await tick(); };
-    b.logout = () => cb(null);
+    b.login = async uid => { me = uid || 'u1'; cb({ uid: me, email: 'proba@pelda.hu' }); await tick(); };
+    b.logout = () => { me = null; cb(null); };
     b.sync = async () => { await b.S.syncNow(); await tick(); };
     b.get = k => J(b.data[k]);
     const put = (k, v) => { b.data[k] = JSON.stringify(v); b.S.schedulePush(); };

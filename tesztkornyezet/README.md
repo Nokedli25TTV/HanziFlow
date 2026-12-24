@@ -11,6 +11,17 @@ Az app itt „TESZT" jelet visel a lap tetején, a címsorban és a telepített 
 3. **Adatbázis:** Firestore Database → Create database → **production mode**, európai hely (például `eur3`). A helyet később nem lehet módosítani.
 4. **Gép:** Node.js 22 vagy újabb, és a munkaág letöltve. Belépés egyszer: `npx firebase-tools login`.
 
+## A szabályok: mindig a teljes készlet
+
+A Firestore-szabályok összeadódnak: ha bármelyik blokk enged valamit, azt egy másik nem tudja megtiltani. Ezért nem elég a HanziFlow új blokkját próbálni.
+
+1. Az **éles** projekt konzolján (Firestore → Rules) másold ki a **teljes** szöveget. Ott semmit ne módosíts.
+2. Tedd a `tesztkornyezet/szabalyok-teljes.rules` fájlba (nem kerül a repóba), és a HanziFlow régi blokkját cseréld a `firestore.rules` új `match /users/{uid}/apps/{app}` blokkjára. A NihonCore blokkja maradjon.
+3. Előzetes ellenőrzés, hálózat nélkül: `node tests/szabalyok.js tesztkornyezet/szabalyok-teljes.rules`. Ha tilos művelet megy át, egy tágabb blokk engedi: azt kell szűkíteni, és ez külön döntés.
+4. Hibátlan eredmény után a készítő ezt a fájlt teszi a tesztprojektbe a repó szabálya helyett.
+
+Az éles projekt szabályait átírni vagy telepíteni csak külön jóváhagyással szabad.
+
 ## Feltöltés (minden új változatnál)
 
 ```
@@ -30,8 +41,7 @@ Cím: `https://<projekt>.web.app`. A készítő megáll, ha a beállítás az é
 
 Csak próbafiókkal, kitalált adatokkal. Ha egy lépés mást mutat, mint a leírás, írd fel az eszközt, a böngészőt és a lépés számát: ebből javítható.
 
-**Amit ez a környezet nem igazol:** az éles projekt szabályait. Ott a NihonCore szabályai is élnek, ezért kiadás előtt az éles konzol Rules Playground részében is végig kell nézni a
-`docs/szinkron-proba.md` 1. pontjának táblázatát.
+**Amit ez a környezet nem igazol:** hogy az éles projektben valóban ugyanaz a szabálykészlet áll. Kiadás előtt az éles konzol szövegét újra össze kell vetni a kipróbálttal.
 
 ## Utána
 

@@ -4,6 +4,7 @@
 // A repó app-fájljaihoz nem nyúl. Ha az éles projekt azonosítója bárhol megmaradna a másolatban, megáll.
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
+const table = require('../tests/lib/rule-table');
 const ROOT = path.join(__dirname, '..');
 const APP = ['index.html', 'manifest.webmanifest', 'sw.js', 'pages', 'css', 'js', 'img'];
 const KEYS = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
@@ -24,7 +25,7 @@ function parse(text) {
   return c;
 }
 
-function build(config, out) {
+function build(config, out, rules) {
   const no = live(), files = execFileSync('git', ['-C', ROOT, 'ls-files', '-z', '--', ...APP]).toString().split('\0').filter(Boolean);
   fs.rmSync(out, { recursive: true, force: true });
   for (const rel of files) {
@@ -46,7 +47,11 @@ function build(config, out) {
     firestore: { rules: 'firestore.rules' },
   });
   json('.firebaserc', { projects: { default: config.projectId } });
-  fs.copyFileSync(path.join(__dirname, 'firestore.rules'), path.join(out, 'firestore.rules'));
+  // a teljes éles szabálykészlet másolata, ha megvan (README: „A szabályok"); hibás készlettel nem készül feltöltés
+  const full = rules || path.join(__dirname, 'szabalyok-teljes.rules'), from = fs.existsSync(full) ? full : path.join(__dirname, 'firestore.rules');
+  const bad = table(fs.readFileSync(from, 'utf8')).filter(r => r.got !== r.want);
+  if (bad.length) throw new Error(`A szabálykészlet ${bad.length} ponton eltér a tervtől (részletek: node tests/szabalyok.js ${path.relative(process.cwd(), from)}). Az első: ${bad[0].name}`);
+  fs.copyFileSync(from, path.join(out, 'firestore.rules'));
   return files.length;
 }
 
@@ -56,7 +61,7 @@ if (require.main === module) {
   const src = path.join(__dirname, 'beallitas.txt'), out = path.join(__dirname, 'ki');
   try {
     if (!fs.existsSync(src)) throw new Error('Nincs meg a tesztkornyezet/beallitas.txt. Másold bele a tesztprojekt firebaseConfig részletét (README, 1. lépés).');
-    const c = parse(fs.readFileSync(src, 'utf8')), n = build(c, out);
-    console.log(`Kész: ${n} fájl, projekt: ${c.projectId}\nKövetkezik:\n  cd tesztkornyezet/ki\n  npx firebase-tools deploy --only hosting,firestore:rules\nCím a feltöltés után: https://${c.projectId}.web.app`);
+    const c = parse(fs.readFileSync(src, 'utf8')), n = build(c, out), full = fs.existsSync(path.join(__dirname, 'szabalyok-teljes.rules'));
+    console.log(`Kész: ${n} fájl, projekt: ${c.projectId}\nSzabályok: ${full ? 'a teljes éles készlet másolata (szabalyok-teljes.rules)' : '🔴 csak a HanziFlow blokkja; a teljes éles készlet próbájához: README, „A szabályok”'}\nKövetkezik:\n  cd tesztkornyezet/ki\n  npx firebase-tools deploy --only hosting,firestore:rules\nCím a feltöltés után: https://${c.projectId}.web.app`);
   } catch (e) { console.error('Megállt: ' + e.message); process.exit(1); }
 }

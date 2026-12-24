@@ -17,4 +17,5 @@ tests/fixtures/sajat/
 
 # Tesztkörnyezet: a tesztprojekt beállítása és az elkészült másolat
 tesztkornyezet/beallitas.txt
+tesztkornyezet/szabalyok-teljes.rules
 tesztkornyezet/ki/

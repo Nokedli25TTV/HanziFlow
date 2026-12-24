@@ -11,7 +11,7 @@ module.exports = async function (D, P, rep) {
   const r = { check: (id, good, detail) => { ok = rep.check(id, good, detail) && ok; } };
   const net = cloud(), clock = { now: new Date(2026, 0, 5, 9).getTime() };
   async function device() {
-    const b = box(clock, { firebase: net.firebase, HanziFlowAuth: { onChange: f => f({ uid: 'proba' }) } });
+    const b = box(clock, { firebase: net.client(() => 'proba'), HanziFlowAuth: { onChange: f => f({ uid: 'proba' }) } });
     b.load('js/sync.js');
     for (let i = 0; i < 20; i++) await wait();             // a belépés utáni letöltés és feltöltés
     b.sync = () => b.w.HanziFlowSync.syncVocab(true);

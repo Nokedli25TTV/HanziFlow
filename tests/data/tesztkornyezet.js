@@ -23,6 +23,11 @@ module.exports = function (D, P, r) {
     r.check('tesztkörnyezet:jelölve', get('app/index.html').includes('<title>TESZT') && JSON.parse(get('app/manifest.webmanifest')).short_name === 'HF TESZT', 'nem különböztethető meg az élő oldaltól');
     const extra = fs.readdirSync(path.join(out, 'app')).filter(x => !['index.html', 'manifest.webmanifest', 'sw.js', 'pages', 'css', 'js', 'img'].includes(x));
     r.check('tesztkörnyezet:csak-az-app', !extra.length, extra.join(', '));
+    // a teljes éles szabálykészlet másolata kerül át, de csak ha megfelel; hibás készlettel a készítő megáll
+    const mine = out + '.rules', rules = fs.readFileSync(path.join(ROOT, 'tesztkornyezet/firestore.rules'), 'utf8'), end = rules.lastIndexOf('  }\n}');
+    const attempt = block => { fs.writeFileSync(mine, rules.slice(0, end) + block + rules.slice(end)); try { build(parse(conf('hf-proba', '12345')), out, mine); return ''; } catch (e) { return e.message; } };
+    r.check('tesztkörnyezet:teljes-szabálykészlet', attempt('    match /users/{uid} { allow read, write: if request.auth.uid == uid; }\n') === '' && get('firestore.rules').includes('match /users/{uid} {'), 'nem a megadott készlet került át');
+    r.check('tesztkörnyezet:tág-szabálynál-megáll', attempt('    match /users/{uid}/{doc=**} { allow read, write: if request.auth.uid == uid; }\n').includes('eltér a tervtől'), 'a túl tág készletet is feltöltené');
     r.check('tesztkörnyezet:eredeti-érintetlen', fs.readFileSync(path.join(ROOT, 'js/auth.js'), 'utf8') === before, 'a készítő módosította az app fájlját');
-  } finally { fs.rmSync(out, { recursive: true, force: true }); }
+  } finally { fs.rmSync(out, { recursive: true, force: true }); fs.rmSync(out + '.rules', { force: true }); }
 };
