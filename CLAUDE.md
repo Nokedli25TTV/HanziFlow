@@ -105,6 +105,8 @@ a szó után, folyó szövegben; `reading`: felolvasáshoz).
   pinyinből eltűnik (xuésheng). A felolvasás az írásjegyeket kapja (Google TTS `zh-CN`, tartalék: a böngésző hangja).
 - Ha egy jelölésben egész mondat áll (`{我是学生|wǒ shì xuésheng}`), a `HanziFlowZh.splitWords` szavakra bontja, hogy telefonon törhető legyen.
 - Minden kínai szöveg `lang="zh-CN"` (különben japán írásjegy-változat jelenhet meg). Betű: Noto Sans SC.
+- **Jóváhagyott szóhasználat** (user-döntés, 2026-12-24): 除夕 = a holdújév előestéje, 年夜饭 = holdújévi családi lakoma, 守岁 = virraszt a holdújév előestéjén (egyik sem „szilveszter”); 分公司 = fiókcég, fióktelep (nem
+  leányvállalat); 新能源 = új (alternatív) energiaforrások, tágabb a megújulónál. Lista: `TERMS` (`tests/content/structures.js`).
 - A `不` és `一` tónusváltását a pinyin a ténylegesen ejtett tónussal írja (bú kèqi), a 3+3 változást nem (nǐ hǎo).
 - 🔴 A lecke `quiz` tömbjének sorrendje azonosító (ismétlés-ütemező kulcs: `lesson:<id>:<sorszám>`): új kérdés a végére, és a `HANZIFLOW_QUIZ_COUNTS` is nő (core.js).
 - **Szintenkénti betöltés** (user-kérés, 2026-12-24): egy oldal csak a szükséges HSK-szint leckéit töltheti be, az összeset egyszerre soha. Leckét olvasó új kód a `withLessons(sorszámok, hely, fn)`-en
@@ -262,7 +264,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   Próba (scratchpad): `mw5-pools.js` (mely mérőszó lehet rossz válasz), `mw5-cards.js`, `sm5-cards.js`, `sm5-rounds.js`.
 - [ ] A NihonCore `sw.js`-ében a cache-törlést a saját előtagra kell szűkíteni (különben a HanziFlow offline-tárát is törli).
 - [x] Minden kártyának van példamondata: a 41 jelöltből a user 32-t fogadott el (2026-12-23), a maradék 95 kártya saját mondatát mind jóváhagyta (2026-12-24; `szokincs/sajat.js`).
-- [ ] A 95 saját mondatot mesterséges intelligencia írta; a jóváhagyás **nem anyanyelvi lektorálás**, ezt sehol ne állítsuk másként. A szókincsadatok minőségi ellenőrzése nem lezárt; nyitott jelentés-javítások: `lektoralas/hibajegyzek.csv`, 17–20. sor.
+- [ ] A 95 saját mondatot mesterséges intelligencia írta; a jóváhagyás **nem anyanyelvi lektorálás**, ezt sehol ne állítsuk másként. A szókincsadatok minőségi ellenőrzése nem lezárt; a hibajegyzék 17–20. sora (分公司, 守岁, 新能源) jóváhagyva és javítva, nyitott a 21. (`lektoralas/hibajegyzek.csv`).
 - [ ] A szinkron (tanulói adat és szókincs) csak hamis Firestore-ral próbált: éles, hitelesített teszt és kétgépes próba kell (lépések: `docs/szinkron-proba.md`).
 - [ ] Firestore-szabály a `users/{uid}/apps/{app}` helyre (szövege: `tesztkornyezet/firestore.rules`): előbb a tesztprojektben, a teljes éles készlettel együtt; az élesbe csak külön jóváhagyással, és **az app kiadása előtt**.
 - [ ] A kínai mondatokat és a pinyint anyanyelvi lektor nem látta; a hangot valódi telefonon kell kipróbálni.

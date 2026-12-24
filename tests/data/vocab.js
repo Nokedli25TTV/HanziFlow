@@ -3,7 +3,7 @@
 const { read } = require('../lib/load');
 const { build, render } = require('../../szokincs/keszit');
 const pinyinLista = require('../../szokincs/pinyin-lista'), SAJAT = require('../../szokincs/sajat');
-const { checkMarkup, checkSandhi } = require('./lessons');
+const { checkMarkup, checkSandhi } = require('./lessons'), { TERMS } = require('../content/structures');
 const norm = py => py.replace(/[\s·'’]/g, ''), plain = zh => zh.replace(/\{([^|{}]+)\|[^{}]+\}/g, '$1');
 
 module.exports = function (D, P, r) {
@@ -58,6 +58,11 @@ module.exports = function (D, P, r) {
   Object.keys(SAJAT).filter(k => SAJAT[k][4] === 'jóváhagyva').forEach(k => {
     const at = E[ids.indexOf(k)], s = S[at], [zh, hu] = SAJAT[k];
     r.check('szókincs:saját-kártya:' + k, !!s && s[0] === zh && s[1] === hu && s[2] === 0 && E.filter(x => x === at).length === 1 && S.filter(x => plain(x[0]) === plain(zh)).length === 1, 'nem ez a mondat áll a kártyán, vagy kétszer szerepel: ' + plain(zh));
+  });
+  // jóváhagyott szóhasználat a kártyákon, a mondataikon és a Pinyin-táblán
+  TERMS.forEach(([zh, wrong]) => {
+    const said = V.filter(w => w[0] === zh).map(w => w[2]).concat(S.filter(s => plain(s[0]).includes(zh)).map(s => s[1]), read('js/data/pinyin-words.js').split('\n').filter(x => x.startsWith(`["${zh}"`)));
+    r.check('szókincs:szóhasználat:' + zh, said.length > 2 && !said.some(x => wrong.test(x)), 'téves magyar megfelelő: ' + said.find(x => wrong.test(x)));
   });
   // önpróba: jóváhagyva bekerül, más állapotban nem; a rossz sort a készítő jelzi
   const [id, line] = Object.entries(SAJAT)[0];

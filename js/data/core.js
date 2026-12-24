@@ -1090,7 +1090,7 @@ const HANZIFLOW_PATH = [
   { id: 'l77-lesson', glyph: '福', title: 'Magyarázat: 凡是, 所谓, 各自, 彼此, 纷纷',
     desc: 'A tavaszi ünnep: minden, ami…, az úgynevezett…, ki-ki a maga, egymás, sorra.',
     module: 'lesson', href: 'pages/lesson.html?id=l77' },
-  { id: 'l77-listen', glyph: '听', title: 'Hallás: szilveszteri lakoma',
+  { id: 'l77-listen', glyph: '听', title: 'Hallás: holdújévi lakoma',
     desc: 'A lecke mondatai hang után: mit jelent, amit hallasz?',
     module: 'lesson', mode: 'listen', href: 'pages/lesson.html?id=l77&round=listen' },
   { id: 'l77-read', glyph: '读', title: 'Olvasás: Ünnep Suzhouban',

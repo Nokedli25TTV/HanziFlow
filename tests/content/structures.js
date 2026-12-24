@@ -14,9 +14,21 @@ const has = (patterns, text) => patterns.some(parts => { let from = 0; return pa
   const at = text.indexOf(p, from); if (at >= 0) { from = at + p.length; return true; }
   return p.length > 1 && inOrder(p, text.slice(from)); }); });
 
+// jóváhagyott szóhasználat (user-döntés, 2026-12-24; lektoralas/hibajegyzek.csv, 17–20. sor): a szót tanító lecke egészében és az út lépésein
+// nem állhat a téves magyar megfelelő; a kártyákat és a példamondatokat a data/vocab.js nézi ugyanezzel a listával
+const TERMS = [['除夕', /szilveszt|óév/i], ['年夜饭', /szilveszt|óév/i], ['守岁', /szilveszt|óév/i], ['分公司', /leányváll/i], ['新能源', /megújuló/i]];
+
 module.exports = function (D, P, r, inScope) {
   const C = D.HANZIFLOW_COURSE;
   let unknown = 0;
+  C.filter(inScope).forEach(l => TERMS.forEach(([zh, wrong]) => {
+    const item = l.words.flatMap(g => g.items).find(x => strip(x.zh) === zh);
+    if (!item) return;
+    // a 新能源 leckéje megjegyzésben kimondja, hogy a fogalom tágabb a megújuló energiánál: ott csak a szó jelentését nézzük
+    const text = zh === '新能源' ? item.hu : JSON.stringify([l, D.HANZIFLOW_PATH.filter(s => s.id.startsWith(l.id + '-'))]), bad = text.match(wrong);
+    r.check(`szóhasználat:${l.id}:${zh}`, !bad, `téves magyar megfelelő: „${bad && text.slice(Math.max(0, bad.index - 40), bad.index + 40)}"`);
+    if (zh === '新能源') r.check(`szóhasználat:${l.id}:tágabb-fogalom`, l.words.some(g => g.note && strip(g.note).includes(zh) && /tágabb/.test(g.note)), 'a leckéből eltűnt a magyarázat, hogy a fogalom tágabb a megújuló energiánál');
+  }));
   C.filter(inScope).forEach(l => {
     l.points.forEach((p, i) => {
       const at = `${l.id}.p${i + 1}`;
@@ -42,3 +54,4 @@ module.exports = function (D, P, r, inScope) {
 };
 module.exports.patternsOf = patternsOf;
 module.exports.has = has;
+module.exports.TERMS = TERMS;

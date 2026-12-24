@@ -60,7 +60,7 @@ module.exports = {
   '寿星|shòuxing': ['{今天|jīn·tiān}{你|nǐ}{是|shì}{寿星|shòu·xing}，{你|nǐ}{先|xiān}{吃|chī}！', 'Ma te vagy az ünnepelt, te egyél először!', 'megfelel', '', 'jóváhagyva'],
   '寿桃|shòutáo': ['{奶奶|nǎi·nai}{过|guò}{生日|shēng·rì}，{我们|wǒ·men}{给|gěi}{她|tā}{买|mǎi}{了|le}{寿桃|shòu·táo}。', 'Nagymama születésnapjára barack alakú süteményt vettünk.', 'megfelel', '', 'jóváhagyva'],
   '春联|chūnlián': ['{除夕|chú xī}{那|nà}{天|tiān}，{我|wǒ}{和|hé}{爸爸|bà·ba}{一起|yì·qǐ}{贴|tiē}{春联|chūn·lián}。', 'A kínai holdújév előestéjén apával együtt ragasztjuk ki az ajtóra a szerencsefeliratokat.', 'megfelel', 'A 除夕 a kínai holdújév előestéje, nem a december 31-i szilveszter. A 贴 „ragaszt” a leckékben csak a HSK 6-ban fordul elő, de a 春联 mellé ez az ige való.', 'jóváhagyva'],
-  '守岁|shǒusuì': ['{除夕|chú xī}{晚上|wǎn·shang}，{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{守岁|shǒu suì}。', 'A kínai holdújév előestéjén az egész család együtt virraszt.', 'megfelel', 'A 除夕 a kínai holdújév előestéje, nem a december 31-i szilveszter; a kártya magyar jelentése is „szilvesztert” ír (hibajegyzék, 19. sor).', 'jóváhagyva'],
+  '守岁|shǒusuì': ['{除夕|chú xī}{晚上|wǎn·shang}，{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{守岁|shǒu suì}。', 'A kínai holdújév előestéjén az egész család együtt virraszt.', 'megfelel', 'A 除夕 a kínai holdújév előestéje, nem a december 31-i szilveszter.', 'jóváhagyva'],
   '毛笔|máobǐ': ['{他|tā}{会|huì}{用|yòng}{毛笔|máo·bǐ}{写|xiě}{字|zì}。', 'Tud ecsettel írni.', 'megfelel', '', 'jóváhagyva'],
   '墨|mò': ['{写|xiě}{完|wán}{毛笔|máo bǐ}{字|zì}，{我|wǒ}{手|shǒu}{上|shang}{全|quán}{是|shì}{墨|mò}。', 'Az ecsetírás után csupa tus volt a kezem.', 'megfelel', '', 'jóváhagyva'],
   '字帖|zìtiè': ['{我|wǒ}{每天|měi·tiān}{都|dōu}{用|yòng}{字帖|zì·tiè}{练|liàn}{字|zì}。', 'Minden nap írásminta-füzetből gyakorlom az írásjegyeket.', 'megfelel', '', 'jóváhagyva'],
@@ -70,7 +70,7 @@ module.exports = {
   '直播|zhíbō': ['{他|tā}{每天|měi·tiān}{晚上|wǎn·shang}{在|zài}{网上|wǎng·shàng}{直播|zhí·bō}{做|zuò}{菜|cài}。', 'Minden este élőben közvetíti az interneten, ahogy főz.', 'megfelel', 'Az igei jelentést mutatja, a főnévi „élő közvetítés”-t nem.', 'jóváhagyva'],
   '冲动|chōngdòng': ['{别|bié}{冲动|chōng·dòng}，{先|xiān}{想|xiǎng}{清楚|qīng·chu}{再|zài}{买|mǎi}。', 'Ne kapkodj, előbb gondold át, és csak utána vedd meg!', 'kérdéses', 'A 别冲动 természetes felszólítás. A 冲动 itt melléknévi állítmány („meggondolatlan”), nem ige: „ne légy meggondolatlan”. A kártya másik, főnévi „hirtelen késztetés” jelentését a mondat nem mutatja.', 'jóváhagyva'],
   '退款|tuìkuǎn': ['{如果|rú·guǒ}{不|bù}{满意|mǎn·yì}，{七|qī}{天|tiān}{以内|yǐ nèi}{可以|kě·yǐ}{退款|tuì kuǎn}。', 'Ha nem elégedett, hét napon belül visszakaphatja az árát.', 'megfelel', '', 'jóváhagyva'],
-  '新能源|xīnnéngyuán': ['{发展|fā·zhǎn}{新能源|xīn néng yuán}{可以|kě·yǐ}{减少|jiǎn·shǎo}{污染|wū·rǎn}。', 'A megújuló energia fejlesztése csökkentheti a szennyezést.', 'kérdéses', 'A 新能源 tágabb fogalom, mint a „megújuló energia” (a kártya jelentése is ezt írja); a kártya magyar jelentését is érdemes átnézni.', 'jóváhagyva'],
+  '新能源|xīnnéngyuán': ['{发展|fā·zhǎn}{新能源|xīn néng yuán}{可以|kě·yǐ}{减少|jiǎn·shǎo}{污染|wū·rǎn}。', 'Az új (alternatív) energiaforrások fejlesztése csökkentheti a szennyezést.', 'kérdéses', 'A 新能源 tágabb fogalom, mint a megújuló energia; a magyar fordítás a user által jóváhagyott jelentést követi (hibajegyzék, 20. sor).', 'jóváhagyva'],
   '节约|jiéyuē': ['{请|qǐng}{节约|jié·yuē}{用|yòng}{水|shuǐ}。', 'Kérjük, takarékoskodjon a vízzel!', 'megfelel', '', 'jóváhagyva'],
   '少数民族|shǎoshùmínzú': ['{中国|Zhōng·guó}{有|yǒu}{五十五|wǔ·shí·wǔ}{个|ge}{少数民族|shǎo shù mín zú}。', 'Kínában ötvenöt nemzetiségi kisebbség él.', 'megfelel', 'Az 55 a hivatalosan elismert nemzetiségek száma, a han többség nélkül.', 'jóváhagyva'],
   '欠|qiàn': ['{我|wǒ}{还|hái}{欠|qiàn}{他|tā}{五|wǔ}{百|bǎi}{块|kuài}{钱|qián}。', 'Még ötszáz jüannal tartozom neki.', 'megfelel', '', 'jóváhagyva'],
@@ -91,7 +91,7 @@ module.exports = {
   '后会有期|hòuhuìyǒuqī': ['{朋友|péng·you}{们|men}，{后会有期|hòu huì yǒu qī}！', 'Barátaim, még találkozunk!', 'megfelel', '', 'jóváhagyva'],
 
   // HSK 6
-  '分公司|fēngōngsī': ['{我们|wǒ·men}{公司|gōng·sī}{在|zài}{布达佩斯|Bù·dá·pèi·sī}{有|yǒu}{一|yì}{家|jiā}{分公司|fēn·gōng·sī}。', 'A cégünknek van egy fiókcége Budapesten.', 'megfelel', 'A 分公司 fiókcég, fióktelep; a leányvállalat inkább 子公司. A kártya magyar jelentése a „leányvállalat” szót is tartalmazza (hibajegyzék, 17–18. sor).', 'jóváhagyva'],
+  '分公司|fēngōngsī': ['{我们|wǒ·men}{公司|gōng·sī}{在|zài}{布达佩斯|Bù·dá·pèi·sī}{有|yǒu}{一|yì}{家|jiā}{分公司|fēn·gōng·sī}。', 'A cégünknek van egy fiókcége Budapesten.', 'megfelel', 'A 分公司 fiókcég, fióktelep; a leányvállalat inkább 子公司.', 'jóváhagyva'],
   '视频会议|shìpínhuìyì': ['{下午|xià·wǔ}{三|sān}{点|diǎn}{我|wǒ}{有|yǒu}{一|yí}{个|ge}{视频会议|shì pín huì yì}。', 'Délután háromkor videókonferenciám van.', 'megfelel', '', 'jóváhagyva'],
   '上任|shàngrèn': ['{新|xīn}{经理|jīng·lǐ}{下|xià}{个|ge}{星期一|xīng·qī·yī}{上任|shàng·rèn}。', 'Az új igazgató jövő hétfőn lép hivatalba.', 'megfelel', '', 'jóváhagyva'],
   '澡堂|zǎotáng': ['{以前|yǐ·qián}{家|jiā}{里|li}{不|bù}{方便|fāng·biàn}{洗|xǐ}{澡|zǎo}，{大家|dà·jiā}{都|dōu}{去|qù}{澡堂|zǎo·táng}。', 'Régen otthon nehézkes volt a fürdés, mindenki a közfürdőbe járt.', 'megfelel', '', 'jóváhagyva'],

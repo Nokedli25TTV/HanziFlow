@@ -30,6 +30,8 @@ const CASES = [
   ['nem létező mondatra mutató kártya', 'vocab', d => { d.HANZIFLOW_VOCAB_EXAMPLES[cardOf(d, '新加坡')] = d.HANZIFLOW_VOCAB_SENTENCES.length; }, 'szókincs:mondatindex'],
   ['átírt példamondat', 'vocab', d => { d.HANZIFLOW_VOCAB_SENTENCES[0][1] = 'Más fordítás.'; }, 'szókincs:szó:'],
   ['hibás más-sorrend', 'banks', d => { d.HANZIFLOW_SM_BUILD.find(b => b[5] && b[5].length)[5][0] = '0 0 1'; }, 'sorba-rakás:'],
+  ['téves szóhasználat a leckében', 'structures', d => { d.HANZIFLOW_COURSE[77].culture[0].text += ' A szilveszteri lakoma.'; }, 'szóhasználat:l77:年夜饭'],
+  ['téves szóhasználat a kártyán', 'vocab', d => { d.HANZIFLOW_VOCAB[cardOf(d, '分公司')][2] = 'leányvállalat'; }, 'szókincs:szóhasználat:分公司'],
   ['példa a szerkezet nélkül', 'structures', d => { d.HANZIFLOW_COURSE[101].points[4].examples[0].zh = '{我|wǒ}{很|hěn}{好|hǎo}。'; }, 'szerkezet:l101.p5.1'],
   ['rossz kereszthivatkozás', 'structures', d => { d.HANZIFLOW_COURSE[101].points[4].body = 'A {只不过|zhǐ bú guò} (HSK 5 11. lecke).'; }, 'hivatkozás:l101.points[4].body'],
   ['azonos kvízválaszok', 'quiz', d => { const q = d.HANZIFLOW_COURSE[20].quiz[0]; q.wrong[1] = q.a; }, 'kvíz-egyedi:l20.quiz[0]'],

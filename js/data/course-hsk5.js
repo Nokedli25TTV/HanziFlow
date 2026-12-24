@@ -996,23 +996,23 @@ HANZIFLOW_COURSE.push(
     'Leírod, hogy sokan, egymás után tesznek valamit: 纷纷….'
   ],
   intro: [
-    'Lin Jing meghívja Annát a szüleihez Suzhouba a tavaszi ünnepre. Szilveszter este a nagy családi vacsora, a „szilveszteri lakoma" mellett Lin Jing apja és Lin Jing magyarázza el a szokásokat.',
+    'Lin Jing meghívja Annát a szüleihez Suzhouba a tavaszi ünnepre. A holdújév előestéjén a nagy családi vacsora, a „holdújévi lakoma" mellett Lin Jing apja és Lin Jing magyarázza el a szokásokat.',
     'Ebben a leckében a szokások és fogalmak magyarázatának nyelvét tanulod: hogyan mondod el, mi mindenkire érvényes, mit jelent egy kifejezés, és mit tesznek az emberek egymásért.'
   ],
   dialogue: {
-    title: 'Szilveszteri lakoma',
+    title: 'Holdújévi lakoma',
     scene: 'A holdújév előestéje Lin Jing szüleinél, Suzhouban. Lin Jing apja, Lin Jing és Anna.',
     lines: [
       { who: 'Lin apuka', zh: '{安娜|Ān·nà}，{欢迎|huān·yíng}{你|nǐ}{来|lái}{我们|wǒ·men}{家|jiā}{过|guò}{年|nián}！{凡是|fán shì}{来|lái}{我|wǒ}{家|jiā}{的|de}{客人|kè·rén}，{都|dōu}{要|yào}{先|xiān}{喝|hē}{一|yì}{杯|bēi}{我们|wǒ·men}{自己|zì·jǐ}{做|zuò}{的|de}{米酒|mǐ jiǔ}。', hu: 'Anna, isten hozott nálunk az ünnepre! Aki csak betér hozzánk, először megiszik egy pohár házi rizsbort.' },
-      { who: 'Anna', zh: '{谢谢|xiè·xie}{叔叔|shū·shu}！{我|wǒ}{早|zǎo}{就|jiù}{听|tīng}{说|shuō}{过|guo}“{年夜饭|nián yè fàn}”，{今天|jīn·tiān}{终于|zhōng·yú}{吃|chī}{到|dào}{了|le}。', hu: 'Köszönöm, bácsi! Régóta hallok a „szilveszteri lakomáról", ma végre megkóstolhatom.' },
-      { who: 'Lin Jing', zh: '{所谓|suǒ wèi}“{年夜饭|nián yè fàn}”，{就|jiù}{是|shì}{除夕|chú xī}{晚上|wǎn·shang}{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{吃|chī}{的|de}{饭|fàn}。', hu: 'A „szilveszteri lakoma" az a vacsora, amit szilveszter este az egész család együtt eszik.' },
+      { who: 'Anna', zh: '{谢谢|xiè·xie}{叔叔|shū·shu}！{我|wǒ}{早|zǎo}{就|jiù}{听|tīng}{说|shuō}{过|guo}“{年夜饭|nián yè fàn}”，{今天|jīn·tiān}{终于|zhōng·yú}{吃|chī}{到|dào}{了|le}。', hu: 'Köszönöm, bácsi! Régóta hallok a „holdújévi lakomáról", ma végre megkóstolhatom.' },
+      { who: 'Lin Jing', zh: '{所谓|suǒ wèi}“{年夜饭|nián yè fàn}”，{就|jiù}{是|shì}{除夕|chú xī}{晚上|wǎn·shang}{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{吃|chī}{的|de}{饭|fàn}。', hu: 'A „holdújévi lakoma" az a vacsora, amit a holdújév előestéjén az egész család együtt eszik.' },
       { who: 'Anna', zh: '{这|zhè}{条|tiáo}{鱼|yú}{为什么|wèi shén·me}{不|bù}{吃|chī}{完|wán}？', hu: 'Ezt a halat miért nem esszük meg egészen?' },
       { who: 'Lin Jing', zh: '“{鱼|yú}”{和|hé}“{余|yú}”{同|tóng}{音|yīn}，{留|liú}{一点儿|yì diǎnr}{代表|dài biǎo}“{年年|nián nián}{有|yǒu}{余|yú}”。{吃|chī}{完|wán}{饭|fàn}，{大家|dà·jiā}{还|hái}{要|yào}{彼此|bǐ cǐ}{说|shuō}{几|jǐ}{句|jù}{吉利|jí lì}{话|huà}。', hu: 'A „hal" és a „többlet" szó ugyanúgy hangzik; ha hagyunk belőle, az azt jelenti: „minden évben jusson bőven". Vacsora után pedig egymásnak mondunk néhány jókívánságot.' },
       { who: 'Lin apuka', zh: '{然后|rán·hòu}{大家|dà·jiā}{各自|gè zì}{给|gěi}{孩子|hái·zi}{们|men}{发|fā}{红包|hóng bāo}。{安娜|Ān·nà}，{这|zhè}{个|ge}{是|shì}{给|gěi}{你|nǐ}{的|de}！', hu: 'Aztán ki-ki piros borítékot ad a gyerekeknek. Anna, ez a tiéd!' },
       { who: 'Lin Jing', zh: '{你|nǐ}{听|tīng}，{十二|shí èr}{点|diǎn}{了|le}！{邻居|lín·jū}{们|men}{纷纷|fēn fēn}{走|zǒu}{出|chū}{门|mén}{去|qù}{看|kàn}{烟花|yān huā}{了|le}。', hu: 'Hallod? Éjfél van! A szomszédok sorra kijönnek tűzijátékot nézni.' }
     ],
     notes: [
-      'A {除夕|chúxī} a holdújév előestéje („óévbúcsúztató"), a {年夜饭|niányèfàn} az aznap esti családi lakoma.',
+      'A {除夕|chúxī} a kínai holdújév előestéje (a holdnaptár szerinti év utolsó napja, nem december 31.), a {年夜饭|niányèfàn} az aznap esti holdújévi családi lakoma.',
       'Az {年年有余|niánnián yǒu yú} „minden évben jusson bőven" jókívánság: a {鱼|yú} „hal" és a {余|yú} „többlet" egyforma kiejtésű.',
       'A {吉利话|jílì huà} „szerencsét hozó szavak, jókívánságok".'
     ]
@@ -1033,9 +1033,9 @@ HANZIFLOW_COURSE.push(
     {
       title: '{所谓|suǒwèi}', sub: 'az úgynevezett …; amit … -nak hívnak',
       pattern: '{所谓|suǒ wèi} + A，{就|jiù}{是|shì} + magyarázat · {所谓|suǒ wèi}{的|de} + A',
-      body: '<b>1. Fogalom magyarázata:</b> {所谓“年夜饭”，就是除夕晚上全家人一起吃的饭|suǒwèi „niányèfàn", jiù shì chúxī wǎnshang quán jiā rén yìqǐ chī de fàn} „a szilveszteri lakoma az a vacsora, amit…". <b>2. Kétkedés:</b> {所谓的专家|suǒwèi de zhuānjiā} „az úgynevezett szakértő" — azt jelzi, hogy a beszélő nem hiszi el egészen a címkét.',
+      body: '<b>1. Fogalom magyarázata:</b> {所谓“年夜饭”，就是除夕晚上全家人一起吃的饭|suǒwèi „niányèfàn", jiù shì chúxī wǎnshang quán jiā rén yìqǐ chī de fàn} „a holdújévi lakoma az a vacsora, amit…". <b>2. Kétkedés:</b> {所谓的专家|suǒwèi de zhuānjiā} „az úgynevezett szakértő" — azt jelzi, hogy a beszélő nem hiszi el egészen a címkét.',
       examples: [
-        { zh: '{所谓|suǒ wèi}“{年夜饭|nián yè fàn}”，{就|jiù}{是|shì}{除夕|chú xī}{晚上|wǎn·shang}{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{吃|chī}{的|de}{饭|fàn}。', hu: 'A „szilveszteri lakoma" az a vacsora, amit szilveszter este az egész család együtt eszik.' },
+        { zh: '{所谓|suǒ wèi}“{年夜饭|nián yè fàn}”，{就|jiù}{是|shì}{除夕|chú xī}{晚上|wǎn·shang}{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{吃|chī}{的|de}{饭|fàn}。', hu: 'A „holdújévi lakoma" az a vacsora, amit a holdújév előestéjén az egész család együtt eszik.' },
         { zh: '{他|tā}{这|zhè}{个|ge}{所谓|suǒ wèi}{的|de}{好|hǎo}{办法|bàn·fǎ}，{其实|qí shí}{一点儿|yì diǎnr}{用|yòng}{也|yě}{没有|méi·yǒu}。', hu: 'Ez az úgynevezett jó módszere valójában semmit sem ér.' }
       ]
     },
@@ -1093,7 +1093,7 @@ HANZIFLOW_COURSE.push(
         { zh: '{彼此|bǐ cǐ}', pinyin: 'bǐcǐ', hu: 'egymás' },
         { zh: '{纷纷|fēn fēn}', pinyin: 'fēnfēn', hu: 'sorra, egymás után' },
         { zh: '{除夕|chú xī}', pinyin: 'chúxī', hu: 'a holdújév előestéje' },
-        { zh: '{年夜饭|nián yè fàn}', pinyin: 'niányèfàn', hu: 'szilveszteri lakoma' },
+        { zh: '{年夜饭|nián yè fàn}', pinyin: 'niányèfàn', hu: 'holdújévi családi lakoma' },
         { zh: '{烟花|yān huā}', pinyin: 'yānhuā', hu: 'tűzijáték' },
         { zh: '{吉利|jí lì}', pinyin: 'jílì', hu: 'szerencsés, szerencsét hozó' },
         { zh: '{代表|dài biǎo}', pinyin: 'dàibiǎo', hu: 'jelképez; képviselő' },
@@ -1103,20 +1103,20 @@ HANZIFLOW_COURSE.push(
     { title: 'Ráadás',
       items: [
         { zh: '{春联|chūn lián}', pinyin: 'chūnlián', hu: 'tavaszi szerencsefelirat (ajtón)' },
-        { zh: '{守岁|shǒu suì}', pinyin: 'shǒu suì', hu: 'virraszt szilveszter éjjel' },
+        { zh: '{守岁|shǒu suì}', pinyin: 'shǒu suì', hu: 'virraszt a holdújév előestéjén' },
         { zh: '{拜年|bài nián}', pinyin: 'bài nián', hu: 'újévi jókívánságot mond' },
         { zh: '{同音|tóng yīn}', pinyin: 'tóngyīn', hu: 'azonos hangzású' }
       ] }
   ],
   culture: [
-    { title: 'A legnagyobb hazautazás', text: 'A tavaszi ünnep előtti hetekben százmilliók utaznak haza a családjukhoz: ez a {春运|chūnyùn} „tavaszi utazási időszak", a világ legnagyobb éves népmozgása. A vonatjegyekért hetekkel előre versenyt futnak, mert a szilveszteri lakomáról senki sem akar lemaradni.' },
+    { title: 'A legnagyobb hazautazás', text: 'A tavaszi ünnep előtti hetekben százmilliók utaznak haza a családjukhoz: ez a {春运|chūnyùn} „tavaszi utazási időszak", a világ legnagyobb éves népmozgása. A vonatjegyekért hetekkel előre versenyt futnak, mert a holdújévi lakomáról senki sem akar lemaradni.' },
     { title: 'Fejjel lefelé a szerencse', text: 'Az ajtókra piros papíron jókívánságpárok ({春联|chūnlián}) kerülnek, és gyakran a {福|fú} „szerencse" írásjegy is — sokszor fejjel lefelé. A „fordítva van" ({倒|dào}) ugyanis úgy hangzik, mint a „megérkezett" ({到|dào}): {福到了|fú dào le} „megérkezett a szerencse".' }
   ],
   reading: {
     title: '{在|zài}{苏州|Sū·zhōu}{过|guò}{年|nián}', titleHu: 'Ünnep Suzhouban',
     text: [
       { zh: '{今年|jīn·nián}{春节|chūn jié}，{安娜|Ān·nà}{跟|gēn}{林静|Lín Jìng}{回|huí}{了|le}{她|tā}{的|de}{老家|lǎo jiā}{苏州|Sū·zhōu}。', hu: 'Idén a tavaszi ünnepre Anna Lin Jinggel hazautazott Lin Jing szülővárosába, Suzhouba.' },
-      { zh: '{凡是|fán shì}{林|Lín}{家|jiā}{的|de}{亲戚|qīn·qi}，{除夕|chú xī}{那|nà}{天|tiān}{都|dōu}{从|cóng}{各|gè}{地|dì}{回|huí}{来|lái}{吃|chī}{年夜饭|nián yè fàn}。', hu: 'Lin Jing családjának minden tagja hazajött szilveszterkor a lakomára, az ország minden részéből.' },
+      { zh: '{凡是|fán shì}{林|Lín}{家|jiā}{的|de}{亲戚|qīn·qi}，{除夕|chú xī}{那|nà}{天|tiān}{都|dōu}{从|cóng}{各|gè}{地|dì}{回|huí}{来|lái}{吃|chī}{年夜饭|nián yè fàn}。', hu: 'Lin Jing családjának minden tagja hazajött a holdújév előestéjén a lakomára, az ország minden részéből.' },
       { zh: '{饭|fàn}{桌|zhuō}{上|shang}{有|yǒu}{十|shí}{几|jǐ}{道|dào}{菜|cài}，{每|měi}{道|dào}{菜|cài}{都|dōu}{有|yǒu}{一|yí}{个|ge}{吉利|jí lì}{的|de}{名字|míng·zi}。', hu: 'Az asztalon több mint tíz fogás volt, mindegyiknek szerencsét hozó neve.', par: true },
       { zh: '{吃|chī}{完|wán}{饭|fàn}，{大家|dà·jiā}{彼此|bǐ cǐ}{拜|bài}{年|nián}，{长辈|zhǎng bèi}{们|men}{各自|gè zì}{给|gěi}{孩子|hái·zi}{们|men}{红包|hóng bāo}。', hu: 'Vacsora után egymásnak kívántak boldog új évet, az idősebbek pedig ki-ki piros borítékot adtak a gyerekeknek.' },
       { zh: '{半夜|bàn yè}{十二|shí èr}{点|diǎn}，{人们|rén·men}{纷纷|fēn fēn}{走|zǒu}{到|dào}{河|hé}{边|biān}{看|kàn}{烟花|yān huā}。{安娜|Ān·nà}{说|shuō}，{这|zhè}{是|shì}{她|tā}{过|guò}{得|de}{最|zuì}{热闹|rè·nao}{的|de}{一|yí}{个|ge}{新年|xīn nián}。', hu: 'Éjfélkor az emberek sorra kimentek a folyópartra tűzijátékot nézni. Anna azt mondta, ez volt élete legvidámabb újéve.', par: true }
@@ -1132,7 +1132,7 @@ HANZIFLOW_COURSE.push(
   quiz: [
     { q: '„Aki csak betér hozzánk, megiszik egy pohár rizsbort."', a: '{凡是|fán shì}{来|lái}{我|wǒ}{家|jiā}{的|de}{客人|kè·rén}，{都|dōu}{要|yào}{喝|hē}{一|yì}{杯|bēi}{米酒|mǐ jiǔ}。', wrong: ['{凡是|fán shì}{来|lái}{我|wǒ}{家|jiā}{的|de}{客人|kè·rén}，{要|yào}{喝|hē}{都|dōu}{一|yì}{杯|bēi}{米酒|mǐ jiǔ}。', '{来|lái}{我|wǒ}{家|jiā}{凡是|fán shì}{的|de}{客人|kè·rén}，{一|yì}{杯|bēi}{都|dōu}{喝|hē}{米酒|mǐ jiǔ}。', '{都|dōu}{来|lái}{我|wǒ}{家|jiā}{的|de}{客人|kè·rén}，{凡是|fán shì}{喝|hē}{一|yì}{杯|bēi}{米酒|mǐ jiǔ}。'], why: '{凡是|fánshì} …, {都|dōu} ….', point: 1 },
     { q: 'Mi kell a {凡是|fánshì} mondatának második részébe?', a: '{都|dōu}', wrong: ['{才|cái}', '{却|què}', '{吗|ma}'], why: '„Mind, kivétel nélkül".', point: 1 },
-    { q: '„A szilveszteri lakoma az a vacsora, amit az egész család együtt eszik."', a: '{所谓|suǒ wèi}“{年夜饭|nián yè fàn}”，{就|jiù}{是|shì}{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{吃|chī}{的|de}{饭|fàn}。', wrong: ['“{年夜饭|nián yè fàn}”{所谓|suǒ wèi}，{是|shì}{就|jiù}{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{吃|chī}{的|de}{饭|fàn}。', '{所谓|suǒ wèi}{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{吃|chī}{的|de}{饭|fàn}{就|jiù}{是|shì}“{年夜饭|nián yè fàn}”{吗|ma}。', '“{年夜饭|nián yè fàn}”{就|jiù}{所谓|suǒ wèi}{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{吃|chī}{饭|fàn}{的|de}。'], why: '{所谓|suǒwèi} A, {就是|jiù shì} B.', point: 2 },
+    { q: '„A holdújévi lakoma az a vacsora, amit az egész család együtt eszik."', a: '{所谓|suǒ wèi}“{年夜饭|nián yè fàn}”，{就|jiù}{是|shì}{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{吃|chī}{的|de}{饭|fàn}。', wrong: ['“{年夜饭|nián yè fàn}”{所谓|suǒ wèi}，{是|shì}{就|jiù}{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{吃|chī}{的|de}{饭|fàn}。', '{所谓|suǒ wèi}{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{吃|chī}{的|de}{饭|fàn}{就|jiù}{是|shì}“{年夜饭|nián yè fàn}”{吗|ma}。', '“{年夜饭|nián yè fàn}”{就|jiù}{所谓|suǒ wèi}{全|quán}{家|jiā}{人|rén}{一起|yì·qǐ}{吃|chī}{饭|fàn}{的|de}。'], why: '{所谓|suǒwèi} A, {就是|jiù shì} B.', point: 2 },
     { q: 'Mit sugall: {他所谓的好办法|tā suǒwèi de hǎo bànfǎ}?', a: 'kétkedést', wrong: ['őszinte dicséretet', 'pontos meghatározást', 'udvarias kérést'], why: '„Az úgynevezett…".', point: 2 },
     { q: '„Vacsora után ki-ki piros borítékot ad a gyerekeknek."', a: '{吃|chī}{完|wán}{饭|fàn}，{大家|dà·jiā}{各自|gè zì}{给|gěi}{孩子|hái·zi}{们|men}{发|fā}{红包|hóng bāo}。', wrong: ['{吃|chī}{完|wán}{饭|fàn}，{各自|gè zì}{大家|dà·jiā}{发|fā}{孩子|hái·zi}{们|men}{给|gěi}{红包|hóng bāo}。', '{吃|chī}{完|wán}{饭|fàn}，{大家|dà·jiā}{给|gěi}{孩子|hái·zi}{们|men}{各自|gè zì}{的|de}{发|fā}{红包|hóng bāo}{了|le}{吗|ma}。', '{各自|gè zì}{吃|chī}{完|wán}{饭|fàn}{大家|dà·jiā}，{红包|hóng bāo}{给|gěi}{发|fā}{孩子|hái·zi}{们|men}。'], why: 'Többes alany + {各自|gèzì} + ige.', point: 3 },
     { q: 'Mit jelent az {各自|gèzì}?', a: 'ki-ki a maga', wrong: ['mind együtt', 'senki sem', 'egymásnak'], why: '{各自回家|gèzì huí jiā} „mindenki hazament a maga útján".', point: 3 },
@@ -1140,7 +1140,7 @@ HANZIFLOW_COURSE.push(
     { q: 'Miben más a {彼此|bǐcǐ}, mint a {互相|hùxiāng}?', a: 'névmásként is állhat', wrong: ['csak egy emberre vonatkozik', 'csak kérdésben áll', 'csak tagadásban áll'], why: '{彼此的关系|bǐcǐ de guānxi} — {互相|hùxiāng}-gal nem megy.', point: 4 },
     { q: '„Éjfélkor a szomszédok sorra kijöttek tűzijátékot nézni."', a: '{半夜|bàn yè}{十二|shí èr}{点|diǎn}，{邻居|lín·jū}{们|men}{纷纷|fēn fēn}{出|chū}{来|lái}{看|kàn}{烟花|yān huā}。', wrong: ['{半夜|bàn yè}{十二|shí èr}{点|diǎn}，{邻居|lín·jū}{们|men}{出|chū}{来|lái}{纷纷|fēn fēn}{看|kàn}{烟花|yān huā}{吗|ma}。', '{纷纷|fēn fēn}{半夜|bàn yè}{十二|shí èr}{点|diǎn}，{烟花|yān huā}{看|kàn}{邻居|lín·jū}{们|men}{出|chū}{来|lái}。', '{半夜|bàn yè}{十二|shí èr}{点|diǎn}，{他|tā}{纷纷|fēn fēn}{出|chū}{来|lái}{看|kàn}{烟花|yān huā}{了|le}{吗|ma}。'], why: 'Többes alany + {纷纷|fēnfēn} + ige.', point: 5 },
     { q: 'Melyik mondat helyes?', a: '{大家|dà·jiā}{纷纷|fēn fēn}{表示|biǎo shì}{同意|tóng yì}。', wrong: ['{他|tā}{纷纷|fēn fēn}{表示|biǎo shì}{同意|tóng yì}。', '{纷纷|fēn fēn}{我|wǒ}{表示|biǎo shì}{同意|tóng yì}。', '{她|tā}{一|yí}{个|ge}{人|rén}{纷纷|fēn fēn}{同意|tóng yì}{了|le}。'], why: 'A {纷纷|fēnfēn} többes alanyt kíván.', point: 5 },
-    { q: 'Mit jelent a {除夕|chúxī}?', a: 'a holdújév előestéje', wrong: ['a holdújév első napja', 'a Holdünnep', 'a lampionünnep'], why: '{除夕晚上|chúxī wǎnshang} „szilveszter este".' },
+    { q: 'Mit jelent a {除夕|chúxī}?', a: 'a holdújév előestéje', wrong: ['a holdújév első napja', 'a Holdünnep', 'a lampionünnep'], why: '{除夕晚上|chúxī wǎnshang} „a holdújév előestéjén".' },
     { q: 'Miért hagynak meg a halból egy kicsit?', a: 'a hangzása miatt', wrong: ['mert túl sok volt', 'mert nem finom', 'a gyerekeknek marad'], why: '{鱼|yú} = {余|yú}: {年年有余|niánnián yǒu yú}.' },
     { q: 'Mit jelent a {烟花|yānhuā}?', a: 'tűzijáték', wrong: ['lampion', 'virágcsokor', 'gyertya'], why: '{看烟花|kàn yānhuā} „tűzijátékot néz".' },
     { q: 'Mit jelent: {过年好|guò nián hǎo}！', a: 'Boldog ünnepeket!', wrong: ['Jó éjszakát!', 'Jó étvágyat!', 'Jó utat!'], why: 'Holdújévi köszöntés.' },
@@ -1898,11 +1898,11 @@ HANZIFLOW_COURSE.push(
         { zh: '{一次性|yí cì xìng}', pinyin: 'yícìxìng', hu: 'eldobható, egyszer használatos' },
         { zh: '{改善|gǎi shàn}', pinyin: 'gǎishàn', hu: 'javít; javul' }
       ] },
-    { title: 'Ráadás',
+    { title: 'Ráadás', note: 'A {新能源|xīn néng·yuán} tágabb fogalom, mint a megújuló energiaforrások: a szél- és a napenergia mellett a szenet és a kőolajat kiváltó más új forrásokat is jelentheti, például a hidrogént.',
       items: [
         { zh: '{购物袋|gòu wù dài}', pinyin: 'gòuwùdài', hu: 'bevásárlótáska' },
         { zh: '{蓝天|lán tiān}', pinyin: 'lántiān', hu: 'kék ég' },
-        { zh: '{新能源|xīn néng yuán}', pinyin: 'xīn néngyuán', hu: 'megújuló energia' },
+        { zh: '{新能源|xīn néng yuán}', pinyin: 'xīn néngyuán', hu: 'új (alternatív) energiaforrások' },
         { zh: '{节约|jié yuē}', pinyin: 'jiéyuē', hu: 'takarékoskodik' }
       ] }
   ],

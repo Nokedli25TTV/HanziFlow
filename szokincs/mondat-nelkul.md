@@ -109,7 +109,7 @@ Géppel készül: `node szokincs/keszit.js` (forrás: `atnezes.js`, a saját mon
 | 63 | 寿星 | shòuxing | az ünnepelt | főnév | l76 | 今天你是寿星，你先吃！ (jóváhagyva) |
 | 64 | 寿桃 | shòutáo | barack alakú süti | főnév | l76 | 奶奶过生日，我们给她买了寿桃。 (jóváhagyva) |
 | 65 | 春联 | chūnlián | tavaszi szerencsefelirat (ajtón) | főnév | l77 | 除夕那天，我和爸爸一起贴春联。 (jóváhagyva) |
-| 66 | 守岁 | shǒu suì | virraszt szilveszter éjjel | ige | l77 | 除夕晚上，全家人一起守岁。 (jóváhagyva) |
+| 66 | 守岁 | shǒu suì | virraszt a holdújév előestéjén | ige | l77 | 除夕晚上，全家人一起守岁。 (jóváhagyva) |
 | 67 | 毛笔 | máobǐ | ecset (íráshoz) | főnév | l78 | 他会用毛笔写字。 (jóváhagyva) |
 | 68 | 墨 | mò | tus | főnév | l78 | 写完毛笔字，我手上全是墨。 (jóváhagyva) |
 | 69 | 字帖 | zìtiè | írásminta-füzet | főnév | l78 | 我每天都用字帖练字。 (jóváhagyva) |
@@ -119,7 +119,7 @@ Géppel készül: `node szokincs/keszit.js` (forrás: `atnezes.js`, a saját mon
 | 75 | 直播 | zhíbō | élő közvetítés | ige, főnév | l81 | 他每天晚上在网上直播做菜。 (jóváhagyva) |
 | 76 | 冲动 | chōngdòng | hirtelen késztetés; meggondolatlan | melléknév, főnév | l81 | 别冲动，先想清楚再买。 (jóváhagyva) |
 | 77 | 退款 | tuì kuǎn | visszatéríti az árat | ige | l81 | 如果不满意，七天以内可以退款。 (jóváhagyva) |
-| 78 | 新能源 | xīn néng yuán | megújuló energia | főnév | l82 | 发展新能源可以减少污染。 (jóváhagyva) |
+| 78 | 新能源 | xīn néng yuán | új (alternatív) energiaforrások | főnév | l82 | 发展新能源可以减少污染。 (jóváhagyva) |
 | 79 | 节约 | jiéyuē | takarékoskodik | ige | l82 | 请节约用水。 (jóváhagyva) |
 | 80 | 少数民族 | shǎo shù mín zú | nemzetiségi kisebbség | főnév | l83 | 中国有五十五个少数民族。 (jóváhagyva) |
 | 81 | 欠 | qiàn | tartozik | ige | l84 | 我还欠他五百块钱。 (jóváhagyva) |
@@ -138,7 +138,7 @@ Géppel készül: `node szokincs/keszit.js` (forrás: `atnezes.js`, a saját mon
 | 98 | 欢送 | huānsòng | búcsúztat (ünnepélyesen) | ige | l90 | 大家都到机场欢送她。 (jóváhagyva) |
 | 99 | 留念 | liúniàn | emlékül megtart | ige | l90 | 我们在学校门口拍照留念。 (jóváhagyva) |
 | 100 | 后会有期 | hòu huì yǒu qī | még találkozunk | kifejezés | l90 | 朋友们，后会有期！ (jóváhagyva) |
-| 101 | 分公司 | fēngōngsī | leányvállalat, fiók | főnév | l91 | 我们公司在布达佩斯有一家分公司。 (jóváhagyva) |
+| 101 | 分公司 | fēngōngsī | fiókcég, fióktelep | főnév | l91 | 我们公司在布达佩斯有一家分公司。 (jóváhagyva) |
 | 102 | 视频会议 | shì pín huì yì | videókonferencia | főnév | l91 | 下午三点我有一个视频会议。 (jóváhagyva) |
 | 103 | 上任 | shàngrèn | hivatalba lép | ige | l91 | 新经理下个星期一上任。 (jóváhagyva) |
 | 104 | 澡堂 | zǎotáng | közfürdő | főnév | l92 | 以前家里不方便洗澡，大家都去澡堂。 (jóváhagyva) |

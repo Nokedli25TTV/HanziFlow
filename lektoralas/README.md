@@ -26,7 +26,7 @@ lektorálás közben a leckékbe ne kerüljön új elem a meglévők közé.
 1. A lektor kitölti a PDF-et: először az I. részt önállóan, csak utána nézi meg a II. részben a válaszkulcsot.
 2. Minden észrevétel bekerül a `hibajegyzek.csv`-be: hivatkozás, eredeti szöveg, javasolt javítás, **indoklás**. A döntés `nyitott`.
 3. A user dönt: `jóváhagyva`, `elutasítva` vagy `egyeztetni`, röviden megindokolva.
-4. Csak a `jóváhagyva` sorok javíthatók a leckék fájljában (`js/data/course-hsk6.js`); a javító commit azonosítója bekerül az utolsó oszlopba.
+4. Csak a `jóváhagyva` sorok javíthatók a leckék fájljában (`js/data/course-hsk1…6.js`); a javító commit azonosítója bekerül az utolsó oszlopba.
 5. Javítás után: `node tests/run.js --lessons=…`, a végén egyszer a teljes futás. A `quiz` tömb sorrendje nem változhat.
 
 „Lektorálva" csak az a lecke, amelyet a lektor ténylegesen átnézett. A lektor nevét és hátterét a PDF első lapja rögzíti.

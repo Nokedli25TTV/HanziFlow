@@ -37,7 +37,7 @@ HANZIFLOW_COURSE.push(
       { who: 'Anna', zh: '{好|hǎo}{的|de}。{彼得|Bǐ·dé}，{明天|míng·tiān}{上午|shàng·wǔ}{九|jiǔ}{点|diǎn}{开|kāi}{会|huì}，{我们|wǒ·men}{把|bǎ}{下|xià}{个|ge}{月|yuè}{的|de}{计划|jì·huà}{定|dìng}{下来|xià·lái}。', hu: 'Rendben. Péter, holnap délelőtt kilenckor megbeszélés, véglegesítjük a jövő havi tervet.' }
     ],
     notes: [
-      'A {总部|zǒngbù} „központ, anyavállalat", ellentéte a {分公司|fēngōngsī} „leányvállalat, fiókiroda".',
+      'A {总部|zǒngbù} „központ, anyavállalat", ellentéte a {分公司|fēngōngsī} „fiókcég, fiókiroda".',
       'A {彼得|Bǐdé} a „Péter" név bevett kínai alakja: a magyar neveket hangzás szerint írják át.',
       'A {定下来|dìng xiàlái} „véglegesít": a {下来|xiàlái} itt a rögzülést jelzi (HSK 4 13. lecke).'
     ]
@@ -116,7 +116,7 @@ HANZIFLOW_COURSE.push(
       ] },
     { title: 'Ráadás',
       items: [
-        { zh: '{分公司|fēn gōng sī}', pinyin: 'fēngōngsī', hu: 'leányvállalat, fiók' },
+        { zh: '{分公司|fēn gōng sī}', pinyin: 'fēngōngsī', hu: 'fiókcég, fióktelep' },
         { zh: '{视频会议|shì pín huì yì}', pinyin: 'shìpín huìyì', hu: 'videókonferencia' },
         { zh: '{上任|shàng rèn}', pinyin: 'shàngrèn', hu: 'hivatalba lép' },
         { zh: '{指教|zhǐ jiào}', pinyin: 'zhǐjiào', hu: 'útmutatás, tanács' }
