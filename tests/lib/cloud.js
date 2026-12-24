@@ -23,14 +23,15 @@ module.exports = function cloud(clock, rules) {
   // reads: { út: JSON az olvasáskor } · writes: [{ path, data, merge } | { path, del: true }] → true, vagy false, ha közben más írt
   function commit(uid, reads, writes) {
     check();
+    const time = now();                                    // egy kérés ideje egyetlen érték: a serverTimestamp() ugyanaz, mint a szabály request.time-ja
     const clash = Object.keys(reads).some(p => (raw(p) || null) !== (reads[p] || null)), after = Object.assign({}, docs);
     if (clash && hooks.conflictFirst) return false;
     writes.forEach(w => {
       if (w.del) { delete after[w.path]; return; }
-      const v = copy(w.data); Object.keys(v).forEach(k => { if (v[k] && v[k].__ido) v[k] = now(); });
+      const v = copy(w.data); Object.keys(v).forEach(k => { if (v[k] && v[k].__ido) v[k] = time; });
       after[w.path] = w.merge ? deep(after[w.path] || {}, v) : v;
     });
-    writes.forEach(w => { w.op = w.del ? 'delete' : w.path in docs ? 'update' : 'create'; if (w.path === hooks.deny || !allowed({ op: w.op, path: w.path, uid, now: now(), before: p => docs[p], after: p => after[p] })) throw denied(); });
+    writes.forEach(w => { w.op = w.del ? 'delete' : w.path in docs ? 'update' : 'create'; if (w.path === hooks.deny || !allowed({ op: w.op, path: w.path, uid, now: time, before: p => docs[p], after: p => after[p] })) throw denied(); });
     if (clash) return false;
     writes.forEach(w => { if (w.del) delete docs[w.path]; else docs[w.path] = after[w.path]; log.push({ uid, op: w.op, path: w.path, data: copy(after[w.path]) }); net.writes++; });
     return true;

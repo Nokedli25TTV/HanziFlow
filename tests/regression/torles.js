@@ -112,6 +112,10 @@ function suite(rep, src, runs) {
     await stays(check, 'P3:közben-törölve', x.w, x.a, x.b);
     const z = await pair(LOOSE); await erase(z.a); check('P3:laza-szabály', await z.b.S.restoreBackup() === false && !(BACKUP in z.b.data), 'a másik eszköz visszaállította'); await z.b.settle();
     await stays(check, 'P3:laza-szabály-után', z.w, z.a, z.b);
+    // visszaállítás közben ugyanezen az eszközön nem indulhat törlés; egy másik eszközön indulhat, és az az erősebb
+    const q = await pair(), tab = q.w.device(null, { tabOf: q.b }); await tab.login(); let meantime; q.w.net.hooks.after = async () => { meantime = await q.b.S.eraseAll(); await q.a.S.eraseAll(); };
+    await tab.S.restoreBackup(); check('P3:közben-másik-lap', meantime.why === 'off' && (MARK in q.w.net.docs), meantime);
+    q.a.page.reload = true; await q.a.settle(); await tab.S.resume(); await tab.settle(); await q.b.settle(); await stays(check, 'P3:közben-törölték-után', q.w, q.a, q.b, tab);
     // hálózat nélkül fiókhoz kötött eszközön nem fut: nem tudja ellenőrizni a jelet
     const y = await pair(); y.w.net.hooks.fail = 'unavailable'; const was = state(y.b);
     check('P3:hálózat-nélkül', await y.b.S.restoreBackup() === false && state(y.b) === was && !y.b.data[K('sync_off')], y.b.data[K('sync_off')]);
@@ -190,6 +194,14 @@ function suite(rep, src, runs) {
       tab.V.review(W_OLD, 4); tab.step('regi2', 0.9); w.net.hooks.after = () => a.S.eraseAll(); await tab.S[what](true); await tick();
       check('verseny:késő-válasz:' + what, (MARK in w.net.docs) && !OLD.test(inDev(a)), Object.keys(a.data)); a.page.reload = true; await a.settle(); await tab.settle(); await stays(check, 'verseny:késő-válasz-után:' + what, w, a, tab);
     }
+    // a lap szinkronja újrafut, miután ugyanitt egy másik lap törölt, és egy harmadik eszköz már az új helyre írt: az új haladáshoz nem nyúlhat
+    {
+      const { w, a, b } = await pair(LOOSE), tab = w.device(null, { tabOf: a }); await tab.login(); tab.page.fire = () => {}; tab.step('regi2', 0.9);
+      w.net.hooks.between = async () => { await a.S.eraseAll(); await b.sync(); b.step('uj1', 0.9); await b.sync(); };
+      await tab.S.push(true); await tick(); const doc = w.net.docs[APPS + 'hanziflow-g1'];
+      check('verseny:új-generációhoz-nem-nyúl', !!doc && !w.net.log.some(x => x.op === 'delete' && /-g1$/.test(x.path)), w.net.log.map(x => x.op + ' ' + x.path)); a.page.reload = true; await a.settle(); await tab.settle();
+      check('verseny:új-generáció-látszik', a.steps() === 'uj1', a.steps()); await stays(check, 'verseny:újrafutás-után', w, a, b, tab);
+    }
     // két lap egyszerre: az egyik szinkronizál, a másik közben töröl
     const { w, a } = await pair(), tab = w.device(null, { tabOf: a }); await tab.login();
     const run = tab.S.syncVocab(true), main = tab.S.push(true); const r = await a.S.eraseAll(); await run; await main; await tick();
@@ -202,7 +214,10 @@ function suite(rep, src, runs) {
     learn(a, 'regi'); await a.sync(); await b.sync(); w.at(MIN); check('kettős:másodszor', (await erase(b)).ok && w.net.docs[MARK].gen === 2, w.net.docs[MARK]); await stays(check, 'kettős:másodszor-után', w, a, b);
     // a lemaradt eszköz törlése nem viszi el a törlés óta máshol szerzett haladást, és ezt meg is mondja
     const x = await pair(); await erase(x.a); x.w.at(DAY); learn(x.a, 'uj'); await x.a.sync(); const r = await erase(x.b);
-    check('kettős:lemaradt', r.ok && r.already > 0 && x.w.net.docs[MARK].gen === 1 && x.b.steps() === 'uj1' && !!J(x.w.net.docs[APPS + 'hanziflow-g1'].data[PATH]).steps.uj1, [r, x.b.steps()]);
+    check('kettős:lemaradt', r.ok && r.already > 0 && x.w.net.docs[MARK].gen === 1 && x.b.steps() === 'uj1' && x.b.S.told().here === 2 && !!J(x.w.net.docs[APPS + 'hanziflow-g1'].data[PATH]).steps.uj1, [r, x.b.steps(), x.b.S.told()]);
+    // ugyanez, ha a lemaradt eszköz ki volt lépve, és belépés után azonnal töröl
+    const v = await pair(); v.b.logout(); await erase(v.a); v.w.at(MIN); learn(v.a, 'uj'); await v.a.sync(); const late = v.b.login(), rv = await erase(v.b); await late; await v.b.settle();
+    check('kettős:lemaradt-belépés', v.w.net.docs[MARK].gen === 1 && v.b.steps() === 'uj1', [rv, v.b.steps()]); await stays(check, 'kettős:lemaradt-belépés-után', v.w, v.a, v.b);
     // két generációval lemaradva
     const y = await pair(); await erase(y.a); learn(y.a, 'regi'); await y.a.sync(); await erase(y.a); y.w.at(MIN); await y.b.sync(); await stays(check, 'kettős:két-lépéssel-később', y.w, y.a, y.b);
   });
@@ -263,6 +278,11 @@ function suite(rep, src, runs) {
     }
     // a gyorsítótárból előhozott lap (Vissza gomb) és az előtérbe kerülő lap
     for (const ev of ['pageshow', 'visibilitychange']) { const { w, a } = await pair(), tab = w.device(null, { tabOf: a }); await tab.login(); const fire = tab.page.fire; tab.page.fire = () => {}; await erase(a); fire({ type: ev, persisted: true }); await tick(); check('lapok:' + ev, tab.page.reload === true, 'nem töltött újra'); }
+  });
+
+  scene('a tároló nem ír: nincs végtelen újratöltés', async check => {
+    const { w, a, b } = await pair(); await erase(a); b.raw.setItem = () => {}; b.status.length = 0; await b.S.syncNow(); await tick();
+    check('néma-tároló', !b.page.reload && b.status.includes('error') && !OLD.test(inCloud(w)), [b.page.reload, b.status]);
   });
 
   scene('a szerver elveszti a jelet (visszaállított adatbázis)', async check => {

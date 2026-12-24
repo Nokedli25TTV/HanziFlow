@@ -18,6 +18,8 @@ const FAULTS = [
   ['a letöltött régi adat a törlés után íródik be', "if (!r || !_user || _user.uid !== uid || !owned(uid, r.gen)) return;\n      const merged", "if (!r) return; RAW.setItem(VOCAB_KEY, r.merged); if (!owned(uid, r.gen)) return;\n      const merged", 'verseny:késő-válasz:syncVocab'],
   ['elutasítás után nem próbálja újra', "if (turn || !e || e.code !== 'permission-denied') throw e; continue;", "throw e;", 'verseny:fő:szabály'],
   ['a lemaradt eszköz törlése az új haladást is viszi', "if (mark.gen > seen) return { gen: mark.gen, already: mark.at || Date.now() };", "if (mark.gen > seen) { dropCloud(tx, uid, mark.gen); tx.set(markRef(uid), { gen: mark.gen + 1, at: stamp() }); return { gen: mark.gen + 1 }; }", 'kettős:'],
+  ['a törlés közben újrafutó szinkron az új generációt is törli', "if (stale() || m.wipe || m.uid !== uid) return null;", "if (_locked || m.uid !== uid) return null;", 'verseny:új-generációhoz'],
+  ['a néma tároló végtelen újratöltést okoz', "if (!now.wipe || num(now.gen) !== num(to.gen)) throw { code: 'storage' };", "", 'néma-tároló'],
   ['az elveszett jelet nem pótolja', "if (num(m.gen) > gen) tx.set(markRef(uid), { gen: num(m.gen), at: stamp() });", "", 'elveszett-jel'],
   ['a törlés más fiók félretett adatát is viszi', "const dropLocal = uid => { WIPED", "const dropLocal = uid => { Object.keys(localStorage).concat('hanziflow_account_u1', 'hanziflow_account_u7').filter(k => k.startsWith(ACCOUNT)).forEach(k => RAW.removeItem(k)); WIPED", 'P4:másik-töröl'],
   ['a törlés a NihonCore adatát is viszi', "const dropLocal = uid => { WIPED", "const dropLocal = uid => { RAW.removeItem('nihoncore_path_v1'); WIPED", 'alap:idegen-adat']
