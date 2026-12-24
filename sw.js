@@ -135,7 +135,9 @@ async function cacheFirstRuntime(req) {
 
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
-  if (event.data && event.data.type === 'CLOSE_OLD_TABS') event.waitUntil(closeOldTabs());
+  // szándékosan waitUntil nélkül: ha a várakozás tartja életben a leváltandó Service Workert, a végén épp induló oldalnyitás a Chromiumban örökre elakadhat.
+  // Ha emiatt félbemarad, az új Service Worker alatt a lapok újra kérik (js/sync.js, controllerchange).
+  if (event.data && event.data.type === 'CLOSE_OLD_TABS') closeOldTabs();
 });
 
 // A teljes adattörlés után kéri a js/sync.js: a nyitva maradt lapok közül az nem felel a kérdésre, amelyiken még a 2.0 előtti app fut. Az a törlésről

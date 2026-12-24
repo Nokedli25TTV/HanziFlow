@@ -100,6 +100,8 @@ module.exports = (D, P, inScope, spoiled) => {
     const calm = await T.tab('pages/tones.html'); await under(calm); await calm.click('#tonesStart'); await calm.evaluate(() => { window.jel = 1; });
     await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'CLOSE_OLD_TABS' })); await page.waitForTimeout(4500);        // a Service Worker 3 mp-ig vár a válaszra
     check('sw:új-lap-megmarad', await calm.evaluate(() => window.jel === 1 && HanziFlowRound.isActive()), 'a Service Worker az új változatú lapot is újratöltötte');
+    // terhelés alatt mérve: a várakozással életben tartott, épp leváltott Service Worker mellett minden negyedik oldalnyitás örökre elakadt, nélküle 90-ből egy sem
+    check('sw:nem-tartja-fel-a-leváltást', !/waitUntil\(\s*closeOldTabs/.test(read('sw.js')), 'a lapok megkérdezése nem állhat waitUntil alatt (sw.js, CLOSE_OLD_TABS)');
   }, true);
 
   add('sw: fiók nélküli törlés, utána belépés', async (T, page, check) => {
