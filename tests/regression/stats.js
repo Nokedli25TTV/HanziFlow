@@ -1,12 +1,10 @@
 // Statisztika: csak a mentett eredmény látszik-e. A várt számokat a teszt maga számolja ki a tárolt adatból, nem az app függvényeivel.
 //   régi mentés (tests/fixtures/regi-mentes.json) · új felhasználó · vegyes adat (szókincs és lecke külön) · törlés · frissülés szinkron után ·
 //   várható ismétlések napokra bontva (rögzített órával, az óraátállítás hetén) · nehéz szavak listája, a szólista csak kérésre töltődik le
-const { read } = require('../lib/load');
+const { read } = require('../lib/load'), widen = require('../lib/wide-font');
 const idOf = w => w[0] + '|' + w[1].replace(/[\s·'’]/g, '') + (w[5] > 1 ? '|' + w[5] : ''), day = ts => Math.floor((ts - new Date(ts).getTimezoneOffset() * 60000) / 86400000);
 const sum = (list, k) => list.reduce((a, s) => a + s[k], 0), pct = (c, q) => Math.round(c / q * 100);
 const GROUPS = { lesson: ['lesson'], vocab: ['vocab'], drill: ['tones', 'pinyin', 'measure', 'sentence', 'numbers'], exams: ['tests', 'exam'] };
-// a készülék tartalék betűje gépenként más széles; a megnyújtott betűköz géptől függetlenül utánozza a szélesebbet
-const WIDE_FONT = '* { letter-spacing: 0.12em !important; }';
 const VIEWS = [['mobil', { width: 360, height: 760 }], ['tablet', { width: 820, height: 1100 }], ['asztali', { width: 1280, height: 800 }]];
 
 const tab = (page, id) => page.click(`.stats-tab[data-tab="${id}"]`);
@@ -173,9 +171,9 @@ module.exports = function (D) {
     ok = r.check('statisztika:várható:szöveg:' + id, a.text.includes('A mai 7 leckekérdésből 5 már most esedékes, 2 a nap folyamán lesz az.') && a.text.includes('Csak a már kitűzött időpontok látszanak'), a.text) && ok;
     ok = r.check('statisztika:várható:elrendezés:' + id, !a.over && s.over <= 0 && !s.small.length && !s.thin.length && !s.bad && !s.emoji, JSON.stringify([a.over, s])) && ok;
     // a saját betűnk nélkül is (lassú hálózat, offline): a készülék szélesebb betűjével sem lóg ki semmi, és a két oszlop egyforma marad
-    const wideFont = await page.addStyleTag({ content: WIDE_FONT }), wide = await ahead(page), over = (await shape(page)).over;
+    const narrow = await widen(page), wide = await ahead(page), over = (await shape(page)).over;
     ok = r.check('statisztika:várható:széles-betű:' + id, !wide.over && over <= 0 && Math.abs(wide.cols[0] - wide.cols[1]) < 1, JSON.stringify([wide.over, over, wide.cols])) && ok;
-    await wideFont.evaluate(n => n.remove());
+    await narrow();
     // a sáv és a felirat a kártya valódi hátterén is elválik (grafikai elem 3:1, szöveg 4,5:1)
     const con = await page.evaluate(() => {
       const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
@@ -270,9 +268,9 @@ module.exports = function (D) {
     ok = r.check('statisztika:nehéz:mind:' + id, (await hardRows(page)).join('|') === solved.join('|') && await page.locator('#stAllHard').count() === 0 && await page.evaluate(() => document.activeElement === document.querySelectorAll('#stHard a')[10]), JSON.stringify((await hardRows(page)).slice(10))) && ok;
     s = await shape(page);
     ok = r.check('statisztika:nehéz:megoldás-elrendezés:' + id, fits(s), JSON.stringify(s)) && ok;
-    const wideFont = await page.addStyleTag({ content: WIDE_FONT }), over = (await shape(page)).over;
+    const narrow = await widen(page), over = (await shape(page)).over;
     ok = r.check('statisztika:nehéz:széles-betű:' + id, over <= 0, 'kilóg: ' + over) && ok;
-    await wideFont.evaluate(n => n.remove());
+    await narrow();
     await page.click('#stAnswers'); const hidden = await hardRows(page); await page.click('#stAnswers'); await page.locator('.st-hard-hu').first().waitFor();
     ok = r.check('statisztika:nehéz:elrejt:' + id, hidden.join('|') === plain.join('|') && files.join() === 'core.js,vocab.js', `letöltve: ${files}; ${hidden[0]}`) && ok;
     const con = await page.evaluate(() => {

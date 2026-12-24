@@ -92,8 +92,8 @@ kezdőlapi próba terhelés alatt véletlenszerűen elbukott; az app nem volt hi
   `b.data` a tároló nyers tartalma.
 - `regression/torles.js`: a törölt haladás semmilyen úton nem térhet vissza. Több véletlen műveletsor: `SYNC_RUNS=2000 SYNC_SEED=5 node tests/run.js --only=regression --static`.
 - `self/torles-hibak.js`: ha a `sync.js` egy itt felsorolt sora változik, az önteszt jelzi; a sort igazítani kell, nem törölni.
-- A tesztek hálózat nélkül futnak, ezért a készülék betűje látszik, és az gépenként más széles: ami itt kifér, a GitHubon kilóghat. Új elrendezést szélesebb betűvel is próbálj (`WIDE_FONT`, `regression/stats.js`; minden
-  oldalra: `oldalak:legkisebb`, `regression/pages.js`).
+- A tesztek hálózat nélkül futnak, ezért a készülék betűje látszik, és az gépenként más széles: ami itt kifér, a GitHubon kilóghat. Új elrendezést szélesebb betűvel is próbálj (`lib/wide-font.js`; minden oldalra:
+  `oldalak:legkisebb`, `regression/pages.js`).
 - A `page.waitForFunction` aszinkron (`async`) feltételt azonnal igaznak vesz: ilyenkor ismételt `page.evaluate` kell.
 - `node tests/szabalyok.js [fájl]`: egy teljes szabálykészlet összevetése a tervvel (`lib/rule-table.js`). A Google saját kiértékelőjét nem helyettesíti.
 
