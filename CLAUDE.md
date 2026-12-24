@@ -152,7 +152,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   szófaj, nyelvtan, pinyin, magyar fordítás. Később minden szóhoz saját mondat készül (pinyin + magyar), külön tartalmi ellenőrzési állapottal.
 - A szókincs napi ismétlése külön halad a leckekérdésekétől (`srs_v1`): saját ütemező, saját tároló, saját számok, az úthoz nem ír (`skipPath`).
 - **Ma esedékes** (user-döntés, 2026-12-24; `HanziFlowToday`, `app.js`): a két ismétlőnek csak az áttekintője és a belépési pontja közös, az algoritmusuk külön marad. Az összeg az esedékes ismétléseké;
-  az új szó nem esedékes, külön áll mellette. Kör végén, ha az egyik elfogyott és a másikban van esedékes, a „Tovább" gomb oda visz. Próba: `tests/regression/today.js`.
+  az új szó nem esedékes, külön áll mellette. Hiányos vagy sérült bejegyzés (nincs valódi mentett időpontja) sehol nem számít esedékesnek vagy várhatónak (user-döntés, 2026-12-24; `planned()`, illetve `seen()`): `|| 0` időpontot ne vezess be. Kör végén, ha az egyik elfogyott és a másikban van esedékes, a „Tovább" gomb oda visz. Próba: `tests/regression/today.js`.
 - Lecke szövegének változása után: `node szokincs/keszit.js` (a Pinyin-tábla kivonatát is ez készíti; a teszt jelzi, ha elavult), és szükség szerint a `HANZIFLOW_LEVEL_WORDS`.
 - Egy szó akkor kerül sorra, ha valamelyik leckéje elvégzett, vagy ha a tanuló felveszi. Tudom: 21 napos stabilitástól vagy kézi jelöléssel; Nehéz: 3 elfelejtéstől.
 

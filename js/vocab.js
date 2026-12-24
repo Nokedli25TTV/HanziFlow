@@ -94,7 +94,10 @@ window.HanziFlowVocab = (function () {
 
   const dayOf = ts => { const d = new Date(ts); return Math.floor((ts - d.getTimezoneOffset() * 60000) / 86400000); };
   const today = () => dayOf(Date.now());
-  const seen = c => !!c && c.n > 0;
+  // Kitűzött kártya: volt rá válasz, és van valódi, mentett következő napja. A hiányos vagy sérült bejegyzés nem esedékes és nem várható: a szó
+  // újként kerül megint sorra, és az első válasz teljes ütemezést ment. (Különben sosem jönne elő, vagy kitalált napra kerülne.)
+  const num = v => Number.isFinite(v) && v > 0 ? v : 0;
+  const seen = c => !!c && c.n > 0 && Number.isFinite(c.due);
   // a szólista (js/data/vocab.js) egy sorából: a szó azonosítója és a kiírt pinyin (szótaghatár csak ott, ahol az írásmód kéri)
   const wordId = w => w[0] + '|' + w[1].replace(/[\s·'’]/g, '') + (w[5] > 1 ? '|' + w[5] : '');
   const pinyin = raw => raw.replace(/·(?=[aeoāáǎàēéěèōóǒò])/gi, '’').replace(/·/g, '');
@@ -108,15 +111,15 @@ window.HanziFlowVocab = (function () {
     return c.l >= HARD_LAPSES ? 'hard' : 'learn';
   }
   const isDue = (c, day) => seen(c) && !c.k && c.due <= day;
-  const prevOf = c => seen(c) ? { s: c.s, d: c.d } : null;
-  const preview = c => outcomes(prevOf(c), seen(c) ? Math.max(0, today() - dayOf(c.t)) : 0);
+  const prevOf = c => seen(c) && num(c.s) && num(c.d) ? { s: c.s, d: c.d } : null;
+  const preview = c => outcomes(prevOf(c), prevOf(c) && num(c.t) ? Math.max(0, today() - dayOf(c.t)) : 0);
 
   // egy válasz rögzítése; word: { id, lessons }
   function review(word, grade) {
     const st = load(), c = Object.assign({}, st.cards[word.id]), was = seen(c), o = preview(c)[grade - 1], day = today();
-    c.s = o.s; c.d = o.d; c.due = day + o.ivl; c.t = after(Math.max(c.t || 0, st.r || 0));
-    c.n = (c.n || 0) + 1;
-    c.l = (c.l || 0) + (was && grade === 1 ? 1 : 0);
+    c.s = o.s; c.d = o.d; c.due = day + o.ivl; c.t = after(Math.max(num(c.t), st.r || 0));
+    c.n = num(c.n) + 1;
+    c.l = num(c.l) + (was && grade === 1 ? 1 : 0);
     if (!was) c.f = day;
     c.L = word.lessons[0];
     st.cards[word.id] = c;

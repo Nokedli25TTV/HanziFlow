@@ -1920,7 +1920,7 @@ const HanziFlowStats = (function () {
 
    API:
      recordReview(itemId, quality)    quality: 0=fail · 1=ok · 2=easy
-     getItemState(itemId)             → null vagy { box, reps, lapses, lastTs, nextDueTs }
+     getItemState(itemId)             → null (nincs kitűzve) vagy { box, reps, lapses, lastTs, nextDueTs }
      getStateBatch(itemIds)           → { id: state|null }
      getDueItems(prefix, knownItemIds) → { due, seen, unseen }  (timestamp-szűrt)
      aggregateBoxes(prefix)           → [n0, n1, n2, n3, n4, n5]
@@ -1937,31 +1937,36 @@ const HanziFlowSRS = (function () {
   function loadAll() {
     try {
       const obj = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-      return (obj && typeof obj === 'object') ? obj : {};
+      return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
     } catch (e) { return {}; }
   }
+  // Kitűzött állapot csak az, amelynek valódi, mentett következő időpontja van. A hiányos vagy sérült bejegyzés (null, hiányzó vagy nem szám
+  // időpont) sehol nem számít esedékesnek vagy várhatónak: a kérdés olyan, mint a még nem ütemezett. A tárban megmarad, és a következő válasz
+  // teljes állapotot ment helyette.
+  const LAST_TS = 8.64e15;                      // a legkésőbbi időpont, amelyből még dátum lesz
+  const planned = s => s && Number.isFinite(s.nextDueTs) && s.nextDueTs > 0 && s.nextDueTs <= LAST_TS ? s : null;
+  const num = v => Number.isFinite(v) && v > 0 ? v : 0;
   function saveAll(obj) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(obj)); } catch (e) {}
   }
 
   function getItemState(itemId) {
     if (!itemId) return null;
-    const all = loadAll();
-    return all[itemId] || null;
+    return planned(loadAll()[itemId]);
   }
   function getStateBatch(itemIds) {
     const all = loadAll();
     const out = {};
-    (itemIds || []).forEach(id => { out[id] = all[id] || null; });
+    (itemIds || []).forEach(id => { out[id] = planned(all[id]); });
     return out;
   }
 
   function recordReview(itemId, quality) {
     if (!itemId) return null;
     const all = loadAll();
-    const now = Math.max(Date.now(), ((all[itemId] || {}).lastTs || 0) + 1);   // eltérő órájú eszközök között is ez a későbbi
-    const cur = all[itemId] || { box: 0, reps: 0, lapses: 0, lastTs: 0, nextDueTs: 0 };
-    cur.reps++;
+    const old = all[itemId] && typeof all[itemId] === 'object' ? all[itemId] : {};
+    const now = Math.max(Date.now(), num(old.lastTs) + 1);   // eltérő órájú eszközök között is ez a későbbi
+    const cur = Object.assign({}, old, { box: Math.min(MAX_BOX, Math.floor(num(old.box))), reps: num(old.reps) + 1, lapses: num(old.lapses), lastTs: 0, nextDueTs: 0 });
     if (quality === 0) {
       cur.lapses++;
       cur.box = 0;
@@ -1985,10 +1990,10 @@ const HanziFlowSRS = (function () {
     const due = [], seen = [], unseen = [];
     (knownItemIds || []).forEach(id => {
       if (prefix && !id.startsWith(prefix)) return;
-      const s = all[id];
+      const s = planned(all[id]);
       if (!s) { unseen.push(id); return; }
       seen.push(id);
-      if ((s.nextDueTs || 0) <= now) due.push(id);
+      if (s.nextDueTs <= now) due.push(id);
     });
     return { due, seen, unseen };
   }
@@ -1999,15 +2004,18 @@ const HanziFlowSRS = (function () {
     const m = /^lesson:l(\d+):(\d+)$/.exec(id);
     return !id.startsWith('lesson:') || !!m && +m[2] < (HANZIFLOW_QUIZ_COUNTS[+m[1]] || 0);
   }
-  // Egy scope összesítője a tárolt állapotból: hány elem van, hány esedékes, mikor jön a következő.
-  function dueInfo(prefix) {
+  // egy scope kitűzött állapotai; minden összesítő ezt olvassa, így ugyanaz a kérdés mindenhol ugyanúgy számít
+  function plan(prefix) {
     const all = loadAll();
+    return Object.keys(all).filter(k => (!prefix || k.startsWith(prefix)) && exists(k)).map(k => planned(all[k])).filter(Boolean);
+  }
+  // Egy scope összesítője a tárolt állapotból: hány elem van kitűzve, hány esedékes, mikor jön a következő.
+  function dueInfo(prefix) {
     const now = Date.now();
     let total = 0, due = 0, nextTs = 0;
-    Object.keys(all).forEach(k => {
-      if (prefix && !k.startsWith(prefix) || !exists(k)) return;
+    plan(prefix).forEach(s => {
       total++;
-      const t = all[k].nextDueTs || 0;
+      const t = s.nextDueTs;
       if (t <= now) due++;
       else if (!nextTs || t < nextTs) nextTs = t;
     });
@@ -2016,23 +2024,17 @@ const HanziFlowSRS = (function () {
 
   // Esedékes kérdések naponta: [ma, holnap, …], ma és a következő n nap; a lejárt és a ma később esedékes is a mai naphoz tartozik.
   function ahead(prefix, n) {
-    const all = loadAll(), out = Array(n + 1).fill(0), day = HanziFlowVocab.today();
-    Object.keys(all).forEach(k => {
-      if (prefix && !k.startsWith(prefix) || !exists(k)) return;
-      const i = Math.max(0, HanziFlowVocab.dayOf(all[k].nextDueTs || 0) - day);
+    const out = Array(n + 1).fill(0), day = HanziFlowVocab.today();
+    plan(prefix).forEach(s => {
+      const i = Math.max(0, HanziFlowVocab.dayOf(s.nextDueTs) - day);
       if (i <= n) out[i]++;
     });
     return out;
   }
 
   function aggregateBoxes(prefix) {
-    const all = loadAll();
     const boxes = INTERVALS_DAYS.map(() => 0);
-    Object.keys(all).forEach(k => {
-      if (prefix && !k.startsWith(prefix) || !exists(k)) return;
-      const b = (all[k].box || 0);
-      if (b >= 0 && b < boxes.length) boxes[b]++;
-    });
+    plan(prefix).forEach(s => { boxes[Math.min(MAX_BOX, Math.floor(num(s.box)))]++; });
     return boxes;
   }
 
@@ -7496,7 +7498,7 @@ function initTestsPage() {
       const ok = isCorrect(q);
       const st = HanziFlowSRS.getItemState(q.srs);
       if (!ok) { HanziFlowSRS.recordReview(q.srs, 0); wrong++; }
-      else if (st && (st.nextDueTs || 0) <= Date.now()) HanziFlowSRS.recordReview(q.srs, 1);
+      else if (st && st.nextDueTs <= Date.now()) HanziFlowSRS.recordReview(q.srs, 1);
     });
     return wrong;
   }
@@ -7707,7 +7709,7 @@ function renderLessonPage() {
     const src = srsOf.get(q);
     if (!src || !window.HanziFlowSRS) return;
     const st = HanziFlowSRS.getItemState(src.id);
-    if (ok && st && (st.nextDueTs || 0) > Date.now()) return;
+    if (ok && st && st.nextDueTs > Date.now()) return;
     HanziFlowSRS.recordReview(src.id, ok ? 1 : 0);
   }
   const hero = document.getElementById('lessonHero');
@@ -8793,7 +8795,7 @@ function renderLessonPage() {
     const states = HanziFlowSRS.getStateBatch(all.map(x => x.id));
     all.forEach(x => {
       const st = states[x.id];
-      if (st) { if ((st.nextDueTs || 0) <= now) due.push(Object.assign(x, { ts: st.nextDueTs || 0 })); }
+      if (st) { if (st.nextDueTs <= now) due.push(Object.assign(x, { ts: st.nextDueTs })); }
       else if (doneLessons['l' + x.no]) fresh.push(x);
     });
     due.sort((a, b) => a.ts - b.ts);

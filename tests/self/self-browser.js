@@ -104,8 +104,10 @@ const oldTabJobs = (D, P) => OLD_TAB_FAULTS.map(([name, job, file, from, to, exp
 const STATS_FAULTS = [
   ['a lejárt szavak kimaradnak', 'várható:mobil:világos', 'js/vocab.js', 'seen(c) && !c.k ? Math.max(0, c.due - day) : NaN; if (i <= n)', 'seen(c) && !c.k ? c.due - day : NaN; if (i >= 0 && i <= n)', 'statisztika:várható:számok'],
   ['a „már tudom" szó is beleszámít', 'várható:mobil:világos', 'js/vocab.js', 'seen(c) && !c.k ? Math.max', 'seen(c) ? Math.max', 'statisztika:várható:számok'],
-  ['a nem létező kérdés is beleszámít', 'várható:mobil:világos', 'js/app.js', "|| !exists(k)) return;\n      const i = Math.max", "|| false) return;\n      const i = Math.max", 'statisztika:várható:számok'],
-  ['naptári nap helyett 24 órával számol', 'várható:mobil:világos', 'js/app.js', 'HanziFlowVocab.dayOf(all[k].nextDueTs || 0) - day);', 'Math.floor(((all[k].nextDueTs || 0) - Date.now()) / DAY_MS));', 'statisztika:várható:számok'],
+  ['a nem létező kérdés is beleszámít', 'várható:mobil:világos', 'js/app.js', ' && exists(k)).map(', ').map(', 'statisztika:várható:számok'],
+  ['a hiányzó időpontú kérdés ma esedékesnek számít', 'várható:napváltás', 'js/app.js', 'Number.isFinite(s.nextDueTs) && s.nextDueTs > 0 && s.nextDueTs <= LAST_TS ? s : null;', 'Object.assign({}, s, { nextDueTs: s.nextDueTs || 0 });', 'statisztika:várható:hiányos-adat'],
+  ['a hiányzó napú szó ma esedékesnek számít', 'várható:napváltás', 'js/vocab.js', 'c.n > 0 && Number.isFinite(c.due);', 'c.n > 0;', 'statisztika:várható:hiányos-adat'],
+  ['naptári nap helyett 24 órával számol', 'várható:mobil:világos', 'js/app.js', 'HanziFlowVocab.dayOf(s.nextDueTs) - day);', 'Math.floor((s.nextDueTs - Date.now()) / DAY_MS));', 'statisztika:várható:számok'],
   ['a két oszlop léptéke eltér', 'várható:asztali:világos', 'css/style.css', '.st-ahead { width: 100%; table-layout: fixed;', '.st-ahead { width: 100%;', 'statisztika:várható:sávok'],
   ['éjfél után a tegnapi nap marad', 'várható:napváltás', 'js/app.js', ".concat(HanziFlowVocab.today(), ", '.concat(', 'statisztika:várható:éjfél-csak-szókincs'],
   ['a szólista kérés nélkül is letöltődik', 'nehéz:mobil:világos', 'js/app.js', 'if (!b) return;\n    drawHard();', 'if (!b) return;\n    drawHard(); loadWords();', 'statisztika:nehéz:nincs-letöltés'],

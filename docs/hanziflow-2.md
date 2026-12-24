@@ -155,6 +155,9 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 - Nem számít bele: a kézzel „már tudom" jelölésű szó, a felvett, de még nem tanult szó, a tananyagban nem létező kérdés.
 - Az oldal csak olvas, új adatfájlt nem tölt le. A nyitva hagyott oldal visszatéréskor frissül, így éjfél után is a mai nap áll az élen.
 - Közben javítva: egy üres (sérült) szókártya-bejegyzéstől a szókincs összesítője leállt, és vele a kezdőlap meg a Statisztika is; most átlépi.
+- **Hiányos mentés (a user találta hiba, javítva 2026-12-24).** A következő időpont nélküli kérdés (`{ box: 1 }`) eddig 1970 óta lejártnak, tehát ma esedékesnek számított, és a teszt is ezt várta el; a `null` bejegyzéstől a kezdőlap, a Statisztika
+  és az ismétlő leállt. Most csak valódi, mentett időpont számít: a hiányos bejegyzés sehol nem esedékes és nem várható, a kérdés még nem ütemezettnek, a szó újnak számít. A tárban változatlanul megmarad, a következő válasz teljes állapotot ment
+  helyette. Egy helyen dől el: `planned()` (`HanziFlowSRS`) és `seen()` (`HanziFlowVocab`). Próba: `tests/regression/today.js`, „hiányos és sérült bejegyzések".
 - Próba: `tests/regression/stats.js` (rögzített órával, az őszi óraátállítás hetén; 320, 360, 820 és 1280 px-en, világos és sötét témában), önteszt: `tests/self/self-browser.js`.
 
 ### 14. Nehéz szavak listája (user-kérés, 2026-12-24)

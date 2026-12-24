@@ -69,6 +69,42 @@ module.exports = function (D) {
     return r.check('esedékes:nincs-több-2', await on.count() === 0, 'elfogyott, mégis átvezet') && ok;
   });
 
+  // Hiányos vagy sérült mentés: csak valódi, mentett időpont számít esedékesnek vagy várhatónak. Egyik oldal sem áll le tőle, a tárban semmi nem
+  // változik magától, és a következő válasz teljes állapotot ment.
+  const old = { box: 3, reps: 2, lapses: 0, lastTs: now - 6 * DAY };
+  const BAD_Q = [null, 'x', 7, [], {}, { box: 1 }, old, Object.assign({}, old, { nextDueTs: null }), Object.assign({}, old, { nextDueTs: '2026-12-20' }), Object.assign({}, old, { nextDueTs: 0 }), Object.assign({}, old, { nextDueTs: -5 }),
+    Object.assign({}, old, { nextDueTs: 1e300 }), { box: 'x', reps: null, lapses: 'y', lastTs: null }, { box: 99, nextDueTs: null }];
+  const BAD_W = [null, 'x', {}, { n: 2, L: 1 }, { s: 4, d: 5, t: now - DAY, n: 2, l: 0, L: 1 }, { s: 4, d: 5, due: null, t: now - DAY, n: 2, l: 1, L: 1 }, { s: 40, d: 5, due: '20', t: null, n: 9, l: 4, L: 1 }];
+  add('hiányos és sérült bejegyzések', async (page, r, t) => {
+    const v = words(2, 1), l = questions(2, 1), badQ = BAD_Q.map((_, i) => `lesson:l5:${i}`), badW = W.slice(32, 32 + BAD_W.length), check = (id, ok, d) => r.check('esedékes:hiányos:' + id, ok, d);
+    badQ.forEach((id, i) => { l[id] = BAD_Q[i]; }); badW.forEach((w, i) => { v.cards[idOf(w)] = BAD_W[i]; });
+    v.cards[idOf(W[39])] = card(W[39], 0, { s: null, d: null, t: null });          // van mentett napja, de az emlékezeti értéke hiányzik: esedékes, és a válasz rendbe teszi
+    await t.seed(seed(v, l)); const s0 = await t.stored();
+    await t.go('index.html'); const h = await shown(page);
+    let ok = check('kezdőlap', h.total === '5 feladat' && h.vocab === '3 szó' && h.lesson === '2 kérdés', JSON.stringify(h));
+    await t.go('pages/stats.html');
+    const plan = await page.$$eval('.st-ahead tbody tr', rows => [0, 1].map(k => rows.map(x => x.querySelectorAll('td b')[k].textContent).join()));
+    ok = check('statisztika', plan[0] === '3,0,0,0,1,0,0,0' && plan[1] === '2,0,1,0,0,0,0,0', JSON.stringify(plan)) && ok;
+    await t.go('pages/vocab.html'); ok = check('szókincs', await page.innerText('#vcDue') === '3', await page.innerText('#vcDue')) && ok;
+    await t.go('pages/lesson.html?review=1'); await page.waitForSelector('.rv-chip b');
+    const chips = await page.$$eval('.rv-chip b', x => x.map(b => +b.textContent)), all = D.HANZIFLOW_QUIZ_COUNTS.slice(0, 6).reduce((a, n) => a + n, 0);
+    ok = check('ismétlő', chips.join() === [2, all - 3, 3].join(), `esedékes, ütemezetlen, ütemezve: ${chips} (várt: ${[2, all - 3, 3]})`) && ok;
+    const s1 = await t.stored();
+    ok = check('a-tár-érintetlen', s1[LK] === s0[LK] && s1[VK] === s0[VK], 'a megnyitás átírta a mentést') && ok;
+    // a következő válasz: teljes, ép állapot; az ép bejegyzések változatlanok
+    const after = await page.evaluate(([q, w]) => ({ free: q.every(id => HanziFlowSRS.getItemState(id) === null), fresh: w.every(x => HanziFlowVocab.isFresh(x, HanziFlowVocab.load().cards[x.id], HanziFlowVocab.openLessons())),
+      q: q.map(id => HanziFlowSRS.recordReview(id, 1)) && JSON.parse(localStorage.getItem('hanziflow_srs_v1')), w: w.map(x => HanziFlowVocab.review(x, 3)) && HanziFlowVocab.load().cards }),
+      [badQ, badW.map(w => ({ id: idOf(w), lessons: w[3] }))]);
+    ok = check('ütemezetlen', after.free && after.fresh, 'a hiányos kérdés kitűzöttnek, vagy a hiányos szó tanultnak látszik') && ok;
+    const fit = x => ['box', 'reps', 'lapses', 'lastTs', 'nextDueTs'].every(k => Number.isFinite(x[k]) && x[k] >= 0) && x.box >= 1 && x.box <= 5 && x.reps >= 1 && x.nextDueTs > now && x.nextDueTs < now + 31 * DAY;
+    ok = check('kérdés-rendbe-jön', badQ.every(id => fit(after.q[id])) && after.q[badQ[6]].box === 4, JSON.stringify(badQ.map(id => after.q[id]).filter(x => !fit(x)))) && ok;
+    ok = check('ép-kérdés-marad', Object.keys(questions(2, 1)).every(id => JSON.stringify(after.q[id]) === JSON.stringify(l[id])), 'más kérdés állapota is változott') && ok;
+    const whole = c => ['s', 'd', 'due', 't', 'n', 'l', 'f'].every(k => Number.isFinite(c[k])) && c.s > 0 && c.d > 0 && c.due > day(now) && c.n >= 1;
+    ok = check('szó-rendbe-jön', badW.every(w => whole(after.w[idOf(w)])), JSON.stringify(badW.map(w => after.w[idOf(w)]).filter(c => !whole(c)))) && ok;
+    const last = await page.evaluate(x => HanziFlowVocab.review(x, 3), { id: idOf(W[39]), lessons: W[39][3] });
+    return check('emlékezeti-érték-nélkül', whole(last) && last.n === 3, JSON.stringify(last)) && ok;
+  });
+
   add('nyitva hagyott kezdőlap frissül', async (page, r, t) => {
     await t.seed(seed(words(3, 0), questions(2, 0))); await t.go('index.html');
     const a = (await shown(page)).total;

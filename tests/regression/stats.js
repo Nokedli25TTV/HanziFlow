@@ -221,11 +221,11 @@ module.exports = function (D) {
     await t.go('pages/stats.html');
     a = await ahead(page);
     ok = r.check('statisztika:várható:ma-később', same(a, Array(8).fill(0), [2, 0, 0, 0, 0, 0, 0, 0]) && a.text.includes('A mai 2 leckekérdés a nap folyamán lesz esedékes.') && (await text('Leckekérdések ismétlése')).includes('most esedékes 0'), a && a.text) && ok;
-    // hiányos vagy sérült bejegyzés: nem törik el az oldal, és nem kerül kitalált napra
-    await t.seed(Object.assign({}, calm, { hanziflow_vocab_v1: { cards: { [ids[0]]: { n: 2, L: 1 }, [ids[1]]: null, [ids[2]]: card({ due: D0 + 1 }) }, lessons: {} }, hanziflow_srs_v1: { 'lesson:l1:0': { box: 1 }, 'lesson:l1:1': item('2026-10-24T08:00+02:00') } }));
+    // hiányos vagy sérült bejegyzés: nem törik el az oldal, és egyik nap számába sem kerül be; az ép szomszédja igen (minden forma: today.js)
+    await t.seed(Object.assign({}, calm, { hanziflow_vocab_v1: { cards: { [ids[0]]: { n: 2, L: 1 }, [ids[1]]: null, [ids[2]]: card({ due: D0 + 1 }), [ids[3]]: card({ due: null }) }, lessons: {} }, hanziflow_srs_v1: { 'lesson:l1:0': { box: 1 }, 'lesson:l1:1': item('2026-10-24T08:00+02:00'), 'lesson:l1:2': null, 'lesson:l1:3': { box: 1, reps: 1, lapses: 0, lastTs: NOON, nextDueTs: null } } }));
     await t.go('pages/stats.html');
     a = await ahead(page);
-    ok = r.check('statisztika:várható:hiányos-adat', same(a, [0, 1, 0, 0, 0, 0, 0, 0], [1, 0, 1, 0, 0, 0, 0, 0]), a && JSON.stringify(a.n)) && ok;
+    ok = r.check('statisztika:várható:hiányos-adat', same(a, [0, 1, 0, 0, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0, 0, 0]), a && JSON.stringify(a.n)) && ok;
     // elvégzett lecke van, ismétlés még nincs: a kártya meg sem jelenik
     await t.seed(Object.assign({}, calm, { hanziflow_vocab_v1: { cards: {}, lessons: {} }, hanziflow_srs_v1: {} }));
     await t.go('pages/stats.html');
