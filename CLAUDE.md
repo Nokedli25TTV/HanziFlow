@@ -86,7 +86,7 @@ js/data/numbers.js    a Dátum, idő, pénz alapelemei és szabályai; a kínai 
 js/data/exam.js       a próbavizsga részei szintenként és a saját feladatbank (443 feladat, 11 típus; séma a fájl elején)
 js/data/tests.js      a dolgozatok listája, részei és a jegyhatárok; a kérdések a leckékből jönnek
 sw.js · manifest.webmanifest · img/ (ikonok)
-docs/                 hanziflow-2.md: a 2.0 szakaszterve · szinkron-proba.md, telefonos-proba.md: a kézi próbák lépései · adatkezeles-tenyek.md: alapanyag a jogi szövegekhez
+docs/                 hanziflow-2.md: a 2.0 szakaszterve · szinkron-proba.md, telefonos-proba.md: a kézi próbák lépései · adatkezeles-tenyek.md: alapanyag a jogi szövegekhez · adattorles-terv.md: az adattörlés terve
 tesztkornyezet/       a tesztváltozat készítője: külön Firebase-projekt, https-es cím (az app nem tölti be; leírás: tesztkornyezet/README.md)
 tests/                a tesztek · .github/workflows/tesztek.yml: automatikus futás (az app nem tölti be; leírás: tests/README.md)
 szokincs/             a szókincs adatainak készítője és a kézi döntések (leírás: szokincs/README.md)
@@ -178,7 +178,8 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 
 - [ ] **Kiadás előtti próbák** (user-döntés, 2026-12-24): új funkció nem készül, amíg ezek nincsenek meg. Tesztkörnyezet (`tesztkornyezet/README.md`) → fiók és szinkron (`docs/szinkron-proba.md`) →
   telefon (`docs/telefonos-proba.md`) → ÁSZF és adatvédelem (tények: `docs/adatkezeles-tenyek.md`), majd jogi ellenőrzés. A `main` és a GitHub Pages addig érintetlen, és az élesítéshez a user külön jóváhagyása kell.
-- [ ] **Fióktörlés** (user-döntés, 2026-12-24): előbb terv, csak utána kód. A fiók közös a NihonCore-ral, ezért rossz törlés ott is adatvesztést okoz. Hogy mit töröljön, arról a user dönt; tények: `docs/adatkezeles-tenyek.md`, 6. pont.
+- [ ] **Adattörlés** (user-döntés, 2026-12-24): a HanziFlowban csak a HanziFlow-adatok törölhetők („HanziFlow-adataim törlése"); a közös fiók és a NihonCore adatai maradnak. A teljes fióktörlés induláskor e-mailes
+  kérelem, mindkét app adataival. Terv: `docs/adattorles-terv.md`. 🔴 Az `auth.js`, a `sync.js` és az adatbázis-szabályok a terv jóváhagyásáig nem módosíthatók.
 - [ ] **Hang** (user-döntés, 2026-12-24): fizetős szolgáltatót egyelőre nem választunk; a készülék saját kínai hangjáról a telefonos próba után döntünk (`docs/telefonos-proba.md`, E rész).
 - [ ] **HanziFlow 2.0** (user-döntés, 2026-12-23): teljes arculatváltás, utána szókincsmodul (FSRS), a mostani tananyag és minden funkció
   megtartásával, ezen a munkaágon. Szakaszok, mérések, nyitott döntések: **`docs/hanziflow-2.md`** — új munka előtt olvasd el.
