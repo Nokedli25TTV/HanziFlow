@@ -101,7 +101,7 @@ module.exports = (D, P, inScope, sw) => {
     t.net.off = false; t.net.files['sw.js'] = next('v-uj'); await t.go('index.html');
     await page.evaluate(() => { window.regi = true; }); await update('uj');
     const btn = page.locator('#hf-toast-sw-update button', { hasText: 'Frissítés' }); await btn.waitFor();
-    await page.waitForFunction(async () => (await caches.keys()).every(k => !k.startsWith('hanziflow-') || k.startsWith('hanziflow-v-uj')));      // az új változat már átvette az irányítást
+    await page.evaluate(async () => { const end = Date.now() + 8000; while (!(await caches.keys()).every(k => !k.startsWith('hanziflow-') || k.startsWith('hanziflow-v-uj')) && Date.now() < end) await new Promise(f => setTimeout(f, 40)); });      // az új változat már átvette az irányítást
     await btn.click();
     ok = r.check('frissítés:gomb', await page.waitForFunction(() => !window.regi && document.readyState === 'complete', null, { timeout: 3000 }).then(() => true, () => false), 'a „Frissítés" gomb nem tölti újra az oldalt') && ok;
     ok = r.check('frissítés:tárak', Object.keys(await t.caches()).filter(k => k.startsWith('hanziflow-')).every(k => k.startsWith('hanziflow-v-uj')), Object.keys(await t.caches()).join()) && ok;

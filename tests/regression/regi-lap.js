@@ -96,10 +96,16 @@ module.exports = (D, P, inScope, spoiled) => {
 
   // ugyanez a törléstől függetlenül, csak a kérdés és a válasz: így az önteszt hibája is mindig ugyanott jelentkezik
   add('sw: az új változatú lap megmarad', async (T, page, check) => {
-    T.release(); await page.goto(T.BASE + 'index.html'); await takeOver(page); await under(page);
-    const calm = await T.tab('pages/tones.html'); await under(calm); await calm.click('#tonesStart'); await calm.evaluate(() => { window.jel = 1; });
-    await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'CLOSE_OLD_TABS' })); await page.waitForTimeout(4500);        // a Service Worker 3 mp-ig vár a válaszra
-    check('sw:új-lap-megmarad', await calm.evaluate(() => window.jel === 1 && HanziFlowRound.isActive()), 'a Service Worker az új változatú lapot is újratöltötte');
+    // Itt nem kell leváltás (takeOver): az a lapok saját sw.js-ével még egyszer cserélődne, a megkérdezett példány 3 mp előtt leállna, és a próba üresen átmenne.
+    T.release(); await page.goto(T.BASE + 'index.html');
+    const calm = await T.tab('pages/tones.html'), mute = await T.tab('__tanu.html');                  // mute: nincs rajta app, a kérdésre biztosan nem felel
+    const settled = p => p.evaluate(async () => { const g = await navigator.serviceWorker.getRegistration(), c = navigator.serviceWorker.controller; return !!g && !g.installing && !g.waiting && !!c && c.state === 'activated'; });
+    for (const p of [page, calm, mute]) if (!await T.wait(() => settled(p), 'sw:nyugalomban')) return;
+    await calm.click('#tonesStart'); for (const p of [calm, mute]) await p.evaluate(() => { window.jel = 1; });
+    await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'CLOSE_OLD_TABS' }));                    // a Service Worker 3 mp-ig vár a válaszra
+    if (!await T.wait(() => mute.evaluate(() => !window.jel).catch(() => false), 'sw:néma-lap-újratöltve')) return;
+    await page.waitForTimeout(1000);
+    check('sw:új-lap-megmarad', await calm.evaluate(() => window.jel === 1 && HanziFlowRound.isActive()).catch(() => false), 'a Service Worker az új változatú lapot is újratöltötte');
     // terhelés alatt mérve: a várakozással életben tartott, épp leváltott Service Worker mellett minden negyedik oldalnyitás örökre elakadt, nélküle 90-ből egy sem
     check('sw:nem-tartja-fel-a-leváltást', !/waitUntil\(\s*closeOldTabs/.test(read('sw.js')), 'a lapok megkérdezése nem állhat waitUntil alatt (sw.js, CLOSE_OLD_TABS)');
   }, true);

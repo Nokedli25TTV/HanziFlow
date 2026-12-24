@@ -87,6 +87,7 @@ const OLD_TAB_FAULTS = [
   ['a régi app a törlés után az új adatok közé ír', 'lecke, kör és dolgozat a törlés után', 'js/sync.js', [["epoch && GUARDED[k] ? k + '@' + epoch : k;", 'k;'], ['if (GUARDED[k] && (only ? e !== only : order(e) < now)) found', 'if (only && GUARDED[k] && k !== META_KEY) found']], null, ['régi-lap:helyben', 'régi-lap:felhő']],
   ['a régi lap a törlés után is fut', 'sw: a törlés újratölti a régi lapot, az újat nem', 'sw.js', 'if (!(await answers(tab)))', 'if (false)', 'sw:régi-lap-újratöltve'],
   ['a takarítás az új lapokat is újratölti', 'sw: az új változatú lap megmarad', 'sw.js', 'if (!(await answers(tab)))', 'if (true)', 'régi-lap:sw:új-lap-megmarad'],
+  ['a Service Worker végig sem kérdezi a lapokat', 'sw: az új változatú lap megmarad', 'sw.js', "=== 'CLOSE_OLD_TABS') closeOldTabs();", "=== 'CLOSE_OLD_TABS') { }", 'régi-lap:sw:néma-lap-újratöltve'],
   ['az új változat nem felel a Service Worker kérdésére', 'sw: az új változatú lap megmarad', 'js/sync.js', 'e.ports[0].postMessage(2);', ';', 'régi-lap:sw:új-lap-megmarad']
 ];
 const oldTabJobs = (D, P) => OLD_TAB_FAULTS.map(([name, job, file, from, to, expectId]) => {
