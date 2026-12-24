@@ -24,7 +24,7 @@ const BROWSER = {                                  // fej nélküli Chromium, sa
                ['Regresszió: navigáció', './regression/nav'],
                ['Regresszió: indítógomb', './regression/start-button'],
                ['Regresszió: vizsgakeret', './regression/paper'], ['Regresszió: állapotjelek', './regression/state'], ['Regresszió: kilépés', './regression/exit'], ['Regresszió: szókincs', './regression/vocab'],
-               ['Regresszió: statisztika', './regression/stats'], ['Regresszió: belépés', './regression/auth'], ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation'],
+               ['Regresszió: statisztika', './regression/stats'], ['Regresszió: belépés', './regression/auth'], ['Regresszió: adattörlés a felületen', './regression/torles-lap'], ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation'],
                ['Regresszió: offline és frissítés', './regression/offline']]
 };
 const NOT_COVERED = [

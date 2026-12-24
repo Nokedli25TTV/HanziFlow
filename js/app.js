@@ -355,39 +355,54 @@ window.HanziFlowRound = (function () {
   // ── Kilépés-megerősítő lap (a natív confirm() helyett) ──
   var _sheet = null;
   function closeSheet() {
-    if (!_sheet) return;
-    document.removeEventListener('keydown', _sheet._onKey, true);
-    _sheet.remove(); _sheet = null;
+    if (!_sheet || _sheet._busy) return;
+    var el = _sheet; _sheet = null;
+    document.removeEventListener('keydown', el._onKey, true);
+    el.remove();
+    try { if (el._back && el._back.isConnected) el._back.focus({ preventScroll: true }); } catch (err) {}
+    if (el._onClose) el._onClose();
   }
-  // Általános megerősítő lap. opts: { title, text, yes, no } — minden mező egyszerű szöveg.
-  // A biztonságos gomb (no) kapja a fókuszt; Esc és a háttérre kattintás = mégsem.
-  function confirmSheet(opts, onYes) {
-    closeSheet();
+  // Közös lap. opts: { title, body: szöveg vagy elem, actions: [{ text, cls, on }], onClose, focus }
+  //   on() === false: a lap nyitva marad. Az utolsó gomb a biztonságos: az kapja a fókuszt; Esc és a háttérre kattintás = mégsem.
+  //   A visszaadott elem _busy jelzője alatt a lap nem zárható be (folyamatban lévő művelet).
+  function openSheet(opts) {
+    if (_sheet) { _sheet._busy = false; closeSheet(); }
     var el = document.createElement('div');
     el.className = 'hf-exit-backdrop';
     el.innerHTML =
       '<div class="hf-exit-sheet" role="alertdialog" aria-modal="true" aria-labelledby="ncExitTitle" aria-describedby="ncExitText">' +
         '<h2 class="hf-exit-title" id="ncExitTitle"></h2>' +
-        '<p class="hf-exit-text" id="ncExitText"></p>' +
-        '<div class="hf-exit-actions">' +
-          '<button class="btn btn-outline hf-exit-yes" type="button"></button>' +
-          '<button class="btn btn-primary hf-exit-no" type="button"></button>' +
-        '</div>' +
+        '<div class="hf-exit-text" id="ncExitText"></div>' +
+        '<div class="hf-exit-actions"></div>' +
       '</div>';
     el.querySelector('.hf-exit-title').textContent = opts.title;
-    el.querySelector('.hf-exit-text').textContent = opts.text;
-    el.querySelector('.hf-exit-yes').textContent = opts.yes;
-    el.querySelector('.hf-exit-no').textContent = opts.no || 'Mégsem';
+    var text = el.querySelector('.hf-exit-text'), row = el.querySelector('.hf-exit-actions');
+    if (typeof opts.body === 'string') text.textContent = opts.body; else text.appendChild(opts.body);
+    row.classList.toggle('is-single', opts.actions.length === 1);
+    opts.actions.forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn ' + a.cls; b.textContent = a.text;
+      b.addEventListener('click', function () { if (a.on && a.on(b) === false) return; if (_sheet === el) closeSheet(); if (a.after) a.after(); });
+      row.appendChild(b);
+    });
+    el._back = document.activeElement; el._onClose = opts.onClose;
     document.body.appendChild(el);
     _sheet = el;
     el._onKey = function (e) {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); return; }
+      if (e.key !== 'Tab') return;
+      var f = Array.prototype.filter.call(el.querySelectorAll('button, input'), function (x) { return !x.disabled; }), i = f.indexOf(document.activeElement);
+      if (!f.length) { e.preventDefault(); return; }
+      if (i < 0 || (e.shiftKey ? i === 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
     };
     document.addEventListener('keydown', el._onKey, true);
     el.addEventListener('click', function (e) { if (e.target === el) closeSheet(); });
-    el.querySelector('.hf-exit-no').addEventListener('click', closeSheet);
-    el.querySelector('.hf-exit-yes').addEventListener('click', function () { closeSheet(); onYes(); });
-    try { el.querySelector('.hf-exit-no').focus(); } catch (err) {}
+    try { (opts.focus || row.lastElementChild).focus({ preventScroll: true }); } catch (err) {}
+    return el;
+  }
+  // Megerősítő lap két gombbal. opts: { title, text, yes, no } — minden mező egyszerű szöveg.
+  function confirmSheet(opts, onYes) {
+    openSheet({ title: opts.title, body: opts.text, actions: [{ text: opts.yes, cls: 'btn-outline hf-exit-yes', after: onYes }, { text: opts.no || 'Mégsem', cls: 'btn-primary hf-exit-no' }] });
   }
   function confirmExit(onYes) {
     var own = document.querySelector('.round-exit[data-exit-title]');       // a vizsgaoldalak saját szövege
@@ -441,7 +456,7 @@ window.HanziFlowRound = (function () {
     document.addEventListener('click', onExitClick, true);
     document.addEventListener('click', onClick, true);
     window.addEventListener('beforeunload', function (e) {
-      if (_active) { e.preventDefault(); e.returnValue = ''; return ''; }
+      if (_active && !(window.HanziFlowSync && HanziFlowSync.locked && HanziFlowSync.locked())) { e.preventDefault(); e.returnValue = ''; return ''; }   // törölt adatnál nincs mit menteni
     });
     window.addEventListener('pagehide', function () { if (_active) flush(); });
     refresh();
@@ -450,7 +465,83 @@ window.HanziFlowRound = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  return { begin: begin, isActive: isActive, markComplete: markComplete, flush: flush, refresh: refresh, scrollToRound: scrollToRound, confirmDelete: confirmDelete, closeSheet: closeSheet };
+  return { begin: begin, isActive: isActive, markComplete: markComplete, flush: flush, refresh: refresh, scrollToRound: scrollToRound, confirmDelete: confirmDelete, openSheet: openSheet, closeSheet: closeSheet };
+})();
+
+
+// ── HanziFlowErase ── „HanziFlow-adataim törlése": következmények → a szó beírása → törlés; és a két ritka lap, amelyet a szinkron kér: értesítés egy
+//   megtörtént törlésről, és döntés olyan haladásról, amely nem tartozik a fiókhoz. A törlést a HanziFlowSync végzi. Terv: docs/adattorles-terv.md
+window.HanziFlowErase = (function () {
+  const S = window.HanziFlowSync, WORD = 'TÖRLÉS';
+  const WHY = {
+    offline: 'A felhő most nem érhető el, ezért semmi nem törlődött. Próbáld újra, ha van internetkapcsolatod.',
+    login: 'Az itteni haladás egy fiókhoz tartozik. Jelentkezz be, és utána töröld: így a felhőből is eltűnik. Most semmi nem törlődött.',
+    off: 'Ezen az eszközön szünetel a szinkronizálás, ezért most semmi nem törlődött.',
+    denied: 'A felhő elutasította a kérést, ezért semmi nem törlődött. Próbáld újra később.',
+    failed: 'A törlés nem sikerült, semmi nem törlődött. Próbáld újra.',
+    unsure: 'Nem érkezett válasz a felhőtől, ezért nem tudjuk, hogy a törlés megtörtént-e. Ha újra van kapcsolat, a következő szinkronizáláskor kiderül. Addig itt minden megmarad.',
+    busy: 'Az adataid épp most változtak egy másik lapon. Frissítsd az oldalt, és nézd meg, mi látszik.'
+  };
+  const node = html => { const d = document.createElement('div'); d.innerHTML = html; return d; };
+  const cancel = { text: 'Mégsem', cls: 'btn-primary hf-exit-no' };
+  const list = items => '<ul class="hf-erase-list">' + items.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  const ERR = '<p class="hf-erase-err" role="alert" hidden></p>';
+  const say = (body, why) => { const e = body.querySelector('.hf-erase-err'); e.textContent = WHY[why] || WHY.failed; e.hidden = false; };
+  const home = () => { window.location.replace(window.location.pathname.includes('/pages/') ? '../index.html' : 'index.html'); };
+
+  // 1. lap: mi törlődik, honnan, és mi marad
+  function open() {
+    const body = node('<p><strong>Ez végleges: a törölt haladás nem állítható vissza.</strong></p>'
+      + '<h3>Törlődik</h3>' + list(['a tanulási út és az elvégzett leckéid', 'a szókincsed és az összes ismétlésed', 'a statisztika, a sorozat és az előzmények', 'a dolgozataid és a próbavizsgáid eredménye', 'a napi célod és a gyakorlók beállításai'])
+      + (S.linked() ? '<p>Innen és a felhőből azonnal, a többi eszközödről akkor, amikor legközelebb szinkronizálnak. Amit azokon közben internet nélkül tanultál, az is elvész.</p>' : '')
+      + '<h3>Megmarad</h3>' + list(['a fiókod: továbbra is be tudsz lépni', 'a NihonCore minden adata', 'a téma, a hang és a segédletek beállítása']) + ERR);
+    HanziFlowRound.openSheet({ title: 'Törlöd a HanziFlow-adataidat?', body: body, actions: [{ text: 'Tovább', cls: 'btn-outline hf-exit-yes', on: () => {
+      const why = S.eraseBlock();
+      if (why === 'apart') choose(); else if (why) say(body, why); else confirm();
+      return false;
+    } }, cancel] });
+  }
+  // 2. lap: a szó beírása, és maga a törlés
+  function confirm() {
+    const body = node('<label class="hf-erase-label" for="hfEraseWord">A végleges törléshez írd be ezt a szót: <strong>' + WORD + '</strong></label>'
+      + '<input class="hf-erase-word" id="hfEraseWord" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">' + ERR);
+    const input = body.querySelector('input'), ok = () => input.value.trim().toLocaleUpperCase('hu') === WORD;
+    let el = null;
+    const run = btn => {
+      if (!ok() || el._busy) return false;
+      const buttons = [...el.querySelectorAll('button')];
+      el._busy = true; input.disabled = true; buttons.forEach(b => { b.disabled = true; }); btn.textContent = 'Törlés…';
+      S.eraseAll().catch(() => ({ ok: false, why: 'busy' })).then(r => {
+        if (r.ok) { home(); return; }                      // a lap zárolva marad: ez az oldal már nem írhat
+        el._busy = false; input.disabled = false; buttons.forEach(b => { b.disabled = false; }); btn.textContent = 'Végleges törlés';
+        if (r.why === 'apart') choose(); else say(body, r.why);
+      });
+      return false;
+    };
+    el = HanziFlowRound.openSheet({ title: 'Biztosan törlöd?', body: body, focus: input, actions: [{ text: 'Végleges törlés', cls: 'btn-outline hf-exit-yes', on: run }, cancel] });
+    const btn = el.querySelector('.hf-exit-yes');
+    btn.disabled = true;
+    input.addEventListener('input', () => { btn.disabled = !ok(); });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(btn); } });
+  }
+
+  // Az itteni haladás nem a fiókhoz tartozik (HanziFlowSync.apart): magától nem kerülhet oda, és kérdés nélkül el sem tűnhet
+  function choose() {
+    if (!S.apart()) return;
+    HanziFlowRound.openSheet({ title: 'Mi legyen az itteni haladással?', body: node('<p>Ezen az eszközön olyan haladás van, amely nem a fiókodban keletkezett. A fiókod HanziFlow-adatait egyszer már törölted, és nem állapítható meg biztosan,'
+      + ' hogy ez a haladás azóta született-e. Ezért nem kerül be a fiókodba.</p>' + list(['<strong>Maradjon külön:</strong> itt megmarad, de nem szinkronizálódik.', '<strong>Tiszta kezdés:</strong> az itteni haladás törlődik, és a fiókod haladása jelenik meg.'])),
+      actions: [{ text: 'Tiszta kezdés', cls: 'btn-outline hf-exit-yes', after: () => HanziFlowRound.confirmDelete('Törlöd az itteni haladást?', 'Ami ezen az eszközön van, véglegesen törlődik. A fiókodban lévő haladáshoz nem nyúlunk: az jelenik meg helyette.', () => { if (S.startClean()) home(); }) },
+        { text: 'Maradjon külön', cls: 'btn-primary hf-exit-no', after: () => S.keepApart() }] });
+  }
+
+  if (S) {
+    const t = S.told(), day = t && new Date(t.at || Date.now()).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' });
+    if (t) HanziFlowRound.openSheet({ title: 'A HanziFlow-adataid törlődtek', onClose: S.toldSeen, actions: [{ text: 'Rendben', cls: 'btn-primary hf-exit-no' }],
+      body: (t.here === 1 ? 'Tiszta lappal indulsz.' : t.here === 2 ? 'Egy másik eszközödön már törölted őket (' + day + '), innen most tűnt el a régi haladás. Amit azóta máshol tanultál, megmaradt; ha azt is törölnéd, indítsd el újra a törlést.'
+        : 'A törlést egy másik eszközödön kérted (' + day + '), ezért az adatok innen is eltűntek.') + ' A fiókod és a NihonCore adatai megmaradtak.' });
+    S.onStatus(state => { const a = state === 'apart' && S.apart(); if (a && !a.kept && !HanziFlowRound.isActive() && !document.querySelector('.hf-exit-backdrop')) choose(); });
+  }
+  return { open: open, choose: choose };
 })();
 
 
@@ -1218,6 +1309,7 @@ window.HanziFlowPrefs = (function () {
           <div class="hf-sync-status" id="ncSyncStatus">Felhőmentés bekapcsolva</div>
           <button class="hf-sync-now" type="button">Szinkronizálás most</button>
           <button class="hf-user-logout" type="button">Kijelentkezés</button>
+          <button class="hf-user-erase" type="button">HanziFlow-adataim törlése</button>
         </div>`;
       // A home-gomb ELÉ szúrjuk (ha van), egyébként a végére
       const home = authBtns.querySelector('.btn-home');
@@ -1248,6 +1340,8 @@ window.HanziFlowPrefs = (function () {
         // A render az onChange-ben automatikusan visszaáll
       });
 
+      chip.querySelector('.hf-user-erase').addEventListener('click', () => HanziFlowErase.open());
+
       // V17: manuális szinkronizálás + státusz
       const syncBtn = chip.querySelector('.hf-sync-now');
       const syncStatusEl = chip.querySelector('#ncSyncStatus');
@@ -1260,6 +1354,7 @@ window.HanziFlowPrefs = (function () {
           syncBtn.textContent = 'Szinkronizálás…';
           lastSync = '';
           try { await window.HanziFlowSync.syncNow(); } catch (err) { lastSync = 'error'; }
+          if (lastSync === 'apart') { syncBtn.textContent = orig; syncBtn.disabled = false; HanziFlowErase.choose(); return; }
           syncBtn.textContent = lastSync === 'synced' ? 'Kész' : 'Nem sikerült';
           setTimeout(() => { syncBtn.textContent = orig; syncBtn.disabled = false; }, 1500);
         });
@@ -1274,7 +1369,8 @@ window.HanziFlowPrefs = (function () {
             synced:  'Szinkronizálva',
             error:   'A szinkronizálás nem sikerült',
             offline: 'A felhő most nem érhető el',
-            idle:    'Felhőmentés bekapcsolva'
+            idle:    'Felhőmentés bekapcsolva',
+            apart:   'Az itteni haladás nem a fiókodé, nem szinkronizálódik'
           };
           el.textContent = map[state] || el.textContent;
         });
@@ -3326,7 +3422,8 @@ function initStatsPage() {
   /* ── Előzmények ── */
   function renderHistory() {
     const list = sessions().sort((a, b) => b.ts - a.ts), t = total(list);
-    if (!list.length) { el.innerHTML = empty('Még nincs előzményed', 'Minden kör magától ide kerül, a félbehagyott is, ha legalább egy kérdésre válaszoltál.'); return; }
+    const erase = '<button class="btn btn-ghost st-clear" id="shErase" type="button">HanziFlow-adataim törlése</button>', wire = () => document.getElementById('shErase').addEventListener('click', () => HanziFlowErase.open());
+    if (!list.length) { el.innerHTML = empty('Még nincs előzményed', 'Minden kör magától ide kerül, a félbehagyott is, ha legalább egy kérdésre válaszoltál.') + erase; wire(); return; }
     let day = '';
     const rows = list.slice(0, view.shown).map(s => {
       const k = dayKey(s.ts), head = k !== day ? `<h2 class="st-day">${k === dayKey(Date.now()) ? 'Ma' : fullDay(s.ts)}</h2>` : '', freq = byKey(s.errorCodes || [], c => c);
@@ -3338,7 +3435,8 @@ function initStatsPage() {
     }).join('');
     el.innerHTML = card('', nums([[t.rounds - t.partial, 'befejezett kör'], [t.partial, 'félbehagyott kör'], [t.q, 'kérdés'], [time(t.ms), 'gyakorlás']]) + logNote())
       + card('', rows + (list.length > view.shown ? `<button class="btn btn-outline" id="stMore" type="button">Korábbi körök (${list.length - view.shown})</button>` : ''), 'st-history')
-      + `<button class="btn btn-ghost st-clear" id="shClear" type="button">Előzmények törlése</button>`;
+      + `<button class="btn btn-ghost st-clear" id="shClear" type="button">Előzmények törlése</button>` + erase;
+    wire();
     const more = document.getElementById('stMore');
     if (more) more.addEventListener('click', () => { view.shown += PAGE; render(); });
     document.getElementById('shClear').addEventListener('click', () => HanziFlowRound.confirmDelete('Törlöd az előzményeket?',

@@ -85,7 +85,7 @@ async function withBrowser(jobs, parallel) {
       page.on('requestfinished', q => { if (!job.net && !/^(file|data|blob):/.test(q.url()) && !q.url().startsWith(BASE)) errors.push('hálózati kérés ment ki: ' + q.url()); });
       const go = async (url, opt) => { await page.goto(BASE + url, Object.assign({ waitUntil: 'load' }, opt)); };
       try { await job.run(page, job.r, Object.assign({ go, errors }, storageTools(ctx))); }
-      catch (e) { job.r.check('futás:' + job.name, false, 'megszakadt: ' + e.message.split('\n')[0]); }
+      catch (e) { job.r.check('futás:' + job.name, false, 'megszakadt: ' + String(e && (e.message || e.code) || e).split('\n')[0]); }
       job.r.check('js-hiba:' + job.name, !errors.length, errors.join(' | '));
       await ctx.close();
     }

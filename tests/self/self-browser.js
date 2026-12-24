@@ -66,7 +66,22 @@ const swJobs = (D, P) => SW_FAULTS.map(([name, job, from, to, expectId]) => {
   } });
 });
 
-module.exports = (D, P) => saveJobs(D, P).concat(swJobs(D, P), CASES.map(([name, file, jobName, spoil, expectId]) => ({
+// Szándékosan elrontott adattörlés a böngészőben: a felület próbájának jeleznie KELL (a Node-os párja: torles-hibak.js)
+const ERASE_FAULTS = [
+  ['a félbehagyott kör visszaíródik', 'félbehagyott kör két lapon', 'js/sync.js', 'GUARDED[k] && stale()', 'false', 'törlés-lap:kör:nem-ír-vissza'],
+  ['a szó beírása nélkül is töröl', 'a fiókmenüből, mobil', 'js/app.js', "input.value.trim().toLocaleUpperCase('hu') === WORD", 'true', 'törlés-lap:mobil:'],
+  ['a törlés minden kulcsot elvisz', 'a fiókmenüből, mobil', 'js/sync.js', 'const dropLocal = uid => {', "const dropLocal = uid => { Object.keys(localStorage).filter(k => !k.startsWith('hanziflow_sync')).forEach(k => RAW.removeItem(k));", 'törlés-lap:mobil:megmarad']
+];
+const eraseJobs = (D, P) => ERASE_FAULTS.map(([name, job, file, from, to, expectId]) => {
+  const src = read(file), j = require('../regression/torles-lap')(D, P).find(x => x.name === 'törlés-lap:' + job);
+  return Object.assign({}, j, { name: 'önteszt:törlés:' + name, net: { off: false, files: { [file]: src.replace(from, () => to) } }, async run(page, r, t) {
+    const rep = createReport([]);
+    try { await j.run(page, rep.scope('x'), t); } catch (e) { rep.scope('x').check('megszakadt', false, String(e && e.message)); }
+    r.check('önteszt:törlés:' + name, src.split(from).length === 2 && rep.failures().some(f => f.id.startsWith(expectId)), 'a próba nem vette észre a hibát (' + expectId + '), jelzett: ' + rep.failures().map(f => f.id));
+  } });
+});
+
+module.exports = (D, P) => saveJobs(D, P).concat(swJobs(D, P), eraseJobs(D, P), CASES.map(([name, file, jobName, spoil, expectId]) => ({
   name: 'önteszt:' + name,
   async run(page, r, t) {
     const d = loadData(); spoil(d);
