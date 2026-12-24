@@ -187,7 +187,7 @@ window.HanziFlowVocab = (function () {
       else if (seen(c) && !c.k && (!next || c.due < next)) next = c.due;
       if (seen(c)) { started++; if (c.f === day) today1++; }
       if (s !== 'new') { taken[c.L] = (taken[c.L] || 0) + 1; count[c.L] = count[c.L] || {}; count[c.L][s] = (count[c.L][s] || 0) + 1; }
-      else if (c.a && !open[c.L]) waiting++;
+      else if (c && c.a && !open[c.L]) waiting++;   // sérült mentésben a bejegyzés üres is lehet
     });
     const rows = (levels || []).map(l => {
       const r = { name: l.name, from: l.from, all: 0, known: 0, learn: 0, hard: 0, open: 0 };
@@ -204,7 +204,15 @@ window.HanziFlowVocab = (function () {
     return { due: due, fresh: Math.min(Math.max(0, cfg.perDay - today1), waiting), waiting: waiting, started: started, learnedToday: today1, nextDays: next ? next - day : 0, levels: rows };
   }
 
+  // Kitűzött ismétlések naponta: [ma, holnap, …], ma és a következő n nap. A lejárt szó a mai naphoz tartozik; minden szó egyszer
+  // szerepel, a mentett következő időpontjánál.
+  function ahead(n) {
+    const out = Array(n + 1).fill(0), cards = load().cards, day = today();
+    Object.keys(cards).forEach(id => { const c = cards[id], i = seen(c) && !c.k ? Math.max(0, c.due - day) : NaN; if (i <= n) out[i]++; });
+    return out;
+  }
+
   return { KEY: KEY, SETTINGS_KEY: SETTINGS_KEY, KNOWN_DAYS: KNOWN_DAYS, PER_DAY: PER_DAY, SIZES: SIZES,
     outcomes: outcomes, load: load, merge: merge, status: status, isDue: isDue, seen: seen, preview: preview, review: review, flag: flag, addLesson: addLesson, clear: clear,
-    settings: settings, saveSettings: saveSettings, openLessons: openLessons, isFresh: isFresh, summary: summary, today: today, dayOf: dayOf };
+    settings: settings, saveSettings: saveSettings, openLessons: openLessons, isFresh: isFresh, summary: summary, ahead: ahead, today: today, dayOf: dayOf };
 })();

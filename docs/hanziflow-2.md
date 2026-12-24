@@ -13,7 +13,7 @@ A „Kék porcelán" arculatot a user elfogadta, a vázlat kezdőlapjával és n
 | 3. Kezdőlap és navigáció | kész: oldalsáv, lebegő alsó sáv, `pages/path.html`, ötblokkos kezdőlap |
 | 4. Meglévő oldalak | a leckeoldal kész (áttekintés, párbeszéd, nyelvtan, szavak, olvasás, körök); az öt gyakorló modul kész (közös fejléc, indító, visszajelzés, összesítő); a dolgozatok és a próbavizsga kész (közös vizsgakeret, áttekintő, eredmény, átnézés); a statisztika és a két belépő oldal kész |
 | 5. Szókincs és FSRS | kész: `pages/vocab.html`, saját napi ismétlés, felhő-összefésülés; 95 kártyának nincs példamondata; hátravan az éles szinkronpróba |
-| 6. Ismétlés, statisztika, szinkron | kész: statisztika, szinkron, közös „Ma esedékes" |
+| 6. Ismétlés, statisztika, szinkron | kész: statisztika (várható ismétlésekkel), szinkron, közös „Ma esedékes" |
 | 7. Teljes ellenőrzés | a gépi része kész; a valódi eszközös próbák hátravannak |
 | 10. Automatikus tesztek és offline | kész; telepítés valódi telefonon hátravan |
 | 11. Tananyag szintenként | kész |
@@ -110,7 +110,8 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 
 ### 6. Ismétlés, statisztika, szinkron
 - Közös „Ma esedékes" sor: kész (12. szakasz).
-- Statisztika (kész): csak mentett eredmény, összevont pontszám nincs; leckekérdések, szókincs, gyakorló modulok és vizsgák külön csoportban. Később: várható napi terhelés, nehéz szavak listája.
+- Statisztika (kész): csak mentett eredmény, összevont pontszám nincs; leckekérdések, szókincs, gyakorló modulok és vizsgák külön csoportban.
+- Várható ismétlések (kész): 13. szakasz. Később: nehéz szavak listája.
 - A szókincs saját felhő-dokumentumban, szavanként összefésülve: két eszköz nem írhatja felül egymást.
 
 ### 7. Teljes ellenőrzés
@@ -145,6 +146,16 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 - Kör végén, ha az egyik elfogyott, de a másikban van esedékes, „Tovább" gomb visz át.
 - Olyan mentett kérdés, amely a tananyagban nem létezik, nem számít bele (eddig a kezdőlap beleszámolta, az ismétlő viszont nem tudta feltenni); a tárban megmarad.
 - Próba: `tests/regression/today.js`.
+
+### 13. Várható ismétlések (user-kérés, 2026-12-24)
+- A Statisztika áttekintésén egy kártya: hány ismétlés vár ma és a következő hét napon, naponként. A szókincs és a leckekérdések külön oszlop; a két oszlop sávjai azonos léptékűek.
+- Csak a két ismétlő már elmentett időpontjait számolja össze (`HanziFlowVocab.ahead`, `HanziFlowSRS.ahead`): minden szó és kérdés egyszer szerepel, a következő időpontjánál. Nem becslés, és ezt a kártya ki is írja.
+  A később elrontott vagy felvett szavak növelhetik a számokat; ezt az app nem próbálja megjósolni.
+- A lejárt ismétlés a mai naphoz tartozik. A leckekérdésnek óra szerinti időpontja is van: ami ma, de később jár le, a mai számban benne van, a „most esedékes" számban még nincs; a különbséget a kártya szövege megmondja.
+- Nem számít bele: a kézzel „már tudom" jelölésű szó, a felvett, de még nem tanult szó, a tananyagban nem létező kérdés.
+- Az oldal csak olvas, új adatfájlt nem tölt le. A nyitva hagyott oldal visszatéréskor frissül, így éjfél után is a mai nap áll az élen.
+- Közben javítva: egy üres (sérült) szókártya-bejegyzéstől a szókincs összesítője leállt, és vele a kezdőlap meg a Statisztika is; most átlépi.
+- Próba: `tests/regression/stats.js` (rögzített órával, az őszi óraátállítás hetén; 320, 360, 820 és 1280 px-en, világos és sötét témában), önteszt: `tests/self/self-browser.js`.
 
 ## Adatvédelem az átállásnál
 

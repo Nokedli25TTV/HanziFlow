@@ -2014,6 +2014,17 @@ const HanziFlowSRS = (function () {
     return { total: total, due: due, nextTs: nextTs };
   }
 
+  // Esedékes kérdések naponta: [ma, holnap, …], ma és a következő n nap; a lejárt és a ma később esedékes is a mai naphoz tartozik.
+  function ahead(prefix, n) {
+    const all = loadAll(), out = Array(n + 1).fill(0), day = HanziFlowVocab.today();
+    Object.keys(all).forEach(k => {
+      if (prefix && !k.startsWith(prefix) || !exists(k)) return;
+      const i = Math.max(0, HanziFlowVocab.dayOf(all[k].nextDueTs || 0) - day);
+      if (i <= n) out[i]++;
+    });
+    return out;
+  }
+
   function aggregateBoxes(prefix) {
     const all = loadAll();
     const boxes = INTERVALS_DAYS.map(() => 0);
@@ -2043,7 +2054,7 @@ const HanziFlowSRS = (function () {
   }
 
   return {
-    recordReview, getItemState, getStateBatch, getDueItems, dueInfo,
+    recordReview, getItemState, getStateBatch, getDueItems, dueInfo, ahead,
     aggregateBoxes, resetItem, clearScope, clearAll,
     INTERVALS_DAYS, MAX_BOX
   };
@@ -3317,9 +3328,27 @@ function initStatsPage() {
       : '<p class="st-note">Most nincs esedékes ismétlésed és kiugró gyenge pontod.</p>';
   }
 
+  // Várható napi terhelés: a két ismétlő már kitűzött időpontjai külön oszlopban. Nem becslés: minden szó és kérdés egyszer szerepel,
+  // a mentett következő időpontjánál.
+  const DAYS = ['Vasárnap', 'Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat'], AHEAD = 7;
+  function aheadHtml() {
+    const srs = HanziFlowSRS.dueInfo('lesson:'), info = HanziFlowToday.info(), w = HanziFlowVocab.ahead(AHEAD), q = HanziFlowSRS.ahead('lesson:', AHEAD);
+    if (!info.any) return '';
+    const sum = a => a.reduce((x, n) => x + n, 0), max = Math.max(...w, ...q), day = i => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); return d; };
+    if (!max) return card('Várható ismétlések', `<p class="st-note">A következő ${AHEAD} napra nincs kitűzött ismétlésed.${info.next ? ` A legközelebbi: ${fullDay(day(info.next))}` : ''}</p>`);
+    const cell = n => `<td><span class="st-ahead-cell"><b${n ? '' : ' class="is-zero"'}>${n}</b><span class="st-ahead-bar" aria-hidden="true">${n ? `<span style="width: ${(n / max * 100).toFixed(2)}%"></span>` : ''}</span></span></td>`;
+    const later = q[0] - srs.due;
+    return card('Várható ismétlések', `<table class="st-ahead" style="--digits: ${String(max).length}"><caption class="sr-only">Kitűzött ismétlések ma és a következő ${AHEAD} napon</caption>
+        <thead><tr><th scope="col">Nap</th><th scope="col">Szókincs</th><th scope="col">Leckekérdés</th></tr></thead>
+        <tbody>${w.map((n, i) => `<tr><th scope="row">${i ? i === 1 ? 'Holnap' : DAYS[day(i).getDay()] : 'Ma'} <small>${shortDay(day(i))}</small></th>${cell(n)}${cell(q[i])}</tr>`).join('')}</tbody>
+        <tfoot><tr><th scope="row">Összesen</th><td><b>${sum(w)}</b></td><td><b>${sum(q)}</b></td></tr></tfoot></table>
+      <p class="st-note">A lejárt ismétlések is a mai naphoz tartoznak.${!later ? '' : srs.due ? ` A mai ${q[0]} leckekérdésből ${srs.due} már most esedékes, ${later} a nap folyamán lesz az.` : ` A mai ${later} leckekérdés a nap folyamán lesz esedékes.`}</p>
+      <p class="st-note">Csak a már kitűzött időpontok látszanak: minden válaszod új időpontot ad, az elrontott és az újonnan felvett szavak pedig növelhetik a számokat.</p>`);
+  }
+
   function renderOverview() {
     const has = sessions().length || HanziFlowPath.view().rows.some(r => r.done) || HanziFlowSRS.dueInfo('lesson:').total || Object.keys(HanziFlowVocab.load().cards).length;
-    el.innerHTML = has ? heroHtml() + progressHtml() + card('Aktivitás', heatmapHtml() + logNote()) + card('Mit gyakorolj most?', todoHtml())
+    el.innerHTML = has ? heroHtml() + progressHtml() + aheadHtml() + card('Aktivitás', heatmapHtml() + logNote()) + card('Mit gyakorolj most?', todoHtml())
       : empty('Itt jelenik meg a haladásod', 'Még nincs mentett eredményed. Az első kör után itt látod a sorozatodat, az elvégzett leckéidet és a szókincsedet.');
     const box = document.getElementById('hmScroll'), cap = document.getElementById('hmCaption');
     if (!box) return;
@@ -3457,13 +3486,16 @@ function initStatsPage() {
   tabs.addEventListener('click', e => { const b = e.target.closest('.stats-tab'); if (b) { Object.assign(view, { tab: b.dataset.tab, module: null, shown: PAGE }); render(); } });
   render();
 
-  // Ha közben a felhőből megérkezik a haladás, az oldal frissül; változatlan adatnál nem rajzol újra.
+  // Ha közben a felhőből megérkezik a haladás vagy új nap kezdődött, az oldal frissül; változatlan adatnál nem rajzol újra.
   const KEYS = ['hanziflow_sessions_v1', 'hanziflow_path_v1', 'hanziflow_srs_v1', HanziFlowVocab.KEY].concat(Object.keys(PROFILE_CONFIG).map(m => PROFILE_CONFIG[m][0]));
-  const sign = () => KEYS.map(k => localStorage.getItem(k) || '').join('\n');
+  const sign = () => KEYS.map(k => localStorage.getItem(k) || '').concat(HanziFlowVocab.today(), HanziFlowSRS.dueInfo('lesson:').due).join('\n');
   let seen = sign(), width = innerWidth;
   const refresh = () => { const now = sign(); if (now !== seen) { seen = now; render(); } };
   window.addEventListener('hanziflow:vocab-synced', refresh);
   if (window.HanziFlowSync) HanziFlowSync.onStatus(state => { if (state === 'synced') refresh(); });
+  // a nyitva hagyott oldalon is a mai nap álljon (éjfél után, vagy ha másik lapon közben ismételt)
+  window.addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
   window.addEventListener('resize', () => { if (view.tab === 'analytics' && innerWidth !== width) { width = innerWidth; render(); } });
 }
 
