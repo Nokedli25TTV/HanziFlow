@@ -22,12 +22,15 @@ module.exports = function (D, P, r) {
 
   const okOwn = x => !!x.own && x.own.state === 'jóváhagyva';
   const approved = new Map(made.review.filter(x => x.done || okOwn(x)).map(x => [x.w.id, x.done || { state: x.own.state, zh: x.own.text, hu: x.own.hu }]));
+  // kártyánként egy bejegyzés, és mindegyik érvényes mondatindex; -1 csak olyan kártyán állhat, amelyhez nincs leckemondat és jóváhagyott mondat sem
+  const none = new Set(made.review.map(x => x.w.id).filter(id => !approved.has(id))), stray = ids.filter((id, i) => none.has(id) ? E[i] !== -1 : !(Number.isInteger(E[i]) && E[i] >= 0 && E[i] < S.length));
+  r.check('szókincs:mondatindex', E.length === V.length && !stray.length, `${V.length} kártya, ${E.length} bejegyzés; hibás index: ${stray.slice(0, 5)}`);
   V.forEach((w, i) => {
     const [zh, py, hu, lessons, pos] = w, bad = [];
     if (!hu || !lessons.length || lessons.some(n => !C.some(l => l.no === n))) bad.push('hiányzó jelentés vagy nem létező lecke');
     if (V.some((x, k) => k !== i && x[0] === zh) && !pos) bad.push('azonos írásjegy szófaj nélkül');
     if (E[i] >= 0 && approved.has(ids[i])) {        // nem gépi választás: csak a jóváhagyott mondat állhat itt, a jóváhagyott fordítással
-      const s = S[E[i]], c = approved.get(ids[i]);
+      const s = S[E[i]] || ['', ''], c = approved.get(ids[i]);
       if (c.state !== 'jóváhagyva' || plain(s[0]) !== c.zh || s[1] !== (c.fixed || c.hu) || !s[1]) bad.push('a mondat nem a jóváhagyott mondat');
       if (/[\u3400-\u9fff]/.test(s[0].replace(/\{[^{}]+\}/g, '')) || !plain(s[0]).includes(zh)) bad.push('a mondat jelölése hiányos, vagy nincs benne a szó');
     } else if (E[i] >= 0) {
@@ -51,12 +54,17 @@ module.exports = function (D, P, r) {
     checkMarkup(own.zh, `saját.${w.id}.zh`, r, P); checkSandhi(own.zh, `saját.${w.id}`, r);
     r.check('szókincs:saját:' + w.id, shipped.includes(own.text) === (own.state === 'jóváhagyva'), 'jóváhagyás nélkül van az appban, vagy a jóváhagyott hiányzik: ' + own.text);
   });
+  // a jóváhagyott saját mondat a sajat.js-ből közvetlenül: betűre ez áll a kártyáján, csak azon az egy kártyán, és más mondat szövegével sem egyezik
+  Object.keys(SAJAT).filter(k => SAJAT[k][4] === 'jóváhagyva').forEach(k => {
+    const at = E[ids.indexOf(k)], s = S[at], [zh, hu] = SAJAT[k];
+    r.check('szókincs:saját-kártya:' + k, !!s && s[0] === zh && s[1] === hu && s[2] === 0 && E.filter(x => x === at).length === 1 && S.filter(x => plain(x[0]) === plain(zh)).length === 1, 'nem ez a mondat áll a kártyán, vagy kétszer szerepel: ' + plain(zh));
+  });
   // önpróba: jóváhagyva bekerül, más állapotban nem; a rossz sort a készítő jelzi
-  const [id, line] = Object.entries(SAJAT).find(([, l]) => !l[4]) || [];
-  if (id) {
+  const [id, line] = Object.entries(SAJAT)[0];
+  {
     const make = (change, key = id) => { const b = build(D, { [key]: Object.assign(line.slice(), change) }); return Object.assign(b, { app: plain(render(b).examples).includes(plain(line[0])) }); };
     const yes = make({ 4: 'jóváhagyva' });
-    r.check('szókincs:saját-állapot', yes.app && !yes.errors.length && ['átnézésre vár', 'elutasítva'].every(s => !make({ 4: s }).app), 'nem az állapot dönti el, hogy a saját mondat az appba kerül-e');
+    r.check('szókincs:saját-állapot', yes.app && !yes.errors.length && [undefined, 'átnézésre vár', 'elutasítva'].every(s => !make({ 4: s }).app), 'nem az állapot dönti el, hogy a saját mondat az appba kerül-e');
     [['más szó', { 0: '{你|nǐ}{好|hǎo}。' }], ['jelöletlen írásjegy', { 0: line[0].replace('。', '了。') }], ['nincs fordítás', { 1: '' }], ['ismeretlen állapot', { 4: 'kész' }], ['kártya nélkül', {}, 'nincs|ilyen']].forEach(([name, change, key]) =>
       r.check('szókincs:saját-hiba:' + name, make(change, key).errors.length, 'a készítő nem vette észre'));
   }

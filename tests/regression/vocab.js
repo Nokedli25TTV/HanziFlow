@@ -1,6 +1,6 @@
 // A Szókincs oldal: a kör és az ütemezés, a három irány, a szólap, a keresés és a teljes szólista. Az elvárás az adatokból jön:
 // a mentett kártyákat ugyanazzal a motorral, külön dobozban (tests/lib/vocab-box.js) számoljuk újra.
-const box = require('../lib/vocab-box');
+const box = require('../lib/vocab-box'), SAJAT = require('../../szokincs/sajat');
 const KEY = 'hanziflow_vocab_v1', norm = py => py.replace(/[\s·'’]/g, '');
 const idOf = w => w[0] + '|' + norm(w[1]) + (w[5] > 1 ? '|' + w[5] : '');
 const localDay = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 60000) / 86400000); };
@@ -74,12 +74,14 @@ module.exports = function (D) {
     r.feature('Szókincs', 'ismétlés billentyűzettel: ' + label, ok ? 'verified' : 'failed');
   } }));
 
-  // a példamondat nélküli kártya ugyanúgy tanulható: sorra kerül, mindhárom irányban kérdezhető, menti az ütemezést, és nincs rajta üres mondatrész
-  const bare = ['妈|mā', '花|huā|2', '秘密|mìmì', '肚子|dùzi'].map(word).filter(w => E[W.indexOf(w)] < 0);
-  ['zh', 'hu', 'audio'].forEach(dir => jobs.push({ name: 'szókincs:mondat-nélkül:' + dir, async run(page, r, t) {
+  // a példamondat nélküli kártya ugyanúgy tanulható: sorra kerül, mindhárom irányban kérdezhető, menti az ütemezést, és nincs rajta üres mondatrész.
+  // Most minden kártyának van mondata, új szónak viszont lehet, hogy nem lesz: a próba négy kártyáról leveszi a mondatot (az egyik azonos írású párja is van).
+  const bare = ['妈|mā', '花|huā|2', '秘密|mìmì', '肚子|dùzi'].map(word);
+  const bareNet = { off: false, files: { 'js/data/vocab-examples.js': `const HANZIFLOW_VOCAB_SENTENCES = ${JSON.stringify(S)}, HANZIFLOW_VOCAB_EXAMPLES = ${JSON.stringify(E.map((x, i) => bare.includes(W[i]) ? -1 : x))};` } };
+  ['zh', 'hu', 'audio'].forEach(dir => jobs.push({ name: 'szókincs:mondat-nélkül:' + dir, net: bareNet, async run(page, r, t) {
     await t.seed({ [KEY]: state(bare.map(w => [w])), hanziflow_vocab_settings_v1: { dir, perDay: 0, size: 10 } });
     await t.go('pages/vocab.html');
-    let ok = r.check('szókincs:mondat-nélkül:van-ilyen', bare.length > 0 && await page.innerText('#vcDue') === String(bare.length), 'nincs esedékes, mondat nélküli kártya');
+    let ok = r.check('szókincs:mondat-nélkül:van-ilyen', await page.innerText('#vcDue') === '4' && await page.evaluate(ids => ids.every(id => _vocab.WORDS.find(w => w.id === id).ex === null), bare.map(idOf)), 'nincs esedékes, mondat nélküli kártya');
     await page.click('#vcStart');
     for (let i = 0; i < bare.length; i++) {
       const id = await page.evaluate(() => _vocab.run.queue[0].w.id), w = word(id), front = await page.innerText('.vc-front');
@@ -93,6 +95,31 @@ module.exports = function (D) {
     ok = r.check('szókincs:mondat-nélkül:mentve:' + dir, s.ok && Object.values(s.value.cards).every(c => c.due > localDay()), s.detail) && ok;
     r.feature('Szókincs', 'mondat nélküli kártya ismétlése (' + dir + ')', ok ? 'verified' : 'failed');
   } }));
+
+  // a jóváhagyott saját mondatok a legkisebb telefonon: mindegyik a saját szólapján, a fordításával, meghallgathatóan, és semmi nem lóg ki
+  jobs.push({ name: 'szókincs:saját-mondatok', options: { viewport: { width: 320, height: 640 } }, async run(page, r, t) {
+    const want = Object.keys(SAJAT).filter(id => SAJAT[id][4] === 'jóváhagyva').map(id => [id, SAJAT[id][0].replace(/\{([^|{}]+)\|[^{}]+\}/g, '$1'), SAJAT[id][1], word(id)[3][0]]);
+    await t.go('pages/vocab.html');
+    const got = await page.evaluate(async want => {
+      const out = [], box = document.getElementById('vcSheet'), wait = async f => { for (let i = 0; i < 100 && !f(); i++) await new Promise(ok => setTimeout(ok, 10)); return f(); };
+      const levels = HANZIFLOW_LEVEL_WORDS, row = id => [...document.querySelectorAll('.vc-word')].find(b => b.dataset.id === id);
+      for (const [id, zh, hu, no] of want) {
+        document.querySelectorAll('.vc-level')[levels.findIndex(l => no >= l.from && no < l.from + l.words.length)].click();
+        const b = await wait(() => { document.querySelectorAll('.vc-lesson').forEach(d => { if (+d.dataset.no === no) d.open = true; }); return row(id); });
+        if (!b) { out.push([id, 'nincs a listában']); continue; }
+        b.click();
+        const ex = box.querySelectorAll('.vc-ex'), e = ex[0], bare = e && e.querySelector('.vc-ex-zh').cloneNode(true);
+        if (bare) bare.querySelectorAll('rt, rp').forEach(x => x.remove());
+        const say = e && e.querySelector('[data-say]').dataset.say, small = e && [...e.querySelectorAll('*')].filter(x => x.getBoundingClientRect().right > innerWidth + 0.5).length;
+        if (ex.length !== 1 || bare.textContent.replace(/\s/g, '') !== zh || e.querySelector('.vc-ex-hu').textContent !== hu || say.replace(/\s/g, '') !== zh || small || box.scrollWidth > box.clientWidth) out.push([id, ex.length, bare && bare.textContent, say, small, box.scrollWidth - box.clientWidth]);
+        box.querySelector('[data-act="close"]').click();
+        await wait(() => !box.open);
+      }
+      return out;
+    }, want);
+    const ok = r.check('szókincs:saját-mondatok', want.length === 95 && !got.length, want.length + ' mondatból hibás: ' + JSON.stringify(got.slice(0, 5)));
+    r.feature('Szókincs', 'a jóváhagyott saját mondatok a szólapon', ok ? 'verified' : 'failed');
+  } });
 
   // szólap és keresés
   jobs.push({ name: 'szókincs:szólap', async run(page, r, t) {

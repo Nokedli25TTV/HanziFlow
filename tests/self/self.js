@@ -4,6 +4,9 @@ const { createReport } = require('../lib/report');
 const CHECKS = { lessons: require('../data/lessons'), path: require('../data/path'), banks: require('../data/banks'),
                  vocab: require('../data/vocab'), structures: require('../content/structures'), quiz: require('../quiz/static') };
 
+const SAJAT = require('../../szokincs/sajat'), cardOf = (d, zh) => d.HANZIFLOW_VOCAB.findIndex(w => w[0] === zh);
+
+// a rontás visszavonó függvényt adhat vissza, ha nem csak a másolathoz nyúl
 const CASES = [
   ['ismétlődő lecke-azonosító', 'lessons', d => { d.HANZIFLOW_COURSE[5].id = 'l4'; }, 'lecke:azonosítók'],
   ['hiányzó fordítás', 'lessons', d => { d.HANZIFLOW_COURSE[20].points[0].examples[0].hu = ''; }, 'üres:l20.points[0].examples[0].hu'],
@@ -20,7 +23,11 @@ const CASES = [
   ['elavult kérdésszám', 'path', d => { d.HANZIFLOW_COURSE[40].quiz.push(d.HANZIFLOW_COURSE[40].quiz[0]); }, 'kérdésszám:l40'],
   ['új leckeszó a szókincs frissítése nélkül', 'vocab', d => { d.HANZIFLOW_COURSE[40].words[0].items.push({ zh: '{雨伞|yǔ·sǎn}', pinyin: 'yǔsǎn', hu: 'esernyő' }); }, 'szókincs:lecke:l40'],
   ['elveszett szó-azonosító', 'vocab', d => { d.HANZIFLOW_VOCAB[300][1] = 'x'; }, 'szókincs:megmarad:'],
-  ['nem jóváhagyott mondat a kártyán', 'vocab', d => { d.HANZIFLOW_VOCAB_EXAMPLES[d.HANZIFLOW_VOCAB.findIndex(w => w[0] === '新加坡')] = 0; }, 'szókincs:jóváhagyás:'],
+  ['nem jóváhagyott mondat a kártyán', 'vocab', () => { const s = SAJAT['新加坡|Xīnjiāpō'], was = s[4]; s[4] = 'átnézésre vár'; return () => { s[4] = was; }; }, 'szókincs:jóváhagyás:新加坡'],
+  ['a jóváhagyott mondat kimaradt', 'vocab', d => { d.HANZIFLOW_VOCAB_EXAMPLES[cardOf(d, '新加坡')] = -1; }, 'szókincs:jóváhagyás:新加坡'],
+  ['más mondat a jóváhagyott helyén', 'vocab', d => { d.HANZIFLOW_VOCAB_EXAMPLES[cardOf(d, '新加坡')] = 0; }, 'szókincs:szó:新加坡'],
+  ['saját mondat két kártyán', 'vocab', d => { const E = d.HANZIFLOW_VOCAB_EXAMPLES; E[cardOf(d, '相同')] = E[cardOf(d, '新加坡')]; }, 'szókincs:saját-kártya:新加坡'],
+  ['nem létező mondatra mutató kártya', 'vocab', d => { d.HANZIFLOW_VOCAB_EXAMPLES[cardOf(d, '新加坡')] = d.HANZIFLOW_VOCAB_SENTENCES.length; }, 'szókincs:mondatindex'],
   ['átírt példamondat', 'vocab', d => { d.HANZIFLOW_VOCAB_SENTENCES[0][1] = 'Más fordítás.'; }, 'szókincs:szó:'],
   ['hibás más-sorrend', 'banks', d => { d.HANZIFLOW_SM_BUILD.find(b => b[5] && b[5].length)[5][0] = '0 0 1'; }, 'sorba-rakás:'],
   ['példa a szerkezet nélkül', 'structures', d => { d.HANZIFLOW_COURSE[101].points[4].examples[0].zh = '{我|wǒ}{很|hěn}{好|hǎo}。'; }, 'szerkezet:l101.p5.1'],
@@ -31,9 +38,9 @@ const CASES = [
 ];
 module.exports = function (D, P, r) {
   CASES.forEach(([name, check, spoil, expectId]) => {
-    const d = loadData(); spoil(d);
+    const d = loadData(), undo = spoil(d);
     const rep = createReport([]);
-    CHECKS[check](d, P, rep.scope('x'), () => true);
+    try { CHECKS[check](d, P, rep.scope('x'), () => true); } finally { if (undo) undo(); }
     r.check('önteszt:' + name, rep.failures().some(f => f.id.startsWith(expectId)), 'az elrontott adatra nem jelzett: ' + expectId);
   });
 };

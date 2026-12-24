@@ -4691,7 +4691,7 @@ const HanziFlowPaper = (function () {
 /* ====================================================
    9c5. SZÓKINCS (pages/vocab.html)
    ----------------------------------------------------
-   Adatok: js/data/vocab.js (szavak) + vocab-examples.js (leckemondatok); haladás és ütemezés: HanziFlowVocab (js/vocab.js).
+   Adatok: js/data/vocab.js (szavak) + vocab-examples.js (példamondatok); haladás és ütemezés: HanziFlowVocab (js/vocab.js).
      · Nyitó nézet: a mai kör, beállítások, szintenkénti állapot, szólista leckénként, keresés; a szóra koppintva szólap.
      · Kör: kártya (írásjegy → jelentés · jelentés → írásjegy · hang → jelentés), négy önértékelő válasz. Minden válasz azonnal
        mentődik. Az ütemezést egy körben az első válasz dönti el; az „Újra" szó a körben visszajön, de az már nem számít bele.

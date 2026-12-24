@@ -3,8 +3,8 @@
 // A leckék szólistáiból (js/data/course-hsk1…6.js) és a kézi döntésekből (dontesek.js) állítja elő:
 //   js/data/vocab.js            a szavak · js/data/vocab-examples.js  a példamondatok
 //   js/data/pinyin-words.js     a Pinyin-tábla szavai és hangpéldái (pinyin-lista.js)
-//   szokincs/mondat-nelkul.md · .csv   a példamondat nélküli kártyák és a mondatjelöltek (atnezes.js), átnézésre
-//   szokincs/sajat-mondatok.md · .csv  a saját mondatok tervezetei (sajat.js), átnézésre
+//   szokincs/mondat-nelkul.md · .csv   a pontosan illő leckemondat nélküli kártyák és a mondatjelöltek (atnezes.js)
+//   szokincs/sajat-mondatok.md · .csv  a saját mondatok (sajat.js) az állapotukkal
 //   tests/fixtures/szokincs-azonositok.txt  a kiadott azonosítók (csak bővülhet)
 const fs = require('fs'), path = require('path');
 const { ROOT, loadData, loadPinyin } = require('../tests/lib/load');
@@ -108,7 +108,7 @@ function build(D, sajat = SAJAT) {
     if (forced === null) { missing.push(w); return; }
     const own = s => w.lessons.includes(s.no);
     const cost = c => (own(c.s) ? 0 : 100 + Math.abs(c.s.no - w.lessons[0]) / 2) + Math.max(0, c.s.text.length - 14) * 1.5 + { p: 0, f: 1, d: 3, r: 3 }[c.s.kind] + (c.t === 2 ? 2 : 0);
-    const best = pool.map(s => ({ s, t: hit(s, w) }))
+    const best = pool.filter(s => s.text.includes(w.zh)).map(s => ({ s, t: hit(s, w) }))       // az előszűrés csak gyorsít
       .filter(c => c.t && c.s.text.length > w.zh.length + 1 && (!w.sense || own(c.s)) && (!forced || c.s.text === forced))
       .sort((a, b) => cost(a) - cost(b))[0];
     if (best) picked.set(w.id, best.s);
@@ -157,7 +157,7 @@ function build(D, sajat = SAJAT) {
     if (!same.has(key)) same.set(key, s);
     x.done = c; picked.set(x.w.id, same.get(key));
   });
-  // 6. saját mondatok tervezetei (sajat.js): az appba ezekből is csak a jóváhagyott kerül
+  // 6. saját mondatok (sajat.js): az appba ezekből is csak a jóváhagyott kerül
   Object.keys(sajat).forEach(id => {
     const x = review.find(r => r.w.id === id), [zh, hu, view, note, state = 'átnézésre vár'] = sajat[id];
     if (!x || x.done) { errors.push(`${id}: saját mondata van a sajat.js-ben, de a kártyának már van mondata, vagy nincs ilyen kártya`); return; }
@@ -192,9 +192,9 @@ ${r.words.map(w => js(w.sense ? [w.zh, w.py, w.hu, w.lessons, w.pos, w.sense] : 
   const examples = `/* ====================================================
    HanziFlow — példamondatok a szókincshez (pages/vocab.html)
    ----------------------------------------------------
-   GÉPPEL KÉSZÜL: node szokincs/keszit.js — kézzel ne szerkeszd. A mondatok az app meglévő mondatai: leckemondatok változtatás nélkül, és a
-   szokincs/atnezes.js-ben jóváhagyott mondatok (ezek magyar fordítása javított is lehet).
-   HANZIFLOW_VOCAB_SENTENCES  [kínai jelöléssel, magyar, a forráslecke sorszáma; 0 = gyakorló modulból vagy próbavizsgából]
+   GÉPPEL KÉSZÜL: node szokincs/keszit.js — kézzel ne szerkeszd. A mondatok: leckemondatok változtatás nélkül, az app más
+   mondatai a szokincs/atnezes.js jóváhagyásával (ezek magyar fordítása javított is lehet), és a szokincs/sajat.js jóváhagyott saját mondatai.
+   HANZIFLOW_VOCAB_SENTENCES  [kínai jelöléssel, magyar, a forráslecke sorszáma; 0 = gyakorló modulból, próbavizsgából, vagy saját mondat]
    HANZIFLOW_VOCAB_EXAMPLES   a HANZIFLOW_VOCAB sorrendjében: a mondat sorszáma, vagy -1, ha a szónak nincs mondata
    ==================================================== */
 
@@ -212,43 +212,32 @@ const HANZIFLOW_VOCAB_EXAMPLES = ${js(r.words.map(w => r.picked.has(w.id) ? inde
     .map(row => row.map(cell).join(';')).join('\n') + '\n';
   const row = a => '| ' + a.map(v => String(v).replace(/\|/g, '\\|')).join(' | ') + ' |';
   const mine = list127.filter(x => x.own), mineOk = mine.filter(x => x.own.state === 'jóváhagyva'), rest = list127.filter(x => !x.done && !mineOk.includes(x));
-  const yes = list127.filter(x => x.done), withC = rest.filter(x => x.cand.length), noC = rest.filter(x => !x.cand.length);
+  const yes = list127.filter(x => x.done), refused = list127.filter(x => !x.done && x.cand.length);
   const table = rows => `${row(['#', 'Írásjegy', 'Pinyin', 'Jelentés', 'Szófaj', 'Lecke', 'Mondat', 'Forrás', 'Előzetes vélemény', 'Megjegyzés', 'Állapot'])}
 ${row(Array(11).fill('---'))}
 ${rows.flatMap(x => x.cand.map(c => row([x.no, x.zh, x.py, x.hu, x.pos, x.at, `${c.zh}<br>${c.py}<br>${c.fixed ? c.fixed + ' _(javított fordítás)_' : c.hu || '(nincs magyar fordítása)'}`, c.from, c.view, c.note, c.state]))).join('\n')}`;
-  const md = `# Példamondat nélküli kártyák és a mondatjelöltek
+  const part = (title, body, rows) => rows.length ? `\n## ${title} (${rows.length})\n\n${body(rows)}\n` : '';        // üres rész nem kerül a listába
+  const short = rows => `${row(['#', 'Írásjegy', 'Pinyin', 'Jelentés', 'Szófaj', 'Lecke', 'Saját mondat'])}
+${row(Array(7).fill('---'))}
+${rows.map(x => row([x.no, x.zh, x.py, x.hu, x.pos, x.at, x.own ? `${x.own.text} (${x.own.state})` : 'nincs'])).join('\n')}`;
+  const md = `# Kártyák pontosan illő leckemondat nélkül, és a mondatjelöltek
 
-Géppel készül: \`node szokincs/keszit.js\` (forrás: \`atnezes.js\`). Kézzel ne szerkeszd.
+Géppel készül: \`node szokincs/keszit.js\` (forrás: \`atnezes.js\`, a saját mondatoké \`sajat.js\`). Kézzel ne szerkeszd.
 
 - ${list127.length} kártyának nem volt a leckékben pontosan illő mondata; a sorszámok erre a listára vonatkoznak.
-- Közülük **${yes.length} kapott jóváhagyott mondatot** az app meglévő mondatai közül${mineOk.length ? `, **${mineOk.length} jóváhagyott saját mondatot**` : ''}, **${rest.length} mondat nélkül marad**: ${withC.length} kártya jelöltje nem kapott jóváhagyást, ${noC.length} kártyának nincs jelöltje.
-- Az előzetes vélemény **nem anyanyelvi ellenőrzés**, a jóváhagyás a user döntése. Jóváhagyás nélkül egyik mondat sem kerül az appba.
-- A mondat nélküli kártyákhoz külön listában áll a saját mondatok tervezete: \`sajat-mondatok.md\` (${mine.filter(x => x.own.state === 'átnézésre vár').length} vár átnézésre).
-
-## Jóváhagyva, az appban
-
-${table(yes)}
-
-## Mondat nélkül marad: a jelölt nem kapott jóváhagyást
-
-${table(withC)}
-
-## Mondat nélkül marad: nincs jelölt
-
-${row(['#', 'Írásjegy', 'Pinyin', 'Jelentés', 'Szófaj', 'Lecke'])}
-${row(Array(6).fill('---'))}
-${noC.map(x => row([x.no, x.zh, x.py, x.hu, x.pos, x.at])).join('\n')}
-`;
+- Közülük **${yes.length} kapott jóváhagyott mondatot** az app meglévő mondatai közül, **${mineOk.length} jóváhagyott saját mondatot** (pinyinnel és fordítással: \`sajat-mondatok.md\`). **Mondat nélkül maradt: ${rest.length} kártya.**
+- A jóváhagyás a user döntése, az előzetes vélemény első szűrés; **egyik sem anyanyelvi lektorálás**. Jóváhagyás nélkül egyik mondat sem kerül az appba.
+${part('Jóváhagyva az app meglévő mondatai közül', table, yes)}${part('Jóváhagyott saját mondat', short, mineOk)}${part('Mondat nélkül maradt', short, rest)}${part('A meglévő mondat nem kapott jóváhagyást', table, refused)}`;
   const state = s => mine.filter(x => x.own.state === s).length;
   const ownCsv = '\ufeff' + [['sorszám', 'írásjegy', 'pinyin', 'magyar jelentés', 'szófaj', 'lecke', 'saját mondat', 'a mondat pinyinje', 'a mondat fordítása', 'előzetes vélemény', 'megjegyzés', 'állapot']]
     .concat(mine.map(x => [String(x.no), x.zh, x.py, x.hu, x.pos, x.at, x.own.text, x.own.py, x.own.hu, x.own.view, x.own.note, x.own.state])).map(r => r.map(cell).join(';')).join('\n') + '\n';
-  const ownMd = `# Saját példamondatok tervezetei
+  const ownMd = `# Saját példamondatok
 
 Géppel készül: \`node szokincs/keszit.js\` (forrás: \`sajat.js\`). Kézzel ne szerkeszd.
 
-- ${mine.length} tervezet, kártyánként egy: ${state('átnézésre vár')} átnézésre vár, ${state('jóváhagyva')} jóváhagyva, ${state('elutasítva')} elutasítva. A sorszámok a \`mondat-nelkul.md\` számai.
-- **Az appban csak a jóváhagyott mondat jelenik meg**; a többi kártya mondat nélkül is teljes értékűen tanulható.
-- A mondatokat mesterséges intelligencia írta, **anyanyelvi beszélő nem ellenőrizte őket**. Az előzetes vélemény első szűrés: „kérdéses" az, amelyiknél a jelentés vagy a szóhasználat külön figyelmet kér (${mine.filter(x => x.own.view === 'kérdéses').length} ilyen van).
+- ${mine.length} saját mondat, kártyánként egy: ${state('átnézésre vár')} átnézésre vár, ${state('jóváhagyva')} jóváhagyva, ${state('elutasítva')} elutasítva. A sorszámok a \`mondat-nelkul.md\` számai.
+- **Az appban csak a jóváhagyott mondat jelenik meg**; jóváhagyott mondat nélkül a kártya mondat nélkül tanulható.
+- A mondatokat mesterséges intelligencia írta, **anyanyelvi beszélő nem ellenőrizte őket**. A jóváhagyás a user döntése, nem anyanyelvi lektorálás. Az előzetes vélemény első szűrés volt: „kérdéses" az, amelyiknél a jelentés vagy a szóhasználat külön figyelmet kért (${mine.filter(x => x.own.view === 'kérdéses').length} ilyen van).
 - Öt szempont soronként: a jelentés a kártyáé · a szófaj egyezik · a kínai mondat természetes · a pinyin és a tónusok helyesek · a magyar fordítás pontos.
 ${[1, 2, 3, 4, 5, 6].map(lv => [lv, mine.filter(x => x.lv === lv)]).filter(g => g[1].length).map(([lv, rows]) => `
 ## HSK ${lv} (${rows.length})

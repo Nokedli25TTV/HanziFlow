@@ -1,13 +1,12 @@
-# Példamondat nélküli kártyák és a mondatjelöltek
+# Kártyák pontosan illő leckemondat nélkül, és a mondatjelöltek
 
-Géppel készül: `node szokincs/keszit.js` (forrás: `atnezes.js`). Kézzel ne szerkeszd.
+Géppel készül: `node szokincs/keszit.js` (forrás: `atnezes.js`, a saját mondatoké `sajat.js`). Kézzel ne szerkeszd.
 
 - 127 kártyának nem volt a leckékben pontosan illő mondata; a sorszámok erre a listára vonatkoznak.
-- Közülük **32 kapott jóváhagyott mondatot** az app meglévő mondatai közül, **95 mondat nélkül marad**: 9 kártya jelöltje nem kapott jóváhagyást, 86 kártyának nincs jelöltje.
-- Az előzetes vélemény **nem anyanyelvi ellenőrzés**, a jóváhagyás a user döntése. Jóváhagyás nélkül egyik mondat sem kerül az appba.
-- A mondat nélküli kártyákhoz külön listában áll a saját mondatok tervezete: `sajat-mondatok.md` (95 vár átnézésre).
+- Közülük **32 kapott jóváhagyott mondatot** az app meglévő mondatai közül, **95 jóváhagyott saját mondatot** (pinyinnel és fordítással: `sajat-mondatok.md`). **Mondat nélkül maradt: 0 kártya.**
+- A jóváhagyás a user döntése, az előzetes vélemény első szűrés; **egyik sem anyanyelvi lektorálás**. Jóváhagyás nélkül egyik mondat sem kerül az appba.
 
-## Jóváhagyva, az appban
+## Jóváhagyva az app meglévő mondatai közül (32)
 
 | # | Írásjegy | Pinyin | Jelentés | Szófaj | Lecke | Mondat | Forrás | Előzetes vélemény | Megjegyzés | Állapot |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -59,7 +58,107 @@ Géppel készül: `node szokincs/keszit.js` (forrás: `atnezes.js`). Kézzel ne 
 | 126 | 到处 | dàochù | mindenfelé | határozószó | l109 | 跟十年前比起来，这个城市的变化非常大，到处都是高楼。<br>gēn shí nián qián bǐ qǐlai, zhè ge chéngshì de biànhuà fēicháng dà, dào chù dōu shì gāo lóu.<br>Tíz évvel ezelőtthöz képest ez a város rengeteget változott, mindenhol toronyházak állnak. | Próbavizsga HSK 4 | megfelel | Pontos jelentés, szokásos szerkezet (到处都是…). | jóváhagyva |
 | 127 | 截止 | jiézhǐ | lezárul, lejár (határidő) | ige | l110 | 报名到五月底截止。<br>bào míng dào wǔyuè dǐ jié zhǐ.<br>A jelentkezés május végén zárul. _(javított fordítás)_ | l110, helyes alak | kérdéses | A kínai mondat megfelel, az appban nem volt magyar fordítása; a fordítást a user adta meg. | jóváhagyva |
 
-## Mondat nélkül marad: a jelölt nem kapott jóváhagyást
+## Jóváhagyott saját mondat (95)
+
+| # | Írásjegy | Pinyin | Jelentés | Szófaj | Lecke | Saját mondat |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 妈 | mā | anya | főnév | l0 | 我妈是老师。 (jóváhagyva) |
+| 2 | 不客气 | bú kèqi | szívesen | kifejezés | l2 | 他说：“谢谢！”我说：“不客气！” (jóváhagyva) |
+| 4 | 日 | rì | nap (írásban) | főnév | l7 | 今天是五月一日。 (jóváhagyva) |
+| 8 | 零 | líng | nulla | számnév | l20 | 我住三零二房间。 (jóváhagyva) |
+| 9 | 肚子 | dùzi | has | főnév | l25 | 我肚子疼，不想吃饭。 (jóváhagyva) |
+| 10 | 厘米 | límǐ | centiméter | mértékegység | l26 | 他比我高五厘米。 (jóváhagyva) |
+| 12 | 秘密 | mìmì | titok | főnév | l36 | 这是我们的秘密，别告诉别人。 (jóváhagyva) |
+| 13 | 相同 | xiāngtóng | azonos | melléknév | l37 | 这两个词的意思相同。 (jóváhagyva) |
+| 14 | 胖 | pàng | kövér, telt | melléknév | l37 | 这只猫太胖了，不能再吃了。 (jóváhagyva) |
+| 15 | 瘦 | shòu | sovány, vékony | melléknév | l37 | 他很瘦，应该多吃一点儿。 (jóváhagyva) |
+| 16 | 简历 | jiǎnlì | önéletrajz | főnév | l43 | 我把简历发给那家公司了。 (jóváhagyva) |
+| 18 | 新加坡 | Xīnjiāpō | Szingapúr | tulajdonnév | l46 | 她想去新加坡旅游。 (jóváhagyva) |
+| 19 | 摔倒 | shuāidǎo | elesik | ige | l46 | 他骑自行车的时候摔倒了。 (jóváhagyva) |
+| 21 | 舍得 | shěde | szívesen rááldoz | ige | l50 | 她很舍得花钱买书。 (jóváhagyva) |
+| 22 | 桥 | qiáo | híd | főnév | l56 | 过了这座桥，就到我家了。 (jóváhagyva) |
+| 23 | 水乡 | shuǐxiāng | vízi város | főnév | l56 | 上海附近有很多有名的水乡。 (jóváhagyva) |
+| 25 | 守时 | shǒushí | pontos (tartja az időt) | melléknév | l58 | 他很守时，从来不迟到。 (jóváhagyva) |
+| 27 | 原谅 | yuánliàng | megbocsát | ige | l59 | 对不起，请原谅我。 (jóváhagyva) |
+| 28 | 缺点 | quēdiǎn | gyengeség, hiba | főnév | l62 | 每个人都有优点和缺点。 (jóváhagyva) |
+| 30 | 应聘 | yìngpìn | állásra jelentkezik | ige | l62 | 昨天有五个人来我们公司应聘。 (jóváhagyva) |
+| 33 | 醒 | xǐng | felébred, magához tér | ige | l63 | 今天早上我六点就醒了。 (jóváhagyva) |
+| 35 | 加油 | jiā yóu | hajrá; igyekszik | ige, buzdítás | l64 | 加油！再跑一百米就到了！ (jóváhagyva) |
+| 36 | 出汗 | chū hàn | izzad | ige | l64 | 我一运动就出汗。 (jóváhagyva) |
+| 38 | 小摊 | xiǎotān | árusbódé, stand | főnév | l65 | 我家楼下有个卖早饭的小摊。 (jóváhagyva) |
+| 39 | 各种各样 | gè zhǒng gè yàng | mindenféle | állandósult kifejezés | l66 | 这家商店有各种各样的茶。 (jóváhagyva) |
+| 40 | 祝福 | zhùfú | jókívánság; jót kíván | ige, főnév | l67 | 谢谢大家的祝福！ (jóváhagyva) |
+| 41 | 羡慕 | xiànmù | irigyel (jó értelemben) | ige | l67 | 你汉语说得这么好，我真羡慕你！ (jóváhagyva) |
+| 43 | 年终奖 | niánzhōngjiǎng | év végi jutalom | főnév | l68 | 今年的年终奖比去年多。 (jóváhagyva) |
+| 44 | 跳槽 | tiào cáo | munkahelyet vált | ige | l68 | 他上个月跳槽去了一家新公司。 (jóváhagyva) |
+| 45 | 例如 | lìrú | például (írott) | kötőszó | l69 | 中国有很多大城市，例如北京、上海和广州。 (jóváhagyva) |
+| 46 | 观点 | guāndiǎn | nézőpont, álláspont | főnév | l69 | 我不同意他的观点。 (jóváhagyva) |
+| 47 | 总之 | zǒngzhī | egyszóval, röviden | kötőszó | l70 | 这里天气好，人也热情，总之，我非常喜欢这个城市。 (jóváhagyva) |
+| 49 | 成长 | chéngzhǎng | felnő, fejlődik | ige | l70 | 这一年里，她成长了很多。 (jóváhagyva) |
+| 50 | 记者 | jìzhě | újságíró | főnév | l70 | 记者问了他很多问题。 (jóváhagyva) |
+| 51 | 签约 | qiānyuē | szerződést köt | ige | l71 | 我们公司明天跟客户签约。 (jóváhagyva) |
+| 52 | 猎头 | liètóu | fejvadász | főnév | l72 | 昨天有个猎头给我打电话，问我想不想换工作。 (jóváhagyva) |
+| 53 | 首都 | shǒudū | főváros | főnév | l72 | 匈牙利的首都是布达佩斯。 (jóváhagyva) |
+| 54 | 针灸 | zhēnjiǔ | akupunktúra | főnév | l73 | 他腰疼，每个星期去做一次针灸。 (jóváhagyva) |
+| 55 | 意外 | yìwài | váratlan; baleset | melléknév, főnév | l74 | 这个结果让大家很意外。 (jóváhagyva) |
+| 56 | 碰到 | pèngdào | összefut valakivel | ige | l74 | 昨天我在超市碰到了以前的同学。 (jóváhagyva) |
+| 59 | 夜景 | yèjǐng | éjszakai látkép | főnév | l74 | 我们晚上去外滩看夜景吧。 (jóváhagyva) |
+| 60 | 司机 | sījī | sofőr | főnév | l75 | 司机说，前面太堵了。 (jóváhagyva) |
+| 61 | 长寿面 | chángshòumiàn | hosszú élet tésztája | főnév | l76 | 爷爷过生日的时候，我们都吃长寿面。 (jóváhagyva) |
+| 62 | 祝寿 | zhù shòu | születésnapot köszönt (idősnek) | ige | l76 | 全家人都回来给奶奶祝寿。 (jóváhagyva) |
+| 63 | 寿星 | shòuxing | az ünnepelt | főnév | l76 | 今天你是寿星，你先吃！ (jóváhagyva) |
+| 64 | 寿桃 | shòutáo | barack alakú süti | főnév | l76 | 奶奶过生日，我们给她买了寿桃。 (jóváhagyva) |
+| 65 | 春联 | chūnlián | tavaszi szerencsefelirat (ajtón) | főnév | l77 | 除夕那天，我和爸爸一起贴春联。 (jóváhagyva) |
+| 66 | 守岁 | shǒu suì | virraszt szilveszter éjjel | ige | l77 | 除夕晚上，全家人一起守岁。 (jóváhagyva) |
+| 67 | 毛笔 | máobǐ | ecset (íráshoz) | főnév | l78 | 他会用毛笔写字。 (jóváhagyva) |
+| 68 | 墨 | mò | tus | főnév | l78 | 写完毛笔字，我手上全是墨。 (jóváhagyva) |
+| 69 | 字帖 | zìtiè | írásminta-füzet | főnév | l78 | 我每天都用字帖练字。 (jóváhagyva) |
+| 70 | 母语 | mǔyǔ | anyanyelv | főnév | l80 | 她的母语是匈牙利语。 (jóváhagyva) |
+| 71 | 一言为定 | yì yán wéi dìng | áll az alku | kifejezés | l80 | 好，一言为定，周六见！ (jóváhagyva) |
+| 73 | 收货 | shōu huò | átveszi a küldeményt | ige | l81 | 收货的时候，请先检查一下。 (jóváhagyva) |
+| 75 | 直播 | zhíbō | élő közvetítés | ige, főnév | l81 | 他每天晚上在网上直播做菜。 (jóváhagyva) |
+| 76 | 冲动 | chōngdòng | hirtelen késztetés; meggondolatlan | melléknév, főnév | l81 | 别冲动，先想清楚再买。 (jóváhagyva) |
+| 77 | 退款 | tuì kuǎn | visszatéríti az árat | ige | l81 | 如果不满意，七天以内可以退款。 (jóváhagyva) |
+| 78 | 新能源 | xīn néng yuán | megújuló energia | főnév | l82 | 发展新能源可以减少污染。 (jóváhagyva) |
+| 79 | 节约 | jiéyuē | takarékoskodik | ige | l82 | 请节约用水。 (jóváhagyva) |
+| 80 | 少数民族 | shǎo shù mín zú | nemzetiségi kisebbség | főnév | l83 | 中国有五十五个少数民族。 (jóváhagyva) |
+| 81 | 欠 | qiàn | tartozik | ige | l84 | 我还欠他五百块钱。 (jóváhagyva) |
+| 82 | 丈母娘 | zhàngmuniáng | anyós (a feleség anyja) | főnév | l84 | 第一次见丈母娘，他特别紧张。 (jóváhagyva) |
+| 83 | 学区房 | xuéqūfáng | jó iskola körzetébe tartozó lakás | főnév | l84 | 为了孩子，他们买了一套学区房。 (jóváhagyva) |
+| 85 | 典故 | diǎngù | régi történet, utalás | főnév | l85 | 这个成语有一个很有意思的典故。 (jóváhagyva) |
+| 86 | 含义 | hányì | jelentés, tartalom | főnév | l85 | 你知道这个成语的含义吗？ (jóváhagyva) |
+| 88 | 画蛇添足 | huà shé tiān zú | túlbonyolít, elront a fölösleggel | állandósult kifejezés | l85 | 这篇文章已经很好了，再改就是画蛇添足。 (jóváhagyva) |
+| 89 | 对牛弹琴 | duì niú tán qín | falra hányt borsó | állandósult kifejezés | l85 | 跟他讲音乐，简直是对牛弹琴。 (jóváhagyva) |
+| 90 | 马马虎虎 | mǎmǎhūhū | hanyag; elmegy | melléknév (kettőzött) | l85 | 我的汉语马马虎虎，还要多练习。 (jóváhagyva) |
+| 92 | 献爱心 | xiàn ài xīn | jótékonykodik | ige | l86 | 大家都来献爱心，帮助有困难的孩子。 (jóváhagyva) |
+| 93 | 程序 | chéngxù | program; eljárás | főnév | l88 | 他的工作是写程序。 (jóváhagyva) |
+| 94 | 机器人 | jīqìrén | robot | főnév | l88 | 这家饭馆用机器人送菜。 (jóváhagyva) |
+| 95 | 算法 | suànfǎ | algoritmus | főnév | l88 | 算法知道你喜欢看什么视频。 (jóváhagyva) |
+| 97 | 回礼 | huí lǐ | viszonozza az ajándékot | ige | l89 | 他送了我一盒茶叶，我得回礼。 (jóváhagyva) |
+| 98 | 欢送 | huānsòng | búcsúztat (ünnepélyesen) | ige | l90 | 大家都到机场欢送她。 (jóváhagyva) |
+| 99 | 留念 | liúniàn | emlékül megtart | ige | l90 | 我们在学校门口拍照留念。 (jóváhagyva) |
+| 100 | 后会有期 | hòu huì yǒu qī | még találkozunk | kifejezés | l90 | 朋友们，后会有期！ (jóváhagyva) |
+| 101 | 分公司 | fēngōngsī | leányvállalat, fiók | főnév | l91 | 我们公司在布达佩斯有一家分公司。 (jóváhagyva) |
+| 102 | 视频会议 | shì pín huì yì | videókonferencia | főnév | l91 | 下午三点我有一个视频会议。 (jóváhagyva) |
+| 103 | 上任 | shàngrèn | hivatalba lép | ige | l91 | 新经理下个星期一上任。 (jóváhagyva) |
+| 104 | 澡堂 | zǎotáng | közfürdő | főnév | l92 | 以前家里不方便洗澡，大家都去澡堂。 (jóváhagyva) |
+| 105 | 订货 | dìnghuò | árut rendel | ige | l93 | 如果现在订货，下个星期就能收到。 (jóváhagyva) |
+| 107 | 换句话说 | huàn jù huà shuō | más szóval (beszélt) | kifejezés | l94 | 他说“再考虑考虑”，换句话说，就是不同意。 (jóváhagyva) |
+| 108 | 措辞 | cuòcí | megfogalmazás, szóhasználat | főnév | l94 | 这封信的措辞很客气。 (jóváhagyva) |
+| 109 | 恭喜发财 | gōng xǐ fā cái | bőséget, gazdagságot (jókívánság) | kifejezés | l95 | 新年快乐，恭喜发财！ (jóváhagyva) |
+| 110 | 归根结底 | guī gēn jié dǐ | végső soron | állandósult kifejezés | l96 | 归根结底，学好汉语要靠自己。 (jóváhagyva) |
+| 111 | 形声字 | xíngshēngzì | jelentés- és hangjelölős írásjegy | főnév | l96 | “妈”是形声字，左边表示意思，右边表示发音。 (jóváhagyva) |
+| 112 | 催婚 | cuīhūn | házasságra sürget | ige | l97 | 一到春节，父母就开始催婚。 (jóváhagyva) |
+| 114 | 休假 | xiūjià | szabadságra megy | ige | l98 | 她这个星期休假，下个星期一才上班。 (jóváhagyva) |
+| 115 | 重逢 | chóngféng | viszontlátás; újra találkozik | ige, főnév | l100 | 十年以后，老同学们在北京重逢了。 (jóváhagyva) |
+| 116 | 叙旧 | xùjiù | régi időkről beszélget | ige | l100 | 几个老同学在茶馆里喝茶叙旧。 (jóváhagyva) |
+| 117 | 怀念 | huáiniàn | visszavágyik, nosztalgiával gondol rá | ige | l100 | 他很怀念在中国留学的那几年。 (jóváhagyva) |
+| 118 | 入门 | rùmén | elsajátítja az alapokat; bevezetés | ige, főnév | l101 | 汉语入门不难，学好却不容易。 (jóváhagyva) |
+| 119 | 罢了 | bàle | csak ennyi (beszélt nyelvi) | szócska | l101 | 别担心，他只是开玩笑罢了。 (jóváhagyva) |
+| 121 | 感激 | gǎnjī | hálás; hála | ige, főnév | l101 | 他帮了我很多，我非常感激他。 (jóváhagyva) |
+| 125 | 闹笑话 | nàoxiàohua | nevetségessé teszi magát | ige | l106 | 刚到中国的时候，我常常闹笑话。 (jóváhagyva) |
+
+## A meglévő mondat nem kapott jóváhagyást (9)
 
 | # | Írásjegy | Pinyin | Jelentés | Szófaj | Lecke | Mondat | Forrás | Előzetes vélemény | Megjegyzés | Állapot |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -75,94 +174,3 @@ Géppel készül: `node szokincs/keszit.js` (forrás: `atnezes.js`). Kézzel ne 
 | 79 | 节约 | jiéyuē | takarékoskodik | ige | l82 | 这样好，一来保护环境，二来也能节约不少钱。<br>zhè yàng hǎo, yì lái bǎo hù huánjìng, èr lái yě néng jié yuē bù shǎo qián.<br>Ez jó: egyrészt védi a környezetet, másrészt sok pénzt is megtakarítunk. | Próbavizsga HSK 5 | kérdéses | Jó mondat, de a magyarban „megtakarít" áll, a kártyán „takarékoskodik"; előzményre utal („ez jó"). | elutasítva |
 | 105 | 订货 | dìnghuò | árut rendel | ige | l93 | 于是她提出：倘若订货量足够大，就降价百分之五，再加上免费培训。<br>yú shì tā tí chū: tǎng ruò dìng huò liàng zú gòu dà, jiù jiàng jià bǎi fēn zhī wǔ, zài jiā shàng miǎn fèi péi xùn.<br>Ezért azt javasolta: ha a rendelés elég nagy, öt százalékot engednek, és ingyenes képzést is adnak. | l93 | nem | Csak a 订货量 (rendelési mennyiség) főnév részeként szerepel, a kártya ige. | elutasítva |
 | 105 | 订货 | dìnghuò | árut rendel | ige | l93 | 这样吧：倘若贵公司的订货量超过一万件，我们可以降价百分之五，另外免费提供培训。<br>zhè yàng ba: tǎng ruò guì gōngsī de dìng huò liàng chāo guò yí wàn jiàn, wǒmen kěyǐ jiàng jià bǎi fēn zhī wǔ, lìng wài miǎn fèi tí gōng péi xùn.<br>Mit szólna ehhez: amennyiben az Önök rendelése meghaladja a tízezer darabot, öt százalékot engedünk, és ingyenes képzést is biztosítunk. | l93 | nem | Ugyanaz: 订货量. | átnézésre vár |
-
-## Mondat nélkül marad: nincs jelölt
-
-| # | Írásjegy | Pinyin | Jelentés | Szófaj | Lecke |
-| --- | --- | --- | --- | --- | --- |
-| 8 | 零 | líng | nulla | számnév | l20 |
-| 9 | 肚子 | dùzi | has | főnév | l25 |
-| 10 | 厘米 | límǐ | centiméter | mértékegység | l26 |
-| 12 | 秘密 | mìmì | titok | főnév | l36 |
-| 13 | 相同 | xiāngtóng | azonos | melléknév | l37 |
-| 14 | 胖 | pàng | kövér, telt | melléknév | l37 |
-| 15 | 瘦 | shòu | sovány, vékony | melléknév | l37 |
-| 16 | 简历 | jiǎnlì | önéletrajz | főnév | l43 |
-| 19 | 摔倒 | shuāidǎo | elesik | ige | l46 |
-| 21 | 舍得 | shěde | szívesen rááldoz | ige | l50 |
-| 23 | 水乡 | shuǐxiāng | vízi város | főnév | l56 |
-| 25 | 守时 | shǒushí | pontos (tartja az időt) | melléknév | l58 |
-| 27 | 原谅 | yuánliàng | megbocsát | ige | l59 |
-| 28 | 缺点 | quēdiǎn | gyengeség, hiba | főnév | l62 |
-| 30 | 应聘 | yìngpìn | állásra jelentkezik | ige | l62 |
-| 35 | 加油 | jiā yóu | hajrá; igyekszik | ige, buzdítás | l64 |
-| 36 | 出汗 | chū hàn | izzad | ige | l64 |
-| 38 | 小摊 | xiǎotān | árusbódé, stand | főnév | l65 |
-| 39 | 各种各样 | gè zhǒng gè yàng | mindenféle | állandósult kifejezés | l66 |
-| 40 | 祝福 | zhùfú | jókívánság; jót kíván | ige, főnév | l67 |
-| 41 | 羡慕 | xiànmù | irigyel (jó értelemben) | ige | l67 |
-| 43 | 年终奖 | niánzhōngjiǎng | év végi jutalom | főnév | l68 |
-| 44 | 跳槽 | tiào cáo | munkahelyet vált | ige | l68 |
-| 45 | 例如 | lìrú | például (írott) | kötőszó | l69 |
-| 47 | 总之 | zǒngzhī | egyszóval, röviden | kötőszó | l70 |
-| 49 | 成长 | chéngzhǎng | felnő, fejlődik | ige | l70 |
-| 50 | 记者 | jìzhě | újságíró | főnév | l70 |
-| 51 | 签约 | qiānyuē | szerződést köt | ige | l71 |
-| 52 | 猎头 | liètóu | fejvadász | főnév | l72 |
-| 53 | 首都 | shǒudū | főváros | főnév | l72 |
-| 54 | 针灸 | zhēnjiǔ | akupunktúra | főnév | l73 |
-| 55 | 意外 | yìwài | váratlan; baleset | melléknév, főnév | l74 |
-| 56 | 碰到 | pèngdào | összefut valakivel | ige | l74 |
-| 59 | 夜景 | yèjǐng | éjszakai látkép | főnév | l74 |
-| 60 | 司机 | sījī | sofőr | főnév | l75 |
-| 61 | 长寿面 | chángshòumiàn | hosszú élet tésztája | főnév | l76 |
-| 62 | 祝寿 | zhù shòu | születésnapot köszönt (idősnek) | ige | l76 |
-| 63 | 寿星 | shòuxing | az ünnepelt | főnév | l76 |
-| 64 | 寿桃 | shòutáo | barack alakú süti | főnév | l76 |
-| 65 | 春联 | chūnlián | tavaszi szerencsefelirat (ajtón) | főnév | l77 |
-| 66 | 守岁 | shǒu suì | virraszt szilveszter éjjel | ige | l77 |
-| 67 | 毛笔 | máobǐ | ecset (íráshoz) | főnév | l78 |
-| 68 | 墨 | mò | tus | főnév | l78 |
-| 69 | 字帖 | zìtiè | írásminta-füzet | főnév | l78 |
-| 70 | 母语 | mǔyǔ | anyanyelv | főnév | l80 |
-| 71 | 一言为定 | yì yán wéi dìng | áll az alku | kifejezés | l80 |
-| 73 | 收货 | shōu huò | átveszi a küldeményt | ige | l81 |
-| 75 | 直播 | zhíbō | élő közvetítés | ige, főnév | l81 |
-| 76 | 冲动 | chōngdòng | hirtelen késztetés; meggondolatlan | melléknév, főnév | l81 |
-| 77 | 退款 | tuì kuǎn | visszatéríti az árat | ige | l81 |
-| 78 | 新能源 | xīn néng yuán | megújuló energia | főnév | l82 |
-| 80 | 少数民族 | shǎo shù mín zú | nemzetiségi kisebbség | főnév | l83 |
-| 81 | 欠 | qiàn | tartozik | ige | l84 |
-| 82 | 丈母娘 | zhàngmuniáng | anyós (a feleség anyja) | főnév | l84 |
-| 83 | 学区房 | xuéqūfáng | jó iskola körzetébe tartozó lakás | főnév | l84 |
-| 85 | 典故 | diǎngù | régi történet, utalás | főnév | l85 |
-| 86 | 含义 | hányì | jelentés, tartalom | főnév | l85 |
-| 88 | 画蛇添足 | huà shé tiān zú | túlbonyolít, elront a fölösleggel | állandósult kifejezés | l85 |
-| 89 | 对牛弹琴 | duì niú tán qín | falra hányt borsó | állandósult kifejezés | l85 |
-| 90 | 马马虎虎 | mǎmǎhūhū | hanyag; elmegy | melléknév (kettőzött) | l85 |
-| 92 | 献爱心 | xiàn ài xīn | jótékonykodik | ige | l86 |
-| 93 | 程序 | chéngxù | program; eljárás | főnév | l88 |
-| 94 | 机器人 | jīqìrén | robot | főnév | l88 |
-| 95 | 算法 | suànfǎ | algoritmus | főnév | l88 |
-| 97 | 回礼 | huí lǐ | viszonozza az ajándékot | ige | l89 |
-| 98 | 欢送 | huānsòng | búcsúztat (ünnepélyesen) | ige | l90 |
-| 99 | 留念 | liúniàn | emlékül megtart | ige | l90 |
-| 100 | 后会有期 | hòu huì yǒu qī | még találkozunk | kifejezés | l90 |
-| 101 | 分公司 | fēngōngsī | leányvállalat, fiók | főnév | l91 |
-| 102 | 视频会议 | shì pín huì yì | videókonferencia | főnév | l91 |
-| 103 | 上任 | shàngrèn | hivatalba lép | ige | l91 |
-| 104 | 澡堂 | zǎotáng | közfürdő | főnév | l92 |
-| 107 | 换句话说 | huàn jù huà shuō | más szóval (beszélt) | kifejezés | l94 |
-| 108 | 措辞 | cuòcí | megfogalmazás, szóhasználat | főnév | l94 |
-| 109 | 恭喜发财 | gōng xǐ fā cái | bőséget, gazdagságot (jókívánság) | kifejezés | l95 |
-| 110 | 归根结底 | guī gēn jié dǐ | végső soron | állandósult kifejezés | l96 |
-| 111 | 形声字 | xíngshēngzì | jelentés- és hangjelölős írásjegy | főnév | l96 |
-| 112 | 催婚 | cuīhūn | házasságra sürget | ige | l97 |
-| 114 | 休假 | xiūjià | szabadságra megy | ige | l98 |
-| 115 | 重逢 | chóngféng | viszontlátás; újra találkozik | ige, főnév | l100 |
-| 116 | 叙旧 | xùjiù | régi időkről beszélget | ige | l100 |
-| 117 | 怀念 | huáiniàn | visszavágyik, nosztalgiával gondol rá | ige | l100 |
-| 118 | 入门 | rùmén | elsajátítja az alapokat; bevezetés | ige, főnév | l101 |
-| 119 | 罢了 | bàle | csak ennyi (beszélt nyelvi) | szócska | l101 |
-| 121 | 感激 | gǎnjī | hálás; hála | ige, főnév | l101 |
-| 125 | 闹笑话 | nàoxiàohua | nevetségessé teszi magát | ige | l106 |

@@ -12,7 +12,7 @@ A „Kék porcelán" arculatot a user elfogadta, a vázlat kezdőlapjával és n
 | 2. Arculat | kész: tokenek, betű, gombok, kártyák, önálló sötét téma |
 | 3. Kezdőlap és navigáció | kész: oldalsáv, lebegő alsó sáv, `pages/path.html`, ötblokkos kezdőlap |
 | 4. Meglévő oldalak | a leckeoldal kész (áttekintés, párbeszéd, nyelvtan, szavak, olvasás, körök); az öt gyakorló modul kész (közös fejléc, indító, visszajelzés, összesítő); a dolgozatok és a próbavizsga kész (közös vizsgakeret, áttekintő, eredmény, átnézés); a statisztika és a két belépő oldal kész |
-| 5. Szókincs és FSRS | kész: `pages/vocab.html`, saját napi ismétlés, felhő-összefésülés; 95 kártyának nincs példamondata; hátravan az éles szinkronpróba |
+| 5. Szókincs és FSRS | kész: `pages/vocab.html`, saját napi ismétlés, felhő-összefésülés, minden kártyán példamondat; hátravan az éles szinkronpróba |
 | 6. Ismétlés, statisztika, szinkron | kész: statisztika (várható ismétlések, nehéz szavak), szinkron, közös „Ma esedékes" |
 | 7. Teljes ellenőrzés | a gépi része kész; a valódi eszközös próbák hátravannak |
 | 10. Automatikus tesztek és offline | kész; telepítés valódi telefonon hátravan |
@@ -37,8 +37,7 @@ A „Kék porcelán" arculatot a user elfogadta, a vázlat kezdőlapjával és n
 |---|---|---|
 | Szó (írásalak) a leckékben | 1611 (HSK 1–6: 212 · 198 · 277 · 293 · 320 · 311) | ez a szókincsmodul induló készlete |
 | Kártya (tanulható jelentés vagy olvasat) | 1619 (212 · 198 · 284 · 294 · 320 · 311) | nyolc szónak két kártyája van; az app számlálói kártyát számolnak |
-| Kártya példamondattal | 1524 (1492 a szó leckéiből, 32 külön jóváhagyva) | 95 kártyának nincs mondata: `szokincs/mondat-nelkul.md`; saját tervezetek átnézésre: `szokincs/sajat-mondatok.md` |
-| Ugyanez szavakban | 1516 szónak minden kártyáján van mondat, 95-nek egyen sincs | a szavak és a kártyák száma egymásból nem vonható ki |
+| Kártya példamondattal | mind az 1619 (1492 a szó leckéiből, 32 az app más mondata, 95 saját mondat); a mondatlista 1275 soros, mert egy leckemondat több kártyán is állhat | a 32 és a 95 a user jóváhagyásával (2026-12-23, 2026-12-24): `szokincs/mondat-nelkul.md`, `szokincs/sajat-mondatok.md`; anyanyelvi beszélő nem ellenőrizte őket |
 | Szólista mérete önállóan | kb. 71 KB | a szókincshez nem kell a teljes tananyag |
 | `course.js` (a bontás előtt) | 2,4 MB (tömörítve 621 KB) | minden lecke megnyitása az összes leckét betöltötte; szintenként szétbontva (11. szakasz) |
 | Felhő-dokumentum korlátja | 1 MiB | a teljes szókincs állapota kb. 215 KB: a szókincsnek saját dokumentum kell |
@@ -163,7 +162,7 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 ### 14. Nehéz szavak listája (user-kérés, 2026-12-24)
 - A Statisztika áttekintésén: a „Nehéz" állapotú szavak (legalább háromszor elfelejtve, 21 nap alatti stabilitás, nincs „már tudom" jelölés), elöl a legtöbbször elfelejtett. Tíz látszik, gombra mind.
 - **Betöltés.** A lista a tanuló mentett adatából áll össze (`HanziFlowVocab.hard`): az írásjegy a szó azonosítójában, az elfelejtések száma és a következő időpont a kártyán van. A kiejtéshez és a jelentéshez kell a szólista
-  (`js/data/vocab.js`, tömörítve 34 KB). Ez csak a „Kiejtés és jelentés" gombra töltődik le, egyszer; a példamondatok (82 KB) soha. Nehéz szó nélkül a kártya sem látszik. Az első nézet így felidézésre is jó.
+  (`js/data/vocab.js`, tömörítve 34 KB). Ez csak a „Kiejtés és jelentés" gombra töltődik le, egyszer; a példamondatok (88 KB) soha. Nehéz szó nélkül a kártya sem látszik. Az első nézet így felidézésre is jó.
 - A pinyint az azonosítóból kiírni nem szabad: abból hiányzik a szóköz és az elválasztó jel (`Xī’ān`).
 - Sikertelen letöltésnél üzenet, a lista marad, a gomb újra nyomható. A szóra koppintva a Szókincsben a szó lapja nyílik meg (`vocab.html?word=花|huā|2`).
 - Próba: `tests/regression/stats.js`, önteszt: `tests/self/self-browser.js`.
