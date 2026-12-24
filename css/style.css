@@ -1343,10 +1343,11 @@ html.theme-ink .hm-c.hm-l4 { background: #C3D0FF; }
 .st-col-bar { width: 24px; margin: 4px 0 0; border-radius: 4px 4px 0 0; background: var(--brand-mark); }
 .st-cols strong { width: 100%; padding-top: 6px; border-top: 1px solid var(--line-strong); font-weight: 600; }
 .st-cols .st-sub { font-size: var(--fs-2xs); }
-/* Várható ismétlések: napok soronként, a két ismétlő külön oszlopban. A két oszlop egyforma széles, így a sávok összemérhetők. */
+/* Várható ismétlések: napok soronként, a két ismétlő külön oszlopban. A két oszlop egyforma széles, így a sávok összemérhetők; a napok oszlopa a betűhöz
+   igazodik (ch), hogy a tartalék betűvel is kiférjen. */
 .st-ahead { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .st-ahead th, .st-ahead td { padding: 7px 0 7px 14px; border-top: 1px solid var(--line); text-align: left; font-weight: 400; vertical-align: baseline; }
-.st-ahead th:first-child { width: 150px; padding-left: 0; white-space: nowrap; }
+.st-ahead th:first-child { width: 19ch; padding-left: 0; white-space: nowrap; }
 .st-ahead thead th { border-top: 0; padding-top: 0; color: var(--ink-soft); font-weight: 600; }
 .st-ahead small { color: var(--ink-soft); font-size: var(--fs-2xs); }
 .st-ahead b { font-weight: 700; }
@@ -1357,7 +1358,7 @@ html.theme-ink .hm-c.hm-l4 { background: #C3D0FF; }
 .st-ahead-cell b { flex: 0 0 auto; min-width: calc(var(--digits) * 1.1ch); }
 .st-ahead-bar { flex: 1; min-width: 0; height: 10px; }
 .st-ahead-bar span { display: block; min-width: 3px; height: 100%; border-radius: 0 4px 4px 0; background: var(--brand-mark); }
-@container (max-width: 379px) { .st-ahead th:first-child { width: 68px; } .st-ahead th, .st-ahead td { padding-left: 8px; } .st-ahead small { display: none; } }   /* a hét nap neve dátum nélkül is egyértelmű */
+@container (max-width: 379px) { .st-ahead th:first-child { width: 9.5ch; } .st-ahead th:not(:first-child), .st-ahead td { padding-left: 8px; } .st-ahead small { display: none; } }   /* a hét nap neve dátum nélkül is egyértelmű */
 .st-table summary { display: flex; align-items: center; min-height: var(--touch); color: var(--brand-deep); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
 .st-table-box { max-height: 420px; overflow: auto; }
 .st-table table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }

@@ -3339,7 +3339,7 @@ function initStatsPage() {
     const cell = n => `<td><span class="st-ahead-cell"><b${n ? '' : ' class="is-zero"'}>${n}</b><span class="st-ahead-bar" aria-hidden="true">${n ? `<span style="width: ${(n / max * 100).toFixed(2)}%"></span>` : ''}</span></span></td>`;
     const later = q[0] - srs.due;
     return card('Várható ismétlések', `<table class="st-ahead" style="--digits: ${String(max).length}"><caption class="sr-only">Kitűzött ismétlések ma és a következő ${AHEAD} napon</caption>
-        <thead><tr><th scope="col">Nap</th><th scope="col">Szókincs</th><th scope="col">Leckekérdés</th></tr></thead>
+        <thead><tr><th scope="col">Nap</th><th scope="col">Szókincs</th><th scope="col">Lecke&shy;kérdés</th></tr></thead>
         <tbody>${w.map((n, i) => `<tr><th scope="row">${i ? i === 1 ? 'Holnap' : DAYS[day(i).getDay()] : 'Ma'} <small>${shortDay(day(i))}</small></th>${cell(n)}${cell(q[i])}</tr>`).join('')}</tbody>
         <tfoot><tr><th scope="row">Összesen</th><td><b>${sum(w)}</b></td><td><b>${sum(q)}</b></td></tr></tfoot></table>
       <p class="st-note">A lejárt ismétlések is a mai naphoz tartoznak.${!later ? '' : srs.due ? ` A mai ${q[0]} leckekérdésből ${srs.due} már most esedékes, ${later} a nap folyamán lesz az.` : ` A mai ${later} leckekérdés a nap folyamán lesz esedékes.`}</p>

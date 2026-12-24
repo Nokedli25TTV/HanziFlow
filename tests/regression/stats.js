@@ -170,6 +170,10 @@ module.exports = function (D) {
     ok = r.check('statisztika:várható:sávok:' + id, Math.abs(a.cols[0] - a.cols[1]) < 1 && a.bars.every((x, i) => Math.abs(x[0] - PLAN.words[i] / top) < 0.08 && Math.abs(x[1] - PLAN.questions[i] / top) < 0.08), JSON.stringify([a.cols, a.bars])) && ok;
     ok = r.check('statisztika:várható:szöveg:' + id, a.text.includes('A mai 7 leckekérdésből 5 már most esedékes, 2 a nap folyamán lesz az.') && a.text.includes('Csak a már kitűzött időpontok látszanak'), a.text) && ok;
     ok = r.check('statisztika:várható:elrendezés:' + id, !a.over && s.over <= 0 && !s.small.length && !s.thin.length && !s.bad && !s.emoji, JSON.stringify([a.over, s])) && ok;
+    // a saját betűnk nélkül is (lassú hálózat, offline): a készülék szélesebb betűjével sem lóg ki semmi, és a két oszlop egyforma marad
+    const wideFont = await page.addStyleTag({ content: '#statsContent, #statsContent * { font-family: monospace !important; }' }), wide = await ahead(page), over = (await shape(page)).over;
+    ok = r.check('statisztika:várható:széles-betű:' + id, !wide.over && over <= 0 && Math.abs(wide.cols[0] - wide.cols[1]) < 1, JSON.stringify([wide.over, over, wide.cols])) && ok;
+    await wideFont.evaluate(n => n.remove());
     // a sáv és a felirat a kártya valódi hátterén is elválik (grafikai elem 3:1, szöveg 4,5:1)
     const con = await page.evaluate(() => {
       const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
