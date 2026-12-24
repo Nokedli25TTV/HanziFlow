@@ -5,6 +5,8 @@ const { read } = require('../lib/load');
 const idOf = w => w[0] + '|' + w[1].replace(/[\s·'’]/g, '') + (w[5] > 1 ? '|' + w[5] : ''), day = ts => Math.floor((ts - new Date(ts).getTimezoneOffset() * 60000) / 86400000);
 const sum = (list, k) => list.reduce((a, s) => a + s[k], 0), pct = (c, q) => Math.round(c / q * 100);
 const GROUPS = { lesson: ['lesson'], vocab: ['vocab'], drill: ['tones', 'pinyin', 'measure', 'sentence', 'numbers'], exams: ['tests', 'exam'] };
+// a készülék tartalék betűje gépenként más széles; a megnyújtott betűköz géptől függetlenül utánozza a szélesebbet
+const WIDE_FONT = '* { letter-spacing: 0.12em !important; }';
 const VIEWS = [['mobil', { width: 360, height: 760 }], ['tablet', { width: 820, height: 1100 }], ['asztali', { width: 1280, height: 800 }]];
 
 const tab = (page, id) => page.click(`.stats-tab[data-tab="${id}"]`);
@@ -171,7 +173,7 @@ module.exports = function (D) {
     ok = r.check('statisztika:várható:szöveg:' + id, a.text.includes('A mai 7 leckekérdésből 5 már most esedékes, 2 a nap folyamán lesz az.') && a.text.includes('Csak a már kitűzött időpontok látszanak'), a.text) && ok;
     ok = r.check('statisztika:várható:elrendezés:' + id, !a.over && s.over <= 0 && !s.small.length && !s.thin.length && !s.bad && !s.emoji, JSON.stringify([a.over, s])) && ok;
     // a saját betűnk nélkül is (lassú hálózat, offline): a készülék szélesebb betűjével sem lóg ki semmi, és a két oszlop egyforma marad
-    const wideFont = await page.addStyleTag({ content: '#statsContent, #statsContent * { font-family: monospace !important; }' }), wide = await ahead(page), over = (await shape(page)).over;
+    const wideFont = await page.addStyleTag({ content: WIDE_FONT }), wide = await ahead(page), over = (await shape(page)).over;
     ok = r.check('statisztika:várható:széles-betű:' + id, !wide.over && over <= 0 && Math.abs(wide.cols[0] - wide.cols[1]) < 1, JSON.stringify([wide.over, over, wide.cols])) && ok;
     await wideFont.evaluate(n => n.remove());
     // a sáv és a felirat a kártya valódi hátterén is elválik (grafikai elem 3:1, szöveg 4,5:1)
@@ -268,7 +270,7 @@ module.exports = function (D) {
     ok = r.check('statisztika:nehéz:mind:' + id, (await hardRows(page)).join('|') === solved.join('|') && await page.locator('#stAllHard').count() === 0 && await page.evaluate(() => document.activeElement === document.querySelectorAll('#stHard a')[10]), JSON.stringify((await hardRows(page)).slice(10))) && ok;
     s = await shape(page);
     ok = r.check('statisztika:nehéz:megoldás-elrendezés:' + id, fits(s), JSON.stringify(s)) && ok;
-    const wideFont = await page.addStyleTag({ content: '#statsContent, #statsContent * { font-family: monospace !important; }' }), over = (await shape(page)).over;
+    const wideFont = await page.addStyleTag({ content: WIDE_FONT }), over = (await shape(page)).over;
     ok = r.check('statisztika:nehéz:széles-betű:' + id, over <= 0, 'kilóg: ' + over) && ok;
     await wideFont.evaluate(n => n.remove());
     await page.click('#stAnswers'); const hidden = await hardRows(page); await page.click('#stAnswers'); await page.locator('.st-hard-hu').first().waitFor();

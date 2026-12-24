@@ -24,6 +24,22 @@ module.exports = function (D, P, inScope) {
     }
   })));
 
+  // A legkisebb telefon, a saját betűnkkel és a tartalék betűvel is. A tesztek hálózat nélkül futnak, így a készülék betűje látszik, és az gépenként más széles:
+  // a megnyújtott betűköz (kb. 20%) ezt géptől függetlenül utánozza.
+  jobs.push({ name: 'oldalak:legkisebb', options: { viewport: { width: 320, height: 640 } }, async run(page, r, t) {
+    const done = { best: 0.9, done: true, ts: 1 };                       // az út elején jár: itt nyitva van a teljes szélességű kanyar
+    await t.seed(Object.assign(JSON.parse(read('tests/fixtures/regi-mentes.json')), { hanziflow_path_v1: { level: 'zero', steps: { 'l0-lesson': done, 'l1-lesson': done } } }));
+    const width = () => page.evaluate(() => { document.getAnimations().forEach(x => { try { x.finish(); } catch (e) {} });       // a beúszás alatt a kanyarok még nincsenek a helyükön
+      const over = document.documentElement.scrollWidth - innerWidth; return { over, who: over <= 0 ? '' : [...document.querySelectorAll('main *')].filter(n => n.getBoundingClientRect().right > innerWidth + 0.5).slice(0, 3).map(n => n.tagName + '.' + n.className).join(' | ') }; });
+    for (const [url] of PAGES) {
+      await t.go(url);
+      const own = await width();
+      await page.addStyleTag({ content: '* { letter-spacing: 0.12em !important; }' });
+      const wide = await width();
+      r.check('oldal-legkisebb:' + url, own.over <= 0, `${own.over} px: ${own.who}`); r.check('oldal-legkisebb-széles-betű:' + url, wide.over <= 0, `${wide.over} px: ${wide.who}`);
+    }
+  } });
+
   // a leckék minden lapja, mobil méretben: látszik-e, és nem lóg-e túl
   D.HANZIFLOW_COURSE.filter(inScope).forEach((l, i) => jobs.push({
     name: 'leckelapok:' + l.id, options: { viewport: i % 2 ? VIEWS[0][1] : { width: 390, height: 844 } },
