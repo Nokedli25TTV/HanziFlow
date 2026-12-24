@@ -3,7 +3,8 @@
 Új külső, komoly szókincstanulás, a mostani tananyag és minden funkció megtartásával.
 Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZCwAyjhY2tdD9x
 
-**Állapot (2026-12-23):** a „Kék porcelán" arculatot a user elfogadta, a vázlat kezdőlapjával és navigációjával együtt.
+**Állapot (2026-12-24):** minden tervezett fejlesztés kész a munkaágon; a kiadás előtt a lenti kézi próbák vannak hátra.
+A „Kék porcelán" arculatot a user elfogadta, a vázlat kezdőlapjával és navigációjával együtt.
 
 | Szakasz | Állapot |
 |---|---|
@@ -12,10 +13,11 @@ Arculatterv (vászon, a user fiókjában): https://claude.ai/artifact/AUxn9RNsZC
 | 3. Kezdőlap és navigáció | kész: oldalsáv, lebegő alsó sáv, `pages/path.html`, ötblokkos kezdőlap |
 | 4. Meglévő oldalak | a leckeoldal kész (áttekintés, párbeszéd, nyelvtan, szavak, olvasás, körök); az öt gyakorló modul kész (közös fejléc, indító, visszajelzés, összesítő); a dolgozatok és a próbavizsga kész (közös vizsgakeret, áttekintő, eredmény, átnézés); a statisztika és a két belépő oldal kész |
 | 5. Szókincs és FSRS | kész: `pages/vocab.html`, saját napi ismétlés, felhő-összefésülés; 95 kártyának nincs példamondata; hátravan az éles szinkronpróba |
-| 6. Ismétlés, statisztika, szinkron | a statisztika és a szinkron kész; a közös „Ma esedékes" sor nem kezdődött el |
-| 7. | nem kezdődött el |
+| 6. Ismétlés, statisztika, szinkron | kész: statisztika, szinkron, közös „Ma esedékes" |
+| 7. Teljes ellenőrzés | a gépi része kész; a valódi eszközös próbák hátravannak |
 | 10. Automatikus tesztek és offline | kész; telepítés valódi telefonon hátravan |
 | 11. Tananyag szintenként | kész |
+| 12. Ma esedékes | kész |
 
 **Amit a kiadás előtt csak a user végezhet el:** külön Firebase-tesztprojekt és https-es tesztcím · kétgépes szinkronpróba és valódi jelszó-visszaállító levél (`docs/szinkron-proba.md`) · hang valódi telefonon ·
 ÁSZF és adatvédelmi nyilatkozat.
@@ -93,7 +95,7 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 - Belépés: az új oldalak ugyanazokat a hívásokat küldik, mint a régiek (`tests/regression/auth.js` a régi oldalakon is lefuttatva); a `js/auth.js` az átalakításkor nem változott.
   Jelszó-visszaállítás: kész, hamis Firebase-zel próbálva; valódi levél még nem ment ki. A levél feladóját és szövegét a Firebase-konzol adja (Authentication → Templates), a NihonCore-ral közösen.
   Hiányzik: ÁSZF és adatvédelmi nyilatkozat (az elfogadás kötelező, de a két dokumentum nem létezik).
-- A „Mai leckeismétlés" név addig marad, amíg a szókincs ismétlése el nem készül: ma csak a leckék kérdéseit tartalmazza.
+- A kezdőlapon a „Mai leckeismétlés" és a „Mai szókincsismétlés" kártya helyén a közös „Ma esedékes" áll (12. szakasz); a leckeismétlés oldala megtartotta a nevét.
 - A `course.js` szintenkénti bontása: kész (11. szakasz).
 - Oldalanként külön commit; az elemek `id`-je marad, hogy a meglévő tesztek végig őrizzék a működést.
 
@@ -106,7 +108,7 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 - Egy szó akkor kerül be, ha a leckéje elkészült, vagy ha a tanuló kézzel hozzáadja.
 
 ### 6. Ismétlés, statisztika, szinkron
-- Közös „Ma esedékes" sor: szavak és leckekérdések együtt.
+- Közös „Ma esedékes" sor: kész (12. szakasz).
 - Statisztika (kész): csak mentett eredmény, összevont pontszám nincs; leckekérdések, szókincs, gyakorló modulok és vizsgák külön csoportban. Később: várható napi terhelés, nehéz szavak listája.
 - A szókincs saját felhő-dokumentumban, szavanként összefésülve: két eszköz nem írhatja felül egymást.
 
@@ -134,6 +136,14 @@ egészben cserélte. Az új szinkron összefésül; a szabályok a `js/sync.js` 
 - Sikertelen letöltésnél üzenet és újrapróbálás; üres kör nem indul, a tárolt adat nem változik.
 - Offline: a Service Worker telepítéskor a háttérben mind a hat szintet letölti, így hálózat nélkül minden lecke megnyílik. Ez a letöltés összesen ugyanakkora, mint korábban.
 - Próba: `tests/regression/course-load.js`, `offline.js`, `tests/data/path.js`.
+
+### 12. Ma esedékes (user-kérés, 2026-12-24)
+- A kezdőlapon egy kártya: az esedékes ismétlések összege, alatta a Szókincs és a Leckekérdések sora a saját számával. Mindkét sor a saját oldalára visz, a gomb az elsőre, amelyikben van esedékes.
+- A két ismétlőrendszer külön maradt: a szókincs FSRS-t használ (`vocab_v1`), a leckekérdések a saját ütemezőjüket (`srs_v1`). Az áttekintő csak olvas (`HanziFlowToday`).
+- Az új szavak nem esedékesek: külön állnak („+ 10 új szó"), az összegbe nem számítanak.
+- Kör végén, ha az egyik elfogyott, de a másikban van esedékes, „Tovább" gomb visz át.
+- Olyan mentett kérdés, amely a tananyagban nem létezik, nem számít bele (eddig a kezdőlap beleszámolta, az ismétlő viszont nem tudta feltenni); a tárban megmarad.
+- Próba: `tests/regression/today.js`.
 
 ## Adatvédelem az átállásnál
 

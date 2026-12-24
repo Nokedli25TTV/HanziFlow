@@ -18,6 +18,7 @@ const BROWSER = {                                  // fej nélküli Chromium, sa
          ['Kvíz: dolgozatok és próbavizsgák', './quiz/play-tests']],
   regression: [['Regresszió: oldalak', './regression/pages'], ['Regresszió: tanulási út', './regression/path'],
                ['Regresszió: szintenkénti betöltés', './regression/course-load'],
+               ['Regresszió: Ma esedékes', './regression/today'],
                ['Regresszió: navigáció', './regression/nav'],
                ['Regresszió: indítógomb', './regression/start-button'],
                ['Regresszió: vizsgakeret', './regression/paper'], ['Regresszió: állapotjelek', './regression/state'], ['Regresszió: kilépés', './regression/exit'], ['Regresszió: szókincs', './regression/vocab'],

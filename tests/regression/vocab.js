@@ -144,18 +144,18 @@ module.exports = function (D) {
     r.feature('Szókincs', 'mind a 111 lecke szólistája', ok ? 'verified' : 'failed');
   } });
 
-  // kezdőlap: külön kártya a szavaknak és a leckekérdéseknek, a számok egyeznek a Szókincs oldallal
+  // kezdőlap: a „Ma esedékes" szókincssora és a szintenkénti sáv; a számok egyeznek a Szókincs oldallal (a közös kártya próbája: today.js)
   jobs.push({ name: 'szókincs:kezdőlap', async run(page, r, t) {
     const list = W.filter(w => w[3][0] <= 1), st = state([[list[0]], [list[1], { due: localDay() + 3 }], [list[2], { s: 40, due: localDay() + 9 }]]);
     st.cards[idOf(list[3])] = { k: 1, L: list[3][3][0], m: 5 };
     await t.seed(Object.assign({ [KEY]: st }, path));
     await t.go('index.html');
-    const home = await page.evaluate(() => ({ n: document.querySelector('.dash-vocab .dash-due strong').textContent, review: !!document.querySelector('.dash-review'), level: document.querySelector('.dash-levels li').innerText,
+    const home = await page.evaluate(() => ({ n: document.querySelector('[data-kind="vocab"] strong').textContent, fresh: document.querySelector('[data-kind="vocab"] small').textContent, level: document.querySelector('.dash-levels li').innerText,
       bar: [...document.querySelectorAll('.dash-levels li')[0].querySelectorAll('.vc-bar span')].map(x => x.className + ':' + Math.round(parseFloat(x.style.width) * 2.12)) }));
     const all = list.length, open = all - 4, fresh = Math.min(10, open);
-    let ok = r.check('szókincs:kezdőlap-szám', home.n === String(1 + fresh) && home.review, JSON.stringify(home));
+    let ok = r.check('szókincs:kezdőlap-szám', home.n === '1' && home.fresh === `+ ${fresh} új szó`, JSON.stringify(home));
     ok = r.check('szókincs:kezdőlap-sáv', home.bar.join() === `is-known:2,is-learn:2,is-open:${open}` && home.level.includes(all + ' / 212 szó'), JSON.stringify(home)) && ok;
-    await page.click('.dash-vocab .btn');
+    await page.click('#todayGo');
     await page.waitForURL(/vocab\.html/);
     ok = r.check('szókincs:azonos-szám', +(await page.innerText('#vcDue')) + +(await page.innerText('#vcFresh')) === 1 + fresh, 'a két oldal mást mutat') && ok;
     r.feature('Szókincs', 'kezdőlapi kártya és szintenkénti állapot', ok ? 'verified' : 'failed');

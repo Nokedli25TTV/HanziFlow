@@ -55,7 +55,7 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 ## 3. Fájlszerkezet
 
 ```
-index.html            kezdőlap: szintválasztó, utána folytatás · mai szókincs- és leckeismétlés · mai cél · sorozat · szókincs szintenként
+index.html            kezdőlap: szintválasztó, utána folytatás · ma esedékes (szókincs + leckekérdések) · mai cél · sorozat · szókincs szintenként
 pages/path.html       a tanulási út térképe és tartalomjegyzéke (#itt = a következő lépéshez görget; a régi index.html#path ide visz)
 pages/lesson.html     lecke (?id=l0…l110 · l1–l15 HSK 1, l16–l30 HSK 2, l31–l50 HSK 3, l51–l70 HSK 4, l71–l90 HSK 5, l91– HSK 6 · &round=listen | read · ?review=1 = napi ismétlés)
 pages/vocab.html      Szókincs (mai kör · beállítások · szintenkénti állapot · szólista leckénként, keresés, szólap; ?lesson=12, ?level=3)
@@ -140,7 +140,9 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
   üres a kártya. A mondat nélküli kártya teljes értékűen tanulható marad.
 - Mondatjelöltek: `szokincs/atnezes.js` (előzetes vélemény + állapot: átnézésre vár / jóváhagyva / elutasítva / nem használt), olvasható lista: `szokincs/mondat-nelkul.md`. Öt szempont: jelentés,
   szófaj, nyelvtan, pinyin, magyar fordítás. Később minden szóhoz saját mondat készül (pinyin + magyar), külön tartalmi ellenőrzési állapottal.
-- A szókincs napi ismétlése külön halad a leckekérdésekétől (`srs_v1`): saját kártya, saját számok, az úthoz nem ír (`skipPath`).
+- A szókincs napi ismétlése külön halad a leckekérdésekétől (`srs_v1`): saját ütemező, saját tároló, saját számok, az úthoz nem ír (`skipPath`).
+- **Ma esedékes** (user-döntés, 2026-12-24; `HanziFlowToday`, `app.js`): a két ismétlőnek csak az áttekintője és a belépési pontja közös, az algoritmusuk külön marad. Az összeg az esedékes ismétléseké;
+  az új szó nem esedékes, külön áll mellette. Kör végén, ha az egyik elfogyott és a másikban van esedékes, a „Tovább" gomb oda visz. Próba: `tests/regression/today.js`.
 - Lecke szövegének változása után: `node szokincs/keszit.js` (a Pinyin-tábla kivonatát is ez készíti; a teszt jelzi, ha elavult), és szükség szerint a `HANZIFLOW_LEVEL_WORDS`.
 - Egy szó akkor kerül sorra, ha valamelyik leckéje elvégzett, vagy ha a tanuló felveszi. Tudom: 21 napos stabilitástól vagy kézi jelöléssel; Nehéz: 3 elfelejtéstől.
 
@@ -169,13 +171,13 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 - **Jelszó-visszaállítás** (`login.html` második nézete, `HanziFlowAuth.resetPassword`): a válasz létező, nem létező és letiltott fióknál szóról szóra ugyanaz; ezt új hibaüzenet sem törheti meg.
 - Állapotcímkék a szókincshez: Tudom / Tanulom / Nehéz / Új.
 - Színt csak tokenből; 12 px alatt nincs szöveg; érintési célpont ≥ 44 px; nincs dőlt és talpas betű.
-- A kezdőlapon csak a tanuló valódi adata jelenhet meg. A szószámok (`HANZIFLOW_LEVEL_WORDS`, core.js) új lecke vagy szó után frissítendők; teszt figyeli.
+- A kezdőlapon csak a tanuló valódi adata jelenhet meg. A szó- és kérdésszámok (`HANZIFLOW_LEVEL_WORDS`, `HANZIFLOW_QUIZ_COUNTS`, core.js) új lecke vagy szó után frissítendők; teszt figyeli.
 
 ## 7. Nyitott
 
 - [ ] **HanziFlow 2.0** (user-döntés, 2026-12-23): teljes arculatváltás, utána szókincsmodul (FSRS), a mostani tananyag és minden funkció
   megtartásával, ezen a munkaágon. Szakaszok, mérések, nyitott döntések: **`docs/hanziflow-2.md`** — új munka előtt olvasd el.
-  Az arculat, a navigáció, a kezdőlap, a leckeoldal és a szókincsmodul (5. szakasz) és az öt gyakorló modul, a dolgozatok, a próbavizsga, a statisztika és a két belépő oldal kész. Minden nagyobb UI-átalakítás külön commit.
+  Minden tervezett fejlesztés kész (a tananyag szintenként és a „Ma esedékes" is); hátravan a kiadás előtti kézi próbák sora. Minden nagyobb UI-átalakítás külön commit.
 
 - [x] HSK 1: előkészítő + mind a 15 lecke (párbeszéd, 5 nyelvtani pont, olvasmány, 16–19 kérdés leckénként).
 - [x] HSK 2: mind a 15 lecke (l16–l30; kicker és jelvény a HSK 2-n belüli sorszámot mutatja, a kereszthivatkozások „HSK 2 N. lecke" alakúak).

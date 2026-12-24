@@ -435,16 +435,16 @@ body.round-active .site-footer { display: none; }
 .home-head h1 { font-size: var(--fs-xl); }
 @media (min-width: 720px) {
   .home-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-  .home-head, .continue, .dash-words, .home-top.is-new > * { grid-column: 1 / -1; }
+  .home-head, .continue, .dash-today, .dash-words, .home-top.is-new > * { grid-column: 1 / -1; }
   .home-head h1 { font-size: var(--fs-2xl); }
   .home-head p { font-size: var(--fs-base); }
 }
 @media (min-width: 1240px) {
   .home-top { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; }
   .continue { grid-column: span 8; }
-  .dash-vocab, .dash-review { grid-column: span 4; }
-  .dash-goal { grid-column: span 5; }
-  .dash-streak { grid-column: span 3; }
+  .dash-today { grid-column: span 4; }
+  .dash-goal { grid-column: span 7; }
+  .dash-streak { grid-column: span 5; }
   .home-top.is-new > .home-hero { grid-column: span 6; }
   .home-top.is-new > .onboard { grid-column: span 6; display: flex; flex-direction: column; }
   .home-top.is-new .onboard-options { flex: 1; grid-template-columns: 1fr; }
@@ -515,9 +515,24 @@ body.round-active .site-footer { display: none; }
 .dash-text { color: var(--ink-soft); font-size: var(--fs-base); line-height: 1.5; }
 .dash-card > .btn { width: 100%; min-height: 52px; margin-top: auto; }
 
-/* 2. Mai ismétlés */
+/* 2. Ma esedékes: összeg, alatta a két ismétlés sora */
 .dash-due { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-md); font-weight: 600; }
 .dash-due strong { font-size: 3.5rem; font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--brand-deep); font-variant-numeric: tabular-nums; }
+.today-head { display: flex; flex-direction: column; gap: 10px; }
+.today-rows { display: grid; }
+.today-rows li + li { border-top: 1px solid var(--line); }
+.today-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; color: var(--ink); text-decoration: none; }
+.today-row:hover .today-name { text-decoration: underline; text-underline-offset: 3px; }
+.today-name { flex: 1; font-weight: 600; }
+.today-n { text-align: right; color: var(--ink-soft); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.today-n strong { color: var(--brand-deep); font-size: var(--fs-lg); font-weight: 700; }
+.today-n small { display: block; font-size: var(--fs-xs); }
+.today-row svg { flex: none; color: var(--ink-soft); }
+/* tablet: a kártya teljes széles, az összeg és a sorok egymás mellett */
+@media (min-width: 720px) and (max-width: 1239px) {
+  .dash-today { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; align-items: start; }
+  .today-rows { grid-row: span 2; align-self: center; }
+}
 
 /* 3. Mai cél */
 .day-goal { display: flex; align-items: center; gap: 18px; width: 100%; padding: 0; text-align: left; background: none; border: 0; border-radius: var(--radius-md); cursor: pointer; }

@@ -1897,13 +1897,19 @@ const HanziFlowSRS = (function () {
     return { due, seen, unseen };
   }
 
+  // Létezik-e a kérdés? Újabb app-változat vagy sérült mentés olyan azonosítót is hozhat, amelyhez itt nincs kérdés: feltenni nem
+  // lehet, ezért nem is számít bele semmibe (a tárban megmarad).
+  function exists(id) {
+    const m = /^lesson:l(\d+):(\d+)$/.exec(id);
+    return !id.startsWith('lesson:') || !!m && +m[2] < (HANZIFLOW_QUIZ_COUNTS[+m[1]] || 0);
+  }
   // Egy scope összesítője a tárolt állapotból: hány elem van, hány esedékes, mikor jön a következő.
   function dueInfo(prefix) {
     const all = loadAll();
     const now = Date.now();
     let total = 0, due = 0, nextTs = 0;
     Object.keys(all).forEach(k => {
-      if (prefix && !k.startsWith(prefix)) return;
+      if (prefix && !k.startsWith(prefix) || !exists(k)) return;
       total++;
       const t = all[k].nextDueTs || 0;
       if (t <= now) due++;
@@ -1916,7 +1922,7 @@ const HanziFlowSRS = (function () {
     const all = loadAll();
     const boxes = INTERVALS_DAYS.map(() => 0);
     Object.keys(all).forEach(k => {
-      if (prefix && !k.startsWith(prefix)) return;
+      if (prefix && !k.startsWith(prefix) || !exists(k)) return;
       const b = (all[k].box || 0);
       if (b >= 0 && b < boxes.length) boxes[b]++;
     });
@@ -1956,6 +1962,31 @@ window.HanziFlowAudio = HanziFlowAudio;
 window.HanziFlowStats = HanziFlowStats;
 window.HanziFlowSRS   = HanziFlowSRS;
 
+/* ====================================================
+   MA ESEDÉKES — a két ismétlő közös áttekintője
+   ----------------------------------------------------
+   Csak olvas: a szókincs a saját ütemezőjével (HanziFlowVocab, FSRS), a leckekérdések a magukéval (HanziFlowSRS) mennek tovább,
+   egyik állapota sem kerül át a másikba. Az összeg az ESEDÉKES ismétléseké; az új szó nem esedékes, azt külön írjuk ki.
+     info()        { words, fresh, questions, total, next, any }   next: hány nap múlva jön a következő ismétlés (0 = még ma, null = nincs)
+     onward(kind)  a másik ismétlő gombja a kör végére, ha ott van esedékes ('vocab' | 'lesson' = amelyik most ért véget)
+   ==================================================== */
+const HanziFlowToday = (function () {
+  function info() {
+    const v = HanziFlowVocab.summary(HANZIFLOW_LEVEL_WORDS), l = HanziFlowSRS.dueInfo('lesson:');
+    const next = [];
+    if (v.nextDays) next.push(v.nextDays);
+    if (l.nextTs) next.push(HanziFlowVocab.dayOf(l.nextTs) - HanziFlowVocab.today());
+    return { words: v.due, fresh: v.fresh, questions: l.due, total: v.due + l.due, next: next.length ? Math.min.apply(null, next) : null, any: v.started + l.total > 0 };
+  }
+  function onward(kind) {
+    const i = info(), n = kind === 'vocab' ? i.questions : i.words;
+    return !n ? '' : kind === 'vocab' ? `<a class="btn btn-primary" id="todayOnward" href="lesson.html?review=1">Tovább: ${n} leckekérdés</a>`
+      : `<a class="btn btn-primary" id="todayOnward" href="vocab.html">Tovább: ${n} szó ismétlése</a>`;
+  }
+  return { info, onward };
+})();
+window.HanziFlowToday = HanziFlowToday;
+
 
 /* ====================================================
    2. KEZDŐLAP (index.html) ÉS TANULÁSI ÚT (pages/path.html)
@@ -1975,8 +2006,8 @@ function initLanding() {
   const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
   const ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 
-  // ── Kezdőlap: szintválasztó (első alkalom), utána hat blokk ──
-  //   1. Folytatás · 2. Mai szókincsismétlés · 3. Mai leckeismétlés · 4. Mai cél (feladatok, a hét napjai) · 5. Sorozat · 6. Szókincs szintenként
+  // ── Kezdőlap: szintválasztó (első alkalom), utána öt blokk ──
+  //   1. Folytatás · 2. Ma esedékes (szókincs + leckekérdések) · 3. Mai cél (feladatok, a hét napjai) · 4. Sorozat · 5. Szókincs szintenként
   //   Minden szám a tanuló saját adatából jön (út, a két ismétlés-ütemező, munkamenet-napló).
   const ICO = {
     go: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -1984,42 +2015,32 @@ function initLanding() {
   };
   const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
-  // „Mai leckeismétlés": a leckék kérdései az ismétlés-ütemezőből (HanziFlowSRS, 'lesson:' scope). Szavakat nem számol.
-  const reviewInfo = () => window.HanziFlowSRS && HanziFlowSRS.dueInfo ? HanziFlowSRS.dueInfo('lesson:') : { due: 0, total: 0, nextTs: 0 };
-  function reviewCardHtml(v) {
-    const info = reviewInfo();
-    const anyLesson = v.rows.some(r => r.done && r.step.module === 'lesson' && !r.step.mode);
-    const can = info.total || anyLesson;
-    const days = info.nextTs ? Math.max(1, Math.ceil((info.nextTs - Date.now()) / 86400000)) : 0;
-    const text = info.due ? 'A korábbi leckékből, éppen amikor halványulni kezdenének.'
-      : info.total ? 'Ma nincs több esedékes kérdés. A következő ' + (days <= 1 ? 'holnap' : days + ' nap múlva') + ' jön.'
-      : anyLesson ? 'Kérdések az eddig elvégzett leckékből.'
-      : 'Az első elvégzett lecke után itt várnak majd a visszatérő kérdések.';
-    return `
-      <section class="dash-card dash-review review-card${info.due ? ' is-due' : ''}">
-        <h2 class="dash-title">Mai leckeismétlés</h2>
-        ${info.due ? `<p class="dash-due"><strong>${info.due}</strong><span>kérdés vár ismétlésre</span></p>` : ''}
-        <p class="dash-text">${text}</p>
-        ${can ? `<a class="btn ${info.due ? 'btn-primary' : 'btn-outline'}" href="pages/lesson.html?review=1">${info.due ? 'Ismétlés indítása' : 'Megnézem'}</a>` : ''}
-      </section>`;
-  }
-
-  // „Mai szókincsismétlés": a szavak saját ütemezőjéből (HanziFlowVocab), a leckekérdésektől függetlenül
+  // „Ma esedékes": közös áttekintő és belépési pont; a két ismétlés külön oldalon, a saját ütemezőjével fut (HanziFlowToday)
   const LEVEL_WORDS = (typeof HANZIFLOW_LEVEL_WORDS !== 'undefined') ? HANZIFLOW_LEVEL_WORDS : [];
   const vocabInfo = () => HanziFlowVocab.summary(LEVEL_WORDS);
-  function vocabCardHtml() {
-    const s = vocabInfo(), n = s.due + s.fresh;
-    const text = s.due && s.fresh ? s.due + ' ismétlés és ' + s.fresh + ' új szó a leckéidből.'
-      : s.due ? 'Azok a szavak, amelyek most kezdenének halványulni.'
-      : s.fresh ? (s.started ? 'Új szavak az elvégzett leckéidből.' : 'Kezdd el a leckéid szavait: napi pár perc, és megmaradnak.')
-      : s.started ? 'Mára megvan.' + (s.nextDays ? ' A következő ismétlés ' + (s.nextDays === 1 ? 'holnap' : s.nextDays + ' nap múlva') + ' jön.' : '')
-      : 'Az első elvégzett lecke szavai itt várnak majd.';
+  const VOCAB = 'pages/vocab.html', REVIEW = 'pages/lesson.html?review=1';
+  function todayCardHtml() {
+    const i = HanziFlowToday.info();
+    const when = i.next === null ? '' : ' A következő ismétlés ' + (i.next <= 0 ? 'még ma' : i.next === 1 ? 'holnap' : i.next + ' nap múlva') + ' jön.';
+    const text = i.total ? (i.words && i.questions ? 'A szavakkal kezdődik, a kérdésekhez a kör végéről mehetsz tovább.' : 'Éppen most kezdenének halványulni.')
+      : i.any ? 'Nincs esedékes ismétlésed.' + when
+      : i.fresh ? 'Ismételnivalód még nincs. Kezdd a leckéid szavaival: napi pár perc, és megmaradnak.'
+      : 'Az első elvégzett lecke szavai és kérdései itt várnak majd.';
+    const go = i.words ? [VOCAB, i.questions ? 'Kezdés a szavakkal' : 'Szavak ismétlése'] : i.questions ? [REVIEW, 'Kérdések ismétlése'] : i.fresh ? [VOCAB, 'Új szavak tanulása'] : null;
+    const row = (id, href, name, n, unit, extra) => `<li><a class="today-row" data-kind="${id}" href="${href}"><span class="today-name">${name}</span>
+      <span class="today-n">${n ? `<strong>${n}</strong> ${unit}` : 'nincs esedékes'}${extra ? `<small>${extra}</small>` : ''}</span>${ARROW}</a></li>`;
     return `
-      <section class="dash-card dash-vocab review-card${n ? ' is-due' : ''}">
-        <h2 class="dash-title">Mai szókincsismétlés</h2>
-        ${n ? `<p class="dash-due"><strong>${n}</strong><span>szó vár</span></p>` : ''}
-        <p class="dash-text">${text}</p>
-        <a class="btn ${n ? 'btn-primary' : 'btn-outline'}" href="pages/vocab.html">${n ? 'Szavak ismétlése' : 'Szókincs megnyitása'}</a>
+      <section class="dash-card dash-today${i.total ? ' is-due' : ''}">
+        <div class="today-head">
+          <h2 class="dash-title">Ma esedékes</h2>
+          ${i.total ? `<p class="dash-due"><strong>${i.total}</strong><span>feladat</span></p>` : ''}
+          <p class="dash-text">${text}</p>
+        </div>
+        <ul class="today-rows">
+          ${row('vocab', VOCAB, 'Szókincs', i.words, 'szó', i.fresh ? '+ ' + i.fresh + ' új szó' : '')}
+          ${row('lesson', REVIEW, 'Leckekérdések', i.questions, 'kérdés', '')}
+        </ul>
+        ${go ? `<a class="btn ${i.total ? 'btn-primary' : 'btn-outline'}" id="todayGo" href="${go[0]}">${go[1]}</a>` : ''}
       </section>`;
   }
 
@@ -2051,7 +2072,7 @@ function initLanding() {
   }
 
   function goalCardHtml(v) {
-    const goal = dailyGoal(), t = HanziFlowStats.getToday(), info = reviewInfo();
+    const goal = dailyGoal(), t = HanziFlowStats.getToday(), info = HanziFlowSRS.dueInfo('lesson:');
     const met = t.questions >= goal, left = goal - t.questions;
     const R = 42, C = 2 * Math.PI * R, off = C * (1 - Math.min(1, t.questions / goal));
     const today = dayKey(new Date());
@@ -2197,10 +2218,17 @@ function initLanding() {
         </div>
         <div class="continue-glyph" lang="zh-CN" aria-hidden="true"><span>${esc(glyph)}</span></div>
       </section>
-      ${vocabCardHtml()}${reviewCardHtml(v)}${goalCardHtml(v)}${streakCardHtml()}${wordsCardHtml()}`;
+      ${todayCardHtml()}${goalCardHtml(v)}${streakCardHtml()}${wordsCardHtml()}`;
     bindGoal(top);
   }
-  if (document.getElementById('homeTop')) ['hanziflow:vocab-synced', 'hanziflow:synced'].forEach(e => window.addEventListener(e, renderHomeTop));
+  if (document.getElementById('homeTop')) {
+    ['hanziflow:vocab-synced', 'hanziflow:synced'].forEach(e => window.addEventListener(e, renderHomeTop));
+    // a nyitva hagyott vagy a Vissza gombbal előhozott kezdőlapon is a friss számok álljanak (másik lapon ismételt, vagy új nap kezdődött)
+    let shown = JSON.stringify(HanziFlowToday.info());
+    const check = () => { const now = JSON.stringify(HanziFlowToday.info()); if (document.visibilityState === 'visible' && now !== shown) { shown = now; renderHomeTop(); } };
+    window.addEventListener('pageshow', check);
+    document.addEventListener('visibilitychange', check);
+  }
 
   // ── A tanulási út térképe ──
   //   Fejezetek (HANZIFLOW_PATH_UNITS), bennük kanyargó ösvény. A geometria rögzített
@@ -4796,6 +4824,7 @@ function initVocabPage() {
     $('vcScore').textContent = known();
     $('vcCard').classList.add('hidden'); $('vcCard').innerHTML = '';
     $('vcSummary').classList.remove('hidden');
+    const onward = HanziFlowToday.onward('vocab');          // ha a szavak elfogytak, de leckekérdés is vár
     $('vcSummary').innerHTML = `
       ${HanziFlowPractice.ring(known(), run.total)}
       <h2 class="vc-sum-t" tabindex="-1" id="vcSumT">${run.missed.length ? 'Kör vége' : 'Hibátlan kör'}</h2>
@@ -4804,7 +4833,8 @@ function initVocabPage() {
         <span class="vc-word-zh" lang="zh-CN">${esc(w.zh)}</span><span class="vc-word-py">${esc(w.py)}</span><span class="vc-word-hu">${esc(w.hu)}</span></div></li>`).join('')}</ul>` : ''}
       <div class="kana-summary-actions">
         ${left ? '<button class="btn btn-primary" id="vcNextRound" type="button">Következő kör</button>' : ''}
-        <button class="btn ${left ? 'btn-outline' : 'btn-primary'}" id="vcBackBtn" type="button">Vissza a szókincshez</button>
+        ${left ? '' : onward}
+        <button class="btn ${left || onward ? 'btn-outline' : 'btn-primary'}" id="vcBackBtn" type="button">Vissza a szókincshez</button>
       </div>`;
     if ($('vcNextRound')) $('vcNextRound').addEventListener('click', () => startRound(0));
     $('vcBackBtn').addEventListener('click', backToLobby);
@@ -8637,7 +8667,7 @@ function renderLessonPage() {
   function showReviewSummary() {
     const total = run.results.length;
     const correct = run.results.filter(r => r.correct).length;
-    const left = reviewPool().due.length;
+    const left = reviewPool().due.length, onward = left ? '' : HanziFlowToday.onward('lesson');   // ha a kérdések elfogytak, de szó is vár
     document.getElementById('lqCard').innerHTML = '';
     const fb = document.getElementById('lqFeedback');
     fb.classList.add('hidden'); fb.innerHTML = '';
@@ -8649,10 +8679,10 @@ function renderLessonPage() {
       <h3>${left ? 'Még ' + left + ' kérdés vár' : 'Megvan a mai leckeismétlés'}</h3>
       <p class="lq-summary-note">${left
         ? 'Amit elrontottál, rögtön visszajön; a többi kérdés a maga idejében tér vissza.'
-        : 'Amit most tudtál, az néhány nap múlva jön újra. Mehet a következő lecke.'}</p>
+        : 'Amit most tudtál, az néhány nap múlva jön újra.' + (onward ? '' : ' Mehet a következő lecke.')}</p>
       <div class="kana-summary-actions">
         ${left ? '<button class="btn btn-primary" id="lqAgain" type="button">Még egy kör</button><a class="btn btn-outline" href="../index.html">Kezdőlap</a>'
-               : '<a class="btn btn-primary" href="path.html#itt">Tovább a tanulási úton</a><button class="btn btn-ghost" id="lqBack" type="button">Vissza</button>'}
+               : onward + '<a class="btn ' + (onward ? 'btn-outline' : 'btn-primary') + '" href="path.html#itt">Tovább a tanulási úton</a><button class="btn btn-ghost" id="lqBack" type="button">Vissza</button>'}
       </div>`;
     const again = document.getElementById('lqAgain');
     if (again) again.addEventListener('click', () => startReview(again));
