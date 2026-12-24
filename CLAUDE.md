@@ -133,9 +133,12 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 - **„HanziFlow-adataim törlése"** (user-döntés, 2026-12-24; terv: `docs/adattorles-terv.md`; felület: `HanziFlowErase`, `app.js`): `HanziFlowSync.eraseAll()` egy tranzakcióban lépteti a törlési jelet (`apps/hanziflow-torles`, `gen`)
   és törli a két dokumentumot; az adat új helyre kerül (`hanziflow-g1`…). Minden tranzakció a jel olvasásával kezdődik, és csak `owned(uid, gen)` adat mehet fel vagy íródhat be.
   - A generációt az eszköz kötése (`META.uid`, `META.gen`) igazolja, **időbélyeg soha**. Nem igazolt haladás a fiókhoz nem kerülhet: külön marad, a tanuló dönt (`apart`).
-  - Lapzár: `sync_epoch`; a törlés előtt megnyitott lap tanulói kulcsba nem írhat. Új tanulói kulcs → a `sync.js` `EXACT_KEYS` vagy `DEVICE_KEYS` listájára, különben túlélné a törlést (teszt figyeli).
+  - 🔴 **Az eszközön is generációnként más a hely:** teljes törlés után a tanulói kulcsok neve `hanziflow_path_v1@<sync_epoch>`; a fordítást a `sync.js` őre végzi, az oldalak a szokásos nevet használják. Így egy nyitva maradt
+    régi (`main`-es) lap a szokásos néven hiába ír: az új app nem olvassa, és eltakarítja (`sweep`), a Service Worker pedig újratölti azt a lapot (`CLOSE_OLD_TABS`). Tanulói kulcsot ezért csak a `localStorage.getItem / setItem / removeItem`
+    hívásokkal szabad elérni (`localStorage[k]` és `Object.keys(localStorage)` a nyers nevet látja).
+  - Lapzár: a törlés előtt megnyitott új változatú lap tanulói kulcsba nem írhat. Új tanulói kulcs → a `sync.js` `EXACT_KEYS` vagy `DEVICE_KEYS` listájára, különben túlélné a törlést (teszt figyeli).
   - `localStorage.clear()` és előtag szerinti törlés tilos: a NihonCore és más fiók félretett adata ugyanitt van.
-  - Próba: `tests/regression/torles.js` (Node), `torles-lap.js` (böngésző), önteszt: `tests/self/torles-hibak.js`; a szabályok: `node tests/szabalyok.js`.
+  - Próba: `tests/regression/torles.js` (Node), `torles-lap.js` (böngésző), `regi-lap.js` (a `main` valódi kódja és az új app egy böngészőben; a git-történetből veszi, ezért teljes klón kell), önteszt: `tests/self/torles-hibak.js`; a szabályok: `node tests/szabalyok.js`.
 
 ### Szókincsmodul (user-döntések, 2026-12-23)
 

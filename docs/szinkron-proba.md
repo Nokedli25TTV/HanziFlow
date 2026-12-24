@@ -73,11 +73,16 @@ elérhető ugyanazon a címen; ha nem, a konzolban vegyél fel egy `users/{uid}`
 | 18 | B: hálózat vissza, az app megnyitása. | Üzenet a törlésről, a dátummal. A régi haladás és az offline tanult lecke is eltűnt; csak A új leckéje látszik. |
 | 19 | A és B: még két szinkronizálás, majd belépés egy harmadik böngészőben. | A régi haladás sehol nem jelenik meg. |
 | 20 | A: két lapon egy-egy megkezdett kör; az egyiken törlés. | A másik lap magától újraindul; egyik félbehagyott kör sem kerül a Statisztikába. |
-| 21 | Régi app-változat nyitva (a `main` másolata a tesztprojekt beállításával), törlés egy másik eszközön, majd a régiben egy kör. | A régi hibát jelez a szinkronnál; a felhőben nem jelenik meg régi nevű dokumentum. |
+| 21 | B-n a régi app-változat nyitva (`--regi`, lásd lent), törlés az A-n, majd B régi lapján egy kör. | A régi hibát jelez a szinkronnál; a felhőben nem jelenik meg régi nevű dokumentum. |
 | 22 | Új böngészőben fiók nélkül egy lecke, majd belépés ezzel a fiókkal. | Kérdez: „Maradjon külön" vagy „Tiszta kezdés". A lecke egyik esetben sem kerül a felhőbe. |
 | 23 | Repülő üzemmódban: törlés indítása. | Megmondja, hogy semmi nem törlődött. |
 | 24 | Kijelentkezés, majd Statisztika → Előzmények → „HanziFlow-adataim törlése". | Belépést kér, semmi nem törlődik. |
 | 25 | Telepített appban a 15. és a 18. lépés. | Ugyanaz. |
+| 26 | **Régi és új lap egy böngészőben.** A régi változat feltöltése, belépés, egy lapon egy megkezdett kör, egy másikon egy lecke. Az új változat feltöltése, majd megnyitása egy **harmadik** lapon; a két régit ne frissítsd. Az újon törlés. | A két régi lap legkésőbb néhány másodperc múlva magától újratöltődik, és eltűnik róla a „RÉGI" felirat. (Ha a böngésző rákérdez a lap elhagyására, az igen a helyes.) |
+| 27 | Mint a 26., de a régi lapon rögtön a törlés után fejezd be a kört, a leckét és egy dolgozatot, mielőtt újratöltene; ha nem érsz oda, a „Mégse" választásával maradj a lapon. Utána az új lap bezárása, megnyitása és két szinkronizálás. | A régi lapon szerzett eredmény sem a kezdőlapon, sem a Statisztikában, sem a konzolban (`users/{uid}/apps`) nem jelenik meg. Az új lapon közben tanultak megmaradnak. |
+| 28 | A 27. után a konzolban a `users/{uid}`, a böngésző tárolójában (F12 → Application → Local Storage) a nem `hanziflow_` kezdetű sorok. | Változatlanok. |
+
+A régi változat feltöltése (21., 26., 27. lépés): `tesztkornyezet/README.md`, „Feltöltés".
 
 ## 5. Próba a saját mentésed másolatával
 

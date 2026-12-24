@@ -30,6 +30,9 @@ cd tesztkornyezet/ki
 npx firebase-tools deploy --only hosting,firestore:rules
 ```
 
+**A régi (kiadott) változat ugyanerre a címre** (`docs/szinkron-proba.md`, 21. és 26. lépés): `node tesztkornyezet/keszit.js --regi`, majd a másolatból csak `npx firebase-tools deploy --only hosting`. A lap tetején
+„TESZT · RÉGI" áll. A git-történetből készül, a `main` ághoz nem nyúl; teljes klón kell hozzá. Utána a fenti paranccsal töltsd vissza az újat.
+
 Cím: `https://<projekt>.web.app`. A készítő megáll, ha a beállítás az éles projekté, vagy ha az éles azonosító a másolatban bárhol megmaradna.
 
 ## A próbák
