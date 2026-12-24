@@ -185,7 +185,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 
 ## 7. Nyitott
 
-- [ ] **Kiadás előtti próbák** (user-döntés, 2026-12-24): új funkció nem készül, amíg ezek nincsenek meg. Tesztkörnyezet (`tesztkornyezet/README.md`) → fiók és szinkron (`docs/szinkron-proba.md`) →
+- [ ] **Kiadás előtti próbák** (user-döntés, 2026-12-24): nincsenek elvégezve, és ezt sehol ne állítsuk másként, de **a további fejlesztést nem blokkolják**, csak a kiadást. Tesztkörnyezet (`tesztkornyezet/README.md`) → fiók és szinkron (`docs/szinkron-proba.md`) →
   telefon (`docs/telefonos-proba.md`) → ÁSZF és adatvédelem (tények: `docs/adatkezeles-tenyek.md`), majd jogi ellenőrzés. A `main` és a GitHub Pages addig érintetlen, és az élesítéshez a user külön jóváhagyása kell.
 - [ ] **Adattörlés** (user-döntés, 2026-12-24): a HanziFlowban csak a HanziFlow-adatok törölhetők („HanziFlow-adataim törlése"); a közös fiók és a NihonCore adatai maradnak. Terv, D1–D5 és a
   négy kötelező pontosítás (P-1…P-4): `docs/adattorles-terv.md`. A munkaágon megvalósítva és hamis Firestore-ral tesztelve; hátravan a tesztprojekt a **teljes** éles szabálykészlettel (`docs/szinkron-proba.md`, 1. és 4. pont). A közös fiók törlése induláskor e-mailes kérelem; mindkét appra kiterjedő teljes törlésnek nem nevezhető,
