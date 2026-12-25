@@ -4,7 +4,7 @@
       {"kind":"docs","title":"Leválasztási terv","what":"Mi kerül bele, mi marad ki, kapuk, átmenet, visszaállítás, visszavezetés, jóváhagyási pontok.","commits":["17db3a6","2d5333f"],"tasks":["L-01"]},
       {"kind":"infra","title":"A kiadási ág receptje","what":"Rögzített commitokból, távoli nélküli másolatban építi fel a változatot; két futás ugyanazt a fát adja.","tasks":["L-01"]},
       {"kind":"test","title":"Szinkronhatár-kapu és átmenet-próba","what":"A main valódi kódjával: frissítés, visszaállítás, két lap, két eszköz. A próba egy valódi kockázatot talált: a kevert gyorstárat.","tasks":["L-01","L-07"]},
-      {"kind":"fix","title":"A gyorstár-védelem rése bezárva","what":"Eltérő változatú oldallal az app, a belépés és a szinkron sem indul el: egy automatikus újratöltés, utána kézi újratöltést kérő üzenet. A rést te találtad.","tasks":["L-08"]}
+      {"kind":"fix","title":"A gyorstár-védelem rése bezárva","what":"Eltérő változatú oldallal az app, a belépés és a szinkron sem indul el: egy automatikus újratöltés, utána kézi újratöltést kérő üzenet. A rést te találtad.","commits":["f237674"],"tasks":["L-08"]}
     ] },
     { "date": "2026-12-24", "summary": "Lezárult a 2.0 tervezett fejlesztése: adattörlés, várható ismétlések, nehéz szavak, és minden kártyának van példamondata. A kiadást már csak kézi próbák és döntések tartják vissza.", "entries": [
       {"kind":"feature","title":"Tananyag szintenkénti betöltése","what":"Egy oldal 2,4 MB helyett csak a szükséges szintet tölti le (313–479 KB).","commits":["fb55289"],"tasks":["T-08"]},
