@@ -32,10 +32,10 @@ Kilépési kód: `0` nincs hiba · `1` van hiba · `2` a futás megszakadt. A je
 
 | Mappa | Mit néz |
 |---|---|
-| `data/` | leckeazonosítók, sorszámok, hiányzó mezők, a `{汉字\|pinyin}` jelölés, létező szótagok, szótagszám, a 不 / 一 tónusváltása; az út lépései és fejezetei, a dolgozatok leckéi; a gyakorló modulok és a próbavizsga feladatbankja |
+| `data/` | leckeazonosítók, sorszámok, hiányzó mezők, a `{汉字\|pinyin}` jelölés, létező szótagok, szótagszám, a 不 / 一 tónusváltása; az út lépései és fejezetei, a dolgozatok leckéi; a szókincs (`vocab.js`: a készítő kimenete, megmaradó azonosítók, leckemondatok) és ütemezője (`fsrs.js`: egyezés a ts-fsrs 5.4.2 rögzített értékeivel); a gyakorló modulok és a próbavizsga feladatbankja |
 | `content/` | a példamondatokban tényleg benne van-e a tanított szerkezet; a „HSK 5 11. lecke" alakú hivatkozás olyan leckére mutat-e, ahol a szó szerepel |
 | `quiz/` | `static.js`, `pinyin-engine.js`: egyedi válaszok, indoklás, elfogadott és elutasított pinyin-alakok · `play-*.js`: böngészőben végigjátszott körök jó és rossz válasszal, elfogadott alternatívákkal, pontszámmal, indoklással, ismétlés-ütemezővel |
-| `regression/` | minden oldal mobil és asztali méretben, világos és sötét témában; a leckék minden lapja; a tanulási út lépései; a navigáció minden oldalon; a haladásjelek az úton és a leckében (régi mentésből is); egy korábbi változat mentése (`fixtures/regi-mentes.json`) változatlan marad-e; az elkülönítés |
+| `regression/` | minden oldal mobil és asztali méretben, világos és sötét témában; a leckék minden lapja; a tanulási út lépései; a navigáció minden oldalon; a statisztika számai a mentett adatból újraszámolva (régi mentés, új felhasználó, vegyes adat), a tároló változatlansága; a belépés és a regisztráció (`auth.js`: a valódi `js/auth.js` és `js/sync.js` fut, csak a Firebase SDK hamis); az indítógomb hét képernyőméreten (nem takarja-e semmi, és érintésre indul-e); a dolgozat és a próbavizsga kerete (áttekintő, beadás üres kérdésekkel, lejáró idő, kilépés, az átnézés szűrője); a haladásjelek az úton és a leckében (régi mentésből is); egy korábbi változat mentése (`fixtures/regi-mentes.json`) változatlan marad-e; a Szókincs oldal (`vocab.js`) és a két eszközös összefésülése (`vocab-sync.js`, hamis Firestore-ral, böngésző nélkül); az elkülönítés |
 | `self/` | önteszt: szándékosan elrontott másolatokon jeleznek-e az ellenőrzések |
 | `lib/`, `known.js`, `run.js` | közös segédek, az elfogadott eltérések listája, a futtató |
 
@@ -104,3 +104,9 @@ igazol, mint a munkamappában végzett futás.
 
 Mindkettő olyan gépen futott, ahol a Playwright és a Chromium már telepítve volt. A „Telepítés" rész két lépését
 (`npm install`, `npx playwright install chromium`) üres gépen még **nem** próbáltuk ki.
+
+## Külön felületi kiadás
+
+Ezen az ágon nincs szókincsmodul, így a rá vonatkozó csomagok (`data/vocab`, `data/fsrs`, `regression/vocab`, `regression/vocab-sync`) sem szerepelnek. Három új van:
+`data/hatar.js` (a szinkron, a belépés és a mentés a `main` kiadott változatával azonos), `regression/atmenet.js` (frissítés és visszaállítás a kiadott változat valódi kódjával) és
+`self/kiadas-hibak.js` (a két kapu szándékos hibákkal). A teljes git-történet kell hozzájuk.

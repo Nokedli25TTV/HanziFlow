@@ -16,7 +16,8 @@ mellette **gyakorló modulok**, **időzített ismétlés** és **statisztika**.
 - **Fiók:** ugyanaz a Firebase-projekt, mint a NihonCore-é (egy belépés mindkettőhöz). A HanziFlow a
   `users/{uid}/apps/hanziflow` dokumentumba ír — a Firestore-szabályokban ezt a helyet engedélyezni kell.
 - **A user nyelve magyar: válaszolj magyarul**, a felület magyar.
-- **Írás:** egyszerűsített (简体). **Állapot:** HSK 1–6 kész (111 lecke, l0–l110; témazárók, szintzárók, próbavizsgák, gyakorló modulok). A `main`-en még a HSK 6 előtti változat él.
+- **Írás:** egyszerűsített (简体). **Állapot:** HSK 1–6 kész (111 lecke, l0–l110; témazárók, szintzárók, próbavizsgák, gyakorló modulok). Ez a **külön felületi kiadás**: új arculat a `main` régi szinkronjával (`js/sync.js`, `js/auth.js` változatlan).
+  Szókincsmodul, új szinkron és adattörlés nincs benne; a fejlesztés a munkaágon folyik, terve ott: `docs/arculat-kiadas-terv.md`.
 
 ## 2. Munkaszabályok (user-döntések)
 

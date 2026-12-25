@@ -1,6 +1,6 @@
 // Minden oldal megnyitása mobil és asztali méretben, világos és sötét témában: betöltődik-e, van-e JS-hiba,
 // kilátszó {汉字|pinyin} jelölés, „undefined" vagy vízszintes túllógás. Ez CSAK betöltés: a működést a kvíztesztek nézik.
-const { read } = require('../lib/load');
+const { read } = require('../lib/load'), widen = require('../lib/wide-font');
 const VIEWS = [['mobil', { width: 360, height: 760 }], ['asztali', { width: 1280, height: 800 }]];
 const PAGES = [['index.html', 'homeMain'], ['pages/path.html', 'pathMain'], ['pages/lesson.html?id=l1', 'lessonMain'], ['pages/tones.html', 'tonesMain'], ['pages/pinyin.html', 'pinyinMain'],
   ['pages/measure.html', 'measureMain'], ['pages/sentence.html', 'sentenceMain'], ['pages/numbers.html', 'numbersMain'], ['pages/exam.html', 'examMain'],
@@ -23,6 +23,21 @@ module.exports = function (D, P, inScope) {
       }
     }
   })));
+
+  // A legkisebb telefon, a gép betűjével és szélesebb tartalék betűvel is (lib/wide-font.js).
+  jobs.push({ name: 'oldalak:legkisebb', options: { viewport: { width: 320, height: 640 } }, async run(page, r, t) {
+    const done = { best: 0.9, done: true, ts: 1 };                       // az út elején jár: itt nyitva van a teljes szélességű kanyar
+    await t.seed(Object.assign(JSON.parse(read('tests/fixtures/regi-mentes.json')), { hanziflow_path_v1: { level: 'zero', steps: { 'l0-lesson': done, 'l1-lesson': done } } }));
+    const width = () => page.evaluate(() => { document.getAnimations().forEach(x => { try { x.finish(); } catch (e) {} });       // a beúszás alatt a kanyarok még nincsenek a helyükön
+      const over = document.documentElement.scrollWidth - innerWidth; return { over, who: over <= 0 ? '' : [...document.querySelectorAll('main *')].filter(n => n.getBoundingClientRect().right > innerWidth + 0.5).slice(0, 3).map(n => n.tagName + '.' + n.className).join(' | ') }; });
+    for (const [url] of PAGES) {
+      await t.go(url);
+      const own = await width();
+      await widen(page);
+      const wide = await width();
+      r.check('oldal-legkisebb:' + url, own.over <= 0, `${own.over} px: ${own.who}`); r.check('oldal-legkisebb-széles-betű:' + url, wide.over <= 0, `${wide.over} px: ${wide.who}`);
+    }
+  } });
 
   // a leckék minden lapja, mobil méretben: látszik-e, és nem lóg-e túl
   D.HANZIFLOW_COURSE.filter(inScope).forEach((l, i) => jobs.push({

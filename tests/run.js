@@ -5,23 +5,27 @@ const { ROOT, loadData, loadPinyin } = require('./lib/load');
 const { createReport, render } = require('./lib/report');
 
 const STATIC = {                                   // Node-ban futnak, böngésző nélkül
-  data: [['Adat: leckék', './data/lessons'], ['Adat: út és dolgozatok', './data/path'], ['Adat: feladatbankok', './data/banks']],
+  data: [['Adat: leckék', './data/lessons'], ['Adat: út és dolgozatok', './data/path'], ['Adat: feladatbankok', './data/banks'],
+         ['Kiadás: szinkronhatár', './data/hatar']],
   content: [['Tartalom: szerkezetek, hivatkozások', './content/structures']],
   quiz: [['Kvíz: kérdések szerkezete', './quiz/static'], ['Kvíz: pinyin-válaszok', './quiz/pinyin-engine']],
-  self: [['Önteszt: jeleznek-e az ellenőrzések', './self/self']]
+  self: [['Önteszt: jeleznek-e az ellenőrzések', './self/self'], ['Önteszt: a kiadás szinkronhatára', './self/kiadas-hibak']]
 };
 const BROWSER = {                                  // fej nélküli Chromium, saját http:// eredet, szerver nélkül
-  self: [['Önteszt: észreveszik-e a hibát a böngészős próbák', './self/self-browser']],
+  self: [['Önteszt: észreveszik-e a hibát a böngészős próbák', './self/self-browser'], ['Önteszt: a kiadás átmenete', './self/kiadas-hibak']],
   quiz: [['Kvíz: lecke-körök', './quiz/play-lessons'], ['Kvíz: gyakorló modulok', './quiz/play-modules'],
          ['Kvíz: dolgozatok és próbavizsgák', './quiz/play-tests']],
   regression: [['Regresszió: oldalak', './regression/pages'], ['Regresszió: tanulási út', './regression/path'],
-               ['Regresszió: navigáció', './regression/nav'], ['Regresszió: állapotjelek', './regression/state'], ['Regresszió: kilépés', './regression/exit'], ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation']]
+               ['Regresszió: navigáció', './regression/nav'],
+               ['Regresszió: indítógomb', './regression/start-button'],
+               ['Regresszió: vizsgakeret', './regression/paper'], ['Regresszió: állapotjelek', './regression/state'], ['Regresszió: kilépés', './regression/exit'], ['Regresszió: offline', './regression/offline'], ['Kiadás: átmenet', './regression/atmenet'],
+               ['Regresszió: statisztika', './regression/stats'], ['Regresszió: belépés', './regression/auth'], ['Regresszió: korábbi mentés', './regression/save'], ['Regresszió: elkülönítés', './regression/isolation']]
 };
 const NOT_COVERED = [
   'A kínai mondatok természetessége és nyelvi helyessége: anyanyelvi lektor dolga.',
   'A magyar fordítások és magyarázatok pontossága.',
   'A hang: a teszt minden hálózati kérést letilt, a felolvasás nem szólal meg.',
-  'Belépés és szinkronizálás (Firebase), a Service Worker és az offline működés.',
+  'Belépés és szinkronizálás a valódi Firebase-szel (ezt hamis Firebase-zel próbáljuk).',
   'Valódi telefon, más böngésző (Safari, Firefox) és képernyőolvasó.'
 ];
 
@@ -48,7 +52,7 @@ function fingerprint() {
 (async () => {
   const t0 = Date.now(), before = fingerprint(), rep = createReport();
   const D = loadData(), P = loadPinyin();
-  for (const k of only) for (const [name, file] of STATIC[k] || []) require(file)(D, P, rep.scope(name), inScope);
+  for (const k of only) for (const [name, file] of STATIC[k] || []) await require(file)(D, P, rep.scope(name), inScope);
 
   const suites = process.argv.includes('--static') ? [] : only.flatMap(k => BROWSER[k] || []);
   if (suites.length) {

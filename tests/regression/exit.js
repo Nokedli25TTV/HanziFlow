@@ -6,11 +6,12 @@ const CASES = [
   ['mondatok', 'pages/sentence.html', '#smStart', '#smExit'],
   ['számok', 'pages/numbers.html', '#nmStart', '#nmExit']
 ];
-module.exports = () => CASES.map(([name, url, start, exit, prep]) => ({ name: 'kilépés:' + name, async run(page, r, t) {
+module.exports = () => CASES.map(([name, url, start, exit, prep, answer]) => ({ name: 'kilépés:' + name, async run(page, r, t) {
   await t.go(url);
   if (prep) await page.evaluate(prep);
   await page.locator(start).first().click();
-  await page.locator('.dont-know-btn').first().click();            // egy válasz: minden modulban van „Nem tudom"
+  if (answer) await answer(page);
+  else await page.locator('.dont-know-btn').first().click();       // egy válasz: a többi modulban van „Nem tudom"
   await page.locator(exit).click();
   await page.locator('.hf-exit-yes').click();
   await page.waitForTimeout(100);
