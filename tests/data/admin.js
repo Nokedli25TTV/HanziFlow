@@ -24,6 +24,7 @@ function problems(d, commits) {
     // elkészült csak az, aminek van nyoma; blokkolt csak az, aminek van még élő akadálya
     if (t.status === 'done' && !(t.commits || []).length && !t.evidence) say(t.id, 'elkészült, de nincs commitja és bizonyítéka');
     const wait = (t.blockedBy || []).filter(x => byId.has(x) && byId.get(x).status !== 'done');
+    (t.blockedBy || []).filter(x => byId.has(x) && !wait.includes(x)).forEach(x => say(t.id, 'már elkészült feladat az akadályok között: ' + x));
     if (t.status === 'blocked' && !wait.length && !t.blocker) say(t.id, 'blokkolt, de már nincs akadálya');
     if (t.status !== 'blocked' && wait.length) say(t.id, `${t.status}, de még ezekre vár: ${wait.join(', ')}`);
     if (t.live && t.type !== 'javitas') say(t.id, 'az élő oldalon meglévő hibaként csak hibajavítás jelölhető');

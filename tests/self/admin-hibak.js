@@ -10,6 +10,7 @@ module.exports = function (D, P, r) {
     'nyom nélkül elkészült feladat': d => { const t = task(d, x => x.status === 'planned'); t.status = 'done'; delete t.commits; delete t.evidence; },
     'folyamatban, pedig még másra vár': d => { task(d, blocked).status = 'progress'; },
     'blokkolt, pedig az akadálya elkészült': d => { const t = task(d, blocked); t.blockedBy.forEach(id => { const b = task(d, x => x.id === id); b.status = 'done'; b.evidence = 'próba'; }); },
+    'elkészült feladat maradt az akadályok között': d => { const t = task(d, blocked); t.blockedBy = t.blockedBy.concat(task(d, x => x.status === 'done').id); },
     'körbe mutató akadály': d => { const t = task(d, blocked), b = task(d, x => x.id === t.blockedBy[0]); b.blockedBy = [t.id]; b.status = 'blocked'; },
     'ismeretlen állapot': d => { d.tasks[0].status = 'kész'; },
     'ismétlődő feladat-azonosító': d => { d.tasks[1].id = d.tasks[0].id; },

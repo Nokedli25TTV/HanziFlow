@@ -42,7 +42,7 @@ Az utolsó **teljes** helyi tesztfutást (`tests/report/report.json`) magától 
 
 - **A százalék mindig kész feladat / nyilvántartott feladat**, becslés nem kerülhet bele. Az elhagyott (`skipped`) feladat nem számít.
 - `done` csak az lehet, aminek van commitja vagy `evidence` mezője. Kézi próba csak akkor kész, ha valóban megtörtént.
-- `blocked`: a `blockedBy` feladatokra vár, vagy a `blocker` szerinti döntésre. Ha az akadály elkészült, az állapotot is váltani kell.
+- `blocked`: a `blockedBy` feladatokra vár, vagy a `blocker` szerinti döntésre. Ha az akadály elkészült, kikerül a `blockedBy` listából (ezt a teszt figyeli), és ha nem marad más, az állapotot is váltani kell.
 - `manual`: az a kézi próba, amely a feladatot valódi eszközön még ellenőrzi. `live`: a hiba, amely az élő oldalon ma is megvan.
 - `owner`: `agent` fejlesztői ügynök · `user` projektgazda · `both` közös.
 - **A repó nyilvános:** név, e-mail-cím, kulcs, jelszó, tanulói adat ide nem kerülhet.
