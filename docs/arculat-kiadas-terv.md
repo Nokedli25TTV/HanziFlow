@@ -70,6 +70,10 @@ utáni percekben). Megmérve a `main` valódi `app.js`-ével, 16 címen (2026-12
 - **Adat nem sérül:** a leálló dolgozat egyetlen kulcsot sem ír, a régi appal ilyenkor befejezett kör megmarad, és az új app változatlanul olvassa.
 - **Zárható:** az új oldalak fejlécébe kerülő őr a régi `app.js`-t az első utasításánál megállítja (ez a `main` mind a 16 kiadott `app.js`-ében ugyanaz), a belépést és a szinkront pedig csak a helyes `app.js` után engedi elindulni.
   A user jóváhagyta a helyi elkészítését (2026-12-25). **Elkészült, de csak helyben van meg, a GitHubon nincs fent:** a feltöltéséhez a user külön kér ujjlenyomatot, tesztösszesítést és fájllistát (feladat: L-09).
+  A felépített, hatcommitos változat fája `15b37b37127dae8c5fdbaab9e0116533e4ab7125` (két építésből azonos), a teljes tesztje 510 175 ellenőrzés, 0 hiba. A 872f4aff fához képest 19 fájl tér el: a 14 oldal fejléce és 5 tesztfájl;
+  a `js/`, a `css/` és az `sw.js` nem változott.
+- **Mellékes megfigyelés:** erősen túlterhelt gépen, ha a lapváltás pont a Service Worker cseréjének pillanatába esik, a lap ritkán nem tölt be (a `main` mostani változatával is: 672-ből 9). Új lapon rögtön jó. Csak a teszt
+  kéréselfogása mellett láttuk; valódi oldalon nem mértük.
 - **Nem az `app.js`, hanem egy adatfájl a régi** (megmérve, 16 címen): mentett adat nem változik, tanulás közben sem vész el semmi, HSK 6-os haladással sem. Két látható hiba van: régi `core.js`-sel a Statisztika üres, régi `course.js`-sel
   az új leckéknél „még nem készült el” áll. Újratöltésre megszűnik (feladat: L-13).
 

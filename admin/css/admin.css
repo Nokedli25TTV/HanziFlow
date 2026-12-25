@@ -26,7 +26,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.5 var(--font); font-synthesis: none; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.5 var(--font); font-synthesis: none; overflow-wrap: anywhere; }      /* hosszú azonosító (commit, fa ujjlenyomata) a legkisebb telefonon se lógjon ki */
+table { overflow-wrap: normal; }
 h1, h2, h3, p, ul, ol, dl, dd, table { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1 { font-size: 1.5rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
