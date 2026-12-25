@@ -390,9 +390,10 @@ window.HanziFlowRound = (function () {
     try { el.querySelector('.hf-exit-no').focus(); } catch (err) {}
   }
   function confirmExit(onYes) {
+    var own = document.querySelector('.round-exit[data-exit-title]');       // a vizsgaoldalak saját szövege
     confirmSheet({
-      title: 'Kilépsz a körből?',
-      text: 'A kört nem fejezed be, de az eddigi válaszaid elmentődnek a statisztikába.',
+      title: own ? own.dataset.exitTitle : 'Kilépsz a körből?',
+      text: own ? own.dataset.exitText : 'A kört nem fejezed be, de az eddigi válaszaid elmentődnek a statisztikába.',
       yes: 'Kilépés', no: 'Folytatom'
     }, onYes);
   }
@@ -449,7 +450,7 @@ window.HanziFlowRound = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  return { begin: begin, isActive: isActive, markComplete: markComplete, flush: flush, refresh: refresh, scrollToRound: scrollToRound, confirmDelete: confirmDelete };
+  return { begin: begin, isActive: isActive, markComplete: markComplete, flush: flush, refresh: refresh, scrollToRound: scrollToRound, confirmDelete: confirmDelete, closeSheet: closeSheet };
 })();
 
 
@@ -718,7 +719,7 @@ window.HanziFlowPrefs = (function () {
     details.innerHTML =
       '<summary class="lobby-custom-summary">' +
         '<span class="lcs-text"><span class="lcs-title">Testreszabás</span>' +
-        '<span class="lcs-sub">szűrők, kártyaszám, haladó beállítások</span></span>' + CHEVRON +
+        '<span class="lcs-sub">' + (lobby.dataset.now || 'szűrők, kártyaszám, haladó beállítások') + '</span></span>' + CHEVRON +
       '</summary><div class="lobby-custom-body"></div>';
     details.addEventListener('toggle', () => {
       try { localStorage.setItem(OPEN_KEY, details.open ? '1' : '0'); } catch (e) {}
@@ -739,7 +740,7 @@ window.HanziFlowPrefs = (function () {
     lobby.classList.add('lobby-enhanced');
 
     const title = lobby.querySelector('.lobby-title');
-    if (title) title.textContent = modeSections.length ? 'Mit gyakorolnál?' : 'Indulhat a kör';
+    if (title) title.textContent = lobby.dataset.title || (modeSections.length ? 'Mit gyakorolnál?' : 'Indulhat a kör');
   }
 
   function scan(root) {
@@ -784,6 +785,7 @@ window.HanziFlowPrefs = (function () {
   document.addEventListener('keydown', e => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (!window.HanziFlowRound || !HanziFlowRound.isActive()) return;
+    if (document.querySelector('dialog[open], .hf-exit-backdrop')) return;      // nyitott lap mögött a kör nem kap billentyűt
     const t = e.target;
     const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
 
@@ -1162,6 +1164,7 @@ window.HanziFlowPrefs = (function () {
 (function initAuthHeaderState() {
   if (!window.HanziFlowAuth) return;
 
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function displayName(user) {
     if (!user) return '';
     return user.displayName || (user.email ? user.email.split('@')[0] : 'Felhasználó');
@@ -1182,8 +1185,10 @@ window.HanziFlowPrefs = (function () {
     const loginLink = authBtns.querySelector('a[href*="login"]');
     const regLink   = authBtns.querySelector('a[href*="register"]');
 
-    // Régi user-chip eltávolítása (újra-render)
-    authBtns.querySelector('.hf-user-chip')?.remove();
+    // Ugyanaz a felhasználó (a gyorsítótárból már kirajzolva): a menü marad, különben kattintás közben becsukódna
+    const old = authBtns.querySelector('.hf-user-chip'), who = user ? displayName(user) + '|' + (user.email || '') : '';
+    if (old && user && old.dataset.who === who) return;
+    old?.remove();
 
     if (user) {
       // Bejelentkezve — login/register linkek elrejtése + user-chip
@@ -1192,18 +1197,19 @@ window.HanziFlowPrefs = (function () {
 
       const chip = document.createElement('div');
       chip.className = 'hf-user-chip';
+      chip.dataset.who = who;
       chip.innerHTML = `
         <button class="hf-user-btn" type="button" title="Fiók">
-          <span class="hf-user-avatar">${displayName(user).charAt(0).toUpperCase()}</span>
-          <span class="hf-user-name">${displayName(user)}</span>
+          <span class="hf-user-avatar">${esc(displayName(user).charAt(0).toUpperCase())}</span>
+          <span class="hf-user-name">${esc(displayName(user))}</span>
         </button>
         <div class="hf-user-menu" hidden>
-          <div class="hf-user-menu-name">${displayName(user)}</div>
-          <div class="hf-user-menu-email">${user.email || ''}</div>
+          <div class="hf-user-menu-name">${esc(displayName(user))}</div>
+          <div class="hf-user-menu-email">${esc(user.email || '')}</div>
           <a class="hf-user-menu-link" href="${statsHref()}">Statisztika</a>
           <a class="hf-user-menu-link" href="${homeHref()}">Kezdőlap</a>
-          <div class="hf-sync-status" id="ncSyncStatus">☁️ Felhő-szinkron aktív</div>
-          <button class="hf-sync-now" type="button">☁️ Szinkronizálás most</button>
+          <div class="hf-sync-status" id="ncSyncStatus">Felhőmentés bekapcsolva</div>
+          <button class="hf-sync-now" type="button">Szinkronizálás most</button>
           <button class="hf-user-logout" type="button">Kijelentkezés</button>
         </div>`;
       // A home-gomb ELÉ szúrjuk (ha van), egyébként a végére
@@ -1238,27 +1244,30 @@ window.HanziFlowPrefs = (function () {
       // V17: manuális szinkronizálás + státusz
       const syncBtn = chip.querySelector('.hf-sync-now');
       const syncStatusEl = chip.querySelector('#ncSyncStatus');
+      let lastSync = '';                                   // egy szinkron több lépés: ha bármelyik hibás, az egész az
       if (syncBtn && window.HanziFlowSync) {
         syncBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
           syncBtn.disabled = true;
           const orig = syncBtn.textContent;
-          syncBtn.textContent = '⏳ Szinkronizálás...';
-          try { await window.HanziFlowSync.syncNow(); } catch (err) {}
-          syncBtn.textContent = '✓ Kész';
+          syncBtn.textContent = 'Szinkronizálás…';
+          lastSync = '';
+          try { await window.HanziFlowSync.syncNow(); } catch (err) { lastSync = 'error'; }
+          syncBtn.textContent = lastSync === 'synced' ? 'Kész' : 'Nem sikerült';
           setTimeout(() => { syncBtn.textContent = orig; syncBtn.disabled = false; }, 1500);
         });
       }
       if (syncStatusEl && window.HanziFlowSync) {
         window.HanziFlowSync.onStatus((state, detail) => {
+          if (lastSync !== 'error') lastSync = state;
           const el = document.getElementById('ncSyncStatus');
           if (!el) return;
           const map = {
-            syncing: '⏳ Szinkronizálás...',
-            synced:  '☁️ Szinkronizálva',
-            error:   '⚠️ Sync hiba',
-            offline: 'ℹ️ Felhő-sync csak online',
-            idle:    '☁️ Felhő-szinkron aktív'
+            syncing: 'Szinkronizálás…',
+            synced:  'Szinkronizálva',
+            error:   'A szinkronizálás nem sikerült',
+            offline: 'A felhő most nem érhető el',
+            idle:    'Felhőmentés bekapcsolva'
           };
           el.textContent = map[state] || el.textContent;
         });
@@ -1953,9 +1962,9 @@ function initLanding() {
   const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
   const ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 
-  // ── Kezdőlap: szintválasztó (első alkalom), utána öt blokk ──
-  //   1. Folytatás · 2. Mai leckeismétlés · 3. Mai cél (feladatok, a hét napjai) · 4. Szókincs szintenként · 5. Sorozat
-  //   Minden szám a tanuló saját adatából jön (út, ismétlés-ütemező, munkamenet-napló).
+  // ── Kezdőlap: szintválasztó (első alkalom), utána hat blokk ──
+  //   1. Folytatás · 2. Mai szókincsismétlés · 3. Mai leckeismétlés · 4. Mai cél (feladatok, a hét napjai) · 5. Sorozat · 6. Szókincs szintenként
+  //   Minden szám a tanuló saját adatából jön (út, a két ismétlés-ütemező, munkamenet-napló).
   const ICO = {
     go: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     flame: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3.2 2-4 .3 1.5 1 2.3 2 2.5C11.5 9 10.5 6 12 3z"/></svg>'
@@ -2061,7 +2070,7 @@ function initLanding() {
     }));
   }
 
-  // ── Szókincs szintenként: az elvégzett leckék új szavai (HANZIFLOW_LEVEL_WORDS, core.js) ──
+  // ── Szókincs szintenként: az elvégzett leckék új szavai ──
   function wordsCardHtml(v) {
     const LW = (typeof HANZIFLOW_LEVEL_WORDS !== 'undefined') ? HANZIFLOW_LEVEL_WORDS : [];
     if (!LW.length) return '';
@@ -2093,6 +2102,7 @@ function initLanding() {
         <p class="dash-streak-num">${ICO.flame}<strong>${s.current}</strong><span>nap</span></p>
         <p class="dash-text">${text}</p>
         ${s.longest > 1 ? `<p class="dash-streak-best">Leghosszabb: ${s.longest} nap</p>` : ''}
+        <a class="dash-streak-link" href="pages/stats.html">Statisztika</a>
       </section>`;
   }
 
@@ -2677,18 +2687,6 @@ function initLanding() {
 
 function initAuthPages() {
 
-  // Shake CSS injection (auth-only animáció)
-  const shakeStyle = document.createElement('style');
-  shakeStyle.textContent = `
-    @keyframes shake {
-      0%,100% { transform: translateX(0); }
-      20%,60%  { transform: translateX(-6px); }
-      40%,80%  { transform: translateX(6px); }
-    }
-    .shake { animation: shake 0.4s ease; }
-  `;
-  document.head.appendChild(shakeStyle);
-
   // Password visibility toggle
   const togglePw = document.getElementById('togglePw');
   const pwInput  = document.getElementById('password');
@@ -2702,6 +2700,7 @@ function initAuthPages() {
       const isPassword = pwInput.type === 'password';
       pwInput.type = isPassword ? 'text' : 'password';
       eyeIcon.innerHTML = isPassword ? eyeClosed : eyeOpen;
+      togglePw.setAttribute('aria-pressed', isPassword);
     });
   }
 
@@ -2739,7 +2738,7 @@ function initAuthPages() {
       bars.forEach((b, i) => {
         b.className = 'pw-bar' + (i < score ? ' ' + strengthClasses[score - 1] : '');
       });
-      if (pwLabel) pwLabel.textContent = strengthLabels[score - 1] || '';
+      if (pwLabel) pwLabel.textContent = strengthLabels[score - 1] || 'Túl rövid';
     });
   }
 
@@ -2776,6 +2775,7 @@ function initAuthPages() {
       box = document.createElement('div');
       box.id = 'authErrorBox';
       box.className = 'auth-error-box';
+      box.setAttribute('role', 'alert');
       const form = document.querySelector('.auth-form');
       if (form) form.insertBefore(box, form.firstChild);
     }
@@ -2787,6 +2787,8 @@ function initAuthPages() {
     const box = document.getElementById('authErrorBox');
     if (box) box.classList.remove('visible');
   }
+  const OFF = 'A bejelentkezés most nem érhető el. Ellenőrizd az internetkapcsolatot, és pár másodperc múlva próbáld újra.';
+  const EMPTY = 'Add meg az e-mail-címedet és a jelszavadat.';
   // Sikeres belépés/regisztráció után — vissza az indexre
   function redirectAfterAuth() {
     window.location.href = '../index.html';
@@ -2800,14 +2802,14 @@ function initAuthPages() {
       clearAuthError();
       const email = document.getElementById('email')?.value?.trim();
       const pw    = document.getElementById('password')?.value;
-      if (!email || !pw) { shakeForm(); return; }
+      if (!email || !pw) { showAuthError(EMPTY); return; }
       if (!AUTH || !AUTH.isEnabled()) {
-        showAuthError('Az auth csak HTTP szerver alatt működik (GitHub Pages / localhost).');
+        showAuthError(OFF);
         return;
       }
       const btnText = loginBtn.querySelector('.btn-text');
       const orig = btnText ? btnText.textContent : '';
-      if (btnText) btnText.textContent = 'Bejelentkezés...';
+      if (btnText) btnText.textContent = 'Bejelentkezés…';
       if (loginLoader) loginLoader.classList.remove('hidden');
       loginBtn.disabled = true; loginBtn.style.opacity = '0.8';
       try {
@@ -2833,6 +2835,7 @@ function initAuthPages() {
       if (terms && !terms.checked) {
         terms.closest('.form-check')?.classList.add('shake');
         setTimeout(() => terms.closest('.form-check')?.classList.remove('shake'), 500);
+        showAuthError('A regisztrációhoz el kell fogadnod a feltételeket.');
         return;
       }
       const email = document.getElementById('email')?.value?.trim();
@@ -2840,18 +2843,18 @@ function initAuthPages() {
       const pc  = document.getElementById('passwordConfirm')?.value;
       const fname = document.getElementById('firstname')?.value?.trim() || '';
       const lname = document.getElementById('lastname')?.value?.trim() || '';
-      if (!email || !pw) { shakeForm(); return; }
+      if (!email || !pw) { showAuthError(EMPTY); return; }
       if (pw && pc && pw !== pc) {
         if (pwMatchErr) pwMatchErr.classList.remove('hidden');
         return;
       }
       if (!AUTH || !AUTH.isEnabled()) {
-        showAuthError('Az auth csak HTTP szerver alatt működik (GitHub Pages / localhost).');
+        showAuthError(OFF);
         return;
       }
       const btnText = registerBtn.querySelector('.btn-text');
       const orig = btnText ? btnText.textContent : '';
-      if (btnText) btnText.textContent = 'Regisztrálás...';
+      if (btnText) btnText.textContent = 'Regisztráció…';
       if (registerLoader) registerLoader.classList.remove('hidden');
       registerBtn.disabled = true; registerBtn.style.opacity = '0.8';
       try {
@@ -2873,7 +2876,7 @@ function initAuthPages() {
     btn.addEventListener('click', async () => {
       clearAuthError();
       if (!AUTH || !AUTH.isEnabled()) {
-        showAuthError('Az auth csak HTTP szerver alatt működik (GitHub Pages / localhost).');
+        showAuthError(OFF);
         return;
       }
       btn.disabled = true; btn.style.opacity = '0.8';
@@ -2888,70 +2891,68 @@ function initAuthPages() {
     });
   });
 
-  // Input focus icon color
-  document.querySelectorAll('.form-input').forEach(input => {
-    input.addEventListener('focus', () => {
-      input.closest('.input-wrapper')?.querySelector('.input-icon')?.setAttribute('style', 'color: var(--gold)');
-    });
-    input.addEventListener('blur', () => {
-      if (!input.value) {
-        input.closest('.input-wrapper')?.querySelector('.input-icon')?.setAttribute('style', '');
-      }
-    });
-  });
+  // Már bejelentkezve: űrlap helyett a fiók adatai. Folyamatban lévő belépésnél nem vált, mert az oldal úgyis a kezdőlapra megy.
+  const card = document.querySelector('.auth-card');
+  function account(user) {
+    card.querySelector('.auth-account')?.remove();
+    card.classList.toggle('is-signed', !!user);
+    if (!user) return;
+    const el = document.createElement('div');
+    el.className = 'auth-account';
+    el.innerHTML = '<h1>Be vagy jelentkezve</h1><p><strong></strong><span></span></p><a class="btn btn-primary" href="../index.html">Tovább a kezdőlapra</a><button class="btn btn-outline" type="button">Kijelentkezés</button>';
+    el.querySelector('strong').textContent = user.displayName || '';
+    el.querySelector('span').textContent = user.email || '';
+    el.querySelector('button').addEventListener('click', async () => { try { await AUTH.logout(); } catch (e) {} });
+    card.appendChild(el);
+  }
+  const busy = () => [...document.querySelectorAll('#loginBtn, #registerBtn, #googleBtn')].some(b => b.disabled);
+  if (AUTH) {
+    account(AUTH.getCachedUser());
+    AUTH.onChange(user => { if (!busy()) account(user); });
+  }
 }
 
 
 /* ====================================================
-   9b. initStatsPage() — V4 Statisztika oldal ───────
-   stats.html. P1: Practice History (E) nézet — a
-   HanziFlowStats session-logokból. A többi fül (A/B/
-   C/D/F) a V4 következő fázisaiban nyílik.
+   9b. STATISZTIKA (pages/stats.html)
+   ----------------------------------------------------
+   Elv (user-döntés, 2026-12-23): csak ténylegesen mentett eredmény jelenik meg. Nincs összevont pontszám, és a leckekérdések,
+   a gyakorló modulok és a vizsgák eredménye sehol nem adódik össze.
+   Együtt csak a gyakorlás ténye számolódik (sorozat, naptár, kör, kérdés, idő).
+   Források: HanziFlowStats (köreid naplója) · HanziFlowPath (elvégzett leckék) · HanziFlowSRS (leckekérdések ismétlése) ·
+             a modulok profiljai (PROFILE_CONFIG).
+   Az oldal csak olvas: tárolóba egyedül az „Előzmények törlése" ír.
    ==================================================== */
-
 function initStatsPage() {
+  const esc = HanziFlowZh.esc;
+  const el = document.getElementById('statsContent');
+  const DAY_MS = 86400000, LOG_MAX = 1000, PAGE = 50, CHART_DAYS = 60;
 
-  const MODULE_LABELS = {
-    lesson: 'Leckék',
-    tones: 'Tónus-tréner',
-    pinyin: 'Pinyin-tábla',
-    measure: 'Mérőszavak',
-    sentence: 'Mondat-Mester',
-    numbers: 'Dátum, idő, pénz',
-    exam: 'Próbavizsga',
-    tests: 'Dolgozatok'
+  const MODULES = {
+    lesson: ['Leckék', 'path.html'], tones: ['Tónus-tréner', 'tones.html'], pinyin: ['Pinyin-tábla', 'pinyin.html'],
+    measure: ['Mérőszavak', 'measure.html'], sentence: ['Mondat-Mester', 'sentence.html'], numbers: ['Dátum, idő, pénz', 'numbers.html'],
+    tests: ['Dolgozatok', 'tests.html'], exam: ['Próbavizsgák', 'exam.html']
   };
-  const MODE_LABELS = {
+  const name = m => MODULES[m] ? MODULES[m][0] : String(m);
+  const MODES = {
     hear: 'Hallás után', see: 'Jelölés', pairs: 'Szópárok', match: 'Párosító',
     write: 'Beírás', dictate: 'Diktálás', pick: 'Párosítás', sentence: 'Mondatban', count: 'Számolás',
     build: 'Sorba rakás', fill: 'Szócskák', say: 'Kimondás', hsk1: 'HSK 1', hsk2: 'HSK 2', hsk3: 'HSK 3', hsk4: 'HSK 4', hsk5: 'HSK 5', hsk6: 'HSK 6',
-    check: 'Ellenőrzés', listen: 'Hallás utáni kör', read: 'Olvasás', review: 'Ismétlés', retry: 'Hibák újra', quick: 'Gyors kérdések',
+    check: 'Ellenőrzés', listen: 'Hallás utáni kör', read: 'Olvasás', review: 'Ismétlés', retry: 'Hibák újra', quick: 'Gyors kérdések'
   };
-  // Az Áttekintés műszerfal: benne az aktivitás (heatmap, sorozat) és a „mit gyakorolj" is.
-  const TABS = [
-    { id: 'overview',  name: 'Áttekintés', enabled: true  },
-    { id: 'radar',     name: 'Modulok',    enabled: true  },
-    { id: 'analytics', name: 'Elemzés',    enabled: true  },
-    { id: 'history',   name: 'Előzmények', enabled: true  }
+  // Az eredmények három külön csoportja: ezek között semmilyen arány nem átlagolódik.
+  const GROUPS = [
+    { id: 'lesson', name: 'Leckekérdések', mods: ['lesson'] },
+    { id: 'drill', name: 'Gyakorló modulok', mods: ['tones', 'pinyin', 'measure', 'sentence', 'numbers'] },
+    { id: 'exams', name: 'Vizsgák', mods: ['tests', 'exam'] }
   ];
-  let activeTab = 'overview';
-  let radarModule = null;     // V4 P3 — modul drill-down állapot
-
-  /* ── Formázók ──────────────────────────────────── */
-  function pad(n) { return String(n).padStart(2, '0'); }
-  function fmtDate(ts) {
-    const d = new Date(ts);
-    return d.getFullYear() + '. ' + pad(d.getMonth() + 1) + '. ' + pad(d.getDate()) +
-           '.  ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-  }
-  function fmtDuration(ms) {
-    const s = Math.round((ms || 0) / 1000);
-    if (s < 60) return s + ' mp';
-    return Math.floor(s / 60) + ' p ' + pad(s % 60) + ' mp';
-  }
-  // Hibakód → magyar felirat. Elsőként a modulok hiba-katalógusainak `title` mezője
-  // (core.js), aztán a katalóguson kívüli, általános kódok; végső esetben a nyers kód.
-  const ERROR_CATALOGS = [];
+  const okWord = () => 'helyes';
+  const PROFILE_CONFIG = {
+    tones: ['hanziflow_tones_profile_v1', 'toneStats', 'Tónusonként'], measure: ['hanziflow_measure_profile_v1', 'mwStats', 'Mérőszavanként'],
+    sentence: ['hanziflow_sentence_profile_v1', 'ruleStats', 'Szabályonként'], numbers: ['hanziflow_numbers_profile_v1', 'topicStats', 'Témánként'],
+    exam: ['hanziflow_exam_profile_v1', 'sectionStats', 'Részenként'], tests: ['hanziflow_tests_profile_v1', 'partStats', 'Részenként']
+  };
+  const EXAM_MAX = { hsk1: 200, hsk2: 200, hsk3: 300, hsk4: 300, hsk5: 300, hsk6: 300 };   // részenként 100 pont (js/data/exam.js; teszt figyeli)
   const ERROR_LABELS = {
     wrong_form: 'Rossz alak', wrong_choice: 'Rossz válasz', wrong_reading: 'Rossz olvasat',
     wrong_type: 'Rossz típus', wrong_category: 'Rossz kategória', wrong_order: 'Rossz sorrend',
@@ -2964,1007 +2965,303 @@ function initStatsPage() {
     liang_er: '二 a 两 helyett', month_liang: '两月 a 二月 helyett', week_liang: '星期两', sunday: '星期七',
     year_digits: 'Évszám mennyiségként', ban: 'A 半 helye („fél négy")', period: 'Napszak', unit: '块 / 毛 csere', ke: '刻', cha: '差'
   };
-  function errorLabel(code) {
-    const key = String(code || '');
-    for (let i = 0; i < ERROR_CATALOGS.length; i++) {
-      const hit = ERROR_CATALOGS[i][key];
-      if (hit && hit.title) return hit.title;
-    }
-    return ERROR_LABELS[key] || key.replace(/[_-]/g, ' ');
-  }
-  function topError(codes) {
-    if (!codes || !codes.length) return null;
-    const freq = {};
-    codes.forEach(c => { freq[c] = (freq[c] || 0) + 1; });
-    let best = null, n = 0;
-    Object.keys(freq).forEach(c => { if (freq[c] > n) { n = freq[c]; best = c; } });
-    return best ? { code: errorLabel(best), count: n } : null;
-  }
 
-  /* ── V4 P2 — stat-számítók ─────────────────────── */
-  const DAY_MS = 86400000;
-  const MODULE_KEYS = Object.keys(MODULE_LABELS);
-  const TOD_BUCKETS = [
-    { id: 'reggel',  label: 'Reggel',  emoji: '🌅', hint: '5–11 óra' },
-    { id: 'delutan', label: 'Délután', emoji: '☀️', hint: '12–17 óra' },
-    { id: 'este',    label: 'Este',    emoji: '🌆', hint: '18–22 óra' },
-    { id: 'ejszaka', label: 'Éjszaka', emoji: '🌙', hint: '23–4 óra' }
-  ];
-  function bucketOf(h) {
-    if (h >= 5 && h <= 11) return 'reggel';
-    if (h >= 12 && h <= 17) return 'delutan';
-    if (h >= 18 && h <= 22) return 'este';
-    return 'ejszaka';
-  }
-  function dayKey(ts) {
-    const d = new Date(ts);
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-  }
-  function startOfDay(ts) {
-    const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime();
-  }
+  const TABS = [['overview', 'Áttekintés'], ['modules', 'Modulok'], ['analytics', 'Elemzés'], ['history', 'Előzmények']];
+  const view = { tab: 'overview', module: null, group: null, shown: PAGE };
 
-  // Readiness: modul-mastery + frissesség + napi aktivitás (cél: HSK 1)
-  function computeReadiness() {
-    const sessions = HanziFlowStats.getSessions();
-    const now = Date.now();
-    const pm = {};
-    MODULE_KEYS.forEach(m => { pm[m] = { Q: 0, C: 0, last: 0 }; });
-    sessions.forEach(s => {
-      const p = pm[s.module]; if (!p) return;
-      p.Q += s.questionCount || 0;
-      p.C += s.correctCount || 0;
-      if (s.ts > p.last) p.last = s.ts;
-    });
-    let masterySum = 0, freshSum = 0;
-    const moduleScores = {};
-    MODULE_KEYS.forEach(m => {
-      const p = pm[m];
-      if (p.Q === 0) { moduleScores[m] = 0; return; }
-      const accuracy = p.C / p.Q;
-      const coverage = Math.min(1, p.Q / 60);          // ~60 kérdés = teli lefedettség
-      const mastery = accuracy * coverage;
-      masterySum += mastery;
-      const daysSince = (now - p.last) / DAY_MS;
-      const fresh = daysSince <= 2 ? 1
-                  : daysSince >= 21 ? 0.25
-                  : 1 - 0.75 * (daysSince - 2) / 19;
-      freshSum += fresh;
-      moduleScores[m] = Math.round(mastery * 100);
-    });
-    const masteryComp = masterySum / MODULE_KEYS.length;
-    const freshComp   = freshSum   / MODULE_KEYS.length;
-    const weekAgo = startOfDay(now) - 6 * DAY_MS;
-    let activeDays = 0;
-    HanziFlowStats.getDailyAggregates().forEach(d => {
-      if (new Date(d.date + 'T00:00:00').getTime() >= weekAgo) activeDays++;
-    });
-    const activityComp = Math.min(1, activeDays / 5);
-    return {
-      score:     Math.round(100 * (0.55 * masteryComp + 0.20 * freshComp + 0.25 * activityComp)),
-      mastery:   Math.round(masteryComp * 100),
-      freshness: Math.round(freshComp * 100),
-      activity:  Math.round(activityComp * 100),
-      moduleScores: moduleScores
-    };
+  /* ── Formázók ── */
+  const pad = n => String(n).padStart(2, '0');
+  const pct = (c, q) => q ? Math.round(c / q * 100) : 0;
+  const zh = s => esc(s).replace(/[\u3400-\u9fff]+/g, m => '<span lang="zh-CN">' + m + '</span>');
+  const errorLabel = code => ERROR_LABELS[code] || String(code || '').replace(/[_-]/g, ' ');
+  const MONTHS = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+  const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const startOfDay = ts => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const shortDay = ts => { const d = new Date(ts); return MONTHS[d.getMonth()] + ' ' + d.getDate() + '.'; };
+  const fullDay = ts => new Date(ts).getFullYear() + '. ' + shortDay(ts);
+  const clock = ts => { const d = new Date(ts); return d.getHours() + ':' + pad(d.getMinutes()); };
+  function time(ms) {
+    const s = Math.round((ms || 0) / 1000), m = Math.round(s / 60);
+    return s < 60 ? s + ' mp' : m < 60 ? m + ' perc' : Math.floor(m / 60) + ' óra' + (m % 60 ? ' ' + m % 60 + ' perc' : '');
   }
+  const readJson = key => { try { return JSON.parse(localStorage.getItem(key) || 'null') || null; } catch (e) { return null; } };
 
-  // Felkészültség: küszöb-átlépéskor ünneplés
-  // Tier-küszöbök: 25 / 50 / 75 / 90. Csak NÖVEKVŐ átlépésnél triggerel.
-  // localStorage: 'hanziflow_last_readiness_tier' eltárolja a legmagasabb elért tier-t.
-  function tierForScore(score) {
-    if (score >= 90) return 90;
-    if (score >= 75) return 75;
-    if (score >= 50) return 50;
-    if (score >= 25) return 25;
-    return 0;
+  /* ── Mentett adatok ── */
+  const sessions = () => HanziFlowStats.getSessions().filter(s => s && s.ts);
+  const of = mods => sessions().filter(s => mods.includes(s.module));
+  function total(list) {
+    const t = { rounds: list.length, partial: 0, q: 0, c: 0, ms: 0 };
+    list.forEach(s => { t.q += s.questionCount || 0; t.c += s.correctCount || 0; t.ms += s.durationMs || 0; if (s.partial) t.partial++; });
+    return t;
   }
-  const TIER_MESSAGES = {
-    25: { title: '🌱 Első küszöb!',     sub: '25% — megtetted az első lépéseket.' },
-    50: { title: '🏮 Félút!',           sub: '50% — szilárd alapokon állsz.' },
-    75: { title: '🐉 Erős készültség!', sub: '75% — már sokat tudsz.' },
-    90: { title: '✨ Mester szint!',    sub: '90% — kiváló kínai tudás. Tarts ki!' }
-  };
-  function checkReadinessTierMilestone() {
-    if (!window.HanziFlowMotion || !window.HanziFlowMotion.celebrate) return;
-    const rd = computeReadiness();
-    const newTier = tierForScore(rd.score);
-    let lastTier = 0;
-    try { lastTier = parseInt(localStorage.getItem('hanziflow_last_readiness_tier') || '0', 10) || 0; }
-    catch (e) {}
-    if (newTier > lastTier && TIER_MESSAGES[newTier]) {
-      // Új tier átlépve — celebrate (800ms delay-vel, hogy a felhasználó lássa az új score-t)
-      const msg = TIER_MESSAGES[newTier];
-      setTimeout(() => {
-        window.HanziFlowMotion.celebrate({ message: msg.title, subtitle: msg.sub, duration: 1700 });
-      }, 800);
-      try { localStorage.setItem('hanziflow_last_readiness_tier', String(newTier)); }
-      catch (e) {}
-    } else if (newTier < lastTier) {
-      // Ha lecsökkent a score (pl. clearSessions után), reseteljük a track-et
-      try { localStorage.setItem('hanziflow_last_readiness_tier', String(newTier)); }
-      catch (e) {}
-    }
-  }
-
-  // Egymást követő naptári napok streakje
-  //   (a számítás a HanziFlowStats-ban van: a kezdőlap napi célja ugyanebből dolgozik)
-  function computeStreak() { return HanziFlowStats.getStreak(); }
-
-  function todayStats() { return HanziFlowStats.getToday(); }
-
-  // Heatmap — az elmúlt egy év (53 hét × 7 nap), hétfő-kezdő hetek, GitHub-szerű elrendezés.
-  //   level 0–4: a napi kérdésszám a legaktívabb naphoz mérve.
-  const HM_MONTHS = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
-  function heatmapData() {
-    const map = {};
-    let maxQ = 1;
-    HanziFlowStats.getDailyAggregates().forEach(d => {
-      map[d.date] = d; if (d.questions > maxQ) maxQ = d.questions;
-    });
-    const today = startOfDay(Date.now());
-    const todayDow = (new Date(today).getDay() + 6) % 7;   // hétfő = 0
-    const WEEKS = 53;
-    const start = new Date(today);
-    start.setDate(start.getDate() - todayDow - (WEEKS - 1) * 7);
-    const cells = [], months = [];
-    let totalQ = 0, activeDays = 0, lastMonth = -1;
-    for (let i = 0; i < WEEKS * 7; i++) {
-      const dt = new Date(start); dt.setDate(start.getDate() + i);   // naptári lépés (óraátállítás-biztos)
-      const ts = dt.getTime();
-      const d = map[dayKey(ts)];
-      const q = d ? d.questions : 0;
-      let level = 0;
-      if (q > 0) level = q >= maxQ * 0.75 ? 4 : q >= maxQ * 0.5 ? 3 : q >= maxQ * 0.25 ? 2 : 1;
-      const future = ts > today;
-      if (!future && q > 0) { totalQ += q; activeDays++; }
-      cells.push({ ts: ts, q: q, sessions: d ? d.sessions : 0, accuracy: d ? d.accuracy : 0,
-                   level: level, future: future, today: ts === today });
-      // hónap-felirat: annak a hétnek az oszlopa fölé, amelyikben a hónap első hétfője van
-      if (i % 7 === 0 && dt.getMonth() !== lastMonth) {
-        lastMonth = dt.getMonth();
-        months.push({ week: i / 7, label: HM_MONTHS[lastMonth] });
-      }
-    }
-    return { cells: cells, weeks: WEEKS, months: months, totalQ: totalQ, activeDays: activeDays };
-  }
-
-  function timeOfDayData() {
-    const b = {};
-    TOD_BUCKETS.forEach(x => { b[x.id] = { sessions: 0, Q: 0, C: 0 }; });
-    HanziFlowStats.getSessions().forEach(s => {
-      const bk = b[bucketOf(new Date(s.ts).getHours())];
-      bk.sessions++; bk.Q += s.questionCount || 0; bk.C += s.correctCount || 0;
-    });
-    return TOD_BUCKETS.map(x => ({
-      id: x.id, label: x.label, emoji: x.emoji, hint: x.hint,
-      sessions: b[x.id].sessions,
-      accuracy: b[x.id].Q > 0 ? Math.round(b[x.id].C / b[x.id].Q * 100) : 0
-    }));
-  }
-
-  // Legjobb tanulási idő — a legjobb pontosságú napszak (min. 2 kör)
-  function bestStudyTime(tod) {
-    let best = null;
-    tod.forEach(t => {
-      if (t.sessions >= 2 && (!best || t.accuracy > best.accuracy)) best = t;
-    });
-    return best;
-  }
-
-  // Readiness ring SVG (kézzel rajzolt)
-  function ringSvg(score) {
-    const r = 80, C = 2 * Math.PI * r;
-    const off = C * (1 - Math.max(0, Math.min(100, score)) / 100);
-    const tone = score >= 70 ? 'ring-hi' : score >= 40 ? 'ring-mid' : 'ring-lo';
-    // V8 polish: kezdeti offset = teljes kerület (üres ring), data-target-offset
-    // attribútumban tároljuk a célt → a renderelés után JS animálja a CSS transition-ön át.
-    return `
-      <svg class="readiness-ring ${tone}" viewBox="0 0 200 200" data-target-offset="${off.toFixed(1)}">
-        <circle class="ring-track" cx="100" cy="100" r="${r}" />
-        <circle class="ring-fill" cx="100" cy="100" r="${r}"
-                stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}"
-                transform="rotate(-90 100 100)" />
-      </svg>`;
-  }
-
-  function animateReadinessRings(root) {
-    const svgs = (root || document).querySelectorAll('.readiness-ring[data-target-offset]');
-    svgs.forEach(svg => {
-      const target = svg.getAttribute('data-target-offset');
-      const fill = svg.querySelector('.ring-fill');
-      if (!fill || !target) return;
-      // Egy frame után állítjuk → CSS transition triggerel
-      requestAnimationFrame(() => {
-        setTimeout(() => fill.setAttribute('stroke-dashoffset', target), 50);
-      });
-      svg.removeAttribute('data-target-offset');
-    });
-  }
-
-  function emptyState(icon, title, sub) {
-    return `
-      <div class="stats-empty glass-panel">
-        <div class="stats-empty-icon">${icon}</div>
-        <p>${title}</p>
-        <p class="stats-empty-sub">${sub}</p>
-        <a href="modules.html" class="btn btn-primary glow-effect">Irány a modulok →</a>
-      </div>`;
-  }
-
-  /* ── V4 P3 — radar + analytics helperek ────────── */
-  // Radar tengely-sorrend (V5 bővítve: + Mintázatok)
-  const RADAR_ORDER = ['lesson', 'tones', 'pinyin', 'measure', 'sentence', 'numbers', 'exam', 'tests'];
-  const RADAR_LABELS = { lesson: 'Leckék', tones: 'Tónusok', pinyin: 'Pinyin', measure: 'Mérőszavak', sentence: 'Mondatok', numbers: 'Számok', exam: 'Vizsga', tests: 'Dolgozat' };
-  // Profil-alapú al-bontás (a modulok saját localStorage profiljaiból)
-  const PROFILE_CONFIG = {
-    tones: { key: 'hanziflow_tones_profile_v1', stats: [
-      { field: 'toneStats', title: 'Tónusonként' } ] },
-    measure: { key: 'hanziflow_measure_profile_v1', stats: [
-      { field: 'mwStats', title: 'Mérőszavanként' } ] },
-    sentence: { key: 'hanziflow_sentence_profile_v1', stats: [
-      { field: 'ruleStats', title: 'Szabályonként' } ] },
-    numbers: { key: 'hanziflow_numbers_profile_v1', stats: [
-      { field: 'topicStats', title: 'Témánként' } ] },
-    exam: { key: 'hanziflow_exam_profile_v1', stats: [
-      { field: 'sectionStats', title: 'Részenként' } ] },
-    tests: { key: 'hanziflow_tests_profile_v1', stats: [
-      { field: 'partStats', title: 'Részenként' } ] }
-  };
-
-  // a címkékben álló írásjegyek lang="zh-CN" alá kerülnek (különben japán változat jelenhet meg)
-  const zhLabel = s => String(s).replace(/[\u3400-\u9fff]+/g, m => '<span lang="zh-CN">' + m + '</span>');
-  function cleanKey(k) {
-    const s = String(k).replace(/[_-]/g, ' ');
-    return s.charAt(0).toUpperCase() + s.slice(1);
-  }
-  function readJson(key) {
-    try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; }
-  }
-
-  // Egy modul session-log statja (per-mód bontással)
-  function moduleSessionStats(moduleKey) {
-    const sess = HanziFlowStats.getSessions().filter(s => s.module === moduleKey);
-    const modes = {};
-    let Q = 0, C = 0, dur = 0;
-    sess.forEach(s => {
-      Q += s.questionCount || 0; C += s.correctCount || 0; dur += s.durationMs || 0;
-      const m = modes[s.mode] = modes[s.mode] || { Q: 0, C: 0, n: 0 };
-      m.Q += s.questionCount || 0; m.C += s.correctCount || 0; m.n++;
-    });
-    return {
-      rounds: sess.length, questions: Q, correct: C, durationMs: dur,
-      accuracy: Q > 0 ? Math.round(C / Q * 100) : 0,
-      modes: Object.keys(modes).map(k => ({
-        mode: k, rounds: modes[k].n, questions: modes[k].Q,
-        pct: modes[k].Q > 0 ? Math.round(modes[k].C / modes[k].Q * 100) : 0
-      }))
-    };
-  }
-
-  // Profil-alapú al-bontások egy modulhoz (Godan/Ichidan, te/nai/masu, kategória…)
-  function subBreakdowns(moduleKey) {
-    const out = [];
-    const cfg = PROFILE_CONFIG[moduleKey];
-    if (cfg) {
-      const p = readJson(cfg.key);
-      if (p) cfg.stats.forEach(s => {
-        const obj = p[s.field];
-        if (obj && Object.keys(obj).length) {
-          const rows = Object.keys(obj).map(k => {
-            const st = obj[k] || {};
-            const a = st.attempts || 0, c = st.correct || 0;
-            return { label: cleanKey(k), attempts: a, correct: c,
-                     pct: a > 0 ? Math.round(c / a * 100) : 0 };
-          }).sort((x, y) => x.pct - y.pct);   // gyengétől erősig
-          out.push({ title: s.title, kind: 'rate', rows: rows });
-        }
-      });
-    }
-    if (moduleKey === 'listening') {
-      const p = readJson('hanziflow_listening_profile_v1');
-      if (p && p.trapErrors) {
-        const rows = Object.keys(p.trapErrors)
-          .map(k => ({ label: errorLabel(k), count: p.trapErrors[k] || 0 }))
-          .sort((x, y) => y.count - x.count);
-        if (rows.some(r => r.count > 0))
-          out.push({ title: 'Hang-csapda hibák', kind: 'count', rows: rows });
-      }
-    }
+  function byKey(list, key) {
+    const out = {};
+    list.forEach(s => { const k = key(s); (out[k] = out[k] || []).push(s); });
     return out;
   }
-
-  // Pontosság-trend napi bontásban
-  function trendData() {
-    return HanziFlowStats.getDailyAggregates().map(d => ({
-      date: d.date, accuracy: d.accuracy, questions: d.questions
-    }));
+  function parts(module) {
+    const cfg = PROFILE_CONFIG[module], p = cfg && readJson(cfg[0]), obj = p && p[cfg[1]];
+    return Object.keys(obj || {}).map(k => ({ label: k.charAt(0).toUpperCase() + k.slice(1), q: (obj[k] || {}).attempts || 0, c: (obj[k] || {}).correct || 0 }))
+      .filter(r => r.q).sort((a, b) => a.c / a.q - b.c / b.q || b.q - a.q);
   }
-
-  // Radar SVG — kézzel rajzolt, 6 tengely
-  function radarSvg(items) {
-    const cx = 175, cy = 150, R = 96, n = items.length;
-    const pt = (r, i) => {
-      const a = (i / n) * 2 * Math.PI - Math.PI / 2;
-      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  // elvégzett leckék szintenként: a tanulási úton mentett jelölések (az átugrott előkészítő nem számít elvégzettnek)
+  function lessonLevels() {
+    const done = {};
+    HanziFlowPath.view().rows.forEach(r => { const m = /^l(\d+)-lesson$/.exec(r.step.id); if (m && r.done) done[m[1]] = true; });
+    return HANZIFLOW_LEVEL_WORDS.map(l => ({ name: l.name, all: l.words.length, done: l.words.filter((n, i) => done[l.from + i]).length }));
+  }
+  // megírt dolgozatok és próbavizsgák, a mentett jegyekkel és pontokkal; a címük a tanulási útból jön
+  function papers() {
+    const title = id => ((HANZIFLOW_PATH.find(s => s.id === id) || {}).title || '').replace(/^(Dolgozat|Próbavizsga): /, '');
+    const t = (readJson(PROFILE_CONFIG.tests[0]) || {}).tests || {}, e = readJson(PROFILE_CONFIG.exam[0]) || {}, order = HANZIFLOW_PATH.map(s => s.id);
+    return {
+      tests: Object.keys(t).filter(id => t[id] && t[id].attempts).sort((a, b) => order.indexOf('test-' + a) - order.indexOf('test-' + b))
+        .map(id => ({ title: title('test-' + id) || id, mark: t[id].grade, sub: 'legjobb: ' + t[id].best + '% · ' + t[id].attempts + ' megírás' })),
+      exams: Object.keys(e.exams || {}).filter(id => e.exams[id]).sort()
+        .map(id => ({ title: MODES[id] || id, points: (e.best || {})[id] || 0, max: EXAM_MAX[id], n: e.exams[id] }))
     };
-    const polyOf = rr => items.map((_, i) => pt(rr, i).map(v => v.toFixed(1)).join(',')).join(' ');
-    let grid = '';
-    [0.25, 0.5, 0.75, 1].forEach(f => { grid += `<polygon class="radar-grid" points="${polyOf(R * f)}" />`; });
-    let axes = '';
-    items.forEach((_, i) => {
-      const [x, y] = pt(R, i);
-      axes += `<line class="radar-axis" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" />`;
-    });
-    const dataPts = items.map((it, i) =>
-      pt(R * Math.max(0, Math.min(100, it.value)) / 100, i).map(v => v.toFixed(1)).join(',')).join(' ');
-    let dots = '', labels = '';
-    items.forEach((it, i) => {
-      const [dx, dy] = pt(R * Math.max(0, Math.min(100, it.value)) / 100, i);
-      dots += `<circle class="radar-dot" cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="3.6" />`;
-      const [lx, ly] = pt(R + 20, i);
-      const anchor = Math.abs(lx - cx) < 8 ? 'middle' : (lx > cx ? 'start' : 'end');
-      labels += `<text class="radar-label" x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="${anchor}">${it.label}</text>`;
-      labels += `<text class="radar-label-val" x="${lx.toFixed(1)}" y="${(ly + 15).toFixed(1)}" text-anchor="${anchor}">${it.value}</text>`;
-    });
-    return `<svg viewBox="0 0 350 300" class="radar-svg">
-      ${grid}${axes}
-      <polygon class="radar-data" points="${dataPts}" />
-      ${dots}${labels}
-    </svg>`;
   }
 
-  // Vonaldiagram SVG — kézzel rajzolt
-  function lineSvg(points, opts) {
-    opts = opts || {};
-    if (points.length === 0) return '';
-    const W = 600, H = 190, padL = 38, padR = 14, padT = 14, padB = 30;
-    const iw = W - padL - padR, ih = H - padT - padB;
-    const max = opts.max || 100;
-    const xAt = i => padL + (points.length === 1 ? iw / 2 : iw * i / (points.length - 1));
-    const yAt = v => padT + ih * (1 - Math.max(0, Math.min(max, v)) / max);
-    let grid = '';
-    [0, 0.5, 1].forEach(f => {
-      const y = padT + ih * f;
-      grid += `<line class="ln-grid" x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" />`;
-      grid += `<text class="ln-axis" x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end">${Math.round(max * (1 - f))}</text>`;
-    });
-    const line = points.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.value).toFixed(1)}`).join(' ');
-    const area = `${padL},${(padT + ih).toFixed(1)} ${line} ${xAt(points.length - 1).toFixed(1)},${(padT + ih).toFixed(1)}`;
-    let dots = '';
-    points.forEach((p, i) => {
-      dots += `<circle class="ln-dot" cx="${xAt(i).toFixed(1)}" cy="${yAt(p.value).toFixed(1)}" r="3.2">` +
-              `<title>${p.label}: ${p.value}${opts.unit || ''}</title></circle>`;
-    });
-    return `<svg viewBox="0 0 ${W} ${H}" class="line-svg">
-      ${grid}
-      <polygon class="ln-area" points="${area}" />
-      <polyline class="ln-line" points="${line}" />
-      ${dots}
-    </svg>`;
+  /* ── Közös elemek ── */
+  const bar = (part, all, cls) => `<span class="st-bar" aria-hidden="true"><span${cls ? ' class="' + cls + '"' : ''} style="width: ${all ? (part / all * 100).toFixed(2) : 0}%"></span></span>`;
+  const card = (title, body, cls) => `<section class="st-card${cls ? ' ' + cls : ''}">${title ? `<h2 class="st-card-title">${title}</h2>` : ''}${body}</section>`;
+  const empty = (title, text) => `<section class="st-card st-empty"><h2 class="st-card-title">${title}</h2><p class="st-note">${text}</p><a class="btn btn-primary" href="path.html#itt">Tanulási út megnyitása</a></section>`;
+  const nums = list => `<dl class="st-nums">${list.map(x => `<div><dt>${x[1]}</dt><dd>${x[0]}</dd></div>`).join('')}</dl>`;
+  const LEGEND = [['known', 'Tudom'], ['learn', 'Tanulom'], ['hard', 'Nehéz'], ['open', 'Leckéből ismert']];
+  const logNote = () => sessions().length >= LOG_MAX ? `<p class="st-note">A napló a legutóbbi ${LOG_MAX} kört őrzi: az ennél régebbi körök itt már nem számítanak.</p>` : '';
+
+  /* ── Áttekintés ── */
+  const ICON = (d => ({
+    flame: d('<path d="M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3.2 2-4 .3 1.5 1 2.3 2 2.5C11.5 9 10.5 6 12 3z"/>'),
+    next: d('<path d="m9 6 6 6-6 6"/>'), back: d('<path d="m15 18-6-6 6-6"/>')
+  }))(p => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>');
+
+  function heroHtml() {
+    const today = HanziFlowStats.getToday(), s = HanziFlowStats.getStreak();
+    return `
+      <section class="st-hero" aria-label="Sorozat és a mai nap">
+        <div class="st-streak">
+          <span class="st-streak-flame${s.current ? ' is-lit' : ''}">${ICON.flame}</span>
+          <div class="st-streak-text"><span class="st-streak-num">${s.current}</span><span class="st-streak-label">napos sorozat</span></div>
+          ${s.longest > s.current ? `<span class="st-streak-best">leghosszabb: ${s.longest} nap</span>` : ''}
+        </div>
+        <dl class="st-vitals">
+          <div class="st-vital"><dd>${today.rounds}</dd><dt>mai kör</dt></div>
+          <div class="st-vital"><dd>${today.questions}</dd><dt>mai kérdés</dt></div>
+          <div class="st-vital"><dd>${today.rounds ? time(today.durationMs) : '–'}</dd><dt>mai idő</dt></div>
+        </dl>
+      </section>`;
   }
 
-  /* ── Fül-sáv ───────────────────────────────────── */
-  function renderTabs() {
-    document.getElementById('statsTabs').innerHTML = TABS.map(t => `
-      <button class="stats-tab ${t.id === activeTab ? 'active' : ''} ${t.enabled ? '' : 'stats-tab-locked'}"
-              data-tab="${t.id}" ${t.enabled ? '' : 'disabled'}>
-        ${t.name}${t.enabled ? '' : ' 🔒'}
-      </button>
-    `).join('');
-    // telefonon a fül-sáv vízszintesen görgethető: az aktív fül legyen látható
-    const bar = document.getElementById('statsTabs'), act = bar.querySelector('.stats-tab.active');
-    if (act && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, act.offsetLeft - (bar.clientWidth - act.offsetWidth) / 2);
-    document.querySelectorAll('.stats-tab').forEach(btn => {
-      if (btn.disabled) return;
-      btn.addEventListener('click', () => {
-        activeTab = btn.dataset.tab;
-        radarModule = null;
-        renderTabs();
-        renderContent();
-      });
-    });
+  function progressHtml() {
+    const levels = lessonLevels(), done = levels.reduce((a, l) => a + l.done, 0), srs = HanziFlowSRS.dueInfo('lesson:'), p = papers();
+    return `<div class="st-pair">
+      ${card('Elvégzett leckék', `<ul class="st-rows">${levels.map(l => `<li><span class="st-row-top"><strong>${l.name}</strong><span>${l.done} / ${l.all}</span></span>${bar(l.done, l.all, l.done === l.all ? 'is-ok' : '')}</li>`).join('')}</ul>
+        <p class="st-note">${done ? `Összesen ${done} lecke. A HSK 1 az előkészítő leckét is tartalmazza.` : 'Még nincs elvégzett leckéd.'}</p>`)}
+      ${card('Dolgozatok és próbavizsgák', p.tests.length || p.exams.length ? `<ul class="st-rows is-lined">
+          ${p.tests.map(x => `<li class="st-paper"><span><strong>${zh(x.title)}</strong><span class="st-sub">${x.sub}</span></span><span class="st-mark" aria-label="jegy: ${x.mark}">${x.mark}</span></li>`).join('')}
+          ${p.exams.map(x => `<li class="st-paper"><span><strong>Próbavizsga: ${esc(x.title)}</strong><span class="st-sub">${x.n} megírás</span></span><span class="st-points" aria-label="legjobb eredmény">${x.points}${x.max ? `<small> / ${x.max} pont</small>` : '<small> pont</small>'}</span></li>`).join('')}
+        </ul><p class="st-note">A legjobb eredményeid. A félbehagyott dolgozat nem kap jegyet.</p>`
+        : '<p class="st-note">Még nem írtál dolgozatot vagy próbavizsgát.</p><a class="btn btn-outline" href="tests.html">Dolgozatok megnyitása</a>')}
+    </div>
+    ${card('Leckekérdések ismétlése', srs.total ? `${nums([[srs.due, 'most esedékes'], [srs.total, 'kérdés az ismétlésben']])}
+        <p class="st-note">Azok a kérdések, amelyekre a leckékben és a dolgozatokban már válaszoltál.</p><a class="btn btn-outline" href="lesson.html?review=1">Leckeismétlés</a>`
+        : '<p class="st-note">Az első elvégzett kérdéssor után innen látod, mi vár ismétlésre.</p>')}
+`;
   }
 
-  function renderContent() {
-    if      (activeTab === 'overview')  renderOverview();
-    else if (activeTab === 'radar')     renderRadar();
-    else if (activeTab === 'analytics') renderAnalytics();
-    else if (activeTab === 'history')   renderHistory();
-    else renderComingSoon();
-  }
-
-  function renderComingSoon() {
-    document.getElementById('statsContent').innerHTML = `
-      <div class="stats-empty glass-panel">
-        <div class="stats-empty-icon">🚧</div>
-        <p>Ez a nézet a V4 következő fázisában készül el.</p>
-        <p class="stats-empty-sub">Addig is: az „Előzmények" fülön látod a befejezett köreidet.</p>
-      </div>`;
-  }
-
-  /* ── E) Practice History ───────────────────────── */
-  function renderHistory() {
-    const sessions = HanziFlowStats.getSessions().slice().reverse(); // legújabb elöl
-    const el = document.getElementById('statsContent');
-
-    if (sessions.length === 0) {
-      el.innerHTML = `
-        <div class="stats-empty glass-panel">
-          <div class="stats-empty-icon">📋</div>
-          <p>Még nincs gyakorlási előzményed.</p>
-          <p class="stats-empty-sub">Játssz le egy teljes kört bármelyik modulban —
-            a kör végén automatikusan ide mentődik.</p>
-          <a href="modules.html" class="btn btn-primary glow-effect">Irány a modulok →</a>
-        </div>`;
-      return;
+  // Az elmúlt egy év, hetenként egy oszlop (hétfőtől). A szín a napi kérdésszám a legaktívabb naphoz mérve.
+  function heatmapHtml() {
+    const map = {};
+    let max = 1;
+    HanziFlowStats.getDailyAggregates().forEach(d => { map[d.date] = d; if (d.questions > max) max = d.questions; });
+    const now = startOfDay(Date.now()), WEEKS = 53, start = new Date(now);
+    start.setDate(start.getDate() - (start.getDay() + 6) % 7 - (WEEKS - 1) * 7);
+    const months = [];
+    let cells = '', q = 0, days = 0, last = -1;
+    for (let i = 0; i < WEEKS * 7; i++) {
+      const dt = new Date(start); dt.setDate(start.getDate() + i);      // naptári lépés: az óraátállítás nem tolja el
+      const ts = dt.getTime(), d = map[dayKey(ts)], n = d ? d.questions : 0;
+      if (n && ts <= now) { q += n; days++; }
+      const level = n ? Math.min(4, Math.floor(n / max * 4) + 1) : 0;
+      const tip = ts > now ? '' : fullDay(ts) + ': ' + (d ? d.sessions + ' kör, ' + n + ' kérdés, ' + time(d.durationMs) : 'nem gyakoroltál');
+      cells += `<i class="hm-c hm-l${level}${ts > now ? ' hm-future' : ''}${ts === now ? ' hm-today' : ''}"${tip ? ` data-tip="${tip}" title="${tip}"` : ''}></i>`;
+      if (i % 7 === 0 && dt.getMonth() !== last) { last = dt.getMonth(); months.push({ week: i / 7, label: MONTHS[last] }); }
     }
-
-    const totalQ = sessions.reduce((s, x) => s + (x.questionCount || 0), 0);
-    const totalC = sessions.reduce((s, x) => s + (x.correctCount || 0), 0);
-    const acc = totalQ > 0 ? Math.round((totalC / totalQ) * 100) : 0;
-
-    const rows = sessions.map(s => {
-      const pct = s.questionCount > 0 ? Math.round((s.correctCount / s.questionCount) * 100) : 0;
-      const cls = pct >= 80 ? 'sh-ok' : pct >= 50 ? 'sh-warn' : 'sh-bad';
-      const te = topError(s.errorCodes);
-      const statusCls = s.partial ? 'sh-status-partial' : 'sh-status-done';
-      const statusTxt = s.partial ? '⏸ Félbehagyott' : '✓ Befejezett';
-      return `
-        <div class="sh-row ${cls}${s.partial ? ' sh-row-partial' : ''}">
-          <div class="sh-main">
-            <span class="sh-module">${MODULE_LABELS[s.module] || s.module}</span>
-            <span class="sh-mode">${MODE_LABELS[s.mode] || s.mode}</span>
-            <span class="sh-status ${statusCls}">${statusTxt}</span>
-            <span class="sh-date">${fmtDate(s.ts)}</span>
-          </div>
-          <div class="sh-stats">
-            <span class="sh-score">${s.correctCount}/${s.questionCount}</span>
-            <span class="sh-pct">${pct}%</span>
-            <span class="sh-dur">⏱ ${fmtDuration(s.durationMs)}</span>
-            ${te ? `<span class="sh-err">fő hiba: ${te.code}${te.count > 1 ? ' ×' + te.count : ''}</span>` : ''}
-          </div>
-        </div>`;
-    }).join('');
-
-    const doneCount    = sessions.filter(s => !s.partial).length;
-    const partialCount = sessions.length - doneCount;
-
-    el.innerHTML = `
-      <div class="sh-summary glass-panel">
-        <div class="sh-sum-stat"><span class="sh-sum-num">${doneCount}</span><span class="sh-sum-label">befejezett kör</span></div>
-        <div class="sh-sum-stat"><span class="sh-sum-num">${partialCount}</span><span class="sh-sum-label">félbehagyott kör</span></div>
-        <div class="sh-sum-stat"><span class="sh-sum-num">${totalQ}</span><span class="sh-sum-label">összes kérdés</span></div>
-        <div class="sh-sum-stat"><span class="sh-sum-num">${acc}%</span><span class="sh-sum-label">össz-pontosság</span></div>
-        <button class="sh-clear" id="shClear" type="button">Előzmények törlése</button>
-      </div>
-      <div class="sh-list">${rows}</div>
-    `;
-
-    const clr = document.getElementById('shClear');
-    if (clr) clr.addEventListener('click', () => {
-      HanziFlowRound.confirmDelete('Törlöd az előzményeket?', 'A teljes gyakorlási előzmény elvész, vele a statisztika is. Ez nem vonható vissza.', () => {
-        HanziFlowStats.clearSessions();
-        renderHistory();
-      });
-    });
-  }
-
-  /* ── A) Áttekintés — műszerfal ─────────────────── */
-  const ICON = {
-    flame:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-1.6.6-2.7 1.4-3.6.3 1.4 1 2.2 1.9 2.4C10 9 10.6 6 12 3z"/></svg>',
-    rounds: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="13" height="15" rx="3"/><path d="M8 5V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-2"/></svg>',
-    target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
-    clock:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
-  };
-
-  function todayBlurb(today, streak) {
-    if (today.rounds === 0) {
-      return streak.current > 0
-        ? 'Ma még nem gyakoroltál. Egy gyors kör életben tartja a sorozatot.'
-        : 'Ma még nem gyakoroltál. Egy rövid kör is számít.';
-    }
-    if (today.accuracy >= 85) return 'Kiváló forma ma: ' + today.accuracy + '% pontosság.';
-    if (today.accuracy >= 60) return 'Szép munka ma, így tovább.';
-    return 'A kitartás a lényeg: a mai körök is építenek.';
-  }
-
-  function fmtShort(ms) {
-    const s = Math.round((ms || 0) / 1000);
-    return s < 60 ? s + ' mp' : Math.round(s / 60) + ' perc';
-  }
-  function fmtDay(ts) {
-    const d = new Date(ts);
-    return d.getFullYear() + '. ' + HM_MONTHS[d.getMonth()] + ' ' + d.getDate() + '.';
-  }
-
-  // Éves heatmap (GitHub-szerű): hetek oszlopban, napok sorban, hónap-feliratok felül.
-  function heatmapHtml(hm) {
-    const cells = hm.cells.map(c => {
-      const tip = c.future ? '' : fmtDay(c.ts) + ': ' + (c.q > 0 ? c.q + ' kérdés, ' + c.sessions + ' kör, ' + c.accuracy + '%' : 'nem gyakoroltál');
-      return '<i class="hm-c hm-l' + c.level + (c.future ? ' hm-future' : '') + (c.today ? ' hm-today' : '') + '"' +
-        (tip ? ' data-tip="' + tip + '" title="' + tip + '"' : '') + '></i>';
-    }).join('');
-    const months = hm.months.map((m, i) => {
-      const next = hm.months[i + 1];
-      // túl szoros felirat (2 hétnél rövidebb hely) kimarad
-      if (next && next.week - m.week < 3) return '';
-      return '<span style="grid-column: ' + (m.week + 1) + ' / span ' + Math.min(3, hm.weeks - m.week) + '">' + m.label + '</span>';
-    }).join('');
+    const text = q ? `${q} kérdés az elmúlt egy évben, ${days} aktív napon` : 'Az elmúlt egy évben még nincs mentett köröd';
     return `
       <div class="hm">
         <div class="hm-dows" aria-hidden="true"><span>H</span><span></span><span>Sze</span><span></span><span>P</span><span></span><span></span></div>
-        <div class="hm-scroll" id="hmScroll" tabindex="0" role="img"
-             aria-label="Aktivitás az elmúlt egy évben: ${hm.totalQ} kérdés ${hm.activeDays} aktív napon">
-          <div class="hm-months" style="grid-template-columns: repeat(${hm.weeks}, var(--hm-cell))">${months}</div>
+        <div class="hm-scroll" id="hmScroll" tabindex="0" role="img" aria-label="${text}">
+          <div class="hm-months" style="grid-template-columns: repeat(${WEEKS}, var(--hm-cell))">${months.map((m, i) => months[i + 1] && months[i + 1].week - m.week < 3 ? ''
+            : `<span style="grid-column: ${m.week + 1} / span ${Math.min(3, WEEKS - m.week)}">${m.label}</span>`).join('')}</div>
           <div class="hm-grid">${cells}</div>
         </div>
       </div>
-      <div class="hm-foot">
-        <span class="hm-caption" id="hmCaption">${hm.totalQ} kérdés az elmúlt egy évben, ${hm.activeDays} aktív napon</span>
-        <span class="hm-legend" aria-hidden="true">
-          kevesebb
-          <i class="hm-c hm-l0"></i><i class="hm-c hm-l1"></i><i class="hm-c hm-l2"></i><i class="hm-c hm-l3"></i><i class="hm-c hm-l4"></i>
-          több
-        </span>
-      </div>`;
+      <div class="hm-foot"><span class="hm-caption" id="hmCaption" aria-live="polite">${text}</span>
+        <span class="hm-legend" aria-hidden="true">kevesebb ${[0, 1, 2, 3, 4].map(n => `<i class="hm-c hm-l${n}"></i>`).join('')} több</span></div>`;
+  }
+
+  // Teendők a mentett adatokból: esedékes ismétlés, gyenge altéma (legalább 8 válasz, 60% alatt), rég nem nyitott modul
+  function todoHtml() {
+    const out = [], srs = HanziFlowSRS.dueInfo('lesson:'), now = startOfDay(Date.now());
+    if (srs.due) out.push(['Leckekérdések ismétlése', srs.due + ' kérdés esedékes.', 'lesson.html?review=1']);
+    const weak = [];
+    GROUPS[1].mods.forEach(m => parts(m).forEach(r => { if (r.q >= 8 && r.c / r.q < 0.6) weak.push([name(m) + ': ' + r.label, r.q + ' válaszból ' + r.c + ' volt helyes.', MODULES[m][1], r.c / r.q]); }));
+    weak.sort((a, b) => a[3] - b[3]).slice(0, 3).forEach(w => out.push(w));
+    const last = {};
+    sessions().forEach(s => { last[s.module] = Math.max(last[s.module] || 0, s.ts); });
+    GROUPS[1].mods.map(m => [m, last[m] ? Math.round((now - startOfDay(last[m])) / DAY_MS) : 0]).filter(x => x[1] >= 14).sort((a, b) => b[1] - a[1])
+      .forEach(([m, d]) => out.push([name(m), d + ' napja gyakoroltad utoljára.', MODULES[m][1]]));
+    return out.length ? `<ul class="st-rows is-lined">${out.slice(0, 5).map(x => `<li><a class="st-todo" href="${x[2]}"><span><strong>${zh(x[0])}</strong><span class="st-sub">${x[1]}</span></span>${ICON.next}</a></li>`).join('')}</ul>`
+      : '<p class="st-note">Most nincs esedékes ismétlésed és kiugró gyenge pontod.</p>';
   }
 
   function renderOverview() {
-    const el = document.getElementById('statsContent');
-    const hasData = HanziFlowStats.getSessions().length > 0;
-    const rd = computeReadiness();
-    const today = todayStats();
-    const streak = computeStreak();
-    const hm = heatmapData();
-    const readyLabel = rd.score >= 70 ? 'Jó úton haladsz' : rd.score >= 40 ? 'Halad a tanulás' : 'Most kezdődik';
+    const has = sessions().length || HanziFlowPath.view().rows.some(r => r.done) || HanziFlowSRS.dueInfo('lesson:').total;
+    el.innerHTML = has ? heroHtml() + progressHtml() + card('Aktivitás', heatmapHtml() + logNote()) + card('Mit gyakorolj most?', todoHtml())
+      : empty('Itt jelenik meg a haladásod', 'Még nincs mentett eredményed. Az első kör után itt látod a sorozatodat, és az elvégzett leckéidet.');
+    const box = document.getElementById('hmScroll'), cap = document.getElementById('hmCaption');
+    if (!box) return;
+    box.scrollLeft = box.scrollWidth;                                   // a legfrissebb hét látszódjon
+    const base = cap.textContent;
+    box.addEventListener('click', e => {
+      const c = e.target.closest('.hm-c[data-tip]');
+      box.querySelectorAll('.is-picked').forEach(x => x.classList.remove('is-picked'));
+      if (c) c.classList.add('is-picked');
+      cap.textContent = c ? c.dataset.tip : base;
+    });
+  }
 
-    const comps = [
-      { label: 'Tudás',      val: rd.mastery,   hint: 'pontosság és lefedettség, a modulok átlaga' },
-      { label: 'Frissesség', val: rd.freshness, hint: 'mennyire friss a gyakorlásod' },
-      { label: 'Aktivitás',  val: rd.activity,  hint: 'aktív napok az elmúlt héten' }
-    ].map(c => `
-      <div class="ov-comp">
-        <div class="ov-comp-top">
-          <span class="ov-comp-label">${c.label}</span>
-          <span class="ov-comp-val">${c.val}%</span>
-        </div>
-        <div class="ov-comp-bar"><div class="ov-comp-fill" style="width:${c.val}%"></div></div>
-        <div class="ov-comp-hint">${c.hint}</div>
-      </div>
-    `).join('');
+  /* ── Modulok ── */
+  const rate = (label, c, q, m) => `<li><span class="st-row-top"><strong>${label}</strong><span>${pct(c, q)}% <small>(${c} / ${q})</small></span></span>${bar(c, q)}<span class="sr-only">${q} kérdésből ${c} ${okWord(m)}</span></li>`;
+  function renderModules() {
+    if (view.module) return renderModule(view.module);
+    el.innerHTML = GROUPS.map(g => card(g.mods.length > 1 ? g.name : '', `<ul class="st-rows is-lined">${g.mods.map(m => {
+      const t = total(of([m]));
+      const body = `<span class="st-mod-main"><strong>${name(m)}</strong><span class="st-sub">${t.rounds ? `${t.rounds} kör · ${t.q} kérdés · ${time(t.ms)}` : parts(m).length ? 'A körök naplója üres, a részletek megvannak' : 'Még nincs mentett köröd'}</span></span>`;
+      return t.rounds || parts(m).length ? `<li><button class="st-mod" type="button" data-mod="${m}">${body}${t.rounds ? `<span class="st-mod-pct">${pct(t.c, t.q)}%<small>${okWord(m)}</small></span>` : ''}${ICON.next}</button></li>`
+        : `<li><a class="st-mod" href="${MODULES[m][1]}">${body}<span class="st-mod-open">Megnyitás</span>${ICON.next}</a></li>`;
+    }).join('')}</ul>`)).join('') + (logNote() && card('', logNote()));
+    el.querySelectorAll('[data-mod]').forEach(b => b.addEventListener('click', () => { view.module = b.dataset.mod; render(true); }));
+  }
 
-    const vitals = [
-      { icon: ICON.rounds, num: today.rounds,                  label: 'mai kör' },
-      { icon: ICON.target, num: today.rounds ? today.accuracy + '%' : '–', label: 'mai pontosság' },
-      { icon: ICON.clock,  num: today.rounds ? fmtShort(today.durationMs) : '–', label: 'mai idő' }
-    ].map(v => `
-      <div class="st-vital">
-        <span class="st-vital-icon">${v.icon}</span>
-        <span class="st-vital-num">${v.num}</span>
-        <span class="st-vital-label">${v.label}</span>
-      </div>
-    `).join('');
-
-    // „Mit gyakorolj most?" — a vakfolt-elemzés legfontosabb tételei
-    const spots = hasData ? detectBlindSpots() : [];
-    const spotCards = spots.slice(0, 4).map(s => `
-      <div class="bs-card">
-        <span class="bs-icon">${s.icon}</span>
-        <div class="bs-body">
-          <div class="bs-title">${s.title}</div>
-          <div class="bs-text">${s.text}</div>
-        </div>
-        ${s.module ? `<button class="btn btn-outline bs-go" type="button" data-mod="${s.module}" data-note="${s.note || ''}">Gyakorlás</button>` : ''}
-      </div>
-    `).join('');
-
+  function renderModule(m) {
+    const list = of([m]), t = total(list), modes = byKey(list, s => s.mode), rows = parts(m);
     el.innerHTML = `
-      <section class="st-hero" aria-label="Sorozat és a mai nap">
-        <div class="st-streak">
-          <span class="st-streak-flame${streak.current > 0 ? ' is-lit' : ''}">${ICON.flame}</span>
-          <div class="st-streak-text">
-            <span class="st-streak-num" data-count="${streak.current}">${streak.current}</span>
-            <span class="st-streak-label">napos sorozat</span>
-          </div>
-          <span class="st-streak-best">leghosszabb: ${streak.longest} nap</span>
-        </div>
-        <div class="st-vitals">${vitals}</div>
-        <p class="st-blurb">${todayBlurb(today, streak)}</p>
-      </section>
-
-      <section class="st-card glass-panel">
-        <h2 class="st-card-title">Aktivitás</h2>
-        ${heatmapHtml(hm)}
-      </section>
-
-      ${hasData ? `
-      <section class="st-card glass-panel st-ready">
-        <div class="ov-ring-wrap">
-          <div class="ov-ring">
-            ${ringSvg(rd.score)}
-            <div class="ov-ring-center">
-              <span class="ov-ring-num" data-count="${rd.score}">${rd.score}</span>
-              <span class="ov-ring-unit">/ 100</span>
-            </div>
-          </div>
-          <div class="ov-ring-caption">
-            <strong>Felkészültség</strong>
-            <span>${readyLabel}</span>
-          </div>
-        </div>
-        <div class="ov-comps">
-          <h2 class="st-card-title">Miből áll össze</h2>
-          ${comps}
-        </div>
-      </section>
-
-      <section class="st-card glass-panel">
-        <h2 class="st-card-title">Mit gyakorolj most?</h2>
-        ${spots.length
-          ? spotCards
-          : '<p class="st-note">Nincs kiugró gyenge pont: kiegyensúlyozott a gyakorlásod. Ha egy terület lemarad, itt jelezzük.</p>'}
-      </section>` : `
-      <section class="st-card glass-panel st-empty">
-        <h2 class="st-card-title">Itt fog megjelenni a haladásod</h2>
-        <p class="st-note">Minden kör után színesedik a naptár, nő a sorozat, és megmutatjuk, mit érdemes gyakorolnod.</p>
-        <a href="modules.html" class="btn btn-primary">Az első kör indítása</a>
-      </section>`}
-    `;
-
-    animateReadinessRings(el);
-    countUp(el);
-    el.querySelectorAll('.bs-go').forEach(b => {
-      b.addEventListener('click', () => goPractice(b.dataset.mod, b.dataset.note));
-    });
-
-    // heatmap: a legfrissebb hét látszódjon; koppintásra a nap részletei a lábléc-sorba kerülnek
-    const sc = document.getElementById('hmScroll');
-    const cap = document.getElementById('hmCaption');
-    if (sc) {
-      sc.scrollLeft = sc.scrollWidth;
-      const base = cap ? cap.textContent : '';
-      sc.addEventListener('click', e => {
-        const c = e.target.closest ? e.target.closest('.hm-c[data-tip]') : null;
-        sc.querySelectorAll('.hm-c.is-picked').forEach(x => x.classList.remove('is-picked'));
-        if (!cap) return;
-        if (c) { c.classList.add('is-picked'); cap.textContent = c.dataset.tip; }
-        else cap.textContent = base;
-      });
-    }
+      <button class="btn btn-ghost st-back" id="stBack" type="button">${ICON.back}Minden modul</button>
+      ${card(name(m), nums([[t.rounds, 'kör'], [t.q, 'kérdés'], [t.q ? pct(t.c, t.q) + '%' : '–', okWord(m)], [t.ms ? time(t.ms) : '–', 'gyakorlás']])
+        + `<a class="btn btn-outline" href="${MODULES[m][1]}">Megnyitás</a>`)}
+      ${t.rounds ? card('Gyakorlásmódok', `<ul class="st-rows">${Object.keys(modes).map(k => { const x = total(modes[k]); return rate(`${esc(MODES[k] || k)} <small>${x.rounds} kör</small>`, x.c, x.q, m); }).join('')}</ul>`) : ''}
+      ${rows.length ? card(PROFILE_CONFIG[m][2], `<ul class="st-rows">${rows.map(r => rate(zh(r.label), r.c, r.q, m)).join('')}</ul><p class="st-note">Elöl a leggyengébb.</p>`) : ''}`;
+    document.getElementById('stBack').addEventListener('click', () => { view.module = null; render(true); const b = el.querySelector(`[data-mod="${m}"]`); if (b) b.focus({ preventScroll: true }); });
   }
 
-  // Számok felpörgetése 0-ról (sorozat, felkészültség) — csak ha a mozgás engedélyezett
-  function countUp(root) {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    root.querySelectorAll('[data-count]').forEach(n => {
-      const to = +n.dataset.count;
-      if (!(to > 0)) return;
-      const t0 = performance.now(), D = 700;
-      (function tick() {
-        const p = Math.min(1, Math.max(0, (performance.now() - t0) / D));
-        n.textContent = Math.round(to * (1 - Math.pow(1 - p, 4)));
-        if (p < 1) requestAnimationFrame(tick);
-      })();
-      setTimeout(() => { n.textContent = to; }, D + 120);
-    });
+  /* ── Elemzés ── */
+  // Rajz a gyakorlónapokról: a szélesség a dobozé (nem nagyítunk), így a feliratok telefonon is 12 px-esek.
+  function chart(days, kind) {
+    const W = Math.max(260, el.clientWidth - (innerWidth < 600 ? 32 : 48)), H = 190, L = 34, R = 10, T = 22, B = 26, iw = W - L - R, ih = H - T - B;
+    const val = d => kind === 'rate' ? pct(d.c, d.q) : d.q, top = Math.max(...days.map(val));
+    const step = [10, 20, 40, 50, 100, 200, 400, 500, 1000, 2000, 5000].find(s => s * 2 >= top) || top, max = kind === 'rate' ? 100 : step * 2;
+    const slot = iw / days.length, x = i => L + slot * (i + 0.5), y = v => T + ih * (1 - v / max);
+    const grid = [0, max / 2, max].map(v => `<line class="ch-grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ch-axis" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+    const bw = Math.min(24, Math.max(2, slot - 2)), n = days.length - 1;
+    const marks = kind === 'rate'
+      ? `<path class="ch-area" d="M${x(0)} ${y(0)}${days.map((d, i) => `L${x(i)} ${y(val(d))}`).join('')}L${x(n)} ${y(0)}Z"/><polyline class="ch-line" points="${days.map((d, i) => x(i) + ',' + y(val(d))).join(' ')}"/>`
+        + days.map((d, i) => slot > 12 || i === n ? `<circle class="ch-dot" cx="${x(i)}" cy="${y(val(d))}" r="4"/>` : '').join('')
+      : days.map((d, i) => { const h = Math.max(1, y(0) - y(val(d))), r = Math.min(4, h, bw / 2), l = x(i) - bw / 2; return `<path class="ch-bar" data-i="${i}" d="M${l} ${y(0)}v${r - h}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}z"/>`; }).join('');
+    return `<svg class="ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" data-l="${L}" data-slot="${slot}" data-kind="${kind}" aria-hidden="true">${grid}${marks}
+      <line class="ch-cross" y1="${T}" y2="${T + ih}"/>
+      <text class="ch-axis" x="${L}" y="${H - 6}">${shortDay(days[0].ts)}</text><text class="ch-axis" x="${W - R}" y="${H - 6}" text-anchor="end">${shortDay(days[n].ts)}</text></svg>`;
   }
 
-  // Napszak szerinti eloszlás (az Elemzés fülön)
-  function timeOfDayCard() {
-    const tod = timeOfDayData();
-    const best = bestStudyTime(tod);
-    const maxTod = Math.max(1, tod[0].sessions, tod[1].sessions, tod[2].sessions, tod[3].sessions);
-    const todBars = tod.map(t => `
-      <div class="tod-col">
-        <div class="tod-bar-wrap">
-          <span class="tod-bar-val">${t.sessions}</span>
-          <div class="tod-bar" style="height:${Math.round(t.sessions / maxTod * 100)}%"></div>
-        </div>
-        <div class="tod-label">${t.label}</div>
-        <div class="tod-acc">${t.sessions > 0 ? t.accuracy + '%' : '–'}</div>
-      </div>
-    `).join('');
-    return `
-      <div class="act-card glass-panel">
-        <div class="act-card-title">Mikor gyakorolsz?</div>
-        <div class="tod-chart">${todBars}</div>
-        <div class="act-best">
-          ${best
-            ? `<strong>A legjobb időd:</strong> ${best.label.toLowerCase()} (${best.hint}), ${best.accuracy}% pontossággal.`
-            : 'Gyakorolj több körben, különböző napszakokban, és megmutatjuk, mikor megy a legjobban.'}
-        </div>
-      </div>`;
-  }
-
-  /* ── C) Module Radar + drill-down ──────────────── */
-  function renderRadar() {
-    const el = document.getElementById('statsContent');
-    if (HanziFlowStats.getSessions().length === 0) {
-      el.innerHTML = emptyState('📡', 'Még nincs modul-adat.',
-        'Gyakorolj a modulokban — a radar a teljesítményedből rajzolódik ki.');
-      return;
-    }
-    if (radarModule) { renderModuleDrill(radarModule); return; }
-
-    const rd = computeReadiness();
-    const items = RADAR_ORDER.map(m => ({
-      key: m, label: RADAR_LABELS[m], value: rd.moduleScores[m] || 0
-    }));
-    const rows = items.map(it => `
-      <button class="radar-row" data-mod="${it.key}">
-        <span class="radar-row-name">${MODULE_LABELS[it.key]}</span>
-        <span class="radar-row-bar"><span class="radar-row-fill" style="width:${it.value}%"></span></span>
-        <span class="radar-row-val">${it.value}</span>
-        <span class="radar-row-arrow">→</span>
-      </button>
-    `).join('');
-
-    el.innerHTML = `
-      ${items.length >= 5 ? `<div class="act-card glass-panel">
-        <div class="act-card-title">Modul-profil — felkészültség tengelyenként</div>
-        <div class="radar-wrap">${radarSvg(items)}</div>
-      </div>` : ''}
-      <div class="act-card glass-panel">
-        <div class="act-card-title">Modulok — kattints a részletekért</div>
-        ${rows}
-      </div>
-    `;
-    document.querySelectorAll('.radar-row').forEach(b => {
-      b.addEventListener('click', () => { radarModule = b.dataset.mod; renderContent(); });
-    });
-  }
-
-  function renderModuleDrill(moduleKey) {
-    const el = document.getElementById('statsContent');
-    const st = moduleSessionStats(moduleKey);
-    const subs = subBreakdowns(moduleKey);
-
-    const modeRows = st.modes.length ? st.modes.map(m => `
-      <div class="md-mode-row">
-        <span class="md-mode-name">${MODE_LABELS[m.mode] || m.mode}</span>
-        <span class="md-mode-bar"><span class="md-mode-fill" style="width:${m.pct}%"></span></span>
-        <span class="md-mode-val">${m.pct}% · ${m.rounds} kör</span>
-      </div>
-    `).join('') : '<p class="md-empty">Ebben a modulban még nincs befejezett kör.</p>';
-
-    const subHtml = subs.map(sub => {
-      const rows = sub.rows.map(r => {
-        if (sub.kind === 'count') {
-          return `<div class="md-sub-row">
-            <span class="md-sub-label">${zhLabel(r.label)}</span>
-            <span class="md-sub-count">${r.count} hiba</span>
-          </div>`;
-        }
-        const cls = r.pct >= 80 ? 'sb-ok' : r.pct >= 50 ? 'sb-warn' : 'sb-bad';
-        return `<div class="md-sub-row">
-          <span class="md-sub-label">${zhLabel(r.label)}</span>
-          <span class="md-sub-bar"><span class="md-sub-fill ${cls}" style="width:${r.pct}%"></span></span>
-          <span class="md-sub-val">${r.pct}% <small>(${r.correct}/${r.attempts})</small></span>
-        </div>`;
-      }).join('');
-      return `<div class="md-sub"><div class="md-sub-title">${sub.title}</div>${rows}</div>`;
-    }).join('');
-
-    el.innerHTML = `
-      <button class="md-back" id="mdBack">← Vissza a modulokhoz</button>
-      <div class="md-head glass-panel">
-        <h3 class="md-title">${MODULE_LABELS[moduleKey]}</h3>
-        <div class="md-head-stats">
-          <span><strong>${st.rounds}</strong> kör</span>
-          <span><strong>${st.questions}</strong> kérdés</span>
-          <span><strong>${st.accuracy}%</strong> pontosság</span>
-        </div>
-      </div>
-      <div class="act-card glass-panel">
-        <div class="act-card-title">Módonkénti bontás</div>
-        ${modeRows}
-      </div>
-      ${subs.length ? `<div class="act-card glass-panel">
-        <div class="act-card-title">Részletes bontás (gyengétől erősig)</div>
-        ${subHtml}
-      </div>` : `<div class="act-card glass-panel">
-        <p class="md-empty">Ehhez a modulhoz még nincs altéma-szintű profil-adat.</p>
-      </div>`}
-    `;
-    document.getElementById('mdBack').addEventListener('click', () => {
-      radarModule = null; renderContent();
-    });
-  }
-
-  /* ── F) Analytics Detail ───────────────────────── */
   function renderAnalytics() {
-    const el = document.getElementById('statsContent');
-    const sessions = HanziFlowStats.getSessions();
-    if (sessions.length === 0) {
-      el.innerHTML = emptyState('📈', 'Még nincs elemzési adat.',
-        'A fejlődési trend néhány nap gyakorlás után rajzolódik ki.');
-      return;
-    }
-    const trend = trendData();
-    const accPoints = trend.map(d => ({ label: d.date, value: d.accuracy }));
-    const qPoints = trend.map(d => ({ label: d.date, value: d.questions }));
-    const qMax = Math.max(10, ...trend.map(d => d.questions));
-
-    const totalQ = sessions.reduce((a, s) => a + (s.questionCount || 0), 0);
-    const totalC = sessions.reduce((a, s) => a + (s.correctCount || 0), 0);
-    const totalDur = sessions.reduce((a, s) => a + (s.durationMs || 0), 0);
-    const overallAcc = totalQ > 0 ? Math.round(totalC / totalQ * 100) : 0;
-
-    // V5 P3b — SRS box-grafika (scope-agnostic; jelenleg csak 'grammar:')
-    const srsPanels = SRS_SCOPES.map(sc => {
-      const boxes = HanziFlowSRS.aggregateBoxes(sc.prefix);
-      const total = boxes.reduce((s, n) => s + n, 0);
-      if (total === 0) return '';
-      return `
-        <div class="act-card glass-panel">
-          <div class="act-card-title">${sc.label} — SRS box-eloszlás</div>
-          <div class="act-card-sub">Összesen <strong>${total}</strong> elem ütemezve · 6 ismétlési lépcső: 0 / 1 / 3 / 7 / 14 / 30 nap</div>
-          ${srsBoxChart(boxes)}
-        </div>
-      `;
-    }).filter(Boolean).join('');
-
+    const all = sessions();
+    if (!all.length) { el.innerHTML = empty('Még nincs mit elemezni', 'Az első befejezett kör után itt látod napokra bontva, hogyan haladsz.'); return; }
+    const used = GROUPS.filter(g => all.some(s => g.mods.includes(s.module)));
+    if (!used.length) { el.innerHTML = empty('Még nincs mit elemezni', 'A naplóban csak olyan kör van, amely egyik csoporthoz sem tartozik.'); return; }
+    const g = used.find(x => x.id === view.group) || used[0], list = of(g.mods), t = total(list), word = okWord(g.id);
+    const perDay = byKey(list, s => dayKey(s.ts)), days = Object.keys(perDay).sort().slice(-CHART_DAYS).map(k => Object.assign(total(perDay[k]), { ts: perDay[k][0].ts }));
+    const line = d => `${d.q} kérdésből ${d.c} ${word} (${pct(d.c, d.q)}%)`;
+    const TOD = [['Reggel', '5–11 óra', 5, 11], ['Délután', '12–17 óra', 12, 17], ['Este', '18–22 óra', 18, 22], ['Éjjel', '23–4 óra', 23, 28]];
+    const tod = TOD.map(x => ({ x: x, t: total(list.filter(s => { const h = new Date(s.ts).getHours(); return (h >= x[2] && h <= x[3]) || (h + 24 <= x[3]); })) })), todMax = Math.max(...tod.map(x => x.t.rounds));
+    const boxes = HanziFlowSRS.aggregateBoxes('lesson:'), boxAll = boxes.reduce((a, n) => a + n, 0), boxMax = Math.max(1, ...boxes);
+    const col = (n, max, label, sub) => `<li><span class="st-col-n">${n}</span><span class="st-col-bar" style="height: ${max ? Math.round(n / max * 100) : 0}px"></span><strong>${label}</strong>${sub ? `<span class="st-sub">${sub}</span>` : ''}</li>`;
     el.innerHTML = `
-      <div class="an-stats">
-        <div class="an-stat glass-panel"><span class="an-stat-num">${sessions.length}</span><span class="an-stat-label">összes kör</span></div>
-        <div class="an-stat glass-panel"><span class="an-stat-num">${totalQ}</span><span class="an-stat-label">összes kérdés</span></div>
-        <div class="an-stat glass-panel"><span class="an-stat-num">${overallAcc}%</span><span class="an-stat-label">átlagos pontosság</span></div>
-        <div class="an-stat glass-panel"><span class="an-stat-num">${fmtDuration(totalDur)}</span><span class="an-stat-label">összes gyakorlás</span></div>
-      </div>
-      <div class="act-card glass-panel">
-        <div class="act-card-title">Pontosság-trend — napi</div>
-        ${trend.length >= 2
-          ? lineSvg(accPoints, { max: 100, unit: '%' })
-          : '<p class="md-empty">Legalább 2 különböző nap adata kell a trendhez — gyakorolj még!</p>'}
-      </div>
-      <div class="act-card glass-panel">
-        <div class="act-card-title">Napi kérdés-volumen</div>
-        ${trend.length >= 2
-          ? lineSvg(qPoints, { max: qMax, unit: ' kérdés' })
-          : '<p class="md-empty">Legalább 2 nap adata kell ehhez a grafikonhoz.</p>'}
-      </div>
-      ${timeOfDayCard()}
-      ${srsPanels}
-    `;
-  }
-
-  // V5 P3b — Ismert SRS-scope-ok listája. Jövőbeli modulok ide kerülnek.
-  const SRS_SCOPES = [
-    { prefix: 'lesson:', label: 'A leckék kérdései' }
-    // pl. jövőbeli: { prefix: 'listening:', label: '🔊 Hallás' }
-  ];
-
-  const SRS_BOX_INFO = [
-    { day: '<24 h', tone: 'fresh' },   // box 0 — új vagy bukott
-    { day: '1 nap', tone: 'short' },
-    { day: '3 nap', tone: 'short' },
-    { day: '7 nap', tone: 'mid' },
-    { day: '14 nap', tone: 'mid' },
-    { day: '30 nap', tone: 'long' }
-  ];
-
-  // Vertikális bar-chart — 6 box-oszlop, magasság az ott lévő itemek számával
-  // arányos. Tooltip (`title` attrib.) hover-on mutatja a következő esedékességet.
-  function srsBoxChart(boxes) {
-    const max = Math.max(1, ...boxes);
-    const cols = boxes.map((n, i) => {
-      const pct = Math.round((n / max) * 100);
-      const info = SRS_BOX_INFO[i] || { day: '?', tone: 'short' };
-      return `
-        <div class="srs-box-col" title="Box ${i} — ${n} item · következő ismétlés: ${info.day}">
-          <div class="srs-box-bar-wrap">
-            <span class="srs-box-bar srs-box-tone-${info.tone}" style="height:${pct}%"></span>
-          </div>
-          <div class="srs-box-n">${n}</div>
-          <div class="srs-box-label">Box ${i}<br/><em>${info.day}</em></div>
+      <div class="st-groups" role="group" aria-label="Melyik eredmények">${used.map(x => `<button type="button" data-group="${x.id}" aria-pressed="${x === g}">${x.name}</button>`).join('')}</div>
+      ${card('', nums([[t.rounds, 'kör'], [t.q, 'kérdés'], [pct(t.c, t.q) + '%', word], [time(t.ms), 'gyakorlás']]) + logNote())}
+      ${card('Naponta', days.length < 2 ? '<p class="st-note">Két gyakorlónap után jelenik meg a grafikon.</p>' : `
+        <div class="ch-box" id="chBox" tabindex="0" role="group" aria-label="Napi eredmények. A nyilakkal napról napra lépkedhetsz.">
+          <h3 class="ch-title">Helyes válaszok aránya (%)</h3>${chart(days, 'rate')}
+          <h3 class="ch-title">Kérdések száma</h3>${chart(days, 'count')}
         </div>
-      `;
+        <p class="ch-read" id="chRead" aria-live="polite"></p>
+        <p class="st-note">Csak azok a napok szerepelnek, amelyeken gyakoroltál${Object.keys(perDay).length > CHART_DAYS ? `, a legutóbbi ${CHART_DAYS}` : ''}.</p>
+        <details class="st-table"><summary>Napok táblázatban (${days.length})</summary><div class="st-table-box"><table><thead><tr><th>Nap</th><th>Kör</th><th>Kérdés</th><th>Helyes</th><th>Arány</th></tr></thead>
+        <tbody>${days.slice().reverse().map(d => `<tr><td>${fullDay(d.ts)}</td><td>${d.rounds}</td><td>${d.q}</td><td>${d.c}</td><td>${pct(d.c, d.q)}%</td></tr>`).join('')}</tbody></table></div></details>`)}
+      ${card('Mikor gyakorolsz?', `<ul class="st-cols">${tod.map(x => col(x.t.rounds, todMax, x.x[0], x.x[1])).join('')}</ul><p class="st-note">Körök száma napszakonként.</p>`)}
+      ${g.id === 'lesson' && boxAll ? card('Milyen sűrűn térnek vissza a kérdések?', `<ul class="st-cols is-six">${boxes.map((n, i) => col(n, boxMax, i ? HanziFlowSRS.INTERVALS_DAYS[i] + ' nap' : 'még ma')).join('')}</ul>
+        <p class="st-note">${boxAll} leckekérdés aszerint, mennyi idő telik el két ismétlés között. Jó válasz után ritkábban, hiba után újra hamar jön.</p>`) : ''}`;
+    el.querySelectorAll('[data-group]').forEach(b => b.addEventListener('click', () => { view.group = b.dataset.group; render(); el.querySelector('[data-group][aria-pressed="true"]').focus({ preventScroll: true }); }));
+
+    // közös leolvasó a két rajzhoz: mutatóval, érintéssel vagy a nyilakkal
+    const box = document.getElementById('chBox'), read = document.getElementById('chRead');
+    if (!box) return;
+    let at = days.length - 1;
+    const show = i => {
+      at = Math.max(0, Math.min(days.length - 1, i));
+      box.querySelectorAll('.ch').forEach(svg => { const x = +svg.dataset.l + svg.dataset.slot * (at + 0.5), c = svg.querySelector('.ch-cross'); c.setAttribute('x1', x); c.setAttribute('x2', x); });
+      read.innerHTML = `<strong>${fullDay(days[at].ts)}</strong> ${line(days[at])}`;
+    };
+    const point = e => { const svg = e.target.closest('.ch'); if (svg) show(Math.floor((e.clientX - svg.getBoundingClientRect().left - svg.dataset.l) / svg.dataset.slot)); };
+    box.addEventListener('pointermove', point); box.addEventListener('click', point);
+    box.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); show(at + d); } });
+    show(at);
+  }
+
+  /* ── Előzmények ── */
+  function renderHistory() {
+    const list = sessions().sort((a, b) => b.ts - a.ts), t = total(list);
+    if (!list.length) { el.innerHTML = empty('Még nincs előzményed', 'Minden kör magától ide kerül, a félbehagyott is, ha legalább egy kérdésre válaszoltál.'); return; }
+    let day = '';
+    const rows = list.slice(0, view.shown).map(s => {
+      const k = dayKey(s.ts), head = k !== day ? `<h2 class="st-day">${k === dayKey(Date.now()) ? 'Ma' : fullDay(s.ts)}</h2>` : '', freq = byKey(s.errorCodes || [], c => c);
+      const top = Object.keys(freq).sort((a, b) => freq[b].length - freq[a].length)[0];
+      day = k;
+      return `${head}<div class="st-round"><span><strong>${esc(name(s.module))}</strong><span class="st-sub">${[MODES[s.mode] || s.mode, clock(s.ts), s.durationMs ? time(s.durationMs) : '', s.partial ? 'félbehagyva' : ''].filter(Boolean).map(esc).join(' · ')}</span>
+        ${top ? `<span class="st-sub">Leggyakoribb hiba: ${zh(errorLabel(top))}${freq[top].length > 1 ? ' (' + freq[top].length + ')' : ''}</span>` : ''}</span>
+        <span class="st-mod-pct">${s.correctCount || 0} / ${s.questionCount || 0}<small>${okWord(s.module)}</small></span></div>`;
     }).join('');
-    return `<div class="srs-chart">${cols}</div>`;
+    el.innerHTML = card('', nums([[t.rounds - t.partial, 'befejezett kör'], [t.partial, 'félbehagyott kör'], [t.q, 'kérdés'], [time(t.ms), 'gyakorlás']]) + logNote())
+      + card('', rows + (list.length > view.shown ? `<button class="btn btn-outline" id="stMore" type="button">Korábbi körök (${list.length - view.shown})</button>` : ''), 'st-history')
+      + `<button class="btn btn-ghost st-clear" id="shClear" type="button">Előzmények törlése</button>`;
+    const more = document.getElementById('stMore');
+    if (more) more.addEventListener('click', () => { view.shown += PAGE; render(); });
+    document.getElementById('shClear').addEventListener('click', () => HanziFlowRound.confirmDelete('Törlöd az előzményeket?',
+      'A körök naplója, a sorozat és az aktivitás-naptár törlődik. Az elvégzett leckéid, a jegyeid és az ismétléseid megmaradnak.'
+      + (window.HanziFlowAuth && (HanziFlowAuth.getUser() || HanziFlowAuth.getCachedUser()) ? ' A fiókodba már feltöltött körök a következő szinkronkor visszakerülnek.' : ''),
+      () => { HanziFlowStats.clearSessions(); render(); }));
   }
 
-  /* ── D) Blind Spot Detector ────────────────────── */
-  const MODULE_URL = { tones: 'tones.html', pinyin: 'pinyin.html', measure: 'measure.html', sentence: 'sentence.html', numbers: 'numbers.html', exam: 'exam.html', tests: 'tests.html', lesson: '../index.html#path' };
-
-  // Stratégiai diagnózisok a statokból, severity-szerint rendezve
-  function detectBlindSpots() {
-    const sessions = HanziFlowStats.getSessions();
-    const out = [];
-    if (sessions.length === 0) return out;
-    const now = Date.now();
-
-    const pm = {};
-    MODULE_KEYS.forEach(m => { pm[m] = { Q: 0, C: 0, n: 0, last: 0 }; });
-    sessions.forEach(s => {
-      const p = pm[s.module]; if (!p) return;
-      p.Q += s.questionCount || 0; p.C += s.correctCount || 0; p.n++;
-      if (s.ts > p.last) p.last = s.ts;
-    });
-
-    // A) nem gyakorolt / régóta nem nyitott modulok
-    MODULE_KEYS.forEach(m => {
-      const p = pm[m];
-      if (p.n === 0) {
-        out.push({ severity: 72, icon: '🚪', module: m, note: 'feltérképezés',
-          title: MODULE_LABELS[m] + ' — még nem próbáltad',
-          text: 'Ezt a modult még meg sem nyitottad. Egy bevezető kör megmutatja, hol állsz.' });
-      } else {
-        const days = Math.floor((now - p.last) / DAY_MS);
-        if (days >= 7) {
-          out.push({ severity: 54 + Math.min(28, days), icon: '🕸️', module: m,
-            note: days + ' napja kihagyva',
-            title: MODULE_LABELS[m] + ' — ' + days + ' napja nem gyakoroltad',
-            text: 'Rég nem nyitottad meg ezt a modult — a tudás fakul. Egy felfrissítő kör most sokat ér.' });
-        }
-      }
-    });
-
-    // B) alacsony pontosságú modulok
-    MODULE_KEYS.forEach(m => {
-      const p = pm[m];
-      if (p.Q >= 12) {
-        const acc = Math.round(p.C / p.Q * 100);
-        if (acc < 55) {
-          out.push({ severity: 62 + (55 - acc), icon: '📉', module: m, note: 'alacsony pontosság',
-            title: MODULE_LABELS[m] + ' — alacsony pontosság (' + acc + '%)',
-            text: 'Itt magas a hibaarányod. Lassíts, és olvasd el a magyarázatokat — a mennyiség önmagában kevés.' });
-        }
-      }
-    });
-
-    // C) gyenge al-területek (profil-alapú: forma / csoport / kategória)
-    MODULE_KEYS.forEach(m => {
-      subBreakdowns(m).forEach(sub => {
-        if (sub.kind !== 'rate') return;
-        sub.rows.forEach(r => {
-          if (r.attempts >= 8 && r.pct < 50) {
-            out.push({ severity: 50 + Math.round((50 - r.pct) / 2), icon: '🎯',
-              module: m, note: r.label,
-              title: MODULE_LABELS[m] + ' · ' + r.label + ' — gyenge pont (' + r.pct + '%)',
-              text: 'A(z) „' + r.label + '" területet gyakran elvéted. Érdemes célzottan ismételni.' });
-          }
-        });
-      });
-    });
-
-    // D) domináns, ismétlődő hibatípus
-    const errFreq = {};
-    let errTotal = 0;
-    sessions.forEach(s => (s.errorCodes || []).forEach(c => {
-      errFreq[c] = (errFreq[c] || 0) + 1; errTotal++;
-    }));
-    if (errTotal >= 6) {
-      let topCode = null, topN = 0;
-      Object.keys(errFreq).forEach(c => { if (errFreq[c] > topN) { topN = errFreq[c]; topCode = c; } });
-      if (topCode && topN / errTotal >= 0.35) {
-        out.push({ severity: 46 + Math.round(topN / errTotal * 28), icon: '🔁',
-          title: 'Ismétlődő hibatípus: ' + errorLabel(topCode),
-          text: 'A hibáid nagy része ugyanaz a típus (' + topN + '× / ' + errTotal + ' hiba). ' +
-                'Ez nem véletlen — egy konkrét szabályt érdemes átnézni.' });
-      }
-    }
-
-    out.sort((a, b) => b.severity - a.severity);
-    return out;
+  /* ── Fülek ── */
+  const RENDER = { overview: renderOverview, modules: renderModules, analytics: renderAnalytics, history: renderHistory };
+  const tabs = document.getElementById('statsTabs');
+  tabs.innerHTML = TABS.map(([id, n]) => `<button class="stats-tab" type="button" data-tab="${id}">${n}</button>`).join('');
+  function render(top) {
+    tabs.querySelectorAll('.stats-tab').forEach(b => { const on = b.dataset.tab === view.tab; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    RENDER[view.tab]();
+    if (top) window.scrollTo(0, Math.min(window.scrollY, tabs.offsetTop - 80));
   }
+  tabs.addEventListener('click', e => { const b = e.target.closest('.stats-tab'); if (b) { Object.assign(view, { tab: b.dataset.tab, module: null, shown: PAGE }); render(); } });
+  render();
 
-  // „Célzott gyakorlás" — focus-hint mentése + navigáció a gyenge modulhoz
-  function goPractice(moduleKey, note) {
-    try {
-      localStorage.setItem('hanziflow_focus_hint',
-        JSON.stringify({ module: moduleKey, note: note || '', ts: Date.now() }));
-    } catch (e) {}
-    if (MODULE_URL[moduleKey]) location.href = MODULE_URL[moduleKey];
-  }
-
-  /* ── INIT ──────────────────────────────────────── */
-  renderTabs();
-  renderContent();
-  // V8: tier-átlépés celebration (sakura-bloom, ha új küszöböt léptél át)
-  checkReadinessTierMilestone();
-
-  window._stats = { HanziFlowStats, computeReadiness, computeStreak, detectBlindSpots, checkReadinessTierMilestone };
+  // Ha közben a felhőből megérkezik a haladás, az oldal frissül; változatlan adatnál nem rajzol újra.
+  const KEYS = ['hanziflow_sessions_v1', 'hanziflow_path_v1', 'hanziflow_srs_v1'].concat(Object.keys(PROFILE_CONFIG).map(m => PROFILE_CONFIG[m][0]));
+  const sign = () => KEYS.map(k => localStorage.getItem(k) || '').join('\n');
+  let seen = sign(), width = innerWidth;
+  const refresh = () => { const now = sign(); if (now !== seen) { seen = now; render(); } };
+  if (window.HanziFlowSync) HanziFlowSync.onStatus(state => { if (state === 'synced') refresh(); });
+  window.addEventListener('resize', () => { if (view.tab === 'analytics' && innerWidth !== width) { width = innerWidth; render(); } });
 }
 
 
@@ -4067,18 +3364,12 @@ function initTonesPage() {
 
   /* ── C) Fejléc-statisztika + tónus-tábla ───────── */
   function renderStatsBar() {
-    const el = document.getElementById('tonesStatsBar');
-    if (!el) return;
-    const p = loadProfile();
-    const acc = p.totalAttempts ? Math.round((p.totalCorrect / p.totalAttempts) * 100) : 0;
-    el.innerHTML = `
-      <div class="conj-stat-chip"><span class="csc-num">${p.totalAttempts}</span><span class="csc-label">válasz</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${acc}%</span><span class="csc-label">pontosság</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${p.bestStreak || 0} 🔥</span><span class="csc-label">legjobb sorozat</span></div>`;
+    const p = loadProfile(), n = p.totalAttempts;
+    HanziFlowPractice.stats('tonesStatsBar', [[n, 'válasz'], [n && Math.round(p.totalCorrect / n * 100) + '%', 'pontosság'], [p.bestStreak, 'a leghosszabb hibátlan sorozat']]);
   }
 
   function renderChart() {
-    const el = document.getElementById('tonesChart');
+    const el = document.getElementById('tonesChart'), helpers = document.getElementById('helpersBar');
     if (!el) return;
     const p = loadProfile();
     const ma = SETS[0].items;
@@ -4111,6 +3402,7 @@ function initTonesPage() {
         }).join('')}
       </div>
       <p class="tone-chart-note"><strong>Semleges tónus:</strong> egyes szótagok röviden, hangsúly nélkül hangzanak, ékezet nélkül írjuk őket (pl. <span lang="zh-CN">妈妈</span> māma, <span lang="zh-CN">吗</span> ma).</p>`;
+    if (helpers) el.querySelector('.tone-chart-head').append(helpers);      // a „Magyar jelentés" kapcsoló a táblához tartozik
     el.querySelectorAll('[data-say]').forEach(btn => btn.addEventListener('click', () => {
       btn.classList.add('is-playing');
       setTimeout(() => btn.classList.remove('is-playing'), 1400);
@@ -4120,55 +3412,14 @@ function initTonesPage() {
 
   /* ── D) Lobbi ──────────────────────────────────── */
   function renderLobby() {
-    const el = document.getElementById('tonesLobby');
-    const modes = [
-      { id: 'hear',  name: 'Hallás után', sub: 'egy szótag szól: melyik tónus?' },
-      { id: 'see',   name: 'Jelölés',     sub: 'az ékezetből: melyik tónus?' },
-      { id: 'pairs', name: 'Szópárok',    sub: 'kétszótagú szavak dallama' }
-    ].map(m => `
-      <button class="cj-mode-btn ${drillSettings.mode === m.id ? 'active' : ''}" data-mode="${m.id}" type="button">
-        <span class="cj-m-name">${m.name}</span>
-        <span class="cj-m-sub">${m.sub}</span>
-      </button>`).join('');
-    const presets = [10, 20, 40].map(n => `
-      <button class="ml-count-btn ${drillSettings.cardCount === n ? 'active' : ''}" data-count="${n}" type="button">${n}</button>`).join('');
-
-    el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Tónusok</div>
-        <h2 class="lobby-title">Mit gyakorolnál?</h2>
-      </div>
-
-      <div class="lobby-section">
-        <div class="lobby-section-label">Mód</div>
-        <div class="cj-mode-row tones-mode-row">${modes}</div>
-      </div>
-
-      <div class="lobby-section">
-        <div class="lobby-section-label">Kártyák száma</div>
-        <div class="ml-count-row">
-          <div class="ml-count-presets">${presets}</div>
-        </div>
-      </div>
-
-      <button class="btn btn-primary ml-start" id="tonesStart" type="button">Indítás</button>`;
-
-    el.querySelectorAll('.cj-mode-btn').forEach(btn => btn.addEventListener('click', () => {
-      drillSettings.mode = btn.dataset.mode;
-      el.querySelectorAll('.cj-mode-btn').forEach(b => b.classList.toggle('active', b === btn));
-      saveSettings(); updateStartBtn();
-    }));
-    el.querySelectorAll('.ml-count-btn').forEach(btn => btn.addEventListener('click', () => {
-      drillSettings.cardCount = parseInt(btn.dataset.count, 10);
-      el.querySelectorAll('.ml-count-btn').forEach(b => b.classList.toggle('active', b === btn));
-      saveSettings(); updateStartBtn();
-    }));
-    document.getElementById('tonesStart').addEventListener('click', startRound);
-    updateStartBtn();
-  }
-  function updateStartBtn() {
-    const btn = document.getElementById('tonesStart');
-    if (btn) btn.textContent = 'Indítás — ' + drillSettings.cardCount + ' kártya';
+    HanziFlowPractice.lobby(document.getElementById('tonesLobby'), {
+      startId: 'tonesStart',
+      count: drillSettings.cardCount, pickCount: n => { drillSettings.cardCount = n; }, save: saveSettings, start: startRound,
+      groups: [{ attr: 'mode', label: 'Mód', kind: 'list', value: drillSettings.mode, pick: v => { drillSettings.mode = v; }, items: [
+        { id: 'hear',  name: 'Hallás után', sub: 'egy szótag szól: melyik tónus?' },
+        { id: 'see',   name: 'Jelölés',     sub: 'az ékezetből: melyik tónus?' },
+        { id: 'pairs', name: 'Szópárok',    sub: 'kétszótagú szavak dallama' }] }]
+    });
   }
 
   /* ── E) Kör ────────────────────────────────────── */
@@ -4192,7 +3443,7 @@ function initTonesPage() {
   function updateHeader() {
     const total = run.cards.length;
     document.getElementById('tonesScore').textContent  = run.score;
-    document.getElementById('tonesStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('tonesStreak').textContent = run.streak;
     document.getElementById('tonesCardCount').textContent = `Kártya ${Math.min(run.cardIdx + 1, total)} / ${total}`;
     document.getElementById('tonesProgressFill').style.width = `${total ? (run.cardIdx / total) * 100 : 0}%`;
   }
@@ -4292,7 +3543,7 @@ function initTonesPage() {
     run.results.push({ item: it.id || it.zh, tones: it.tones || [it.tone], correct: ok,
                        errorCode: ok ? null : (info.dontKnow ? 'dont_know' : 'wrong_tone') });
     document.getElementById('tonesScore').textContent  = run.score;
-    document.getElementById('tonesStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('tonesStreak').textContent = run.streak;
     if (drillSettings.mode === 'see') play(it.zh, 0.85);       // a jelölés után meg is hallja
     if (ok) { run.advanceTimer = setTimeout(advance, AUTO_ADVANCE_MS + (drillSettings.mode === 'see' ? 500 : 0)); return; }
     renderFeedback(card, info);
@@ -4326,7 +3577,7 @@ function initTonesPage() {
         ${mine ? `<div class="pfe-row pfe-wrong"><span class="pfe-label">A te válaszod</span><span class="pfe-text">${esc(mine)}</span></div>` : ''}
         <div class="pfe-row pfe-context"><span class="pfe-label">Figyeld</span><span class="pfe-text">${tip}</span></div>
       </div>
-      <div class="tone-fb-actions"><button class="btn btn-outline" id="tonesAgain" type="button">Meghallgatom újra</button></div>
+      <div class="tone-fb-actions"><button class="btn btn-outline" id="tonesAgain" type="button">${HanziFlowPractice.PLAY} Meghallgatom</button></div>
       <button class="btn btn-primary cj-next" id="tonesNext" type="button">${isLast ? 'Eredmények' : 'Következő'}</button>`;
     document.getElementById('tonesAgain').addEventListener('click', () => play(it.zh, 0.7));
     document.getElementById('tonesNext').addEventListener('click', advance);
@@ -4369,19 +3620,11 @@ function initTonesPage() {
     const fb = document.getElementById('tonesFeedback');
     fb.classList.add('hidden'); fb.innerHTML = '';
     document.getElementById('tonesProgressFill').style.width = '100%';
-    const sEl = document.getElementById('tonesSummary');
-    sEl.classList.remove('hidden');
-    sEl.innerHTML = `
-      <div class="summary-icon">${pct === 100 ? '🏆' : pct >= 75 ? '⚡' : pct >= 50 ? '🎯' : '🌱'}</div>
-      <h3>Kör vége: ${pct}%</h3>
-      <div class="summary-score">${correct} / ${total}</div>
-      ${weak.length ? `<p class="lq-summary-note">Ezt a tónust érdemes még hallgatni: ${weak.map(t => '<strong>' + t + '. (' + TONES[t - 1].short + ')</strong>').join(', ')}.</p>` : ''}
-      <div class="kana-summary-actions">
-        <button class="btn btn-primary" id="tonesRoundAgain" type="button">Még egy kör</button>
-        <button class="btn btn-outline" id="tonesBack" type="button">Vissza a táblához</button>
-      </div>`;
-    document.getElementById('tonesRoundAgain').addEventListener('click', startRound);
-    document.getElementById('tonesBack').addEventListener('click', backToLobby);
+    HanziFlowPractice.summary('tonesSummary', {
+      correct: correct, total: total, pre: 'tones', back: 'Vissza a táblához', again: startRound, close: backToLobby,
+      note: weak.length ? 'Ezt a tónust érdemes még hallgatni: ' + weak.map(t => '<strong>' + t + '. (' + TONES[t - 1].short + ')</strong>').join(', ') + '.' : '',
+      missed: []
+    });
     if (pct === 100 && window.HanziFlowMotion && HanziFlowMotion.celebrate) {
       try { HanziFlowMotion.celebrate({ title: 'Hibátlan kör!', sub: `${total} / ${total}` }); } catch (e) {}
     }
@@ -4395,7 +3638,7 @@ function initTonesPage() {
     document.getElementById('tonesRuntime').classList.add('hidden');
     document.getElementById('tonesLobby').classList.remove('hidden');
     document.getElementById('tonesChart').classList.remove('hidden');
-    renderStatsBar(); renderChart(); updateStartBtn();
+    renderStatsBar(); renderChart();
   }
 
   /* ── G) Init ───────────────────────────────────── */
@@ -4703,81 +3946,25 @@ function initPinyinPage() {
 
   /* ── D) Fejléc-statisztika + lobbi ─────────────── */
   function renderStatsBar() {
-    const el = document.getElementById('pyStatsBar');
-    if (!el || !window.HanziFlowStats) return;
+    if (!window.HanziFlowStats) return;
     const sess = HanziFlowStats.getSessions().filter(s => s.module === 'pinyin');
-    const Q = sess.reduce((n, s) => n + (s.questionCount || 0), 0);
-    const C = sess.reduce((n, s) => n + (s.correctCount || 0), 0);
-    el.innerHTML = `
-      <div class="conj-stat-chip"><span class="csc-num">${WORDS.length}</span><span class="csc-label">szó a leckékből</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${Q}</span><span class="csc-label">beírás</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${Q ? Math.round(C / Q * 100) : 0}%</span><span class="csc-label">pontosság</span></div>`;
+    const n = sess.reduce((k, s) => k + (s.questionCount || 0), 0), good = sess.reduce((k, s) => k + (s.correctCount || 0), 0);
+    HanziFlowPractice.stats('pyStatsBar', [[n, 'beírás'], [n && Math.round(good / n * 100) + '%', 'pontosság']]);
   }
 
   function renderLobby() {
-    const el = document.getElementById('pyLobby');
-    const modes = [
-      { id: 'write',   name: 'Beírás',   sub: 'látod az írásjegyet: írd be a pinyint' },
-      { id: 'dictate', name: 'Diktálás', sub: 'hallod a szót: írd le pinyinnel' }
-    ].map(m => `
-      <button class="cj-mode-btn ${settings.mode === m.id ? 'active' : ''}" data-mode="${m.id}" type="button">
-        <span class="cj-m-name">${m.name}</span>
-        <span class="cj-m-sub">${m.sub}</span>
-      </button>`).join('');
-    const levels = LEVELS.map(l => `
-      <button class="cj-mode-btn ${settings.level === l.id ? 'active' : ''}" data-level="${l.id}" type="button">
-        <span class="cj-m-name">${l.name}</span>
-        <span class="cj-m-sub">${l.sub} · ${poolFor(l.id).length} szó</span>
-      </button>`).join('');
-    const tones = [
-      { v: true,  name: 'Tónussal',     sub: 'a tónus is számít' },
-      { v: false, name: 'Tónus nélkül', sub: 'elég, ha a betűk jók' }
-    ].map(t => `
-      <button class="cj-mode-btn ${settings.tones === t.v ? 'active' : ''}" data-tones="${t.v ? 1 : 0}" type="button">
-        <span class="cj-m-name">${t.name}</span>
-        <span class="cj-m-sub">${t.sub}</span>
-      </button>`).join('');
-    const presets = [10, 20, 40].map(n => `
-      <button class="ml-count-btn ${settings.cardCount === n ? 'active' : ''}" data-count="${n}" type="button">${n}</button>`).join('');
-
-    el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Pinyin</div>
-        <h2 class="lobby-title">Mit gyakorolnál?</h2>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Mód</div>
-        <div class="cj-mode-row py-mode-row">${modes}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Szavak</div>
-        <div class="cj-mode-row py-level-row">${levels}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Tónusok</div>
-        <div class="cj-mode-row py-mode-row">${tones}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Kártyák száma</div>
-        <div class="ml-count-row"><div class="ml-count-presets">${presets}</div></div>
-      </div>
-      <button class="btn btn-primary ml-start" id="pyStart" type="button">Indítás</button>`;
-
-    const pick = (sel, apply) => el.querySelectorAll(sel).forEach(btn => btn.addEventListener('click', () => {
-      apply(btn);
-      el.querySelectorAll(sel).forEach(b => b.classList.toggle('active', b === btn));
-      saveSettings(); updateStartBtn();
-    }));
-    pick('[data-mode]',   b => { settings.mode = b.dataset.mode; });
-    pick('[data-level]',  b => { settings.level = b.dataset.level; });
-    pick('[data-tones]',  b => { settings.tones = b.dataset.tones === '1'; });
-    pick('[data-count]',  b => { settings.cardCount = parseInt(b.dataset.count, 10); });
-    document.getElementById('pyStart').addEventListener('click', startRound);
-    updateStartBtn();
-  }
-  function updateStartBtn() {
-    const btn = document.getElementById('pyStart');
-    if (btn) btn.textContent = 'Indítás — ' + settings.cardCount + ' kártya';
+    HanziFlowPractice.lobby(document.getElementById('pyLobby'), {
+      startId: 'pyStart',
+      count: settings.cardCount, pickCount: n => { settings.cardCount = n; }, save: saveSettings, start: startRound,
+      groups: [
+        { attr: 'mode', label: 'Mód', kind: 'list', value: settings.mode, pick: v => { settings.mode = v; }, items: [
+          { id: 'write',   name: 'Beírás',   sub: 'látod az írásjegyet: írd be a pinyint' },
+          { id: 'dictate', name: 'Diktálás', sub: 'hallod a szót: írd le pinyinnel' }] },
+        { attr: 'level', label: 'Szavak', kind: 'chips', value: settings.level, pick: v => { settings.level = v; },
+          items: LEVELS.map(l => ({ id: l.id, name: l.name, sub: l.sub + ' · ' + poolFor(l.id).length + ' szó' })) },
+        { attr: 'tones', label: 'Számítson a tónus?', kind: 'custom', value: settings.tones ? '1' : '0', pick: v => { settings.tones = v === '1'; }, items: [
+          { id: '1', name: 'Tónussal' }, { id: '0', name: 'Tónus nélkül' }] }]
+    });
   }
 
   /* ── E) Kör ────────────────────────────────────── */
@@ -4810,7 +3997,7 @@ function initPinyinPage() {
   function updateHeader() {
     const total = run.cards.length;
     document.getElementById('pyScore').textContent = run.score;
-    document.getElementById('pyStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('pyStreak').textContent = run.streak;
     document.getElementById('pyCardCount').textContent = `Kártya ${Math.min(run.cardIdx + 1, total)} / ${total}`;
     document.getElementById('pyProgressFill').style.width = `${total ? (run.cardIdx / total) * 100 : 0}%`;
   }
@@ -4936,7 +4123,7 @@ function initPinyinPage() {
     const code = ok ? null : (info.dontKnow ? 'dont_know' : info.res.status);
     run.results.push({ item: it.zh, correct: ok, errorCode: code });
     document.getElementById('pyScore').textContent = run.score;
-    document.getElementById('pyStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('pyStreak').textContent = run.streak;
     play(it.zh, 0.85);                                     // a válasz után a szó meg is szól
     renderFeedback(card, ok, info);
     if (ok && info.res && info.res.status === 'correct') {
@@ -4982,7 +4169,7 @@ function initPinyinPage() {
         ${info.given !== undefined && res.status !== 'correct' ? `<div class="pfe-row pfe-wrong"><span class="pfe-label">A te válaszod</span><span class="pfe-text py-mine" id="pyMine"></span></div>` : ''}
         ${toneTips.length ? `<div class="pfe-row pfe-context"><span class="pfe-label">Tónus</span><span class="pfe-text">${toneTips.join('<br>')}</span></div>` : ''}
       </div>
-      <div class="tone-fb-actions"><button class="btn btn-outline" id="pyAgain" type="button">Meghallgatom újra</button></div>
+      <div class="tone-fb-actions"><button class="btn btn-outline" id="pyAgain" type="button">${HanziFlowPractice.PLAY} Meghallgatom</button></div>
       ${auto ? '' : `<button class="btn btn-primary cj-next" id="pyNext" type="button">${isLast ? 'Eredmények' : 'Következő'}</button>`}`;
     const mine = document.getElementById('pyMine');
     if (mine) mine.textContent = P.toMarked(info.given);  // a beírás: csak textContent
@@ -5018,20 +4205,11 @@ function initPinyinPage() {
     const fb = document.getElementById('pyFeedback');
     fb.classList.add('hidden'); fb.innerHTML = '';
     document.getElementById('pyProgressFill').style.width = '100%';
-    const sEl = document.getElementById('pySummary');
-    sEl.classList.remove('hidden');
-    sEl.innerHTML = `
-      <div class="summary-icon">${pct === 100 ? '🏆' : pct >= 75 ? '⚡' : pct >= 50 ? '🎯' : '🌱'}</div>
-      <h3>Kör vége: ${pct}%</h3>
-      <div class="summary-score">${correct} / ${total}</div>
-      ${toneMiss ? `<p class="lq-summary-note">${toneMiss} szónál a betűk jók voltak, csak a tónus nem — a Tónus-tréner segít.</p>` : ''}
-      ${uniq.length ? `<div class="py-missed">${uniq.slice(0, 8).map(w => `<span class="py-missed-item"><strong lang="zh-CN">${esc(w.zh)}</strong> ${esc(P.toMarked(w.expected))}</span>`).join('')}</div>` : ''}
-      <div class="kana-summary-actions">
-        <button class="btn btn-primary" id="pyRoundAgain" type="button">Még egy kör</button>
-        <button class="btn btn-outline" id="pyBack" type="button">Vissza a táblához</button>
-      </div>`;
-    document.getElementById('pyRoundAgain').addEventListener('click', startRound);
-    document.getElementById('pyBack').addEventListener('click', backToLobby);
+    HanziFlowPractice.summary('pySummary', {
+      correct: correct, total: total, pre: 'py', back: 'Vissza a táblához', again: startRound, close: backToLobby,
+      note: toneMiss ? toneMiss + ' szónál a betűk jók voltak, csak a tónus nem — a Tónus-tréner segít.' : '',
+      missed: uniq.slice(0, 8).map(w => ({ html: '<span lang="zh-CN">' + esc(w.zh) + '</span>', hu: P.toMarked(w.expected), say: w.zh }))
+    });
     if (pct === 100 && window.HanziFlowMotion && HanziFlowMotion.celebrate) {
       try { HanziFlowMotion.celebrate({ title: 'Hibátlan kör!', sub: `${total} / ${total}` }); } catch (e) {}
     }
@@ -5084,7 +4262,7 @@ const HanziFlowZh = (function () {
     const inner = (chars.length > 1 && parts.length === chars.length)
       ? chars.map((c, i) => one(c, parts[i])).join('')
       : words ? words.map(w => w.py ? one(w.zh, w.py).replace('<ruby>', '<wbr><ruby class="rb-w">') : esc(w.zh)).join('') : one(zh, py);
-    return '<span lang="zh-CN">' + inner + '</span>';
+    return '<wbr><span lang="zh-CN"' + (chars.length <= 4 ? ' class="zh-w"' : '') + '>' + inner + '</span>';   // egy szó nem törik ketté a sor végén, de két szó közt törhet (<wbr>)
   };
   // Egész mondat egyetlen jelölésben ({我是学生|wǒ shì xuésheng}): szavakra bontjuk, hogy a sor a szavak közt
   // törhető legyen (egyetlen ruby nem törik, és telefonon kilógna). Egy pinyin-szó annyi írásjegy, ahány
@@ -5120,12 +4298,188 @@ const HanziFlowZh = (function () {
   // Az írásjel az előtte álló írásjeggyel együtt törik: a böngésző a ruby után engedné a sortörést, és a „。"
   // egyedül kerülne a következő sor elejére.
   const keepPunct = html => html.replace(/(<ruby[^>]*>(?:(?!<\/ruby>).)*<\/ruby>)((?:<\/span>)?)([，。！？、；：”’）]+)/g, '<span class="zh-nb">$1$3</span>$2');
-  const rich = s => keepPunct(markup(s, rubyWord));
+  const rich = s => keepPunct(markup(s, rubyWord)).replace(/([“‘（《「])<wbr>/g, '$1');      // nyitó írásjel után nem törik
   const prose = s => markup(s, inlineWord);
   const reading = s => String(s).replace(RB, '$1').replace(/[\s　＿…]/g, '');   // felolvasásra: az írásjegyek
   const tok = (zh, py) => '{' + zh + '|' + py + '}';
 
   return { esc: esc, RB: RB, splitWords: splitWords, keepPunct: keepPunct, rubyWord: rubyWord, inlineWord: inlineWord, rich: rich, prose: prose, reading: reading, tok: tok };
+})();
+
+
+/* ====================================================
+   A gyakorló oldalak közös kerete (Tónus-tréner, Pinyin-tábla, Mérőszavak, Mondat-Mester, Dátum/idő/pénz)
+   ----------------------------------------------------
+     summary(id, o), ring(jó, összes)  a kör vége; a gyűrűt a leckekör és a szókincskör is ezt használja
+     stats(id, [[szám, felirat], …])   a fejléc alsó sora; a 0 értékű tagok kimaradnak
+     lobby(el, o)                      módválasztó + szint vagy téma + indítás; a többi az „enhance" révén a Testreszabásba kerül
+       o.groups: [{ attr, label, kind: 'list' | 'chips' | 'custom', items: [{ id, name, sub? }], value, pick(id) }]
+         list = soronként egy mód leírással · chips = tömör választó, a felirata mellett a kiválasztott leírása · custom = a Testreszabásban
+       o.count, o.pickCount(n) (elhagyható), o.startId, o.start(), o.save()
+       elhagyható: o.title, o.startLabel(), o.extra (html a választók alatt), o.redraw() — ha egy választás a többit is megváltoztatja
+   A gombok data-<attr> azonosítója és „active" osztálya szerződés: az út lépései és a tesztek erre épülnek.
+   ==================================================== */
+const HanziFlowPractice = (function () {
+  const { esc, prose } = HanziFlowZh;
+  function stats(id, parts) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = parts.filter(p => p[0]).map(p => `<span><strong>${esc(p[0])}</strong> ${esc(p[1])}</span>`).join('');
+  }
+  function lobby(el, o) {
+    const button = (g, x) => {
+      const on = x.id === g.value;
+      return g.kind === 'custom'
+        ? `<button class="ml-count-btn${on ? ' active' : ''}" data-${g.attr}="${esc(x.id)}" aria-pressed="${on}" type="button">${esc(x.name)}</button>`
+        : `<button class="cj-mode-btn${on ? ' active' : ''}" data-${g.attr}="${esc(x.id)}" aria-pressed="${on}" type="button"><span class="cj-m-name">${esc(x.name)}</span>${g.kind === 'list' ? `<span class="cj-m-sub">${prose(x.sub)}</span>` : ''}</button>`;
+    };
+    const now = g => g.items.find(x => x.id === g.value) || g.items[0];
+    const groups = !o.pickCount ? o.groups : o.groups.concat({ attr: 'count', label: 'Kártyák száma', kind: 'custom', value: String(o.count), items: [10, 20, 40].map(n => ({ id: String(n), name: String(n) })), pick: v => o.pickCount(+v) });
+    el.innerHTML = `
+      <h2 class="lobby-title">${esc(el.dataset.title = o.title || 'Mit gyakorolnál?')}</h2>
+      ${groups.map(g => `
+      <div class="lobby-section">
+        ${g.kind === 'list' ? '' : `<div class="lobby-section-label">${esc(g.label)}${g.kind === 'chips' && g.items[0].sub ? `<span class="pr-note" data-note="${g.attr}" aria-live="polite"></span>` : ''}</div>`}
+        <div class="${g.kind === 'custom' ? 'ml-count-presets' : 'cj-mode-row pr-' + g.kind}" data-n="${g.items.length}" role="group" aria-label="${esc(g.label)}">${g.items.map(x => button(g, x)).join('')}</div>
+      </div>`).join('')}
+      ${o.extra ? `<div class="lobby-section" data-lobby-keep>${o.extra}</div>` : ''}
+      <button class="btn btn-primary ml-start" id="${o.startId}" type="button"></button>`;
+    const refresh = () => {
+      const count = o.pickCount ? groups[groups.length - 1].value + ' kártya' : '';
+      document.getElementById(o.startId).textContent = o.startLabel ? o.startLabel() : 'Indítás — ' + count;
+      groups.forEach(g => { const note = el.querySelector(`[data-note="${g.attr}"]`); if (note) note.innerHTML = prose(now(g).sub); });
+      el.dataset.now = (count ? [count] : []).concat(groups.filter(g => g.kind === 'custom' && g.attr !== 'count').map(g => now(g).now || now(g).name.toLowerCase())).join(' · ');
+      const sub = el.querySelector('.lcs-sub');
+      if (sub) sub.textContent = el.dataset.now;
+    };
+    groups.forEach(g => {
+      const all = el.querySelectorAll(`[data-${g.attr}]`);
+      all.forEach(btn => btn.addEventListener('click', () => {
+        g.value = btn.dataset[g.attr]; g.pick(g.value);
+        all.forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', b === btn); });
+        o.save();
+        if (o.redraw) { o.redraw(); const same = el.querySelector(`[data-${g.attr}="${g.value}"]`); if (same) same.focus({ preventScroll: true }); }
+        else refresh();
+      }));
+    });
+    document.getElementById(o.startId).addEventListener('click', o.start);
+    refresh();
+  }
+  // a kör vége: gyűrű a találatokkal, jegyzet, gombok, alatta a hibák listája felolvasással
+  const ring = (correct, total) => `<div class="summary-score" style="--p:${total ? Math.round(correct / total * 100) : 0}"><span>${correct} / ${total}</span></div>`;
+  const PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  function summary(id, o) {   // o: { correct, total, note (html), missed: [{ html, hu, say }], pre (a gombok azonosítójához), back, again(), close() }
+    const el = document.getElementById(id), pct = o.total ? Math.round(o.correct / o.total * 100) : 0;
+    el.classList.remove('hidden');
+    el.innerHTML = `
+      ${ring(o.correct, o.total)}
+      <h3>Kör vége: ${pct}%</h3>
+      ${o.note ? `<p class="lq-summary-note">${o.note}</p>` : ''}
+      <div class="kana-summary-actions">
+        <button class="btn btn-primary" id="${o.pre}RoundAgain" type="button">Még egy kör</button>
+        <button class="btn btn-outline" id="${o.pre}Back" type="button">${esc(o.back)}</button>
+      </div>
+      ${o.missed.length ? `<h4 class="pr-missed-h">Nézd át még egyszer</h4><ul class="pr-missed">${o.missed.map((m, i) => `
+        <li><span class="pr-missed-text"><span class="pr-missed-zh">${m.html}</span><span class="pr-missed-hu">${esc(m.hu)}</span></span>
+          <button class="lp-ex-play" type="button" data-i="${i}" aria-label="Meghallgatom: ${esc(m.hu)}">${PLAY}</button></li>`).join('')}</ul>` : ''}`;
+    document.getElementById(o.pre + 'RoundAgain').addEventListener('click', o.again);
+    document.getElementById(o.pre + 'Back').addEventListener('click', o.close);
+    el.querySelectorAll('.lp-ex-play').forEach(b => b.addEventListener('click', () => {
+      b.classList.add('is-playing'); setTimeout(() => b.classList.remove('is-playing'), 1400);
+      if (window.HanziFlowAudio) HanziFlowAudio.play(o.missed[b.dataset.i].say);
+    }));
+  }
+  return { stats: stats, lobby: lobby, ring: ring, summary: summary, PLAY: PLAY };
+})();
+
+
+/* ====================================================
+   Vizsgakeret: ami a dolgozatban és a próbavizsgában közös (js: initExamPage, initTestsPage)
+   ----------------------------------------------------
+     bar(pre, qs, idx, answered)    a felső sáv: hányadik kérdés, mennyi van kész
+     map(o)                         a kérdések áttekintése; beadáskor ugyanez kérdez rá a kihagyottakra
+     result(el, o)                  gyűrű, részeredmények, gombok; review(el, …): az átnézés, szűrővel
+   ==================================================== */
+const HanziFlowPaper = (function () {
+  const { esc } = HanziFlowZh;
+  let sheet = null;
+  function close() { HanziFlowRound.closeSheet(); if (sheet) { const s = sheet; sheet = null; s.remove(); } }
+  function bar(pre, qs, idx, answered) {
+    const done = qs.filter(answered).length;
+    document.getElementById(pre + 'Count').textContent = `Kérdés ${idx + 1} / ${qs.length}`;
+    document.getElementById(pre + 'ProgressFill').style.width = `${(done / qs.length) * 100}%`;
+    document.getElementById(pre + 'Map').setAttribute('aria-label', `Kérdések áttekintése, ${done} / ${qs.length} megválaszolva`);
+  }
+  function map(o) {   // o: { qs, idx, answered(q), part(q) → a rész neve, go(i), submit(), asking }
+    close();
+    const open = o.qs.filter(q => !o.answered(q)).length, parts = [];
+    o.qs.forEach((q, i) => {
+      const name = o.part(q);
+      if (!parts.length || parts[parts.length - 1].name !== name) parts.push({ name: name, items: [] });
+      parts[parts.length - 1].items.push([q, i]);
+    });
+    const el = document.createElement('dialog');
+    el.className = 'paper-sheet';
+    el.setAttribute('aria-labelledby', 'paperSheetT');
+    el.innerHTML = `
+      <h2 class="paper-sheet-t" id="paperSheetT">${open ? (o.asking ? `${open} kérdésre még nem válaszoltál` : 'Kérdések') : 'Minden kérdésre válaszoltál'}</h2>
+      <p class="paper-sheet-p">${open ? 'A szaggatott keretes még üres. Koppints egy számra, és odaugrom.' : 'Beadhatod, vagy egy számra koppintva még átnézheted.'}</p>
+      ${parts.map(p => `
+      <h3 class="paper-part">${esc(p.name)}</h3>
+      <div class="paper-nums">${p.items.map(([q, i]) => `<button type="button" class="paper-num${o.answered(q) ? ' is-done' : ''}${i === o.idx ? ' is-here' : ''}" data-i="${i}"${i === o.idx ? ' aria-current="true"' : ''} aria-label="${i + 1}. kérdés, ${o.answered(q) ? 'megválaszolva' : 'még üres'}">${i + 1}</button>`).join('')}</div>`).join('')}
+      <div class="paper-sheet-actions">
+        <button class="btn ${o.asking || !open ? 'btn-outline' : 'btn-primary'}" id="paperBack" type="button" autofocus>Folytatom</button>
+        ${o.asking || !open ? `<button class="btn btn-primary" id="paperSubmit" type="button">${open ? 'Beadom így' : 'Beadom'}</button>` : ''}
+      </div>`;
+    document.body.appendChild(el);
+    sheet = el;
+    el.addEventListener('close', close);
+    el.addEventListener('click', e => { if (e.target === el) close(); });
+    el.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { close(); o.go(+b.dataset.i); }));
+    el.querySelector('#paperBack').addEventListener('click', close);
+    const submit = el.querySelector('#paperSubmit');
+    if (submit) submit.addEventListener('click', () => { close(); o.submit(); });
+    el.showModal();
+  }
+  // o: { pre, title, sub, ring (html), verdict, pass, notes: [szöveg], parts: [{ name, text, pct }], again, back (feliratok) }
+  function result(el, o) {
+    el.classList.remove('hidden');
+    el.innerHTML = `
+      <div class="ex-result">
+        <h2 class="ex-result-title">${esc(o.title)}</h2>
+        ${o.sub ? `<p class="ex-note">${esc(o.sub)}</p>` : ''}
+        ${o.ring}
+        <div class="ex-verdict ${o.pass ? 'is-pass' : 'is-fail'}">${esc(o.verdict)}</div>
+        ${o.notes.map(n => `<p class="ex-note">${esc(n)}</p>`).join('')}
+        <div class="kana-summary-actions">
+          <button class="btn btn-primary" id="${o.pre}ReviewBtn" type="button">Válaszok átnézése</button>
+          <button class="btn btn-outline" id="${o.pre}Again" type="button">${esc(o.again)}</button>
+        </div>
+        <button class="btn btn-ghost" id="${o.pre}Back" type="button">${esc(o.back)}</button>
+        <div class="ex-secs">${o.parts.map(x => `
+          <div class="ex-sec">
+            <div class="ex-sec-top"><span class="ex-sec-name">${esc(x.name)}</span><span class="ex-sec-score">${esc(x.text)}</span></div>
+            <div class="round-progress-bar"><div class="round-progress-fill" style="width: ${x.pct}%"></div></div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="ex-review hidden" id="${o.pre}Review"></div>`;
+  }
+  // az átnézés: fent a szűrő (alapból csak a hibák), alatta a kérdések; a kiszűrt sor is a lapon marad
+  function review(el, rows, wrong, total) {
+    const only = wrong > 0;
+    el.innerHTML = `
+      <div class="ex-review-top"><h2 class="ex-review-h">A válaszaid</h2>
+        ${wrong && wrong < total ? `<div class="hf-switch" role="group" aria-label="Melyik kérdések látszanak"><button type="button" data-only="1" class="active" aria-pressed="true">Hibás (${wrong})</button><button type="button" data-only="" aria-pressed="false">Mind (${total})</button></div>` : ''}</div>
+      <div class="ex-rlist">${rows}</div>`;
+    el.classList.toggle('only-bad', only);
+    el.classList.remove('hidden');
+    el.querySelectorAll('[data-only]').forEach(b => b.addEventListener('click', () => {
+      el.classList.toggle('only-bad', !!b.dataset.only);
+      el.querySelectorAll('[data-only]').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b); });
+    }));
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  return { close: close, bar: bar, map: map, result: result, review: review };
 })();
 
 
@@ -5306,14 +4660,8 @@ function initMeasurePage() {
 
   /* ── D) Fejléc, tábla, szabályok ───────────────── */
   function renderStatsBar() {
-    const el = document.getElementById('mwStatsBar');
-    if (!el) return;
-    const p = loadProfile();
-    const acc = p.totalAttempts ? Math.round((p.totalCorrect / p.totalAttempts) * 100) : 0;
-    el.innerHTML = `
-      <div class="conj-stat-chip"><span class="csc-num">${MW.length}</span><span class="csc-label">mérőszó</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${p.totalAttempts}</span><span class="csc-label">válasz</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${acc}%</span><span class="csc-label">pontosság</span></div>`;
+    const p = loadProfile(), n = p.totalAttempts;
+    HanziFlowPractice.stats('mwStatsBar', [[n, 'válasz'], [n && Math.round(p.totalCorrect / n * 100) + '%', 'pontosság']]);
   }
 
   let tab = GROUPS.length ? GROUPS[0].id : '';
@@ -5386,57 +4734,17 @@ function initMeasurePage() {
 
   /* ── E) Lobbi ──────────────────────────────────── */
   function renderLobby() {
-    const el = document.getElementById('mwLobby');
-    const modes = [
-      { id: 'pick',     name: 'Párosítás', sub: 'szókapcsolat: melyik mérőszó illik?' },
-      { id: 'sentence', name: 'Mondatban', sub: 'a mondatból hiányzik a mérőszó' },
-      { id: 'count',    name: 'Számolás',  sub: 'magyarból: melyik a helyes kínai alak?' }
-    ].map(m => `
-      <button class="cj-mode-btn ${settings.mode === m.id ? 'active' : ''}" data-mode="${m.id}" type="button">
-        <span class="cj-m-name">${m.name}</span>
-        <span class="cj-m-sub">${m.sub}</span>
-      </button>`).join('');
-    const levels = LEVELS.map(l => `
-      <button class="cj-mode-btn ${settings.level === l.id ? 'active' : ''}" data-level="${l.id}" type="button">
-        <span class="cj-m-name">${l.name}</span>
-        <span class="cj-m-sub">${MW.filter(m => m.level <= l.max).length} mérőszó</span>
-      </button>`).join('');
-    const presets = [10, 20, 40].map(n => `
-      <button class="ml-count-btn ${settings.cardCount === n ? 'active' : ''}" data-count="${n}" type="button">${n}</button>`).join('');
-
-    el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Mérőszavak</div>
-        <h2 class="lobby-title">Mit gyakorolnál?</h2>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Mód</div>
-        <div class="cj-mode-row tones-mode-row">${modes}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Szint</div>
-        <div class="cj-mode-row mw-level-row">${levels}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Kártyák száma</div>
-        <div class="ml-count-row"><div class="ml-count-presets">${presets}</div></div>
-      </div>
-      <button class="btn btn-primary ml-start" id="mwStart" type="button">Indítás</button>`;
-
-    const pick = (sel, apply) => el.querySelectorAll(sel).forEach(btn => btn.addEventListener('click', () => {
-      apply(btn);
-      el.querySelectorAll(sel).forEach(b => b.classList.toggle('active', b === btn));
-      saveSettings(); updateStartBtn();
-    }));
-    pick('[data-mode]',  b => { settings.mode = b.dataset.mode; });
-    pick('[data-level]', b => { settings.level = b.dataset.level; });
-    pick('[data-count]', b => { settings.cardCount = parseInt(b.dataset.count, 10); });
-    document.getElementById('mwStart').addEventListener('click', startRound);
-    updateStartBtn();
-  }
-  function updateStartBtn() {
-    const btn = document.getElementById('mwStart');
-    if (btn) btn.textContent = 'Indítás — ' + settings.cardCount + ' kártya';
+    HanziFlowPractice.lobby(document.getElementById('mwLobby'), {
+      startId: 'mwStart',
+      count: settings.cardCount, pickCount: n => { settings.cardCount = n; }, save: saveSettings, start: startRound,
+      groups: [
+        { attr: 'mode', label: 'Mód', kind: 'list', value: settings.mode, pick: v => { settings.mode = v; }, items: [
+          { id: 'pick',     name: 'Párosítás', sub: 'szókapcsolat: melyik mérőszó illik?' },
+          { id: 'sentence', name: 'Mondatban', sub: 'a mondatból hiányzik a mérőszó' },
+          { id: 'count',    name: 'Számolás',  sub: 'magyarból: melyik a helyes kínai alak?' }] },
+        { attr: 'level', label: 'Szint', kind: 'chips', value: settings.level, pick: v => { settings.level = v; },
+          items: LEVELS.map(l => ({ id: l.id, name: l.name, sub: MW.filter(m => m.level <= l.max).length + ' mérőszó' })) }]
+    });
   }
 
   /* ── F) Kör ────────────────────────────────────── */
@@ -5467,7 +4775,7 @@ function initMeasurePage() {
   function updateHeader() {
     const total = run.cards.length;
     document.getElementById('mwScore').textContent = run.score;
-    document.getElementById('mwStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('mwStreak').textContent = run.streak;
     document.getElementById('mwCardCount').textContent = `Kártya ${Math.min(run.cardIdx + 1, total)} / ${total}`;
     document.getElementById('mwProgressFill').style.width = `${total ? (run.cardIdx / total) * 100 : 0}%`;
   }
@@ -5557,7 +4865,7 @@ function initMeasurePage() {
     const ans = answerOf(card);
     if (!ok) run.missed.push(ans);
     document.getElementById('mwScore').textContent = run.score;
-    document.getElementById('mwStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('mwStreak').textContent = run.streak;
     fillBlank(card, ok);
     play(reading(ans.zh), 0.85);
     if (ok) { run.advanceTimer = setTimeout(advance, AUTO_ADVANCE_MS); return; }
@@ -5633,20 +4941,11 @@ function initMeasurePage() {
     const fb = document.getElementById('mwFeedback');
     fb.classList.add('hidden'); fb.innerHTML = '';
     document.getElementById('mwProgressFill').style.width = '100%';
-    const sEl = document.getElementById('mwSummary');
-    sEl.classList.remove('hidden');
-    sEl.innerHTML = `
-      <div class="summary-icon">${pct === 100 ? '🏆' : pct >= 75 ? '⚡' : pct >= 50 ? '🎯' : '🌱'}</div>
-      <h3>Kör vége: ${pct}%</h3>
-      <div class="summary-score">${correct} / ${total}</div>
-      ${weak.length ? `<p class="lq-summary-note">Ezeket érdemes átnézni a táblában: ${weak.map(k => `<strong lang="zh-CN">${esc(k)}</strong> (${esc(BY[k].short)})`).join(', ')}.</p>` : ''}
-      ${run.missed.length ? `<div class="py-missed">${run.missed.slice(0, 12).map(a => `<span class="py-missed-item mw-missed-item"><span class="mw-fb-zh">${rich(a.zh)}</span> ${esc(a.hu)}</span>`).join('')}</div>` : ''}
-      <div class="kana-summary-actions">
-        <button class="btn btn-primary" id="mwRoundAgain" type="button">Még egy kör</button>
-        <button class="btn btn-outline" id="mwBack" type="button">Vissza a táblához</button>
-      </div>`;
-    document.getElementById('mwRoundAgain').addEventListener('click', startRound);
-    document.getElementById('mwBack').addEventListener('click', backToLobby);
+    HanziFlowPractice.summary('mwSummary', {
+      correct: correct, total: total, pre: 'mw', back: 'Vissza a táblához', again: startRound, close: backToLobby,
+      note: weak.length ? 'Ezeket érdemes átnézni a táblában: ' + weak.map(k => `<strong lang="zh-CN">${esc(k)}</strong> (${esc(BY[k].short)})`).join(', ') + '.' : '',
+      missed: run.missed.slice(0, 12).map(a => ({ html: rich(a.zh), hu: a.hu, say: reading(a.zh) }))
+    });
     if (pct === 100 && window.HanziFlowMotion && HanziFlowMotion.celebrate) {
       try { HanziFlowMotion.celebrate({ title: 'Hibátlan kör!', sub: `${total} / ${total}` }); } catch (e) {}
     }
@@ -5659,7 +4958,7 @@ function initMeasurePage() {
     document.querySelector('.module-hero')?.classList.remove('hidden');   // → a kör-őr elmenti a részeredményt
     document.getElementById('mwRuntime').classList.add('hidden');
     ['mwLobby', 'mwChart', 'mwRules'].forEach(id => document.getElementById(id).classList.remove('hidden'));
-    renderStatsBar(); renderChart(); updateStartBtn();
+    renderStatsBar(); renderChart();
   }
 
   /* ── H) Init ───────────────────────────────────── */
@@ -5803,14 +5102,8 @@ function initSentencePage() {
 
   /* ── D) Fejléc, szabályok ──────────────────────── */
   function renderStatsBar() {
-    const el = document.getElementById('smStatsBar');
-    if (!el) return;
-    const p = loadProfile();
-    const acc = p.totalAttempts ? Math.round((p.totalCorrect / p.totalAttempts) * 100) : 0;
-    el.innerHTML = `
-      <div class="conj-stat-chip"><span class="csc-num">${BUILDS.length + FILLS.length}</span><span class="csc-label">mondat</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${p.totalAttempts}</span><span class="csc-label">válasz</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${acc}%</span><span class="csc-label">pontosság</span></div>`;
+    const p = loadProfile(), n = p.totalAttempts;
+    HanziFlowPractice.stats('smStatsBar', [[n, 'válasz'], [n && Math.round(p.totalCorrect / n * 100) + '%', 'pontosság']]);
   }
 
   let tab = 1;
@@ -5860,56 +5153,16 @@ function initSentencePage() {
 
   /* ── E) Lobbi ──────────────────────────────────── */
   function renderLobby() {
-    const el = document.getElementById('smLobby');
-    const modes = [
-      { id: 'build', name: 'Sorba rakás', sub: 'rakd a szavakat a helyes sorrendbe' },
-      { id: 'fill',  name: 'Szócskák',    sub: '吗, 呢, 的, 了, 得…: melyik hiányzik?' }
-    ].map(m => `
-      <button class="cj-mode-btn ${settings.mode === m.id ? 'active' : ''}" data-mode="${m.id}" type="button">
-        <span class="cj-m-name">${m.name}</span>
-        <span class="cj-m-sub">${prose(m.sub)}</span>
-      </button>`).join('');
-    const levels = LEVELS.map(l => `
-      <button class="cj-mode-btn ${settings.level === l.id ? 'active' : ''}" data-level="${l.id}" type="button">
-        <span class="cj-m-name">${l.name}</span>
-        <span class="cj-m-sub">${RULES.filter(r => r.level <= l.max).length} szabály</span>
-      </button>`).join('');
-    const presets = [10, 20, 40].map(n => `
-      <button class="ml-count-btn ${settings.cardCount === n ? 'active' : ''}" data-count="${n}" type="button">${n}</button>`).join('');
-
-    el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Mondat-Mester</div>
-        <h2 class="lobby-title">Mit gyakorolnál?</h2>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Mód</div>
-        <div class="cj-mode-row py-mode-row">${modes}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Szint</div>
-        <div class="cj-mode-row mw-level-row">${levels}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Kártyák száma</div>
-        <div class="ml-count-row"><div class="ml-count-presets">${presets}</div></div>
-      </div>
-      <button class="btn btn-primary ml-start" id="smStart" type="button">Indítás</button>`;
-
-    const pick = (sel, apply) => el.querySelectorAll(sel).forEach(btn => btn.addEventListener('click', () => {
-      apply(btn);
-      el.querySelectorAll(sel).forEach(b => b.classList.toggle('active', b === btn));
-      saveSettings(); updateStartBtn();
-    }));
-    pick('[data-mode]',  b => { settings.mode = b.dataset.mode; });
-    pick('[data-level]', b => { settings.level = b.dataset.level; });
-    pick('[data-count]', b => { settings.cardCount = parseInt(b.dataset.count, 10); });
-    document.getElementById('smStart').addEventListener('click', startRound);
-    updateStartBtn();
-  }
-  function updateStartBtn() {
-    const btn = document.getElementById('smStart');
-    if (btn) btn.textContent = 'Indítás — ' + settings.cardCount + ' kártya';
+    HanziFlowPractice.lobby(document.getElementById('smLobby'), {
+      startId: 'smStart',
+      count: settings.cardCount, pickCount: n => { settings.cardCount = n; }, save: saveSettings, start: startRound,
+      groups: [
+        { attr: 'mode', label: 'Mód', kind: 'list', value: settings.mode, pick: v => { settings.mode = v; }, items: [
+          { id: 'build', name: 'Sorba rakás', sub: 'rakd a szavakat a helyes sorrendbe' },
+          { id: 'fill',  name: 'Szócskák',    sub: '吗, 呢, 的, 了, 得…: melyik hiányzik?' }] },
+        { attr: 'level', label: 'Szint', kind: 'chips', value: settings.level, pick: v => { settings.level = v; },
+          items: LEVELS.map(l => ({ id: l.id, name: l.name, sub: RULES.filter(r => r.level <= l.max).length + ' szabály' })) }]
+    });
   }
 
   /* ── F) Kör ────────────────────────────────────── */
@@ -5940,7 +5193,7 @@ function initSentencePage() {
   function updateHeader() {
     const total = run.cards.length;
     document.getElementById('smScore').textContent = run.score;
-    document.getElementById('smStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('smStreak').textContent = run.streak;
     document.getElementById('smCardCount').textContent = `Kártya ${Math.min(run.cardIdx + 1, total)} / ${total}`;
     document.getElementById('smProgressFill').style.width = `${total ? (run.cardIdx / total) * 100 : 0}%`;
   }
@@ -6095,7 +5348,7 @@ function initSentencePage() {
     const ans = answerOf(card);
     if (!ok) run.missed.push(ans);
     document.getElementById('smScore').textContent = run.score;
-    document.getElementById('smStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('smStreak').textContent = run.streak;
     play(reading(ans.zh), 0.85);
     if (ok) { run.advanceTimer = setTimeout(advance, AUTO_ADVANCE_MS); return; }
     renderFeedback(card, info, ans);
@@ -6163,20 +5416,11 @@ function initSentencePage() {
     const fb = document.getElementById('smFeedback');
     fb.classList.add('hidden'); fb.innerHTML = '';
     document.getElementById('smProgressFill').style.width = '100%';
-    const sEl = document.getElementById('smSummary');
-    sEl.classList.remove('hidden');
-    sEl.innerHTML = `
-      <div class="summary-icon">${pct === 100 ? '🏆' : pct >= 75 ? '⚡' : pct >= 50 ? '🎯' : '🌱'}</div>
-      <h3>Kör vége: ${pct}%</h3>
-      <div class="summary-score">${correct} / ${total}</div>
-      ${weak.length ? `<p class="lq-summary-note">Ezeket a szabályokat érdemes átnézni: ${weak.map(k => `<strong>${prose(k)}</strong>`).join(', ')}.</p>` : ''}
-      ${run.missed.length ? `<div class="py-missed">${run.missed.slice(0, 12).map(a => `<span class="py-missed-item mw-missed-item"><span class="mw-fb-zh">${rich(a.zh)}</span> ${esc(a.hu)}</span>`).join('')}</div>` : ''}
-      <div class="kana-summary-actions">
-        <button class="btn btn-primary" id="smRoundAgain" type="button">Még egy kör</button>
-        <button class="btn btn-outline" id="smBack" type="button">Vissza a szabályokhoz</button>
-      </div>`;
-    document.getElementById('smRoundAgain').addEventListener('click', startRound);
-    document.getElementById('smBack').addEventListener('click', backToLobby);
+    HanziFlowPractice.summary('smSummary', {
+      correct: correct, total: total, pre: 'sm', back: 'Vissza a szabályokhoz', again: startRound, close: backToLobby,
+      note: weak.length ? 'Ezeket a szabályokat érdemes átnézni: ' + weak.map(k => `<strong>${prose(k)}</strong>`).join(', ') + '.' : '',
+      missed: run.missed.slice(0, 12).map(a => ({ html: rich(a.zh), hu: a.hu, say: reading(a.zh) }))
+    });
     if (pct === 100 && window.HanziFlowMotion && HanziFlowMotion.celebrate) {
       try { HanziFlowMotion.celebrate({ title: 'Hibátlan kör!', sub: `${total} / ${total}` }); } catch (e) {}
     }
@@ -6189,7 +5433,7 @@ function initSentencePage() {
     document.querySelector('.module-hero')?.classList.remove('hidden');   // → a kör-őr elmenti a részeredményt
     document.getElementById('smRuntime').classList.add('hidden');
     ['smLobby', 'smRules'].forEach(id => document.getElementById(id).classList.remove('hidden'));
-    renderStatsBar(); renderRules(); updateStartBtn();
+    renderStatsBar(); renderRules();
   }
 
   /* ── H) Init ───────────────────────────────────── */
@@ -6552,14 +5796,8 @@ function initNumbersPage() {
 
   /* ── E) Fejléc, tudnivalók, „Próbáld ki" ───────── */
   function renderStatsBar() {
-    const el = document.getElementById('nmStatsBar');
-    if (!el) return;
-    const p = loadProfile();
-    const acc = p.totalAttempts ? Math.round((p.totalCorrect / p.totalAttempts) * 100) : 0;
-    el.innerHTML = `
-      <div class="conj-stat-chip"><span class="csc-num">4</span><span class="csc-label">téma</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${p.totalAttempts}</span><span class="csc-label">válasz</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${acc}%</span><span class="csc-label">pontosság</span></div>`;
+    const p = loadProfile(), n = p.totalAttempts;
+    HanziFlowPractice.stats('nmStatsBar', [[n, 'válasz'], [n && Math.round(p.totalCorrect / n * 100) + '%', 'pontosság']]);
   }
 
   function exampleOf(e) {
@@ -6648,54 +5886,16 @@ function initNumbersPage() {
 
   /* ── F) Lobbi ──────────────────────────────────── */
   function renderLobby() {
-    const el = document.getElementById('nmLobby');
-    const modes = [
-      { id: 'read', name: 'Olvasás',     sub: 'kínaiul látod: melyik érték?' },
-      { id: 'say',  name: 'Kimondás',    sub: 'az értéket látod: hogy mondod?' },
-      { id: 'hear', name: 'Hallás után', sub: 'hallod: melyik érték?' }
-    ].map(m => `
-      <button class="cj-mode-btn ${settings.mode === m.id ? 'active' : ''}" data-mode="${m.id}" type="button">
-        <span class="cj-m-name">${m.name}</span>
-        <span class="cj-m-sub">${m.sub}</span>
-      </button>`).join('');
-    const topics = TOPICS.map(t => `
-      <button class="cj-mode-btn ${settings.topic === t.id ? 'active' : ''}" data-topic="${t.id}" type="button">
-        <span class="cj-m-name">${t.name}</span>
-      </button>`).join('');
-    const presets = [10, 20, 40].map(n => `
-      <button class="ml-count-btn ${settings.cardCount === n ? 'active' : ''}" data-count="${n}" type="button">${n}</button>`).join('');
-    el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Dátum, idő, pénz</div>
-        <h2 class="lobby-title">Mit gyakorolnál?</h2>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Mód</div>
-        <div class="cj-mode-row tones-mode-row">${modes}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Téma</div>
-        <div class="cj-mode-row nm-topic-row">${topics}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Kártyák száma</div>
-        <div class="ml-count-row"><div class="ml-count-presets">${presets}</div></div>
-      </div>
-      <button class="btn btn-primary ml-start" id="nmStart" type="button">Indítás</button>`;
-    const sel = (q, apply) => el.querySelectorAll(q).forEach(btn => btn.addEventListener('click', () => {
-      apply(btn);
-      el.querySelectorAll(q).forEach(b => b.classList.toggle('active', b === btn));
-      saveSettings(); updateStartBtn();
-    }));
-    sel('[data-mode]',  b => { settings.mode = b.dataset.mode; });
-    sel('[data-topic]', b => { settings.topic = b.dataset.topic; });
-    sel('[data-count]', b => { settings.cardCount = parseInt(b.dataset.count, 10); });
-    document.getElementById('nmStart').addEventListener('click', startRound);
-    updateStartBtn();
-  }
-  function updateStartBtn() {
-    const btn = document.getElementById('nmStart');
-    if (btn) btn.textContent = 'Indítás — ' + settings.cardCount + ' kártya';
+    HanziFlowPractice.lobby(document.getElementById('nmLobby'), {
+      startId: 'nmStart',
+      count: settings.cardCount, pickCount: n => { settings.cardCount = n; }, save: saveSettings, start: startRound,
+      groups: [
+        { attr: 'mode', label: 'Mód', kind: 'list', value: settings.mode, pick: v => { settings.mode = v; }, items: [
+          { id: 'read', name: 'Olvasás',     sub: 'kínaiul látod: melyik érték?' },
+          { id: 'say',  name: 'Kimondás',    sub: 'az értéket látod: hogy mondod?' },
+          { id: 'hear', name: 'Hallás után', sub: 'hallod: melyik érték?' }] },
+        { attr: 'topic', label: 'Téma', kind: 'chips', value: settings.topic, pick: v => { settings.topic = v; }, items: TOPICS.map(t => ({ id: t.id, name: t.name })) }]
+    });
   }
 
   /* ── G) Kör ────────────────────────────────────── */
@@ -6724,7 +5924,7 @@ function initNumbersPage() {
   function updateHeader() {
     const total = run.cards.length;
     document.getElementById('nmScore').textContent = run.score;
-    document.getElementById('nmStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('nmStreak').textContent = run.streak;
     document.getElementById('nmCardCount').textContent = `Kártya ${Math.min(run.cardIdx + 1, total)} / ${total}`;
     document.getElementById('nmProgressFill').style.width = `${total ? (run.cardIdx / total) * 100 : 0}%`;
   }
@@ -6817,7 +6017,7 @@ function initNumbersPage() {
     const zh = toMarkup(settings.mode === 'say' ? card.it.canon : card.it.show);
     if (!ok) run.missed.push({ zh: zh, hu: card.it.label });
     document.getElementById('nmScore').textContent = run.score;
-    document.getElementById('nmStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('nmStreak').textContent = run.streak;
     const rev = document.getElementById('nmReveal');
     if (rev) rev.classList.remove('hidden');
     if (settings.mode !== 'hear') play(reading(zh), 0.85);
@@ -6885,20 +6085,11 @@ function initNumbersPage() {
     const fb = document.getElementById('nmFeedback');
     fb.classList.add('hidden'); fb.innerHTML = '';
     document.getElementById('nmProgressFill').style.width = '100%';
-    const sEl = document.getElementById('nmSummary');
-    sEl.classList.remove('hidden');
-    sEl.innerHTML = `
-      <div class="summary-icon">${pct === 100 ? '🏆' : pct >= 75 ? '⚡' : pct >= 50 ? '🎯' : '🌱'}</div>
-      <h3>Kör vége: ${pct}%</h3>
-      <div class="summary-score">${correct} / ${total}</div>
-      ${weak.length && settings.topic === 'mix' ? `<p class="lq-summary-note">Ezt a témát érdemes átnézni: ${weak.map(k => `<strong>${esc(k)}</strong>`).join(', ')}.</p>` : ''}
-      ${run.missed.length ? `<div class="py-missed">${run.missed.slice(0, 12).map(a => `<span class="py-missed-item mw-missed-item"><span class="mw-fb-zh">${rich(a.zh)}</span> ${esc(a.hu)}</span>`).join('')}</div>` : ''}
-      <div class="kana-summary-actions">
-        <button class="btn btn-primary" id="nmRoundAgain" type="button">Még egy kör</button>
-        <button class="btn btn-outline" id="nmBack" type="button">Vissza a tudnivalókhoz</button>
-      </div>`;
-    document.getElementById('nmRoundAgain').addEventListener('click', startRound);
-    document.getElementById('nmBack').addEventListener('click', backToLobby);
+    HanziFlowPractice.summary('nmSummary', {
+      correct: correct, total: total, pre: 'nm', back: 'Vissza a tudnivalókhoz', again: startRound, close: backToLobby,
+      note: weak.length && settings.topic === 'mix' ? 'Ezt a témát érdemes átnézni: ' + weak.map(k => `<strong>${esc(k)}</strong>`).join(', ') + '.' : '',
+      missed: run.missed.slice(0, 12).map(a => ({ html: rich(a.zh), hu: a.hu, say: reading(a.zh) }))
+    });
     if (pct === 100 && window.HanziFlowMotion && HanziFlowMotion.celebrate) {
       try { HanziFlowMotion.celebrate({ title: 'Hibátlan kör!', sub: `${total} / ${total}` }); } catch (e) {}
     }
@@ -6911,7 +6102,7 @@ function initNumbersPage() {
     document.querySelector('.module-hero')?.classList.remove('hidden');   // → a kör-őr elmenti a részeredményt
     document.getElementById('nmRuntime').classList.add('hidden');
     ['nmLobby', 'nmRef'].forEach(id => document.getElementById(id).classList.remove('hidden'));
-    renderStatsBar(); renderRef(); updateStartBtn();
+    renderStatsBar(); renderRef();
   }
 
   /* ── I) Init ───────────────────────────────────── */
@@ -7053,14 +6244,11 @@ function initExamPage() {
   }
 
   /* ── C) Fejléc, tudnivalók ─────────────────────── */
+  const passMark = L => Math.ceil(maxScore(L) * L.pass);
   function renderStatsBar() {
-    const el = document.getElementById('exStatsBar');
-    if (!el) return;
     const p = loadProfile();
-    el.innerHTML = LEVEL_IDS.map(id => {
-      const b = p.best[id];
-      return `<div class="conj-stat-chip"><span class="csc-num">${b != null ? b : '—'}</span><span class="csc-label">${esc(LEVELS[id].name)} legjobb / ${maxScore(LEVELS[id])}</span></div>`;
-    }).join('');
+    HanziFlowPractice.stats('exStatsBar', [[LEVEL_IDS.reduce((n, id) => n + (p.exams[id] || 0), 0), 'megírt vizsga'],
+      [LEVEL_IDS.filter(id => p.best[id] >= passMark(LEVELS[id])).length, 'sikeres szint']]);
   }
   function renderInfo() {
     const el = document.getElementById('exInfo');
@@ -7080,50 +6268,21 @@ function initExamPage() {
 
   /* ── D) Lobbi ──────────────────────────────────── */
   function renderLobby() {
-    const el = document.getElementById('exLobby');
-    const levels = LEVEL_IDS.map(id => {
-      const L = LEVELS[id];
-      const n = L.sections.reduce((a, s) => a + s.count, 0);
-      return `
-      <button class="cj-mode-btn ${settings.level === id ? 'active' : ''}" data-level="${id}" type="button">
-        <span class="cj-m-name">${esc(L.name)}</span>
-        <span class="cj-m-sub">${n} kérdés · ${L.minutes} perc</span>
-      </button>`;
-    }).join('');
-    const toggle = (key, on, labels) => [true, false].map(v => `
-      <button class="cj-mode-btn ${on === v ? 'active' : ''}" data-${key}="${v ? 1 : 0}" type="button">
-        <span class="cj-m-name">${labels[v ? 0 : 1]}</span>
-      </button>`).join('');
-    el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Próbavizsga</div>
-        <h2 class="lobby-title">Melyik szintet írod meg?</h2>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Szint</div>
-        <div class="cj-mode-row mw-level-row">${levels}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Időmérő</div>
-        <div class="cj-mode-row py-mode-row" id="exTimerRow">${toggle('timer', settings.timer, ['Időre', 'Idő nélkül'])}</div>
-      </div>
-      <div class="lobby-section">
-        <div class="lobby-section-label">Pinyin</div>
-        <div class="cj-mode-row py-mode-row" id="exPinyinRow">${toggle('pinyin', settings.pinyin[settings.level], ['Látszik', 'Rejtve'])}</div>
-      </div>
-      <button class="btn btn-primary ml-start" id="exStart" type="button">Indítás</button>`;
-    el.querySelectorAll('[data-level]').forEach(btn => btn.addEventListener('click', () => {
-      settings.level = btn.dataset.level; saveSettings(); renderLobby();
-    }));
-    el.querySelectorAll('[data-timer]').forEach(btn => btn.addEventListener('click', () => {
-      settings.timer = btn.dataset.timer === '1'; saveSettings(); renderLobby();
-    }));
-    el.querySelectorAll('[data-pinyin]').forEach(btn => btn.addEventListener('click', () => {
-      settings.pinyin[settings.level] = btn.dataset.pinyin === '1'; saveSettings(); renderLobby();
-    }));
-    document.getElementById('exStart').addEventListener('click', startExam);
-    const L = LEVELS[settings.level];
-    document.getElementById('exStart').textContent = 'Indítás — ' + L.name + (settings.timer ? ', ' + L.minutes + ' perc' : '');
+    const L = LEVELS[settings.level], best = loadProfile().best[settings.level], count = l => l.sections.reduce((a, x) => a + x.count, 0);
+    HanziFlowPractice.lobby(document.getElementById('exLobby'), {
+      title: 'Melyik szintet írod meg?', startId: 'exStart', start: startExam, save: saveSettings, redraw: renderLobby,
+      startLabel: () => 'Indítás — ' + L.name + (settings.timer ? ', ' + L.minutes + ' perc' : ''),
+      groups: [
+        { attr: 'level', label: 'Szint', kind: 'chips', value: settings.level, pick: v => { settings.level = v; },
+          items: LEVEL_IDS.map(id => ({ id: id, name: LEVELS[id].name, sub: count(LEVELS[id]) + ' kérdés · ' + LEVELS[id].minutes + ' perc' })) },
+        { attr: 'timer', label: 'Időmérő', kind: 'custom', value: settings.timer ? '1' : '0', pick: v => { settings.timer = v === '1'; }, items: [
+          { id: '1', name: 'Időre' }, { id: '0', name: 'Idő nélkül' }] },
+        { attr: 'pinyin', label: 'Pinyin', kind: 'custom', value: settings.pinyin[settings.level] ? '1' : '0', pick: v => { settings.pinyin[settings.level] = v === '1'; }, items: [
+          { id: '1', name: 'Látszik', now: 'pinyin látszik' }, { id: '0', name: 'Rejtve', now: 'pinyin rejtve' }] }],
+      extra: `<dl class="paper-facts">${L.sections.map(x => `<div><dt>${esc(x.name)}</dt><dd>${x.count} kérdés · 100 pont</dd></div>`).join('')}
+        <div><dt>Sikeres</dt><dd>${passMark(L)} / ${maxScore(L)} ponttól</dd></div>
+        ${best != null ? `<div class="paper-best"><dt>Legjobb eredményed</dt><dd>${best} / ${maxScore(L)}${best >= passMark(L) ? ' · sikeres' : ''}</dd></div>` : ''}</dl>`
+    });
   }
 
   /* ── E) A vizsga menete ────────────────────────── */
@@ -7201,9 +6360,7 @@ function initExamPage() {
     const q = run.qs[run.idx], it = q.it, total = run.qs.length;
     const inSec = run.qs.filter(x => x.sec === q.sec);
     const posInSec = inSec.indexOf(q) + 1;
-    document.getElementById('exSection').textContent = q.sec.name;
-    document.getElementById('exCount').textContent = `Kérdés ${run.idx + 1} / ${total}`;
-    document.getElementById('exProgressFill').style.width = `${(run.qs.filter(isAnswered).length / total) * 100}%`;
+    HanziFlowPaper.bar('ex', run.qs, run.idx, isAnswered);
 
     let body = '';
     if (isListen(it)) {
@@ -7283,7 +6440,7 @@ function initExamPage() {
   function updateNav(q) {
     const btn = document.getElementById('exNext');
     if (btn && run.idx < run.qs.length - 1) btn.textContent = isAnswered(q) ? 'Következő →' : 'Kihagyom →';
-    document.getElementById('exProgressFill').style.width = `${(run.qs.filter(isAnswered).length / run.qs.length) * 100}%`;
+    HanziFlowPaper.bar('ex', run.qs, run.idx, isAnswered);
   }
   function go(step) {
     if (window.HanziFlowAudio) HanziFlowAudio.stop();
@@ -7314,10 +6471,11 @@ function initExamPage() {
     updateNav(q);
   }
 
+  function openMap(asking) {
+    HanziFlowPaper.map({ qs: run.qs, idx: run.idx, asking: asking, answered: isAnswered, part: q => q.sec.name, go: i => go(i - run.idx), submit: finishExam });
+  }
   function submitExam() {
-    const open = run.qs.filter(q => !isAnswered(q)).length;
-    if (open && !confirm(`${open} kérdésre még nem válaszoltál. Biztosan beadod?`)) return;
-    finishExam();
+    if (run.qs.some(q => !isAnswered(q))) openMap(true); else finishExam();
   }
 
   /* ── F) Eredmény és átnézés ────────────────────── */
@@ -7334,6 +6492,7 @@ function initExamPage() {
     run.finished = true;
     if (run.timerId) { clearInterval(run.timerId); run.timerId = null; }
     if (window.HanziFlowAudio) HanziFlowAudio.stop();
+    HanziFlowPaper.close();
     const L = run.L;
     const secs = L.sections.map(sec => {
       const qs = run.qs.filter(q => q.sec === sec);
@@ -7361,35 +6520,18 @@ function initExamPage() {
     saveProfile(p);
 
     document.getElementById('exExam').classList.add('hidden');
-    const el = document.getElementById('exResult');
-    el.classList.remove('hidden');
-    el.innerHTML = `
-      <div class="ex-result glass-panel-heavy">
-        <div class="summary-icon">${passed ? '🏆' : '🌱'}</div>
-        <h3 class="ex-result-title">${esc(L.name)} próbavizsga</h3>
-        <div class="ex-total">${total} <span>/ ${max}</span></div>
-        <div class="ex-verdict ${passed ? 'is-pass' : 'is-fail'}">${passed ? 'Sikeres — elérted a 60%-ot' : 'Most még nem sikerült — az átmenő ' + Math.ceil(max * L.pass) + ' pont'}</div>
-        ${run.timedOut ? '<p class="ex-note">Lejárt az idő: a megválaszolatlan kérdések nem kaptak pontot.</p>' : ''}
-        <div class="ex-secs">
-          ${secs.map(s => `
-            <div class="ex-sec">
-              <div class="ex-sec-top"><span class="ex-sec-name">${esc(s.sec.name)}</span><span class="ex-sec-score">${s.score} / 100 · ${s.c} / ${s.n} jó</span></div>
-              <div class="round-progress-bar"><div class="round-progress-fill" style="width: ${s.score}%"></div></div>
-            </div>`).join('')}
-        </div>
-        <p class="ex-note">Idő: ${mmss(Date.now() - run.startTs)}</p>
-        <div class="kana-summary-actions">
-          <button class="btn btn-primary" id="exReviewBtn" type="button">Válaszok átnézése</button>
-          <button class="btn btn-outline" id="exAgain" type="button">Új próbavizsga</button>
-          <button class="btn btn-ghost" id="exBack" type="button">Vissza</button>
-        </div>
-      </div>
-      <div class="ex-review hidden" id="exReview"></div>`;
+    document.getElementById('exRuntime').classList.remove('ex-nopy');        // az átnézésben a pinyin mindig látszik
+    HanziFlowPaper.result(document.getElementById('exResult'), {
+      pre: 'ex', title: L.name + ' próbavizsga', pass: passed, again: 'Új próbavizsga', back: 'Vissza a szintekhez',
+      ring: `<div class="summary-score ex-total${passed ? '' : ' is-low'}" style="--p:${Math.round(total / max * 100)}"><span>${total} / ${max}</span></div>`,
+      verdict: passed ? 'Sikeres — elérted a 60%-ot' : 'Most még nem sikerült — az átmenő ' + passMark(L) + ' pont',
+      notes: (run.timedOut ? ['Lejárt az idő: a megválaszolatlan kérdések nem kaptak pontot.'] : []).concat('Idő: ' + mmss(Date.now() - run.startTs)),
+      parts: secs.map(x => ({ name: x.sec.name, text: `${x.score} / 100 · ${x.c} / ${x.n} jó`, pct: x.score }))
+    });
     document.getElementById('exReviewBtn').addEventListener('click', () => {
-      const r = document.getElementById('exReview');
-      r.innerHTML = reviewHtml(); r.classList.remove('hidden');
-      bindSay(r);
-      r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const el = document.getElementById('exReview');
+      HanziFlowPaper.review(el, reviewHtml(), run.qs.filter(q => !isCorrect(q)).length, run.qs.length);
+      bindSay(el);
     });
     document.getElementById('exAgain').addEventListener('click', startExam);
     document.getElementById('exBack').addEventListener('click', backToLobby);
@@ -7404,7 +6546,7 @@ function initExamPage() {
     return `<span class="ex-letter ex-letter-sm">${LETTERS[idx]}</span> ${q.options[idx].html}`;
   }
   function reviewHtml() {
-    return `<h3 class="ex-review-h">A válaszaid</h3>` + run.qs.map((q, n) => {
+    return run.qs.map((q, n) => {
       const it = q.it, ok = isCorrect(q), answered = isAnswered(q);
       let task = '';
       if (isListen(it)) task = transcriptHtml(it) + (it.t === 'hear' ? `<p class="ex-line"><strong lang="zh-CN">问：</strong>${rich(it.q)}</p>` : '')
@@ -7446,14 +6588,16 @@ function initExamPage() {
   function backToLobby() {
     if (run.timerId) { clearInterval(run.timerId); run.timerId = null; }
     if (window.HanziFlowAudio) HanziFlowAudio.stop();
+    HanziFlowRound.flush();                    // félbehagyva: a részeredmény a naplóba, amíg a kérdések megvannak
     run.inLobby = true; run.finished = true; run.qs = [];
-    document.querySelector('.module-hero')?.classList.remove('hidden');   // → a kör-őr elmenti a részeredményt
+    document.querySelector('.module-hero')?.classList.remove('hidden');
     document.getElementById('exRuntime').classList.add('hidden');
     ['exLobby', 'exInfo'].forEach(id => document.getElementById(id).classList.remove('hidden'));
     renderStatsBar(); renderLobby();
   }
 
   /* ── G) Init ───────────────────────────────────── */
+  document.getElementById('exMap').addEventListener('click', () => openMap(false));
   document.getElementById('exExit').addEventListener('click', () => {
     if (run.inLobby) return;
     if (!run.finished && !confirm('Biztosan kilépsz a vizsgából? Az eddigi válaszaid nem kapnak pontszámot.')) return;
@@ -7613,61 +6757,55 @@ function initTestsPage() {
 
   /* ── C) Fejléc, lobbi ──────────────────────────── */
   function renderStatsBar() {
-    const el = document.getElementById('tsStatsBar');
-    if (!el) return;
-    const p = loadProfile();
-    const done = TESTS.filter(t => p.tests[t.id]);
-    const avg = done.length ? (done.reduce((a, t) => a + p.tests[t.id].grade, 0) / done.length).toFixed(1).replace('.', ',') : '—';
-    el.innerHTML = `
-      <div class="conj-stat-chip"><span class="csc-num">${TESTS.length}</span><span class="csc-label">dolgozat</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${done.length}</span><span class="csc-label">megírva</span></div>
-      <div class="conj-stat-chip"><span class="csc-num">${avg}</span><span class="csc-label">jegyek átlaga</span></div>`;
+    const p = loadProfile(), done = TESTS.filter(t => p.tests[t.id]);
+    HanziFlowPractice.stats('tsStatsBar', [[done.length && done.length + ' / ' + TESTS.length, 'dolgozat megírva'],
+      [done.length && (done.reduce((a, t) => a + p.tests[t.id].grade, 0) / done.length).toFixed(1).replace('.', ','), 'jegyek átlaga']]);
   }
 
+  let optionsOpen = false;
   function renderLobby() {
     const el = document.getElementById('tsLobby');
     const p = loadProfile();
-    const lv = settings.level;
-    const tabs = [1, 2, 3, 4, 5, 6].map(l => `<button class="py-tab${l === lv ? ' active' : ''}" type="button" data-level="${l}" aria-pressed="${l === lv}">HSK ${l}</button>`).join('');
-    const toggle = (key, on, labels) => [true, false].map(v => `
-      <button class="cj-mode-btn ${on === v ? 'active' : ''}" data-${key}="${v ? 1 : 0}" type="button"><span class="cj-m-name">${labels[v ? 0 : 1]}</span></button>`).join('');
-    const cards = TESTS.filter(t => t.level === lv).map(t => {
+    const lv = settings.level, list = TESTS.filter(t => t.level === lv);
+    const next = stepTest && BYID[stepTest].level === lv ? BYID[stepTest] : list.find(t => !p.tests[t.id]);   // egyetlen kiemelt gomb: a következő
+    const tabs = [1, 2, 3, 4, 5, 6].map(l => `<button class="cj-mode-btn py-tab${l === lv ? ' active' : ''}" type="button" data-level="${l}" aria-pressed="${l === lv}"><span class="cj-m-name">HSK ${l}</span></button>`).join('');
+    const toggle = (key, on, labels) => `<div class="ml-count-presets" role="group">${[true, false].map(v => `
+      <button class="ml-count-btn${on === v ? ' active' : ''}" data-${key}="${v ? 1 : 0}" aria-pressed="${on === v}" type="button">${labels[v ? 0 : 1]}</button>`).join('')}</div>`;
+    const rows = list.map(t => {
       const r = p.tests[t.id];
       const n = PARTS.reduce((a, part) => a + (t.final ? part.final : part.normal), 0);
       return `
-        <article class="ts-card${t.final ? ' is-final' : ''}${t.id === stepTest ? ' is-step' : ''}">
-          <div class="ts-card-top">
-            <div class="ts-card-titles">
-              <h3 class="ts-card-title">${esc(t.title)}</h3>
-              <span class="ts-card-sub">${esc(lessonRange(t))} · ${n} kérdés · ${t.final ? MINUTES.final : MINUTES.normal} perc</span>
-            </div>
-            ${r ? `<span class="ts-grade g${r.grade}" title="Legjobb jegy">${r.grade}</span>` : '<span class="ts-grade is-empty" title="Még nincs jegy">–</span>'}
+        <li class="ts-card${t.final ? ' is-final' : ''}${t.id === stepTest ? ' is-step' : ''}">
+          ${r ? `<span class="ts-grade g${r.grade}"><span class="sr-only">Legjobb jegy: </span>${r.grade}</span>` : '<span class="ts-grade is-empty"><span class="sr-only">Még nincs jegy</span></span>'}
+          <div class="ts-card-titles">
+            <h3 class="ts-card-title">${esc(t.title)}</h3>
+            <p class="ts-card-sub">${esc(lessonRange(t))} · ${n} kérdés · ${t.final ? MINUTES.final : MINUTES.normal} perc</p>
+            <p class="ts-card-topics">${esc(t.topics)}</p>
+            ${r ? `<p class="ts-card-meta">Legjobb: ${r.best}% · ${r.attempts}× megírva</p>` : ''}
           </div>
-          <p class="ts-card-topics">${esc(t.topics)}</p>
-          ${r ? `<p class="ts-card-meta">Legjobb: ${r.best}% · ${r.attempts}× megírva</p>` : ''}
-          <button class="btn btn-primary ts-start" type="button" data-test="${t.id}">${r ? 'Újra megírom' : 'Megírom'}</button>
-        </article>`;
+          <button class="btn ${t === next ? 'btn-primary' : 'btn-outline'} ts-start" type="button" data-test="${t.id}" aria-label="${esc(t.title)}: ${r ? 'újra megírom' : 'megírom'}">${r ? 'Újra' : 'Megírom'}</button>
+        </li>`;
     }).join('');
     el.innerHTML = `
-      <div class="lobby-header">
-        <div class="lobby-eyebrow">Dolgozatok</div>
-        <h2 class="lobby-title">Melyiket írod meg?</h2>
-      </div>
-      <div class="py-tabs" role="group" aria-label="Szintek">${tabs}</div>
-      <div class="ts-options">
-        <div class="lobby-section">
-          <div class="lobby-section-label">Időmérő</div>
-          <div class="cj-mode-row py-mode-row">${toggle('timer', settings.timer, ['Időre', 'Idő nélkül'])}</div>
+      <h2 class="lobby-title">Melyiket írod meg?</h2>
+      <div class="cj-mode-row pr-chips" data-n="6" role="group" aria-label="Szintek">${tabs}</div>
+      <ul class="ts-list">${rows}</ul>
+      <details class="lobby-custom"${optionsOpen ? ' open' : ''}>
+        <summary class="lobby-custom-summary"><span class="lcs-text"><span class="lcs-title">Testreszabás</span><span class="lcs-sub">${settings.timer ? 'időre' : 'idő nélkül'} · pinyin ${settings.pinyin[lv] ? 'látszik' : 'rejtve'}</span></span>
+          <svg class="lcs-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="lobby-custom-body">
+          <div class="lobby-section"><div class="lobby-section-label">Időmérő</div>${toggle('timer', settings.timer, ['Időre', 'Idő nélkül'])}</div>
+          <div class="lobby-section"><div class="lobby-section-label">Pinyin (HSK ${lv})</div>${toggle('pinyin', settings.pinyin[lv], ['Látszik', 'Rejtve'])}</div>
         </div>
-        <div class="lobby-section">
-          <div class="lobby-section-label">Pinyin</div>
-          <div class="cj-mode-row py-mode-row">${toggle('pinyin', settings.pinyin[lv], ['Látszik', 'Rejtve'])}</div>
-        </div>
-      </div>
-      <div class="ts-list">${cards}</div>`;
-    el.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => { settings.level = parseInt(b.dataset.level, 10); saveSettings(); renderLobby(); }));
-    el.querySelectorAll('[data-timer]').forEach(b => b.addEventListener('click', () => { settings.timer = b.dataset.timer === '1'; saveSettings(); renderLobby(); }));
-    el.querySelectorAll('[data-pinyin]').forEach(b => b.addEventListener('click', () => { settings.pinyin[lv] = b.dataset.pinyin === '1'; saveSettings(); renderLobby(); }));
+      </details>`;
+    const on = (attr, set) => el.querySelectorAll(`[data-${attr}]`).forEach(b => b.addEventListener('click', () => {
+      set(b.dataset[attr]); saveSettings(); renderLobby();
+      const same = el.querySelector(`[data-${attr}="${b.dataset[attr]}"]`); if (same) same.focus({ preventScroll: true });
+    }));
+    on('level', v => { settings.level = parseInt(v, 10); });
+    on('timer', v => { settings.timer = v === '1'; });
+    on('pinyin', v => { settings.pinyin[lv] = v === '1'; });
+    el.querySelector('details').addEventListener('toggle', e => { optionsOpen = e.target.open; });
     el.querySelectorAll('[data-test]').forEach(b => b.addEventListener('click', () => startTest(b.dataset.test)));
     const stepCard = el.querySelector('.ts-card.is-step');
     if (stepCard && !stepScrolled) { stepScrolled = true; stepCard.scrollIntoView({ block: 'center' }); }
@@ -7746,9 +6884,7 @@ function initTestsPage() {
   function renderQuestion() {
     const q = run.qs[run.idx], total = run.qs.length;
     const inPart = run.qs.filter(x => x.part === q.part);
-    document.getElementById('tsPart').textContent = q.part.name;
-    document.getElementById('tsCount').textContent = `Kérdés ${run.idx + 1} / ${total}`;
-    document.getElementById('tsProgressFill').style.width = `${(run.qs.filter(isAnswered).length / total) * 100}%`;
+    HanziFlowPaper.bar('ts', run.qs, run.idx, isAnswered);
     const last = run.idx === total - 1;
     document.getElementById('tsCard').innerHTML = `
       <div class="cj-prompt">
@@ -7768,7 +6904,7 @@ function initTestsPage() {
       document.querySelectorAll('#tsCard .ex-option').forEach(b => { const on = b === btn; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
       const nb = document.getElementById('tsNext');
       if (nb && !last) nb.textContent = 'Következő →';
-      document.getElementById('tsProgressFill').style.width = `${(run.qs.filter(isAnswered).length / total) * 100}%`;
+      HanziFlowPaper.bar('ts', run.qs, run.idx, isAnswered);
     }));
     document.getElementById('tsPrev').addEventListener('click', () => go(-1));
     document.getElementById('tsNext').addEventListener('click', () => { if (last) submitTest(); else go(1); });
@@ -7778,10 +6914,11 @@ function initTestsPage() {
     renderQuestion();
     HanziFlowRound.scrollToRound();
   }
+  function openMap(asking) {
+    HanziFlowPaper.map({ qs: run.qs, idx: run.idx, asking: asking, answered: isAnswered, part: q => q.part.name, go: i => go(i - run.idx), submit: finishTest });
+  }
   function submitTest() {
-    const open = run.qs.filter(q => !isAnswered(q)).length;
-    if (open && !confirm(`${open} kérdésre még nem válaszoltál. Biztosan beadod?`)) return;
-    finishTest();
+    if (run.qs.some(q => !isAnswered(q))) openMap(true); else finishTest();
   }
 
   /* ── E) Jegy, átnézés ──────────────────────────── */
@@ -7808,6 +6945,7 @@ function initTestsPage() {
     if (run.finished) return;
     run.finished = true;
     if (run.timerId) { clearInterval(run.timerId); run.timerId = null; }
+    HanziFlowPaper.close();
     const t = run.test;
     const total = run.qs.length;
     const correct = run.qs.filter(isCorrect).length;
@@ -7835,36 +6973,17 @@ function initTestsPage() {
     saveProfile(p);
 
     document.getElementById('tsExam').classList.add('hidden');
-    const el = document.getElementById('tsResult');
-    el.classList.remove('hidden');
-    el.innerHTML = `
-      <div class="ex-result glass-panel-heavy">
-        <h3 class="ex-result-title">${esc(t.title)} · HSK ${t.level}</h3>
-        <span class="ts-card-sub">${esc(lessonRange(t))}</span>
-        <div class="ts-bigrade g${grade.n}"><span class="ts-bigrade-n">${grade.n}</span><span class="ts-bigrade-name">${esc(grade.name)}</span></div>
-        <div class="ex-verdict ${grade.n >= 2 ? 'is-pass' : 'is-fail'}">${correct} / ${total} jó válasz · ${pct}%</div>
-        ${run.timedOut ? '<p class="ex-note">Lejárt az idő: a megválaszolatlan kérdések nem kaptak pontot.</p>' : ''}
-        <div class="ex-secs">
-          ${parts.map(x => `
-            <div class="ex-sec">
-              <div class="ex-sec-top"><span class="ex-sec-name">${esc(x.part.name)}</span><span class="ex-sec-score">${x.c} / ${x.n}</span></div>
-              <div class="round-progress-bar"><div class="round-progress-fill" style="width: ${Math.round(x.c / x.n * 100)}%"></div></div>
-            </div>`).join('')}
-        </div>
-        ${srsWrong ? `<p class="ex-note">${srsWrong} nyelvtani kérdés bekerült a napi ismétlésbe.</p>` : ''}
-        <p class="ex-note">Idő: ${mmss(Date.now() - run.startTs)}</p>
-        <div class="kana-summary-actions">
-          <button class="btn btn-primary" id="tsReviewBtn" type="button">Válaszok átnézése</button>
-          <button class="btn btn-outline" id="tsAgain" type="button">Újra, új kérdésekkel</button>
-          <button class="btn btn-ghost" id="tsBack" type="button">Vissza</button>
-        </div>
-      </div>
-      <div class="ex-review hidden" id="tsReview"></div>`;
-    document.getElementById('tsReviewBtn').addEventListener('click', () => {
-      const r = document.getElementById('tsReview');
-      r.innerHTML = reviewHtml(); r.classList.remove('hidden');
-      r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('tsRuntime').classList.remove('ex-nopy');        // az átnézésben a pinyin mindig látszik
+    HanziFlowPaper.result(document.getElementById('tsResult'), {
+      pre: 'ts', title: `${t.title} · HSK ${t.level}`, sub: lessonRange(t), pass: grade.n >= 2, again: 'Újra, új kérdésekkel', back: 'Vissza a dolgozatokhoz',
+      ring: `<div class="summary-score ts-bigrade${grade.n >= 2 ? '' : ' is-low'}" style="--p:${pct}"><span class="ts-bigrade-n">${grade.n}</span><span class="ts-bigrade-name">${esc(grade.name)}</span></div>`,
+      verdict: `${correct} / ${total} jó válasz · ${pct}%`,
+      notes: (run.timedOut ? ['Lejárt az idő: a megválaszolatlan kérdések nem kaptak pontot.'] : [])
+        .concat(srsWrong ? [`${srsWrong} nyelvtani kérdés bekerült a napi ismétlésbe.`] : [], 'Idő: ' + mmss(Date.now() - run.startTs)),
+      parts: parts.map(x => ({ name: x.part.name, text: `${x.c} / ${x.n}`, pct: Math.round(x.c / x.n * 100) }))
     });
+    document.getElementById('tsReviewBtn').addEventListener('click', () =>
+      HanziFlowPaper.review(document.getElementById('tsReview'), reviewHtml(), total - correct, total));
     document.getElementById('tsAgain').addEventListener('click', () => startTest(t.id));
     document.getElementById('tsBack').addEventListener('click', backToLobby);
     HanziFlowRound.scrollToRound();
@@ -7883,7 +7002,7 @@ function initTestsPage() {
     return why ? `<p class="ex-hu">${prose(why)}</p>` : '';
   }
   function reviewHtml() {
-    return `<h3 class="ex-review-h">A válaszaid</h3>` + run.qs.map((q, n) => {
+    return run.qs.map((q, n) => {
       const ok = isCorrect(q), answered = isAnswered(q);
       const l = q.src && q.src.lesson;                     // melyik leckéből jött a kérdés
       const lessonNote = l ? `<span class="ex-dim">Forrás: ${esc(l.kicker || '')} · ${prose(l.title)}</span>` : '';
@@ -7904,14 +7023,16 @@ function initTestsPage() {
 
   function backToLobby() {
     if (run.timerId) { clearInterval(run.timerId); run.timerId = null; }
+    HanziFlowRound.flush();                    // félbehagyva: a részeredmény a naplóba, amíg a kérdések megvannak
     run.inLobby = true; run.finished = true; run.qs = [];
-    document.querySelector('.module-hero')?.classList.remove('hidden');   // → a kör-őr elmenti a részeredményt
+    document.querySelector('.module-hero')?.classList.remove('hidden');
     document.getElementById('tsRuntime').classList.add('hidden');
     ['tsLobby', 'tsInfo'].forEach(i => document.getElementById(i).classList.remove('hidden'));
     renderStatsBar(); renderLobby();
   }
 
   /* ── F) Init ───────────────────────────────────── */
+  document.getElementById('tsMap').addEventListener('click', () => openMap(false));
   document.getElementById('tsExit').addEventListener('click', () => {
     if (run.inLobby) return;
     if (!run.finished && !confirm('Biztosan kilépsz a dolgozatból? Az eddigi válaszaid nem kapnak jegyet.')) return;
@@ -8027,11 +7148,11 @@ function initLessonPage() {
     document.documentElement.classList.remove('lesson-steps');
     hero.classList.add('hidden');
     content.innerHTML = `
-      <div class="stats-empty glass-panel">
-        <p>Ez a lecke még nem készült el.</p>
-        <p class="stats-empty-sub">Ilyen számú lecke nincs a tanulási úton.</p>
+      <section class="st-card">
+        <h1 class="st-card-title">Ez a lecke még nem készült el</h1>
+        <p class="st-note">Ilyen számú lecke nincs a tanulási úton.</p>
         <a href="path.html#itt" class="btn btn-primary">Vissza a tanulási útra</a>
-      </div>`;
+      </section>`;
     return;
   }
 
@@ -8886,7 +8007,7 @@ function initLessonPage() {
   function updateBar() {
     const total = run.cards.length;
     document.getElementById('lqScore').textContent = run.score;
-    document.getElementById('lqStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('lqStreak').textContent = run.streak;
     document.getElementById('lqCount').textContent = `Kérdés ${Math.min(run.idx + 1, total)} / ${total}`;
     document.getElementById('lqFill').style.width = `${total ? (run.idx / total) * 100 : 0}%`;
   }
@@ -8957,7 +8078,7 @@ function initLessonPage() {
                          : lesson.id + ':' + (card.q.listen ? 'listen' : card.q.read ? 'read' + card.q.no : card.q.gen ? 'gen' : lesson.quiz.indexOf(card.q)), correct: ok,
                        errorCode: ok ? null : (info.dontKnow ? 'dont_know' : 'wrong_choice') });
     document.getElementById('lqScore').textContent = run.score;
-    document.getElementById('lqStreak').textContent = `${run.streak} 🔥`;
+    document.getElementById('lqStreak').textContent = run.streak;
 
     const q = card.q;
     const isLast = run.idx + 1 >= run.cards.length;
@@ -9045,9 +8166,8 @@ function initLessonPage() {
     const sEl = document.getElementById('lqSummary');
     sEl.classList.remove('hidden');
     sEl.innerHTML = `
-      <div class="summary-icon">${pct === 100 ? '🏆' : passed ? '🎯' : '🌱'}</div>
+      ${HanziFlowPractice.ring(correct, total)}
       <h3>${title}</h3>
-      <div class="summary-score">${correct} / ${total}</div>
       <p class="lq-summary-note">${note}</p>
       <div class="kana-summary-actions">
         ${missed.length ? '<button class="btn btn-primary" id="lqRetry" type="button">Hibáim újra (' + missed.length + ')</button>' : ''}
@@ -9150,9 +8270,8 @@ function initLessonPage() {
     const sEl = document.getElementById('lqSummary');
     sEl.classList.remove('hidden');
     sEl.innerHTML = `
-      <div class="summary-icon">${correct === total ? '🏆' : '🎯'}</div>
+      ${HanziFlowPractice.ring(correct, total)}
       <h3>${left ? 'Még ' + left + ' kérdés vár' : 'Megvan a mai leckeismétlés'}</h3>
-      <div class="summary-score">${correct} / ${total}</div>
       <p class="lq-summary-note">${left
         ? 'Amit elrontottál, rögtön visszajön; a többi kérdés a maga idejében tér vissza.'
         : 'Amit most tudtál, az néhány nap múlva jön újra. Mehet a következő lecke.'}</p>

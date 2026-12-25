@@ -36,29 +36,25 @@
     </div>
   </header>
 
-  <main class="module-main" id="sentenceMain">
+  <main class="module-main practice" id="sentenceMain">
 
-    <section class="module-hero glass-panel-heavy">
-      <div class="module-hero-icon" lang="zh-CN">句</div>
-      <div class="module-hero-meta">
-        <div class="module-meta-row">
-          <span class="badge-level">Nyelvtan</span>
-          <span class="badge-group">HSK 1–6</span>
-        </div>
+    <section class="module-hero pr-hero">
+      <div class="pr-hero-text">
         <h1 class="module-page-title">Mondat-Mester</h1>
-        <p class="module-page-desc">A kínai mondatban a szórend dönt: a „holnap", az „otthon" és a „barátommal" mind az ige elé kerül. Itt átnézheted a szabályokat, aztán sorba rakod a szavakat, és kitöltöd a hiányzó szócskákat (<span lang="zh-CN">吗, 呢, 的, 了, 得</span>…).</p>
-        <div class="conj-stats-bar" id="smStatsBar"></div>
+        <p class="pr-hero-desc">A kínai mondatban a szórend dönt: a „holnap", az „otthon" és a „barátommal" mind az ige elé kerül.</p>
+        <p class="pr-hero-stats" id="smStatsBar"></p>
       </div>
+      <div class="pr-hero-zh" lang="zh-CN" aria-hidden="true">句</div>
     </section>
 
-    <section class="conj-lobby glass-panel-heavy" id="smLobby"></section>
+    <section class="conj-lobby" id="smLobby"></section>
 
-    <section class="tone-chart sm-rules glass-panel" id="smRules"></section>
+    <section class="tone-chart sm-rules" id="smRules"></section>
 
     <section class="conj-runtime hidden" id="smRuntime">
       <div class="pr-stats">
         <div class="pr-stat"><span class="pr-stat-label">Pont</span><span class="pr-stat-value" id="smScore">0</span></div>
-        <div class="pr-stat"><span class="pr-stat-label">Sorozat</span><span class="pr-stat-value" id="smStreak">0 🔥</span></div>
+        <div class="pr-stat"><span class="pr-stat-label">Sorozat</span><span class="pr-stat-value" id="smStreak">0</span></div>
         <button class="round-exit" id="smExit" type="button" title="Kilépés a körből" aria-label="Kilépés a körből">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           <span>Kilépés</span>

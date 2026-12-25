@@ -36,31 +36,27 @@
     </div>
   </header>
 
-  <main class="module-main" id="pinyinMain">
+  <main class="module-main practice" id="pinyinMain">
 
-    <section class="module-hero glass-panel-heavy">
-      <div class="module-hero-icon" lang="zh-CN">拼</div>
-      <div class="module-hero-meta">
-        <div class="module-meta-row">
-          <span class="badge-level">Kiejtés</span>
-          <span class="badge-group">Tábla és beírás</span>
-        </div>
+    <section class="module-hero pr-hero">
+      <div class="pr-hero-text">
         <h1 class="module-page-title">Pinyin-tábla</h1>
-        <p class="module-page-desc">A kínai szótag kezdőhangból és véghangból áll. A táblában minden érvényes szótagot megtalálsz, a gyakorlásban pedig te írod be a szavak pinyinjét — számokkal (ni3) vagy ékezettel (nǐ).</p>
-        <div class="conj-stats-bar" id="pyStatsBar"></div>
+        <p class="pr-hero-desc">Minden érvényes szótag a négy tónusával, és gyakorlás beírással: számokkal (ni3) vagy ékezettel (nǐ).</p>
+        <p class="pr-hero-stats" id="pyStatsBar"></p>
       </div>
+      <div class="pr-hero-zh" lang="zh-CN" aria-hidden="true">拼</div>
     </section>
 
-    <section class="conj-lobby glass-panel-heavy" id="pyLobby"></section>
+    <section class="conj-lobby" id="pyLobby"></section>
 
-    <section class="tone-chart py-chart glass-panel" id="pyChart"></section>
+    <section class="tone-chart py-chart" id="pyChart"></section>
 
-    <section class="tone-chart py-tips glass-panel" id="pyTips"></section>
+    <section class="tone-chart py-tips" id="pyTips"></section>
 
     <section class="conj-runtime hidden" id="pyRuntime">
       <div class="pr-stats">
         <div class="pr-stat"><span class="pr-stat-label">Pont</span><span class="pr-stat-value" id="pyScore">0</span></div>
-        <div class="pr-stat"><span class="pr-stat-label">Sorozat</span><span class="pr-stat-value" id="pyStreak">0 🔥</span></div>
+        <div class="pr-stat"><span class="pr-stat-label">Sorozat</span><span class="pr-stat-value" id="pyStreak">0</span></div>
         <button class="round-exit" id="pyExit" type="button" title="Kilépés a körből" aria-label="Kilépés a körből">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           <span>Kilépés</span>

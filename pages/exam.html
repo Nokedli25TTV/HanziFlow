@@ -36,38 +36,35 @@
     </div>
   </header>
 
-  <main class="module-main" id="examMain">
+  <main class="module-main practice" id="examMain">
 
-    <section class="module-hero glass-panel-heavy">
-      <div class="module-hero-icon" lang="zh-CN">考</div>
-      <div class="module-hero-meta">
-        <div class="module-meta-row">
-          <span class="badge-level">Vizsga</span>
-          <span class="badge-group">HSK 1–6</span>
-        </div>
+    <section class="module-hero pr-hero">
+      <div class="pr-hero-text">
         <h1 class="module-page-title">HSK próbavizsga</h1>
-        <p class="module-page-desc">Próbáld ki magad vizsgakörülmények között: hallás, olvasás és HSK 3-tól írás, időre, menet közbeni visszajelzés nélkül. A végén megkapod a pontszámodat részenként, és minden kérdést átnézhetsz magyar fordítással.</p>
-        <div class="conj-stats-bar" id="exStatsBar"></div>
+        <p class="pr-hero-desc">Hallás, olvasás és HSK 3-tól írás, időre, menet közbeni visszajelzés nélkül. A végén részenként kapsz pontszámot, és minden kérdést átnézhetsz.</p>
+        <p class="pr-hero-stats" id="exStatsBar"></p>
       </div>
+      <div class="pr-hero-zh" lang="zh-CN" aria-hidden="true">考</div>
     </section>
 
-    <section class="conj-lobby glass-panel-heavy" id="exLobby"></section>
+    <section class="conj-lobby" id="exLobby"></section>
 
-    <section class="tone-chart ex-info glass-panel" id="exInfo"></section>
+    <section class="tone-chart ex-info" id="exInfo"></section>
 
-    <section class="conj-runtime hidden" id="exRuntime">
+    <section class="paper-runtime hidden" id="exRuntime">
       <div id="exExam">
-        <div class="pr-stats">
-          <div class="pr-stat"><span class="pr-stat-label">Rész</span><span class="pr-stat-value ex-section" id="exSection">—</span></div>
-          <div class="pr-stat"><span class="pr-stat-label">Idő</span><span class="pr-stat-value ex-time" id="exTime">0:00</span></div>
-          <button class="round-exit" id="exExit" type="button" title="Kilépés a vizsgából" aria-label="Kilépés a vizsgából">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            <span>Kilépés</span>
+        <div class="pr-stats paper-bar">
+          <button class="round-exit" id="exExit" type="button" data-exit-title="Kilépsz a próbavizsgából?" data-exit-text="Pontszámot nem kapsz, és nem folytathatod innen. Az eddigi válaszaid a statisztikába bekerülnek." title="Kilépés a vizsgából" aria-label="Kilépés a vizsgából">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
-        </div>
-        <div class="round-progress">
-          <span class="round-progress-text" id="exCount">Kérdés 1 / —</span>
-          <div class="round-progress-bar"><div class="round-progress-fill" id="exProgressFill" style="width: 0%"></div></div>
+          <div class="paper-progress">
+            <span class="round-progress-text" id="exCount">Kérdés 1 / —</span>
+            <div class="round-progress-bar"><div class="round-progress-fill" id="exProgressFill" style="width: 0%"></div></div>
+          </div>
+          <span class="ex-time" id="exTime" role="timer" aria-label="Idő">0:00</span>
+          <button class="paper-map" id="exMap" type="button" title="Kérdések áttekintése" aria-label="Kérdések áttekintése">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+          </button>
         </div>
         <div class="conj-card glass-panel-heavy" id="exCard"></div>
       </div>
