@@ -14,7 +14,7 @@ semmilyen formában ne kerüljön élesbe. A teljes 2.0 feltétele változatlan:
 
 | Rész | Forrás | Megjegyzés |
 |---|---|---|
-| HSK 6, 9–20. lecke, modulanyag, próbavizsga, témazárók | `24fba17`…`2079ad3` | az arculat commitjai erre épülnek; 99 → 111 adatelem, 353 → 400 lépés |
+| HSK 6, 9–20. lecke, modulanyag, próbavizsga, témazárók | `24fba17`…`2079ad3` | **új tananyag, nem arculat**: külön értékelendő (7. pont, 3. lépés). Az arculat commitjai erre épülnek; 99 → 111 adatelem, 353 → 400 lépés |
 | Tokenek, betű, ikonok, navigáció, kezdőlap, `pages/path.html`, állapotjelek, leckeoldal | `e39f76e`…`e6c8c48` | idáig a munkaág commitjai **változatlanul**, ugyanazzal az azonosítóval |
 | Gyakorló modulok, körök, dolgozatok, próbavizsga, statisztika, belépő oldalak kinézete | `1a34f6d`…`9ce2b19` | a szókincsmodul nélkül |
 | Offline mód javításai, 320 px-es telefon, fejlesztői mappák kizárása | `b8a80b5`, `628d64c`, `d046595` | csak a felületi részük |
@@ -37,7 +37,7 @@ semmilyen formában ne kerüljön élesbe. A teljes 2.0 feltétele változatlan:
 
 ## 4. Hogyan készül
 
-`node kiadas/arculat.js <új mappa>` — egy távoli nélküli másolatban felépíti az ágat: a `main`-ből indul, `e6c8c48`-ig előreteker, majd négy commitot tesz rá. Csak rögzített commitokból dolgozik,
+`node kiadas/arculat.js <új mappa>` — egy távoli nélküli másolatban felépíti az ágat: a `main`-ből indul, `e6c8c48`-ig előreteker, majd négy commitot tesz rá. Csak rögzített commitokból és a `kiadas/` fájljaiból dolgozik,
 ezért bármikor ugyanazt a fát adja; minden szövegcsere pontosan egy helyre illik, különben megáll. A repóhoz nem nyúl, feltölteni nem tud.
 
 A sima `cherry-pick` nem járható: a kipróbált 12 commit mind ütközött, mert az arculat és a szókincs szomszédos sorokban áll.
@@ -47,17 +47,26 @@ A sima `cherry-pick` nem járható: a kipróbált 12 commit mind ütközött, me
 - `tests/data/hatar.js`: a `js/sync.js` és a `js/auth.js` betűre a `main`-é; a szókincs, az adattörlés és az új szinkron neve egyetlen fájlban sem szerepel; az app csak a kiadott szinkronban létező hívást használja; nincs új
   tárolási kulcs (egy kivétel: `hanziflow_lesson_seen_v1`, az elolvasott lapok, csak az eszközön); a haladást mentő 14 függvény szövege azonos; egyetlen kiadott lecke kérdéssora sem rendeződött át.
 - `tests/regression/atmenet.js`: a `main` **valódi** kódjával és Service Workerével indul (6. pont).
-- `tests/self/kiadas-hibak.js`: 13 szándékos hiba; mindkét kapunak jeleznie kell.
+- `tests/self/kiadas-hibak.js`: 19 szándékos hiba; mindkét kapunak jeleznie kell.
 
 ## 5. Talált kiadási kockázat: kevert gyorstár
 
 A GitHub Pages a fájlokat pár percig a böngésző gyorstárában hagyja (szokásos beállítása 10 perc; az élő címen innen nem mérhető). A `main` és az új változat oldalai annyira eltérnek, hogy a kettő keveréke hibás:
+régi oldal + új script esetén a leckeoldal, a dolgozat és a próbavizsga, új oldal + régi script esetén a leckeoldal áll le. Régi oldal + régi script új adatfájlokkal hibátlan.
 
-- régi oldal + új script: a leckeoldal, a dolgozat és a próbavizsga leáll;
-- új oldal + régi script: a leckeoldal leáll.
+**Védelem:**
 
-Tanulói adat ilyenkor sem sérül, de a kiadás utáni percekben hibás oldalt láthatna valaki. A próbaváltozat védelme: az új oldalak a saját változatú fájljaikat kérik (`?v=65`), a gyorstárból előkerülő régi oldal egyszer újratölt
-(hurok nélkül), és az új Service Worker minden saját fájlt visszaellenőriztet. Ugyanez a teljes 2.0-hoz is kell (feladat: L-07). A gyorstár szerepét a teszt utánozza, valódi GitHub Pagesen nem próbáltuk.
+- Az új oldalak a saját változatú fájljaikat kérik (`?v=65`), és az új Service Worker minden saját fájlt visszaellenőriztet.
+- **Változatőr** (`kiadas/valtozator.js`, az `app.js` legelső utasítása): ha az oldal és az `app.js` változata eltér, az app **semmilyen körülmények között nem indul el**. A fájl megáll, és a belépés meg a szinkron sem indul.
+- A lap egyszer magától újratölt. Ha ez nem segít, vagy a `sessionStorage` nem használható, kézi újratöltést kérő üzenet marad; az őr döntése nem függ a tárolótól.
+
+Az első változat őre hibás volt (a user találta, 2026-12-25): ha másodszor is a régi oldal jött, vagy a `sessionStorage` nem volt elérhető, mégis elindította az appot. Ráadásul az `app.js` végén állt, ezért a menü, a belépés
+és a szinkron az ilyen lapon is elindult. A próbák azóta ezt a régi őrt is visszateszik szándékos hibaként, és jelzik.
+
+**Amit az őr nem tud:** a `main` mostani `app.js`-ébe utólag nem kerülhet bele. Új oldal mellé régi script csak akkor juthat, ha a tárhely a `?v=65` címre a régi fájlt adja, például visszaállítás utáni percekben. Tanulói adat ilyenkor
+sem sérül, a leckeoldal újratöltésig hibás lehet.
+
+A teljes 2.0-hoz ugyanez a védelem kell (feladat: L-07). A gyorstár szerepét a teszt utánozza, valódi GitHub Pagesen nem próbáltuk.
 
 ## 6. Átmenet, visszaállítás, két változat együtt
 
@@ -75,10 +84,12 @@ Mind a `main` valódi kódjával, hamis felhővel próbálva:
 
 ## 7. Lépések és jóváhagyási pontok
 
-1. ✔ Terv és próbaváltozat, a kapukkal és a teljes tesztcsomaggal: 485 467 ellenőrzés, 0 hiba (2026-12-25). A fa ujjlenyomata `afa9c02f` (`git rev-parse HEAD^{tree}`); a feltöltött ágénak is ennek kell lennie,
+1. ✔ Terv és próbaváltozat, a kapukkal és a teljes tesztcsomaggal: 485 486 ellenőrzés, 0 hiba (2026-12-25). A fa ujjlenyomata `175167ff` (`git rev-parse HEAD^{tree}`; a változatőr
+   javítása előtt `afa9c02f` volt, a kettő csak az `app.js`-ben és a három kapuban tér el); a feltöltött ágénak is ennek kell lennie,
    hacsak közben szándékos módosítás nem történt.
 2. 🔑 **A user engedélye a kiadási ághoz:** `claude/kiadas-arculat` létrehozása és feltöltése. Ez még nem kiadás; a GitHub-tesztek ezen a néven maguktól lefutnak.
-3. A user átnézi a változatot. Ez nem a teljes 2.0 telefonos próbája: hangot és szinkront nem dönt el.
+3. A user átnézi a változatot. Ez nem a teljes 2.0 telefonos próbája: hangot és szinkront nem dönt el. **Két külön kérdés:** (a) az új felület, (b) a 12 új HSK 6-os lecke mint tananyag. Az utóbbit anyanyelvi lektor nem
+   látta; a géppel ellenőrzött pinyin és szerkezet ezt nem pótolja. Az (a) elfogadása nem jelenti a (b) elfogadását.
    - **Számítógépen:** az ág letöltése ZIP-ben, majd az `index.html` megnyitása (kipróbálva, hét oldal hibátlanul nyílik); a böngésző keskenyre húzva a telefonos elrendezést mutatja. 🔴 Itt **ne lépj be**: ez a változat
      az éles Firebase-projektre mutat, és a valódi fiók adatait módosítaná.
    - **Telefonon:** az ág feltöltése nem ad megnyitható címet, a Pages pedig nem állítható át. Külön https-es tesztcím kell, például a Firebase-tesztprojekt tárhelye (`tesztkornyezet/README.md`, 1. lépés); a készítő ma csak
@@ -94,7 +105,7 @@ A kiadás után a felületet a munkaágon javítjuk tovább; ha az élő oldalon
 
 | Kérdés | Javaslat | A próbaváltozatban |
 |---|---|---|
-| A HSK 6 hátralévő 12 leckéje bekerüljön? | igen: az arculat erre épül, a szinkront nem érinti. Anyanyelvi lektor nem látta | benne van |
+| A HSK 6 hátralévő 12 leckéje bekerüljön? | a user szerint elfogadható irány (2026-12-25), de új tananyagként, külön értékelve. Anyanyelvi lektor nem látta | benne van |
 | Jóváhagyott fordításjavítások, offline-javítások? | igen | benne van |
 | Jelszó-visszaállítás? | nem: az `auth.js` maradjon azonos a kiadottal | nincs benne |
 | Szókincsmodul felhő nélkül, csak helyben? | nem: később a felhős változattal össze kellene fésülni | nincs benne |

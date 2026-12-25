@@ -31,6 +31,10 @@ module.exports = function (D, P, rep, inScope, files) {
   // kiadási szám: az oldalak, a hivatkozásaik, az app.js és a Service Worker ugyanazt a változatot jelölik (kevert gyorstár elleni védelem)
   const v = (/CACHE_PREFIX \+ 'v(\d+)/.exec(get('sw.js')) || [])[1], oldV = +/CACHE_PREFIX \+ 'v(\d+)/.exec(old['sw.js'])[1];
   r.check('határ:változatszám', +v > oldV && app.includes(`HANZIFLOW_PAGE_V = '${v}'`) && get('sw.js').includes("fetch(req, { cache: 'no-cache' })"), `sw.js: v${v}, a main: v${oldV}`);
+  // az őr az app.js első utasítása (előtte csak megjegyzés állhat), a belépés és a szinkron pedig csak a DOMContentLoaded után indul, amelyet az őr megállít
+  const code = app.replace(/^(?:\s+|\/\*[\s\S]*?\*\/|\/\/[^\n]*)+/, '');
+  r.check('határ:változatőr', /^const HANZIFLOW_PAGE_V = '\d+';[^\n]*\nif \(document\.documentElement\.dataset\.v !== HANZIFLOW_PAGE_V\) \{\n/.test(code) && app.split('HANZIFLOW_PAGE_V = ').length === 2, 'az app.js első utasítása: ' + code.slice(0, 80));
+  ['js/sync.js', 'js/auth.js'].forEach(f => r.check('határ:változatőr:' + f, /if \(document\.readyState === 'loading'\) \{\s*document\.addEventListener\('DOMContentLoaded', init\);/.test(get(f)), 'nem a DOMContentLoaded indítja: az őr nem állítaná meg'));
   list.filter(f => f.endsWith('.html')).forEach(f => { const s = get(f), refs = [...s.matchAll(/(?:src|href)="((?:\.\.\/)?(?:js|css)\/[^"]+)"/g)].map(m => m[1]);
     r.check('határ:változatszám:' + f, s.includes(`data-v="${v}"`) && refs.length > 3 && refs.every(x => x.endsWith('?v=' + v)), refs.filter(x => !x.endsWith('?v=' + v)).join() || 'nincs data-v'); });
   // tárolási kulcsok: nincs új szinkronizált, és a régiek nem kaptak új nevet

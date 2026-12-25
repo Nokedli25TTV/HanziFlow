@@ -108,21 +108,86 @@ module.exports = (D, P, inScope, spoiled) => {
     await device(); T.main(); await T.go('index.html'); await sync(); const d = await T.raw(); check('fiók:régi-eszköz-megkapja', await T.isOld(page) && !kept(c, d).length && J(d[PATH]).steps['l3-lesson'].done, kept(c, d));
   });
 
-  // A GitHub Pages a fájlokat pár percig a böngésző gyorstárában hagyja: kiadás után régi oldalhoz új script kerülhet. Az új oldal a hivatkozásai ?v= számával
-  // védett (tests/data/hatar.js), a régi oldal az új scripttel egyszer újratölt: itt az első kérésre még a régi, a másodikra már az új oldal jön.
+  // A GitHub Pages a fájlokat pár percig a böngésző gyorstárában hagyja: kiadás után régi oldalhoz új script kerülhet. Az új oldal a hivatkozásai ?v= számával védett
+  // (tests/data/hatar.js). Régi oldallal az új app.js nem indulhat el (változatőr a fájl elején): egyszer magától újratölt, utána kézi újratöltést kér.
+  const GUARD = /^HanziFlow: az oldal és az app\.js nem egy változat/, NOW = /HANZIFLOW_PAGE_V = '(\d+)'/.exec(read('js/app.js'))[1];
+  const GLOBALS = [...new Set([...read('js/app.js').matchAll(/^window\.(\w+) =/gm)].map(m => m[1]))];                    // amit az app.js futása közben kitesz
+  // egy fájl, amely az első `times` lekérésre a régi, utána az új; a loads() a lekérések száma (egy lekérés kétszer olvassa az értéket, lib/browser.js)
+  const stale = (T, f, times, first, extra) => { const was = first || oldApp()[f], fresh = spoiled && f in spoiled ? spoiled[f] : read(f); let n = 0;
+    T.net.files = Object.defineProperty(Object.assign({}, spoiled, extra), f, { enumerable: true, configurable: true, get: () => (n++ >> 1) < times ? was : fresh }); return () => n / 2; };
+  const settle = (p, f, arg) => p.waitForFunction(f, arg, { timeout: 4000 }).then(() => true, () => false);
+  const started = p => settle(p, v => document.documentElement.dataset.v === v && document.readyState === 'complete' && !!window.HanziFlowInitPage && !document.getElementById('staleMain'), NOW);
+  // mi látszik és mi fut a leállított lapon: üres lista = semmi nem indult el, és az üzenet használható
+  const halted = p => p.evaluate(names => {
+    const bad = names.filter(n => window[n] !== undefined).map(n => 'fut: ' + n), box = document.getElementById('staleMain'), b = box && box.querySelector('button');
+    if (document.querySelector('.hf-side, .hf-tabbar')) bad.push('fut: navigáció');
+    if (window.HanziFlowSync && HanziFlowSync.getUser()) bad.push('fut: szinkron');
+    if (!box || !b) return { bad, text: 'nincs üzenet' };
+    const q = b.getBoundingClientRect(), top = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2), rest = [...document.body.children].filter(e => e !== box).length;
+    const ok = box.getAttribute('role') === 'alert' && /Töltsd újra/.test(box.textContent) && q.height >= 44 && top === b && !rest && document.documentElement.scrollWidth <= innerWidth;
+    return { bad, text: ok ? '' : `gomb ${Math.round(q.width)}×${Math.round(q.height)}, felül: ${top && top.tagName}, más elem: ${rest}` };
+  }, GLOBALS);
+  const REPLACED = PAGES.filter(x => x.split('?')[0] in oldApp());
+
   add('kevert gyorstár', async (T, check) => {
-    const { page, errors } = T, was = oldApp(), device = k => VIEWED.includes(k);
+    const { page, errors } = T, device = k => VIEWED.includes(k);
     await T.go('__tanu.html'); await T.put(old()); const a = await T.raw();
-    for (const p of PAGES.filter(x => x.split('?')[0] in was)) {
-      const f = p.split('?')[0], fresh = spoiled && f in spoiled ? spoiled[f] : read(f); let n = 0; errors.length = 0;                    // egy lekérés kétszer olvassa az értéket (lib/browser.js)
-      T.net.files = Object.defineProperty(Object.assign({}, spoiled), f, { enumerable: true, configurable: true, get: () => n++ > 1 ? fresh : was[f] });
-      await T.go(p); const ok = await page.waitForFunction(v => document.documentElement.dataset.v === v && document.readyState === 'complete', /HANZIFLOW_PAGE_V = '(\d+)'/.exec(read('js/app.js'))[1], { timeout: 4000 }).then(() => true, () => false);
-      check('kevert:újratölt:' + p, ok && !errors.length && n === 4, `${n / 2} lekérés; ${errors.join(' | ')}`);
+    for (const p of REPLACED) {
+      const loads = stale(T, p.split('?')[0], 1); errors.length = 0;
+      await T.go(p).catch(() => {}); const ok = await started(page), other = errors.filter(e => !GUARD.test(e));
+      check('kevert:újratölt:' + p, ok && loads() === 2 && !other.length, `${loads()} lekérés; ${other.join(' | ')}`); errors.length = 0;
     }
-    // ha a második kérésre is a régi oldal jön, nincs végtelen újratöltés
-    let n = 0; T.net.files = Object.defineProperty(Object.assign({}, spoiled), 'pages/tones.html', { enumerable: true, get: () => { n++; return was['pages/tones.html']; } });
-    await T.go('pages/tones.html').catch(() => {}); await page.waitForTimeout(600); check('kevert:nincs-hurok', n === 4, n / 2 + ' lekérés'); errors.length = 0;
+    check('kevert:jel-törölve', await page.evaluate(() => sessionStorage.getItem('hf_page_v') === null), 'a jó oldal után is megmaradt: egy későbbi kiadásnál elmaradna az automatikus újratöltés');
     const b = await T.raw(); check('kevert:adat', !Object.keys(a).some(k => a[k] !== b[k] && !device(k)), Object.keys(a).filter(k => a[k] !== b[k]));
+  }, { serviceWorkers: 'block' });
+
+  add('kevert gyorstár: ismételten régi oldal', async (T, check) => {
+    const { page, errors, ctx } = T, db = cloud(); await attach(ctx, db, { user: 'u1' });
+    await T.go('__tanu.html'); await T.put(old()); const a = await T.raw();
+    for (const p of REPLACED) {
+      const loads = stale(T, p.split('?')[0], Infinity); errors.length = 0;
+      await T.go(p).catch(() => {}); await settle(page, () => document.readyState === 'complete' && !!document.getElementById('staleMain')); await page.waitForTimeout(250);
+      if (!check('mindig-régi:egy-újratöltés:' + p, loads() === 2, loads() + ' lekérés')) break;
+      const h = await halted(page), other = errors.filter(e => !GUARD.test(e));
+      check('mindig-régi:nem-indul:' + p, !h.bad.length && !other.length, h.bad.concat(other)); if (!check('mindig-régi:üzenet:' + p, !h.text, h.text)) break;
+    }
+    // a gomb: amíg a régi oldal jön, egy koppintás egy lekérés, és az app továbbra sem indul el
+    let loads = stale(T, 'pages/tones.html', Infinity); await T.go('pages/tones.html').catch(() => {}); await page.waitForTimeout(300); const n = loads();
+    await page.click('#staleMain button').catch(() => {}); await page.waitForTimeout(400); const h = await halted(page); check('mindig-régi:gomb', loads() === n + 1 && !h.bad.length && !h.text, { lekérés: loads() - n, h });
+    // az újabb oldal a régebbi scripttel ugyanígy megáll (későbbi kiadás, hiányosan frissült offline-tár)
+    loads = stale(T, 'pages/lesson.html', Infinity, read('pages/lesson.html').replace(`data-v="${NOW}"`, `data-v="${+NOW + 1}"`)); await T.go('pages/lesson.html?id=l1').catch(() => {}); await page.waitForTimeout(300);
+    const h2 = await halted(page); check('mindig-régi:újabb-oldal', loads() === 2 && !h2.bad.length && !h2.text, { lekérés: loads(), h2 });
+    // belépett tanulónál sem indul el a szinkron: a felhőbe semmi nem megy, a helyi adat betűre a régi (az auth.js legkésőbb 1,2 mp után indulna)
+    await page.waitForTimeout(1500); const h3 = await halted(page), b = await T.raw(); check('mindig-régi:szinkron', !h3.bad.length && !db.writes && !Object.keys(db.docs).length, { fut: h3.bad, írás: db.writes });
+    check('mindig-régi:adat', JSON.stringify(a) === JSON.stringify(b), Object.keys(b).filter(k => a[k] !== b[k]));
+    // ellenpróba: amint az új oldal jön, a gomb után elindul, és a szinkron is dolgozik
+    stale(T, 'pages/lesson.html', 0); await page.click('#staleMain button').catch(() => {}); check('mindig-régi:gomb-után-indul', await started(page), await page.title());
+    check('mindig-régi:utána-szinkron', await settle(page, () => window.HanziFlowSync && !!HanziFlowSync.getUser()) && await page.evaluate(() => HanziFlowSync.syncNow()).then(() => db.writes > 0), db.writes); errors.length = 0;
+  }, { serviceWorkers: 'block' });
+
+  // Letiltott vagy hibás sessionStorage: a lap nem tudja megjegyezni, hogy már újratöltött, ezért magától nem próbálja; az app akkor sem indulhat el.
+  const BROKEN = {
+    'elérés tiltva': () => { Object.defineProperty(window, 'sessionStorage', { configurable: true, get() { throw new DOMException('tiltva', 'SecurityError'); } }); },
+    'írás tiltva': () => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (this === sessionStorage) throw new DOMException('megtelt', 'QuotaExceededError'); return set.call(this, k, v); }; },
+    'az írás elvész': () => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (this !== sessionStorage) set.call(this, k, v); }; }
+  };
+  add('kevert gyorstár: nincs sessionStorage', async (T, check) => {
+    await T.go('__tanu.html'); await T.put(old()); const a = await T.raw(), css = oldApp()['css/style.css'];
+    for (const kind of Object.keys(BROKEN)) {
+      const p = await T.ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message)); await p.addInitScript(BROKEN[kind]);
+      for (const u of ['index.html', 'pages/lesson.html?id=l1', 'pages/tests.html', 'pages/login.html']) {
+        const f = u.split('?')[0]; let loads = stale(T, f, Infinity, null, { 'css/style.css': css });                              // a stíluslap is lehet még a régi
+        await p.goto(BASE + u).catch(() => {}); await p.waitForTimeout(300);
+        if (!check(`tároló:nem-tölt-újra:${kind}:${u}`, loads() === 1, loads() + ' lekérés')) break;                             // végtelen újratöltésnél a lapot kérdezni sem lehet
+        const h = await halted(p), other = errors.filter(e => !GUARD.test(e));
+        if (!check(`tároló:nem-indul:${kind}:${u}`, !h.bad.length && !other.length, h.bad.concat(other))) break;
+        check(`tároló:üzenet:${kind}:${u}`, !h.text, h.text);
+        loads = stale(T, f, 0); errors.length = 0; await p.click('#staleMain button').catch(() => {});
+        check(`tároló:gomb-után-indul:${kind}:${u}`, await started(p) && loads() === 1 && !errors.length, { lekérés: loads(), errors });
+      }
+      await p.close();
+    }
+    const b = await T.raw(); check('tároló:adat', !Object.keys(a).some(k => a[k] !== b[k] && !VIEWED.includes(k)), Object.keys(a).filter(k => a[k] !== b[k]));
   }, { serviceWorkers: 'block' });
   return jobs;
 };

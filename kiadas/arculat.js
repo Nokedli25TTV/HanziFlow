@@ -125,26 +125,15 @@ edit(C, [                                                                       
 ]);
 write('_config.yml', show(WORK, '_config.yml'));
 // Kevert gyorstár: a GitHub Pages fájljai pár percig a böngésző gyorstárában maradnak, így kiadás után régi oldal és új script kerülhet össze (vagy fordítva).
-//   új oldal: a saját változatú css/js-t kéri (?v=) · régi oldal új scripttel: egyszer újratölt · az új Service Worker: minden saját fájlt visszaellenőriztet
+//   új oldal: a saját változatú css/js-t kéri (?v=) · régi oldal új scripttel: az app el sem indul (kiadas/valtozator.js) · az új Service Worker: minden saját fájlt visszaellenőriztet
 const V = /^v(\d+)/.exec(VERSION)[1];
 ['index.html'].concat(fs.readdirSync(file('pages')).map(p => 'pages/' + p)).forEach(p => {
   edit(p, [['<html lang="hu">', `<html lang="hu" data-v="${V}">`]]);
   write(p, read(p).replace(/((?:src|href)="(?:\.\.\/)?(?:js|css)\/[^"?#]+)"/g, (m, a) => a + '?v=' + V + '"'));
 });
-edit(J, [
-  ['// Kezdeti init\ninitCurrentPage();', `// Kezdeti init. Kiadás után a böngésző gyorstára pár percig a régi oldalt adhatja az új script mellé: az ilyen lap egyszer újratölt, és addig nem indul el.
-const HANZIFLOW_PAGE_V = '${V}';                          // = az oldalak data-v jele és a css/js hivatkozások ?v= száma (sw.js CACHE_VERSION; teszt figyeli)
-const HANZIFLOW_STALE = (function () {
-  try {
-    if (document.documentElement.dataset.v === HANZIFLOW_PAGE_V) { sessionStorage.removeItem('hf_page_v'); return false; }
-    if (sessionStorage.getItem('hf_page_v') === HANZIFLOW_PAGE_V) return false;      // már megpróbálta: nem ismétli
-    sessionStorage.setItem('hf_page_v', HANZIFLOW_PAGE_V); location.reload(); return true;
-  } catch (e) { return false; }
-})();
-if (!HANZIFLOW_STALE) initCurrentPage();`]
-]);
+edit(J, [['// ── HanziFlowMotion ── Zen-polish animation motor ──\n', fs.readFileSync(path.join(ROOT, 'kiadas/valtozator.js'), 'utf8').replace('@V@', V) + '// ── HanziFlowMotion ── Zen-polish animation motor ──\n']]);
 edit('sw.js', [['    const fresh = await fetch(req);\n    if (fresh && fresh.status === 200 && fresh.type', "    const fresh = await fetch(req, { cache: 'no-cache' });      // a böngésző gyorstárát mindig visszaellenőrizteti: az oldal és a scriptje egy változatból jön\n    if (fresh && fresh.status === 200 && fresh.type"]]);
-commit('Offline mód, legkisebb telefon, kevert gyorstár, fejlesztői mappák kizárása', 'Átvéve a munkaágról: b8a80b5 (sw.js, frissítés gomb), 628d64c (320 px-es kijelző), d046595 (_config.yml).\nÚj: kiadás után a gyorstárból előkerülő régi oldal egyszer újratölt, az új oldalak a saját változatú css/js-t kérik.');
+commit('Offline mód, legkisebb telefon, kevert gyorstár, fejlesztői mappák kizárása', 'Átvéve a munkaágról: b8a80b5 (sw.js, frissítés gomb), 628d64c (320 px-es kijelző), d046595 (_config.yml).\nÚj: ha az oldal és az app.js nem egy változat (gyorstár), az app nem indul el: egyszer újratölt, utána kézi újratöltést kér; az új oldalak a saját változatú css/js-t kérik.');
 
 // ── 3. A jóváhagyott fordításjavítások (lektoralas/hibajegyzek.csv 17–21. sor) ──
 port('7cfeec0', 'js/data/course-hsk5.js', 'js/data/course.js'); port('7cfeec0', 'js/data/course-hsk6.js', 'js/data/course.js'); port('7cfeec0', 'js/data/core.js', 'js/data/core.js');
