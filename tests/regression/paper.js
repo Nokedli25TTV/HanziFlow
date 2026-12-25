@@ -32,7 +32,44 @@ const wrapJob = D => ({ name: 'kínai szöveg tördelése', async run(page, r, t
   r.feature('Vizsgakeret', 'a kínai szöveg tördelése telefonon', a && b ? 'verified' : 'failed');
 } });
 
-module.exports = D => [wrapJob(D)].concat(KIND.flatMap(([name, file, id, api, start]) => {
+// A készlet MINDEN kérdése telefonon, pinyinnel és nélküle, a gép betűjével és a legszélesebb szokásos tartalék betűvel (DejaVu Sans) is: semmi nem lóg ki a kártyából.
+// (Korábban csak a sorsolt kérdéseket néztük, ezért egy hibás kérdés csak néha derült ki.)
+const everyQuestion = level => KIND.map(([name, file, id, api, start]) => ({ name: `${name}:minden kérdés elfér:HSK ${level}`, options: { viewport: { width: 360, height: 740 } }, async run(page, r, t) {
+  await t.go(`pages/${file}.html`); await page.locator(start).first().click(); await page.waitForSelector(`#${id}Card .ex-option`);
+  let ok = true;
+  for (const font of ['a gép betűje', 'széles betű']) {
+    if (font === 'széles betű') await page.addStyleTag({ content: '* { font-family: "DejaVu Sans", "Noto Sans SC", "Noto Sans CJK SC", sans-serif !important; }' });
+    const res = await page.evaluate(async ([api, pre, level]) => {
+      const A = window[api], Z = HanziFlowZh, rt = document.getElementById(pre + 'Runtime'), bad = []; let n = 0, left = 0;
+      const look = (q, i, label) => [true, false].forEach(py => {
+        rt.classList.toggle('ex-nopy', !py); A.go(i - A.run.idx); n++;
+        const card = document.getElementById(pre + 'Card'), R = card.getBoundingClientRect().right - 8; document.getElementById('exTranscript')?.classList.remove('hidden');
+        const wide = [...card.querySelectorAll('*')].find(e => e.getBoundingClientRect().right > R);
+        if (wide) bad.push(`${label}, pinyin ${py ? 'van' : 'nincs'}: ${wide.className || wide.tagName}`);
+      });
+      if (api === '_exam') {                                 // a vizsga maga sorsol: addig indítjuk újra, amíg a szint minden feladata sorra nem kerül
+        const all = new Set(A.ITEMS.filter(x => x.lv === level)); A.settings.level = 'hsk' + level;
+        for (let k = 0; k < 200 && all.size; k++) { A.startExam(); A.run.qs.forEach((q, i) => { if (all.delete(q.it)) look(q, i, q.it.t + ' ' + JSON.stringify(q.it).slice(0, 60)); }); }
+        left = all.size;
+      } else {                                               // a dolgozat a leckékből dolgozik: a teljes készletet adjuk neki
+        const test = A.TESTS.find(x => x.level === level && x.final), part = {}; if (typeof HanziFlowCourse !== 'undefined') await HanziFlowCourse.need(test.lessons);
+        const P = A.unitPools(test), qs = [], opt = list => list.map((html, k) => ({ html, ok: !k })), four = (l, i, f) => opt([0, 1, 2, 3].map(k => f(l[(i + k) % l.length])));
+        A.settings.level = level; A.startTest(test.id); A.run.qs.forEach(q => { part[q.kind] = q.part; });
+        const add = (kind, body, options, src, label) => qs.push([{ part: part[kind], kind, body, options, right: 0, answer: null, key: label, src }, label]);
+        P.words.forEach((w, i) => { add('w2h', w, four(P.words, i, x => Z.esc(x.hu)), w, w.key); if (i % 4 === 0 || i === P.words.length - 1) add('h2w', w, four(P.words, i, x => Z.rich(x.zh)), w, w.key); });
+        P.sents.forEach((s, i) => add('sent', s, four(P.sents, i, x => Z.esc(x.hu)), s, s.key));
+        P.gram.forEach(g => add('gram', g, opt([g.q.a].concat(g.q.wrong.slice(0, 3)).map(Z.rich)), g, g.key));
+        P.reads.forEach(l => l.reading.questions.forEach((rq, i) => add('read', { lesson: l, rq }, opt([rq.a].concat(rq.wrong.slice(0, 3)).map(Z.rich)), { lesson: l, rq }, `${l.id} olvasmány ${i + 1}`)));
+        A.run.qs.splice(0, A.run.qs.length, ...qs.map(x => x[0])); qs.forEach(([q, label], i) => look(q, i, label));
+      }
+      return { n, left, bad };
+    }, [api, id, level]);
+    r.count(res.n); ok = r.check(`${name}:minden kérdés elfér:HSK ${level}:${font}`, res.n > 40 && !res.left && !res.bad.length, `${res.n} nézet, kimaradt ${res.left}, kilóg ${res.bad.length}, pl. ${res.bad.slice(0, 4).join(' | ')}`) && ok;
+  }
+  r.feature('Vizsgakeret', `${name}: minden kérdés elfér, HSK ${level}`, ok ? 'verified' : 'failed');
+} }));
+
+module.exports = D => [wrapJob(D)].concat([1, 2, 3, 4, 5, 6].flatMap(everyQuestion), KIND.flatMap(([name, file, id, api, start]) => {
   const sheet = '.paper-sheet', state = page => page.evaluate(a => { const r = window[a].run; return { idx: r.idx, n: r.qs.length, done: r.finished, answers: r.qs.map(q => q.answer) }; }, api);
   const open = async (page, t) => { await t.go(`pages/${file}.html`); await page.locator(start).first().click(); await page.waitForSelector(`#${id}Card .ex-option`); };
   const log = page => page.evaluate(() => JSON.parse(localStorage.getItem('hanziflow_sessions_v1') || '[]').map(s => [s.questionCount, !!s.partial]));
@@ -64,26 +101,6 @@ module.exports = D => [wrapJob(D)].concat(KIND.flatMap(([name, file, id, api, st
       s = await state(page);
       chk('beadva', s.done && await page.locator(`#${id}Result .ex-verdict`).isVisible());
       chk('napló', JSON.stringify(await log(page)) === `[[${n},false]]`, await log(page));
-    }),
-    job('minden kérdés elfér', async (page, chk) => {        // pinyin nélkül és pinyinnel, telefonon: semmi nem lóg ki a kártyából
-      const bad = await page.evaluate(a => {
-        const A = window[a], pre = a === '_exam' ? 'ex' : 'ts', out = [], rt = document.getElementById(pre + 'Runtime');
-        [1, 3, 6].forEach(lv => [true, false].forEach(py => {
-          document.getElementById(pre + 'Back')?.click();
-          A.settings.level = a === '_exam' ? 'hsk' + lv : lv;
-          if (a === '_exam') A.startExam(); else A.startTest(A.TESTS.find(t => t.level === lv && t.final).id);
-          rt.classList.toggle('ex-nopy', !py);
-          A.run.qs.forEach((q, i) => {
-            A.go(i - A.run.idx);
-            const card = document.getElementById(pre + 'Card'), R = card.getBoundingClientRect().right - 8;
-            document.getElementById('exTranscript')?.classList.remove('hidden');
-            const wide = [...card.querySelectorAll('*')].find(e => e.getBoundingClientRect().right > R);
-            if (wide) out.push(`HSK ${lv}, pinyin ${py ? 'van' : 'nincs'}, ${i + 1}.: ${wide.className || wide.tagName}`);
-          });
-        }));
-        return out;
-      }, api);
-      chk('telefonon', !bad.length, bad.length + ' helyen, pl. ' + bad.slice(0, 4).join(' | '));
     }),
     job('átnézés szűrője', async (page, chk) => {
       const right = await page.evaluate(a => { const r = window[a].run; r.qs.forEach((q, i) => { if (!q.options || !q.options.length) return; q.answer = i % 2 ? q.right : (q.right + 1) % q.options.length; }); window[a][a === '_exam' ? 'finishExam' : 'finishTest'](); return r.qs.filter(q => q.options && q.answer === q.right).length; }, api);

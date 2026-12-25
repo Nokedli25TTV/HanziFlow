@@ -209,7 +209,7 @@ rt {
   padding-bottom: 3px;
 }
 .zh-nb { white-space: nowrap; }   /* írásjegy + a rákövetkező írásjel: nem válhat szét a sor végén */
-.zh-w { white-space: nowrap; }   /* egy szó nem törik ketté a sor végén */
+.zh-w, .rb-w { white-space: nowrap; }   /* egy szó nem törik ketté a sor végén, a több szóból álló jelölésben sem */
 .zh-sp rt, .rb-w rt { padding-left: 0.2em; padding-right: 0.2em; }   /* szavakra bontott mondat: a pinyin-szavak közt maradjon szóköz */
 body.helpers-no-pinyin rt { visibility: hidden; }
 

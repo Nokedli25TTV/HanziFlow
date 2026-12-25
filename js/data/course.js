@@ -18864,7 +18864,7 @@ const HANZIFLOW_COURSE = [
   ],
   culture: [
     { title: 'A tanárok napja', text: 'Kínában szeptember 10-e a tanárok napja ({教师节|jiàoshījié}). A diákok virággal, kézzel írt lappal vagy üzenettel köszönik meg a tanáraik munkáját — a régi tanítványok is ilyenkor jelentkeznek legtöbbször. Drága ajándékot nem illik adni: az értékes ajándék elfogadását a tanároknak szabály is tiltja.' },
-    { title: 'Nincs lakoma, amely véget ne érne', text: 'Búcsúzáskor gyakran idézik: {天下没有不散的筵席|tiānxià méiyǒubúsàndeyánxí} — „nincs a világon olyan lakoma, amely véget ne érne". A klasszikus regényekből is ismert mondás szelíden vigasztal: minden együttlétnek vége szakad egyszer, ezért érdemes megbecsülni. Figyeld meg benne a kettős tagadást!' }
+    { title: 'Nincs lakoma, amely véget ne érne', text: 'Búcsúzáskor gyakran idézik: {天下没有不散的筵席|tiānxià méiyǒu bú sàn de yánxí} — „nincs a világon olyan lakoma, amely véget ne érne". A klasszikus regényekből is ismert mondás szelíden vigasztal: minden együttlétnek vége szakad egyszer, ezért érdemes megbecsülni. Figyeld meg benne a kettős tagadást!' }
   ],
   reading: {
     title: '{在|zài}{北京|Běi·jīng}{的|de}{两|liǎng}{周|zhōu}', titleHu: 'Két hét Pekingben — Zsófi beszámolója',
@@ -18899,7 +18899,7 @@ const HANZIFLOW_COURSE = [
     { q: 'Mit jelent: {当初只是出于好奇|dāngchū zhǐshì chūyú hàoqí}', a: 'annak idején csak kíváncsiságból', wrong: ['mostanában egyre kíváncsibb', 'először kényszerből', 'csak udvariasságból'], why: '{当初|dāngchū} „annak idején", {出于好奇|chūyú hàoqí} „kíváncsiságból".' },
     { q: 'Mit jelent: {您的故事还没完呢|nín de gùshi hái méi wán ne}', a: 'Az Ön története még nem ért véget.', wrong: ['Az Ön meséje túl hosszú.', 'Még nem hallottam a történetét.', 'Fejezze be a történetet!'], why: '{还没…呢|hái méi … ne} „még nem …".' },
     { q: 'Mikor van Kínában a tanárok napja?', a: 'szeptember 10-én', wrong: ['június 1-jén', 'október 1-jén', 'május 4-én'], why: 'A {教师节|jiàoshījié} szeptember 10-én van.' },
-    { q: 'Mire mondják: {天下没有不散的筵席|tiānxià méiyǒubúsàndeyánxí}?', a: 'egyszer minden együttlét véget ér', wrong: ['a lakomán illik mindent megenni', 'jó barátnak mindig jut hely', 'a vendég sose siessen haza'], why: '„Nincs a világon lakoma, amely véget ne érne" — búcsúzáskor vigasztal.' },
+    { q: 'Mire mondják: {天下没有不散的筵席|tiānxià méiyǒu bú sàn de yánxí}?', a: 'egyszer minden együttlét véget ér', wrong: ['a lakomán illik mindent megenni', 'jó barátnak mindig jut hely', 'a vendég sose siessen haza'], why: '„Nincs a világon lakoma, amely véget ne érne" — búcsúzáskor vigasztal.' },
     { q: 'Mit jelent: {依依不舍|yīyībùshě}?', a: 'nehéz szívvel búcsúzik', wrong: ['örömmel indul útnak', 'késve érkezik', 'feladja félúton'], why: '{舍|shě} „megválik valamitől"; aki {依依不舍|yīyībùshě}, nehezen válik el.' }
   ]
 },
