@@ -110,3 +110,7 @@ Mindkettő olyan gépen futott, ahol a Playwright és a Chromium már telepítve
 Ezen az ágon nincs szókincsmodul, így a rá vonatkozó csomagok (`data/vocab`, `data/fsrs`, `regression/vocab`, `regression/vocab-sync`) sem szerepelnek. Három új van:
 `data/hatar.js` (a szinkron, a belépés és a mentés a `main` kiadott változatával azonos), `regression/atmenet.js` (frissítés és visszaállítás a kiadott változat valódi kódjával) és
 `self/kiadas-hibak.js` (a két kapu szándékos hibákkal). A teljes git-történet kell hozzájuk.
+
+**Oldalőr:** minden oldal fejlécének első scriptje. Ha az új oldalhoz a gyorstárból egy korábban kiadott `app.js` jön, megállítja, mielőtt bármi lefutna; a belépés és a szinkron
+csak a lap saját változatú `app.js`-ével indul. Új oldalba is be kell tenni, betűre ugyanígy (`data/hatar.js` figyeli). A próbák a `main` valaha kiadott összes `app.js`-ével futnak
+(`lib/old-versions.js`). A böngésző gyorstárát a próba utánozza: a valódi GitHub Pages gyorstárával ezt nem próbáltuk.
