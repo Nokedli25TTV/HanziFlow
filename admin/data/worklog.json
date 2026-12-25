@@ -1,7 +1,7 @@
 {
   "days": [
     { "date": "2026-12-25", "summary": "Elkészült az új arculat külön kiadásának terve, felépített és tesztelt próbaváltozattal. Kiadási ág nincs feltöltve, a main érintetlen.", "entries": [
-      {"kind":"docs","title":"Leválasztási terv","what":"Mi kerül bele, mi marad ki, kapuk, átmenet, visszaállítás, visszavezetés, jóváhagyási pontok.","tasks":["L-01"]},
+      {"kind":"docs","title":"Leválasztási terv","what":"Mi kerül bele, mi marad ki, kapuk, átmenet, visszaállítás, visszavezetés, jóváhagyási pontok.","commits":["17db3a6"],"tasks":["L-01"]},
       {"kind":"infra","title":"A kiadási ág receptje","what":"Rögzített commitokból, távoli nélküli másolatban építi fel a változatot; két futás ugyanazt a fát adja.","tasks":["L-01"]},
       {"kind":"test","title":"Szinkronhatár-kapu és átmenet-próba","what":"A main valódi kódjával: frissítés, visszaállítás, két lap, két eszköz. A próba egy valódi kockázatot talált: a kevert gyorstárat.","tasks":["L-01","L-07"]}
     ] },
