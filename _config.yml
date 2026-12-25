@@ -1,0 +1,9 @@
+# GitHub Pages: ezek a mappák a fejlesztéshez kellenek, az élő oldalra nem kerülnek ki.
+# A repóban ettől még láthatók. Új fejlesztői mappa -> ide is (ellenőrzi: tests/data/admin.js).
+exclude:
+  - admin
+  - docs
+  - lektoralas
+  - szokincs
+  - tests
+  - tesztkornyezet

@@ -680,7 +680,7 @@ body.round-active .site-footer { display: none; }
 .path-node-btn {
   position: relative; z-index: 1;
   display: flex; flex-direction: column; align-items: center; gap: 10px;
-  width: 168px; padding: 22px 0 0;
+  width: min(168px, 100vw - 156px); padding: 22px 0 0;      /* a kanyar szélén (78 px) a legkisebb telefonon se lógjon ki */
   background: none; border: 0; cursor: pointer; color: inherit;
   transform: translateX(var(--x, 0px));
 }
@@ -1193,8 +1193,9 @@ body:has(.conj-feedback:not(.hidden)) .module-main { padding-bottom: min(66vh, 5
 
 /* ═══ 6. STATISZTIKA (pages/stats.html) ════════════════ */
 .stats-main { max-width: 960px; }
-.stats-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0 0 16px; padding: 4px; border-radius: 16px; background: var(--card-bg); }
-.stats-tab { min-height: var(--touch); padding: 0 2px; border: 0; border-radius: 12px; background: none; color: var(--ink-soft); font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
+/* egyforma széles fülek; ha a készülék szélesebb betűjével nem férnek ki egy sorba, az utolsó új sorba kerül */
+.stats-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 16px; padding: 4px; border-radius: 16px; background: var(--card-bg); }
+.stats-tab { flex: 1 1 0; min-height: var(--touch); padding: 0 2px; border: 0; border-radius: 12px; background: none; color: var(--ink-soft); font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
 .stats-tab:hover { color: var(--ink); }
 .stats-tab.active { color: var(--on-brand); background: var(--brand); }
 @media (min-width: 600px) { .stats-tab { font-size: var(--fs-sm); } }
