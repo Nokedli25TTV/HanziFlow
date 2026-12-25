@@ -37,7 +37,7 @@ semmilyen formában ne kerüljön élesbe. A teljes 2.0 feltétele változatlan:
 
 ## 4. Hogyan készül
 
-`node kiadas/arculat.js <új mappa>` — egy távoli nélküli másolatban felépíti az ágat: a `main`-ből indul, `e6c8c48`-ig előreteker, majd négy commitot tesz rá. Csak rögzített commitokból és a `kiadas/` fájljaiból dolgozik,
+`node kiadas/arculat.js <új mappa>` — egy távoli nélküli másolatban felépíti az ágat: a `main`-ből indul, `e6c8c48`-ig előreteker, majd öt commitot tesz rá (az első négy a feltöltött változat, az ötödik az első GitHub-futás utáni javítás). Csak rögzített commitokból és a `kiadas/` fájljaiból dolgozik,
 ezért bármikor ugyanazt a fát adja; minden szövegcsere pontosan egy helyre illik, különben megáll. A repóhoz nem nyúl, feltölteni nem tud.
 
 A sima `cherry-pick` nem járható: a kipróbált 12 commit mind ütközött, mert az arculat és a szókincs szomszédos sorokban áll.
@@ -52,7 +52,7 @@ A sima `cherry-pick` nem járható: a kipróbált 12 commit mind ütközött, me
 ## 5. Talált kiadási kockázat: kevert gyorstár
 
 A GitHub Pages a fájlokat pár percig a böngésző gyorstárában hagyja (szokásos beállítása 10 perc; az élő címen innen nem mérhető). A `main` és az új változat oldalai annyira eltérnek, hogy a kettő keveréke hibás:
-régi oldal + új script esetén a leckeoldal, a dolgozat és a próbavizsga, új oldal + régi script esetén a leckeoldal áll le. Régi oldal + régi script új adatfájlokkal hibátlan.
+régi oldal + új script esetén a leckeoldal, a dolgozat és a próbavizsga leáll; új oldal + régi script esetén ugyanez a három. Régi oldal + régi script új adatfájlokkal hibátlan.
 
 **Védelem:**
 
@@ -63,8 +63,13 @@ régi oldal + új script esetén a leckeoldal, a dolgozat és a próbavizsga, ú
 Az első változat őre hibás volt (a user találta, 2026-12-25): ha másodszor is a régi oldal jött, vagy a `sessionStorage` nem volt elérhető, mégis elindította az appot. Ráadásul az `app.js` végén állt, ezért a menü, a belépés
 és a szinkron az ilyen lapon is elindult. A próbák azóta ezt a régi őrt is visszateszik szándékos hibaként, és jelzik.
 
-**Amit az őr nem tud:** a `main` mostani `app.js`-ébe utólag nem kerülhet bele. Új oldal mellé régi script csak akkor juthat, ha a tárhely a `?v=65` címre a régi fájlt adja, például visszaállítás utáni percekben. Tanulói adat ilyenkor
-sem sérül, a leckeoldal újratöltésig hibás lehet.
+**Amit az őr nem tud: új oldal + a `main` régi `app.js`-e.** A kiadott fájlba utólag semmi nem kerülhet. Ez a párosítás akkor állhat elő, ha a tárhely a `?v=65` címre a régi fájlt adja (például a kiadás vagy egy visszaállítás
+utáni percekben). Megmérve a `main` valódi `app.js`-ével, 16 címen (2026-12-25):
+
+- **Hibás:** a leckeoldal nem indul el, a dolgozat és a próbavizsga az indításkor leáll. A többi oldal a régi appal működik.
+- **Adat nem sérül:** a leálló dolgozat egyetlen kulcsot sem ír, a régi appal ilyenkor befejezett kör megmarad, és az új app változatlanul olvassa.
+- **Zárható:** ha az új oldalak `<head>`-jébe egy rövid csapda kerül, a régi `app.js` már az első utasításánál (`window.HanziFlowMotion = …`) megáll, és az újratöltést kérő üzenet látszik. Eldobható másolaton 9/9 oldalon
+  megállította a régit, és 9/9 oldalon átengedte az újat. Beépítése megváltoztatná a feltöltött ág ujjlenyomatát, ezért a user dönt róla (feladat: L-09).
 
 A teljes 2.0-hoz ugyanez a védelem kell (feladat: L-07). A gyorstár szerepét a teszt utánozza, valódi GitHub Pagesen nem próbáltuk.
 
@@ -87,14 +92,17 @@ Mind a `main` valódi kódjával, hamis felhővel próbálva:
 1. ✔ Terv és próbaváltozat, a kapukkal és a teljes tesztcsomaggal: 485 486 ellenőrzés, 0 hiba (2026-12-25). A fa ujjlenyomata `175167ff` (`git rev-parse HEAD^{tree}`; a változatőr
    javítása előtt `afa9c02f` volt, a kettő csak az `app.js`-ben és a három kapuban tér el); a feltöltött ágénak is ennek kell lennie,
    hacsak közben szándékos módosítás nem történt.
-2. 🔑 **A user engedélye a kiadási ághoz:** `claude/kiadas-arculat` létrehozása és feltöltése. Ez még nem kiadás; a GitHub-tesztek ezen a néven maguktól lefutnak.
+2. ✔ **Kiadási ág** (a user engedélyével, 2026-12-25): `claude/kiadas-arculat`, commit `fb17fda`, fa `175167ff`; a `main` előtt 47 committal, lemaradás nincs. Az engedély csak az ágra és a tesztjeire szól: PR, merge és éles kiadás nem.
+   - **Az első GitHub-futás piros** (`51725733046`, 4 feladatból 3 sikeres): a HSK 6 szintzáró egyik sorsolt kérdése telefonon kilógott. Valódi, régi hiba: a pinyinből hiányoztak a szóközök (`l105`, 15. kérdés), ezért a mondat nem
+     tört sorba. A munkaágon javítva (`ee94d53`), és a próba azóta mind a hat szint minden kérdését végigméri.
+   - 🔑 A javítás a kiadási ágra **külön, ötödik commitként** kerülhet, a user engedélyével. A recept első négy commitjának fája változatlanul `175167ff`, az ötödikkel `872f4aff`; három fájl tér el (`style.css`, `course.js`, `paper.js`).
 3. A user átnézi a változatot. Ez nem a teljes 2.0 telefonos próbája: hangot és szinkront nem dönt el. **Két külön kérdés:** (a) az új felület, (b) a 12 új HSK 6-os lecke mint tananyag. Az utóbbit anyanyelvi lektor nem
    látta; a géppel ellenőrzött pinyin és szerkezet ezt nem pótolja. Az (a) elfogadása nem jelenti a (b) elfogadását.
    - **Számítógépen:** az ág letöltése ZIP-ben, majd az `index.html` megnyitása (kipróbálva, hét oldal hibátlanul nyílik); a böngésző keskenyre húzva a telefonos elrendezést mutatja. 🔴 Itt **ne lépj be**: ez a változat
      az éles Firebase-projektre mutat, és a valódi fiók adatait módosítaná.
    - **Telefonon:** az ág feltöltése nem ad megnyitható címet, a Pages pedig nem állítható át. Külön https-es tesztcím kell, például a Firebase-tesztprojekt tárhelye (`tesztkornyezet/README.md`, 1. lépés); a készítő ma csak
      a munkaág változatát tudja feltölteni, ehhez kis bővítés szükséges. A user dönt: megvárja-e ezt, vagy a merge-höz elég a számítógépes átnézés.
-4. 🔑 **Külön jóváhagyás a merge-höz.** Csak ekkor: PR a `main`-re, zöld futás, merge. A Pages forrása marad a `main`.
+4. 🔑 **Külön jóváhagyás a merge-höz.** Előtte: döntés az új oldal + régi `app.js` réséről (5. pont, L-09) és a 12 új lecke külön értékelése (L-10). Csak ekkor: PR a `main`-re, zöld futás, merge. A Pages forrása marad a `main`.
 5. Ellenőrzés az élő oldalon: régi mentéssel minden lecke és jegy megvan; belépés és szinkron működik; a `/tests/`, `/docs/`, `/lektoralas/` cím nem létezik; telepített app frissül.
 6. Visszavezetés a munkaágba: `git merge -s ours origin/main`, majd annak ellenőrzése, hogy a fa nem változott. Kipróbálva: a teljes 2.0 így ütközés nélkül mehet a `main`-re. E nélkül 25 fájl ütközne.
    Ezután a `tests/lib/old-app.js` a felületi kiadást is ismerje mint régi változatot (feladat: L-06).

@@ -1,10 +1,13 @@
 {
   "days": [
-    { "date": "2026-12-25", "summary": "Elkészült az új arculat külön kiadásának terve, felépített és tesztelt próbaváltozattal. Kiadási ág nincs feltöltve, a main érintetlen.", "entries": [
+    { "date": "2026-12-25", "summary": "Elkészült az új arculat külön kiadásának terve, felépített és tesztelt próbaváltozattal. A kiadási ág ellenőrzésre feltöltve, a main érintetlen.", "entries": [
       {"kind":"docs","title":"Leválasztási terv","what":"Mi kerül bele, mi marad ki, kapuk, átmenet, visszaállítás, visszavezetés, jóváhagyási pontok.","commits":["17db3a6","2d5333f"],"tasks":["L-01"]},
       {"kind":"infra","title":"A kiadási ág receptje","what":"Rögzített commitokból, távoli nélküli másolatban építi fel a változatot; két futás ugyanazt a fát adja.","tasks":["L-01"]},
       {"kind":"test","title":"Szinkronhatár-kapu és átmenet-próba","what":"A main valódi kódjával: frissítés, visszaállítás, két lap, két eszköz. A próba egy valódi kockázatot talált: a kevert gyorstárat.","tasks":["L-01","L-07"]},
-      {"kind":"fix","title":"A gyorstár-védelem rése bezárva","what":"Eltérő változatú oldallal az app, a belépés és a szinkron sem indul el: egy automatikus újratöltés, utána kézi újratöltést kérő üzenet. A rést te találtad.","commits":["f237674"],"tasks":["L-08"]}
+      {"kind":"fix","title":"A gyorstár-védelem rése bezárva","what":"Eltérő változatú oldallal az app, a belépés és a szinkron sem indul el: egy automatikus újratöltés, utána kézi újratöltést kérő üzenet. A rést te találtad.","commits":["f237674"],"tasks":["L-08"]},
+      {"kind":"infra","title":"Kiadási ág feltöltve, csak ellenőrzésre","what":"claude/kiadas-arculat, fa 175167ff, a te engedélyeddel. PR, merge és éles kiadás nem történt. Az első GitHub-futás piros, a hiba oka megvan.","tasks":["L-02"]},
+      {"kind":"fix","title":"Dolgozat: hosszú kínai mondat telefonon nem lóg ki","what":"Hiányzó szóközök egy pinyinben, és szó közepén törő sor. A próba most minden kérdést megnéz, nem csak a sorsoltakat.","commits":["ee94d53"],"tasks":["L-11"]},
+      {"kind":"test","title":"Új oldal a main régi app.js-ével: megmérve","what":"A leckeoldal, a dolgozat és a próbavizsga leáll, mentett adat nem sérül. A rés zárható, a beépítésről te döntesz.","tasks":["L-09"]}
     ] },
     { "date": "2026-12-24", "summary": "Lezárult a 2.0 tervezett fejlesztése: adattörlés, várható ismétlések, nehéz szavak, és minden kártyának van példamondata. A kiadást már csak kézi próbák és döntések tartják vissza.", "entries": [
       {"kind":"feature","title":"Tananyag szintenkénti betöltése","what":"Egy oldal 2,4 MB helyett csak a szükséges szintet tölti le (313–479 KB).","commits":["fb55289"],"tasks":["T-08"]},

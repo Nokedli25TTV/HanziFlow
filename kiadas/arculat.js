@@ -8,6 +8,7 @@ const MAIN = 'a4a368942f680782362a14f30af6ee1a899a1399';   // az élő változat
 const CORE = 'e6c8c48';                                     // idáig a munkaág commitjai változatlanul: tananyag, tokenek, navigáció, kezdőlap, leckeoldal
 const LOOK = '9ce2b19';                                     // az utolsó arculati commit; az első szinkronmódosítás ez után jön
 const WORK = '8787480';                                     // a munkaág, ahonnan a később készült javítások és a tesztkeret átjön
+const FIX = 'ee94d53';                                      // a kiadási ág első GitHub-futása után készült javítás: külön, ötödik commit (az első négy fája: 175167ff)
 const BRANCH = 'arculat-proba', VERSION = 'v65-2026-12-25-arculat';
 const FOOT = '\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014dSCRxKXvYz8K6x6eqSbBS';
 
@@ -194,5 +195,12 @@ Ezen az ágon nincs szókincsmodul, így a rá vonatkozó csomagok (\`data/vocab
 `);
 edit('sw.js', [[/CACHE_PREFIX \+ '([^']+)'/.exec(read('sw.js'))[1], VERSION]]);
 commit('Kiadás: tesztek, szinkronhatár-kapu, verzió', 'A munkaág tesztjei a szókincs nélkül, offline és átmenet-próbával. CACHE_VERSION: ' + VERSION + '.');
+
+// ── 5. Javítás az ág első GitHub-futása után ── (az első négy commit a feltöltött változat, ahhoz nem nyúl)
+const FOUR = git('rev-parse', 'HEAD^{tree}').trim();
+if (!FOUR.startsWith('175167ff')) throw new Error('az első négy commit fája nem a feltöltött változat: ' + FOUR);
+port(FIX, 'js/data/course-hsk6.js', 'js/data/course.js'); port(FIX, 'css/style.css', 'css/style.css');
+git('checkout', FIX, '--', 'tests/regression/paper.js');
+commit('Dolgozat: hosszú kínai mondat telefonon nem lóg ki, és szó közepén nem törik', 'Átvéve a munkaágról: ' + FIX + '. A próba mostantól minden kérdést végigmér, nem csak a sorsoltakat.');
 
 console.log(`Kész: ${dir}\n  ág: ${BRANCH} (nincs távoli, semmi nem került fel)\n  ${edits} szerkesztési hely\n` + git('log', '--oneline', `${CORE}..HEAD`) + git('diff', '--shortstat', MAIN, 'HEAD', '--', ...APP));
