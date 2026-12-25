@@ -5,7 +5,7 @@
       {"kind":"infra","title":"A kiadási ág receptje","what":"Rögzített commitokból, távoli nélküli másolatban építi fel a változatot; két futás ugyanazt a fát adja.","tasks":["L-01"]},
       {"kind":"test","title":"Szinkronhatár-kapu és átmenet-próba","what":"A main valódi kódjával: frissítés, visszaállítás, két lap, két eszköz. A próba egy valódi kockázatot talált: a kevert gyorstárat.","tasks":["L-01","L-07"]},
       {"kind":"fix","title":"A gyorstár-védelem rése bezárva","what":"Eltérő változatú oldallal az app, a belépés és a szinkron sem indul el: egy automatikus újratöltés, utána kézi újratöltést kérő üzenet. A rést te találtad.","commits":["f237674"],"tasks":["L-08"]},
-      {"kind":"infra","title":"Kiadási ág feltöltve, csak ellenőrzésre","what":"claude/kiadas-arculat, fa 175167ff, a te engedélyeddel. PR, merge és éles kiadás nem történt. Az első GitHub-futás piros, a hiba oka megvan.","tasks":["L-02"]},
+      {"kind":"infra","title":"Kiadási ág feltöltve, csak ellenőrzésre","what":"claude/kiadas-arculat, fa 175167ff, a te engedélyeddel. PR, merge és éles kiadás nem történt. Az első GitHub-futás piros, a hiba oka megvan.","commits":["6d003ee"],"tasks":["L-02"]},
       {"kind":"fix","title":"Dolgozat: hosszú kínai mondat telefonon nem lóg ki","what":"Hiányzó szóközök egy pinyinben, és szó közepén törő sor. A próba most minden kérdést megnéz, nem csak a sorsoltakat.","commits":["ee94d53"],"tasks":["L-11"]},
       {"kind":"test","title":"Új oldal a main régi app.js-ével: megmérve","what":"A leckeoldal, a dolgozat és a próbavizsga leáll, mentett adat nem sérül. A rés zárható, a beépítésről te döntesz.","tasks":["L-09"]}
     ] },

@@ -96,6 +96,7 @@ Mind a `main` valódi kódjával, hamis felhővel próbálva:
    - **Az első GitHub-futás piros** (`51725733046`, 4 feladatból 3 sikeres): a HSK 6 szintzáró egyik sorsolt kérdése telefonon kilógott. Valódi, régi hiba: a pinyinből hiányoztak a szóközök (`l105`, 15. kérdés), ezért a mondat nem
      tört sorba. A munkaágon javítva (`ee94d53`), és a próba azóta mind a hat szint minden kérdését végigméri.
    - 🔑 A javítás a kiadási ágra **külön, ötödik commitként** kerülhet, a user engedélyével. A recept első négy commitjának fája változatlanul `175167ff`, az ötödikkel `872f4aff`; három fájl tér el (`style.css`, `course.js`, `paper.js`).
+     Az ötcommitos változat helyben teljesen letesztelve: 509 674 + 192 (átmenet, offline) ellenőrzés, 0 hiba.
 3. A user átnézi a változatot. Ez nem a teljes 2.0 telefonos próbája: hangot és szinkront nem dönt el. **Két külön kérdés:** (a) az új felület, (b) a 12 új HSK 6-os lecke mint tananyag. Az utóbbit anyanyelvi lektor nem
    látta; a géppel ellenőrzött pinyin és szerkezet ezt nem pótolja. Az (a) elfogadása nem jelenti a (b) elfogadását.
    - **Számítógépen:** az ág letöltése ZIP-ben, majd az `index.html` megnyitása (kipróbálva, hét oldal hibátlanul nyílik); a böngésző keskenyre húzva a telefonos elrendezést mutatja. 🔴 Itt **ne lépj be**: ez a változat
