@@ -1,5 +1,5 @@
 // A külön felületi kiadás átmenete, a main valódi kódjával (tests/lib/old-app.js): frissítés a valódi Service Workerrel, visszaállítás a régire,
-// régi és új lap egyszerre, ugyanaz a fiók régi és új változatú eszközön, és a böngésző gyorstára miatt kevert fájlok (mindkét irányban). A felhő hamis.
+// régi és új lap egyszerre, ugyanaz a fiók régi és új változatú eszközön, és a böngésző gyorstára miatt kevert fájlok: oldal és app.js mindkét irányban, valamint nem az oldalhoz való adatfájl. A felhő hamis.
 const { read } = require('../lib/load'), cloud = require('../lib/cloud'), attach = require('../lib/fb-page'), oldApp = require('../lib/old-app'), oldVersions = require('../lib/old-versions');
 const BASE = 'https://hanziflow.test/HanziFlow/', DOC = 'users/u1/apps/hanziflow', MARK = 'hanziflow_lesson_seen_v1';
 const SES = 'hanziflow_sessions_v1', PATH = 'hanziflow_path_v1', SRS = 'hanziflow_srs_v1', TONES = 'hanziflow_tones_profile_v1', TESTS = 'hanziflow_tests_profile_v1', OTHER = { nihoncore_path_v1: '{"steps":{"n5":1}}', nihoncore_sessions_v1: '[1]' };
@@ -339,5 +339,159 @@ module.exports = (D, P, inScope, spoiled) => {
     }
     const b = await T.raw(); check('sw-mögött:adat', !Object.keys(a).some(k => a[k] !== b[k] && !VIEWED.includes(k)), same(a, b)); T.errors.length = 0;
   });
+  /* ── Az app.js az oldalhoz való, de egy adatfájl nem ── régi, hiányzó, félbeszakadt vagy hibás. Az azonosítót (a fájl utolsó sora és az oldal data-id jele) az oldalőr veti össze. ── */
+  const ALIEN = /^HanziFlow: hiányzó vagy nem ehhez az oldalhoz való adatfájl/, BROKE = /^(Unexpected|Invalid|missing|próba: futás közben)/, CORE = 'js/data/core.js', COURSE = 'js/data/course.js';
+  const fresh = f => spoiled && f in spoiled ? spoiled[f] : read(f);
+  // egy cím adatfájljai: a lap minden saját scriptje az app.js, az auth.js és a sync.js kivételével (nem a data-id szerint, hogy a hiányzó jel is kiderüljön)
+  const needs = u => [...read(u.split('?')[0]).matchAll(/<script[^>]*\bsrc="(?:\.\.\/)?(js\/[^"?]+)/g)].map(x => x[1]).filter(f => !/\/(app|auth|sync)\.js$/.test(f));
+  const ABORT = {}, OLD_CORE = () => oldApp()[CORE], OLD_COURSE = () => oldApp()[COURSE];
+  // mindaz, ami egy adatfájl helyén jöhet; a „későbbi" és a „más tartalom" csak az azonosítójában tér el, így csak annak az összevetése veheti észre
+  const wrongs = f => { const s = fresh(f), cut = s.lastIndexOf('\nvar HANZIFLOW_ID_') + 1, id = /'(\d+-[0-9a-f]{12})'/.exec(s.slice(cut))[1], all = oldVersions(f);
+    return { 'a main régi fájlja': oldApp()[f], 'a legelső kiadott': all[all.length - 1], 'hiányzik': null, 'nem jön meg': ABORT, 'üres': '', 'félbeszakadt': s.slice(0, s.length >> 1), 'csak az utolsó sora hiányzik': s.slice(0, cut),
+      'HTML érkezik helyette': read('index.html'), 'futás közben leáll': "throw new Error('próba: futás közben');\n" + s, 'későbbi kiadás': s.slice(0, cut) + s.slice(cut).replace(id, (+NOW + 1) + id.slice(id.indexOf('-'))), 'azonos szám, más tartalom': s.slice(0, cut) + s.slice(cut).replace(id, NOW + '-000000000000') }; };
+  // Mint a mixed(), de az app.js jó, és az adatfájlok útját vezeti: cached = a gyorstárban, server = a tárhelyen (csak a 'reload' módú lekérés frissít). A felhőben előre van mentett adat,
+  // egy másik eszközről is; itt pedig fel nem töltött kör. Ha a szinkron elindulna, mindkettő megváltozna.
+  async function dataMix(T, signedIn) {
+    const m = await mixed(T, FRESH(), FRESH(), signedIn); Object.assign(m, { data: {}, loads: {}, renew: {}, reads: 0 });
+    const was = m.db.read; m.db.read = (...a) => { m.reads++; return was(...a); };
+    await T.ctx.route(/\/js\/(data\/\w+|pinyin)\.js(\?|$)/, route => {
+      const q = route.request(), f = new URL(q.url()).pathname.replace('/HanziFlow/', ''), d = m.data[f]; let page = true; try { q.frame(); } catch (e) { page = false; }
+      if (!d || T.net.off || (!page && !/\?v=/.test(q.url()))) return route.fallback();                       // a Service Worker telepítéskor a tárhelyről tölt
+      if (q.headers()['x-mod'] === 'reload') { m.renew[f] = (m.renew[f] || 0) + 1; d.cached = d.server; } else m.loads[f] = (m.loads[f] || 0) + 1;
+      return d.cached === ABORT ? route.abort('connectionreset') : route.fulfill(d.cached === null ? { status: 404, body: '' } : { contentType: 'text/javascript; charset=utf-8', body: d.cached });
+    });
+    m.bad = (files, healed) => { m.data = Object.fromEntries(Object.keys(files).map(f => [f, { cached: files[f], server: healed ? fresh(f) : files[f] }])); };
+    m.count = async p => { await m.zero(p); m.loads = {}; m.renew = {}; m.reads = 0; };
+    m.quiet = () => !m.auth && !m.sdk && !m.reads && m.db.writes === m.wrote;                                  // sem belépés, sem Firebase-letöltés, sem olvasás, sem írás
+    m.odd = () => T.errors.filter(e => !ALIEN.test(e) && !BROKE.test(e));
+    m.fill = async () => {
+      await T.go('__tanu.html'); await T.put(old()); await T.put(OTHER);
+      if (signedIn) { await T.go('index.html'); await page0(T, m); await T.go('__tanu.html');
+        const far = m.db.docs[DOC], log = J(far.data[SES]); far.data[SES] = JSON.stringify(log.concat({ ...log[0], id: 'tavoli-kor' })); }
+      const own = J((await T.raw())[SES]); await T.put({ [SES]: own.concat({ ...own[0], id: 'helyi-kor' }) });
+      m.wrote = m.db.writes; m.cloud = JSON.stringify(m.db.docs); await T.page.evaluate(() => sessionStorage.clear()); T.errors.length = 0; return T.raw();
+    };
+    m.same = async (check, id, a) => { const b = await T.raw(); check(id + ':helyi-adat', !same(a, b).length && Object.keys(a).length > 8, same(a, b)); check(id + ':távoli-adat', JSON.stringify(m.db.docs) === m.cloud && m.db.writes === m.wrote, `${m.db.writes - m.wrote} írás`); };
+    return m;
+  }
+  const page0 = async (T, m) => { await settle(T.page, () => window.HanziFlowSync && !!HanziFlowSync.getUser()); await T.page.evaluate(() => HanziFlowSync.syncNow()); if (!m.db.docs[DOC]) throw new Error('nincs mentés a hamis felhőben'); };
+  // egy hibás párosítás egy címen: egyszer magától újratölt, utána leállva marad, és semmi nem indul el
+  async function refuses(T, m, check, id, u, bad) {
+    await m.count(T.page); await T.go(u).catch(() => {}); await waitHalt(T.page); await T.page.waitForTimeout(150);
+    // körbe-körbe újratöltő lapot kérdezni sem lehet, ezért ez az első
+    if (!check(`${id}:egy-újratöltés:${u}`, m.script === 2 && bad.every(f => m.loads[f] === 2 && m.renew[f] === 1), { app: m.script, adat: m.loads, frissítés: m.renew })) return false;
+    const h = await stopped(T.page), seen = T.errors.filter(e => ALIEN.test(e));
+    check(`${id}:nem-indul:${u}`, !h.bad.length && !m.odd().length && seen.length === 2 && bad.every(f => seen.every(e => e.includes(f.split('/').pop()))), { fut: h.bad, hiba: m.odd(), jelzés: seen });
+    check(`${id}:üzenet:${u}`, !h.text, h.text); check(`${id}:nincs-Firebase:${u}`, m.quiet(), { belépés: m.auth, letöltés: m.sdk, olvasás: m.reads, írás: m.db.writes - m.wrote });
+    await T.page.evaluate(() => sessionStorage.removeItem('hf_page_v')).catch(() => {}); return true;
+  }
+  const PAIRS = { 'régi core.js, új course.js': () => ({ [CORE]: OLD_CORE() }), 'új core.js, régi course.js': () => ({ [COURSE]: OLD_COURSE() }), 'mindkettő régi': () => ({ [CORE]: OLD_CORE(), [COURSE]: OLD_COURSE() }) };
+
+  add('adatfájl: régi core.js és course.js', async (T, check) => {
+    const { page } = T, m = await dataMix(T, true), a = await m.fill();
+    for (const name of Object.keys(PAIRS)) {
+      const files = PAIRS[name](), hit = ADDRESSES.filter(u => needs(u).some(f => f in files)); check(`adat:${name}:oldalak`, hit.length === (CORE in files ? 13 : 5), hit.length + ' cím');
+      m.bad(files); for (const u of hit) if (!await refuses(T, m, check, 'adat:' + name, u, needs(u).filter(f => f in files))) return;
+    }
+    // a lecke, a dolgozat, a próbavizsga és a statisztika: a gomb után, 1,5 mp múlva és a lap elhagyásakor sem történik semmi, amíg a tárhelyen is a régi fájl van
+    m.bad(PAIRS['mindkettő régi']());
+    for (const u of ['pages/lesson.html?id=l110', 'pages/tests.html', 'pages/exam.html', 'pages/stats.html']) {
+      await m.count(page); await T.go(u).catch(() => {}); await waitHalt(page); const n = m.script; await page.click('#staleMain button').catch(() => {}); await waitHalt(page); await page.waitForTimeout(1500);
+      await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('beforeunload')); window.dispatchEvent(new Event('pagehide')); });
+      const h = await stopped(page); check('adat:gomb:' + u, m.script === n + 1 && !h.bad.length && !h.text && m.quiet() && !m.odd().length, { betöltés: m.script - n, h, belépés: m.auth, hiba: m.odd() });
+    }
+    await m.same(check, 'adat:régi', a); check('adat:munkamenet-tár', await page.evaluate(() => Object.keys(sessionStorage).join()) === 'hf_page_v', await page.evaluate(() => Object.keys(sessionStorage)));
+    // amint a tárhelyen már az új fájl van, a gomb elindítja; a szinkron is dolgozik, és mindkét eszköz köre megmarad
+    m.bad(PAIRS['mindkettő régi'](), true); await m.count(); await page.click('#staleMain button').catch(() => {}); check('adat:gomb-után-indul', await started(page) && !m.odd().length, m.odd());
+    await settle(page, () => window.HanziFlowSync && !!HanziFlowSync.getUser()); await page.evaluate(() => HanziFlowSync.syncNow()); const b = await T.raw(), ids = J(b[SES]).map(x => x.id), up = J(m.db.docs[DOC].data[SES]).map(x => x.id);
+    check('adat:utána-szinkron', !kept(a, b).length && m.db.writes > m.wrote && ['helyi-kor', 'tavoli-kor'].every(x => ids.includes(x) && up.includes(x)), { hiány: kept(a, b), írás: m.db.writes - m.wrote });
+    // ahol a hibás fájl nem szerepel, ott az app rendesen indul: a védelem nem állít meg többet a kelleténél
+    for (const name of Object.keys(PAIRS)) { const files = PAIRS[name](); m.bad(files); for (const u of ADDRESSES.filter(u => !needs(u).some(f => f in files))) { await m.count(page); await T.go(u); check(`adat:${name}:nem-érintett:${u}`, await started(page) && m.script === 1 && !T.errors.length, T.errors); } }
+    T.errors.length = 0;
+  }, { serviceWorkers: 'block' });
+
+  // [feladat, fájl → címek]: minden adatfájl minden hibája azon az oldalon, ahol használjuk
+  [['hiányzó vagy hibás core.js', { [CORE]: ['index.html', 'pages/path.html', 'pages/stats.html', 'pages/lesson.html?id=l1'] }], ['hiányzó vagy hibás course.js', { [COURSE]: ['pages/lesson.html?id=l110', 'pages/lesson.html?review=1', 'pages/pinyin.html', 'pages/tests.html'] }],
+    ['a többi adatfájl', { 'js/data/exam.js': ['pages/exam.html', 'pages/exam.html?step=exam-hsk6'], 'js/data/tests.js': ['pages/tests.html'], 'js/data/measure.js': ['pages/measure.html'], 'js/data/sentence.js': ['pages/sentence.html'], 'js/data/numbers.js': ['pages/numbers.html'], 'js/data/tones.js': ['pages/tones.html'], 'js/pinyin.js': ['pages/pinyin.html'] }]
+  ].forEach(([name, map]) => add('adatfájl: ' + name, async (T, check) => {
+    const m = await dataMix(T, true), a = await m.fill(), short = f => f.split('/').pop();
+    for (const f of Object.keys(map)) { const set = wrongs(f); for (const kind of Object.keys(set)) { m.bad({ [f]: set[kind] }); for (const u of map[f]) if (!await refuses(T, m, check, `adat:${short(f)}:${kind}`, u, [f])) return; } }
+    await m.same(check, 'adat:' + name, a); T.errors.length = 0;
+  }, { serviceWorkers: 'block' }));
+
+  add('adatfájl: a gyorstárból magától helyreáll', async (T, check) => {
+    const { page } = T, m = await dataMix(T, false), a = await m.fill(), CASES = Object.keys(PAIRS).map(n => [n, PAIRS[n]()]).concat([['hiányzó core.js', { [CORE]: null }], ['félbeszakadt course.js', { [COURSE]: fresh(COURSE).slice(0, 90000) }]]);
+    for (const [name, files] of CASES) for (const u of ADDRESSES.filter(u => needs(u).some(f => f in files))) {
+      m.bad(files, true); await m.count(page); await T.go(u).catch(() => {}); const ok = await started(page), hit = needs(u).filter(f => f in files);
+      if (!check(`adat-helyreáll:${name}:${u}`, ok && m.script === 2 && hit.every(f => m.loads[f] === 2 && m.renew[f] === 1) && !m.odd().length, { app: m.script, adat: m.loads, hiba: m.odd() })) break;
+      check(`adat-helyreáll:jel:${name}:${u}`, await page.evaluate(() => sessionStorage.getItem('hf_page_v') === null), 'megmaradt: a következő kiadásnál elmaradna az automatikus újratöltés');
+    }
+    const b = await T.raw(); check('adat-helyreáll:adat', !Object.keys(a).some(k => a[k] !== b[k] && !VIEWED.includes(k)), same(a, b));
+    // utána a lecke, a dolgozat és a próbavizsga végig használható
+    m.bad(PAIRS['mindkettő régi'](), true); await T.go('pages/lesson.html?id=l2').catch(() => {}); await started(page); await T.play(page, 'lesson', 'l2'); await T.play(page, 'test');
+    await T.go('pages/exam.html'); await page.click('#exStart'); check('adat-helyreáll:próbavizsga', await settle(page, () => !!document.querySelector('#exCard .ex-option')), 'nem indult el'); T.errors.length = 0;
+  }, { serviceWorkers: 'block' });
+
+  add('adatfájl: nincs sessionStorage, kis telefon, sötét téma', async (T, check) => {
+    const m = await dataMix(T, true); let a = await m.fill(); await T.put({ hanziflow_theme: 'ink' }); a = await T.raw();
+    const USE = [['pages/stats.html', { [CORE]: OLD_CORE() }], ['pages/lesson.html?id=l110', { [COURSE]: OLD_COURSE() }], ['pages/tests.html', { [CORE]: OLD_CORE(), [COURSE]: OLD_COURSE() }], ['pages/exam.html', { 'js/data/exam.js': null }]];
+    for (const kind of Object.keys(BROKEN)) {
+      const p = await T.ctx.newPage(); p.on('pageerror', e => T.errors.push(e.message)); await p.addInitScript(BROKEN[kind]);
+      for (const [u, files] of USE) {
+        const id = kind + ':' + u; m.bad(files); await m.count(p); await p.goto(BASE + u).catch(() => {}); await waitHalt(p); await p.waitForTimeout(500);
+        if (!check('adat-tároló:nem-tölt-újra:' + id, m.script === 1 && Object.keys(files).every(f => m.loads[f] === 1 && !m.renew[f]), { app: m.script, adat: m.loads })) break;
+        const h = await stopped(p); check('adat-tároló:nem-indul:' + id, !h.bad.length && !m.odd().length && m.quiet(), { fut: h.bad, hiba: m.odd(), belépés: m.auth }); if (!check('adat-tároló:üzenet:' + id, !h.text, h.text)) break;
+        check('adat-tároló:sötét:' + id, await p.evaluate(() => getComputedStyle(document.getElementById('staleMain')).backgroundColor === 'rgb(10, 17, 48)'), 'nem sötét');
+        // a gomb hibás tárhelynél sem indít körbe: egy koppintás egy újratöltés
+        await p.click('#staleMain button').catch(() => {}); await waitHalt(p); await p.waitForTimeout(300); check('adat-tároló:gomb-egy-újratöltés:' + id, m.script === 2 && m.quiet(), { app: m.script });
+      }
+      await p.close();
+    }
+    await m.same(check, 'adat-tároló', a);
+    for (const kind of Object.keys(BROKEN)) {                 // amint a tárhelyen jó a fájl, a gomb elindítja
+      const p = await T.ctx.newPage(); p.on('pageerror', e => T.errors.push(e.message)); await p.addInitScript(BROKEN[kind]);
+      for (const [u, files] of USE) { m.bad(files, true); await m.count(p); await p.goto(BASE + u).catch(() => {}); await waitHalt(p); await p.click('#staleMain button').catch(() => {}); check(`adat-tároló:gomb-után-indul:${kind}:${u}`, await started(p) && m.script === 2 && !m.odd().length, { app: m.script, hiba: m.odd() }); }
+      await p.close();
+    }
+    check('adat-tároló:semmi-nem-veszett-el', !kept(a, await T.raw()).length, kept(a, await T.raw())); T.errors.length = 0;
+  }, { serviceWorkers: 'block', viewport: { width: 320, height: 568 } });
+
+  add('adatfájl: a valódi Firebase-letöltés sem indul el', async (T, check) => {       // hamis Firebase nélkül: az auth.js maga töltené le az SDK-t
+    const { page } = T, m = await dataMix(T, false), a = await m.fill(), CASES = Object.keys(PAIRS).map(n => [n, PAIRS[n]()]).concat([['hiányzó exam.js', { 'js/data/exam.js': null }], ['félbeszakadt core.js', { [CORE]: fresh(CORE).slice(0, 9000) }]]);
+    for (const [name, files] of CASES) for (const u of ['index.html', 'pages/lesson.html?id=l110', 'pages/tests.html', 'pages/exam.html'].filter(u => needs(u).some(f => f in files))) {
+      m.bad(files); await m.count(page); await T.go(u).catch(() => {}); await waitHalt(page); await page.waitForTimeout(1400); const h = await stopped(page);
+      check(`adat-letöltés:${name}:${u}`, !m.sdk && !h.bad.length && !h.text, { letöltés: m.sdk, h }); await page.evaluate(() => sessionStorage.clear());
+    }
+    check('adat-letöltés:adat', !same(a, await T.raw()).length, same(a, await T.raw()));
+    m.data = {}; await m.count(page); await T.go('pages/tests.html'); for (let i = 0; i < 100 && !m.sdk; i++) await page.waitForTimeout(40); check('adat-letöltés:ellenpróba', m.sdk > 0, 'jó fájlokkal sem indul el a letöltés: a próba nem mér semmit'); T.errors.length = 0;
+  }, { serviceWorkers: 'block' });
+
+  add('adatfájl: Service Worker mögött', async (T, check) => {
+    const { page, net } = T, m = await dataMix(T, false); m.cached = m.server = oldApp()['js/app.js']; T.main(); await T.go('__tanu.html'); await T.put(old()); await T.go('index.html'); await page.waitForFunction(() => navigator.serviceWorker.controller); m.cached = m.server = FRESH(); const a = await T.raw();
+    const USE = [['pages/stats.html', { [CORE]: OLD_CORE() }], ['pages/lesson.html?id=l110', { [COURSE]: OLD_COURSE() }], ['pages/tests.html', { [CORE]: OLD_CORE(), [COURSE]: OLD_COURSE() }]];
+    for (const sw of ['régi', 'új']) {
+      m.data = {}; T.release(); if (sw === 'új') { await T.sw('?uj'); await page.waitForFunction(() => /\?uj$/.test((navigator.serviceWorker.controller || {}).scriptURL)); check('adat-sw:csere-lezajlott', await T.calm(), 'az app saját Service Workere nem vette át a lapot'); }
+      for (const [u, files] of USE) {
+        m.bad(files); await m.count(page); await T.go(u).catch(() => {}); await waitHalt(page); await page.waitForTimeout(400); const h = await stopped(page), all = Object.keys(files);
+        if (!check(`adat-sw:${sw}:nem-indul:${u}`, all.every(f => m.loads[f] === 2 && m.renew[f] === 1) && !h.bad.length && !h.text && !m.sdk, { adat: m.loads, frissítés: m.renew, h, letöltés: m.sdk })) break;
+        m.bad(files, true); await m.count(); await page.click('#staleMain button').catch(() => {}); check(`adat-sw:${sw}:gomb-után-indul:${u}`, await started(page) && !m.odd().length, m.odd());
+        check(`adat-sw:${sw}:belépés-indul:${u}`, await settle(page, () => document.querySelectorAll('script[data-fb]').length >= 2), 'nem töltődik a Firebase'); for (let i = 0; i < 100 && sw === 'régi' && m.sdk < 2; i++) await page.waitForTimeout(40);
+      }
+    }
+    // Hálózat nélkül, hiányosan frissült offline-tárral (egy régi adatfájl maradt benne): megáll, és nem tölt újra körbe; hálózattal a gomb rendbe hozza, utána hálózat nélkül is indul.
+    m.data = {}; const poison = v => page.evaluate(async ([f, v]) => { const n = (await caches.keys()).find(k => /^hanziflow-.*-shell$/.test(k)); await (await caches.open(n)).put('/HanziFlow/' + f, new Response(v, { headers: { 'content-type': 'text/javascript; charset=utf-8' } })); }, [CORE, v]);
+    await T.go('__tanu.html'); await poison(OLD_CORE()); await m.count(page); let turns = 0; const tick = q => { if (q.isNavigationRequest() && q.frame() === page.mainFrame()) turns++; }; page.on('request', tick);
+    net.off = true; await T.go('pages/stats.html').catch(() => {}); await waitHalt(page); await page.waitForTimeout(600); const h = await stopped(page); check('adat-sw:hálózat-nélkül:nem-indul', !h.bad.length && !h.text && turns === 2, { h, betöltés: turns });
+    net.off = false; await page.click('#staleMain button').catch(() => {}); check('adat-sw:hálózat-nélkül:gomb-után-indul', await started(page), await page.title()); page.off('request', tick); await settle(page, () => document.querySelectorAll('script[data-fb]').length >= 2);
+    net.off = true; T.errors.length = 0; for (const u of ['pages/stats.html', 'pages/lesson.html?id=l110', 'pages/exam.html']) { await T.go(u); check('adat-sw:hálózat-nélkül:jó-tárral-indul:' + u, await started(page) && !T.errors.length, T.errors); } net.off = false;
+    const b = await T.raw(); check('adat-sw:adat', !Object.keys(a).some(k => a[k] !== b[k] && !VIEWED.includes(k)), same(a, b)); T.errors.length = 0;
+  });
+
+  // A másik irány: a main régi oldala és régi app.js-e mellé az új adatfájlok kerülnek. Az azonosító sora ott nem számít, a régi app változatlanul működik.
+  add('adatfájl: régi oldal és régi app.js új adatfájlokkal', async (T, check) => {
+    const { page } = T; await T.go('__tanu.html'); await T.put(old()); const a = await T.raw(); T.main(Object.fromEntries(['js/pinyin.js'].concat(Object.keys(oldApp()).filter(f => f.startsWith('js/data/'))).map(f => [f, fresh(f)])));
+    for (const u of REPLACED.filter(u => !/path\.html/.test(u))) { T.errors.length = 0; await T.go(u); await page.waitForTimeout(120); check('régi-lap-új-adat:' + u, await T.isOld(page) && !T.errors.length && !await page.evaluate(() => document.getElementById('staleMain')), T.errors); }
+    await T.play(page, 'lesson', 'l2'); await T.play(page, 'round'); await T.play(page, 'test'); check('régi-lap-új-adat:adat', !kept(a, await T.raw()).length, kept(a, await T.raw()));
+  }, { serviceWorkers: 'block' });
   return jobs;
 };

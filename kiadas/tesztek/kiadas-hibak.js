@@ -3,9 +3,9 @@ const fs = require('fs'), path = require('path');
 const { read, loadData, ROOT } = require('../lib/load'), { createReport } = require('../lib/report');
 // az első változat őre (az app.js végén állt): másodszor is régi oldalnál és tároló nélkül elindította az appot. A próbáknak ezt jelezniük kell.
 function firstGuard() {
-  const s = read('js/app.js'), i = s.indexOf('if (document.documentElement.dataset.v !== HANZIFLOW_PAGE_V) {'), j = s.indexOf("try { sessionStorage.removeItem('hf_page_v'); } catch (e) {}\n", i), k = s.lastIndexOf('\ninitCurrentPage();\n');
-  if (i < 0 || j < i || k < j) throw new Error('js/app.js: nincs meg a változatőr');
-  return { 'js/app.js': s.slice(0, i) + s.slice(j + 60, k) + `
+  const s = read('js/app.js'), i = s.indexOf('if (document.documentElement.dataset.v !== HANZIFLOW_PAGE_V) {'), j = s.indexOf('\n}\n', i) + 3, k = s.lastIndexOf('\ninitCurrentPage();\n');
+  if (i < 0 || j < i + 3 || k < j) throw new Error('js/app.js: nincs meg a változatőr');
+  return { 'js/app.js': s.slice(0, i) + s.slice(j, k) + `
 const HANZIFLOW_STALE = (function () {
   try {
     if (document.documentElement.dataset.v === HANZIFLOW_PAGE_V) { sessionStorage.removeItem('hf_page_v'); return false; }
@@ -37,6 +37,15 @@ const GATE = [
   ['az oldalőr előtt már fut egy script', () => swap('pages/tests.html', '<meta charset="UTF-8" />', '<script>window.korai = 1;</script><meta charset="UTF-8" />'), null, 'határ:oldalőr:pages/tests.html'],
   ['egy oldalon más az oldalőr', () => swap('pages/lesson.html', "cache: 'reload'", "cache: 'default'"), null, 'határ:oldalőr:azonos'],
   ['az app.js az őr után mással kezd', () => swap('js/app.js', 'window.HanziFlowMotion = (function () {', 'window.korai = 1;\nwindow.HanziFlowMotion = (function () {'), null, 'határ:oldalőr:új-app'],
+  ['az adatfájl változott, az azonosítója nem', () => swap('js/data/core.js', "name: 'HSK 6', from: 91", "name: 'HSK 6', from: 92"), null, 'határ:azonosító:js/data/core.js'],
+  ['az azonosító nem a fájl végén áll', () => { const f = 'js/data/course.js', s = read(f), i = s.lastIndexOf('\nvar HANZIFLOW_ID_') + 1; return { [f]: s.slice(i) + s.slice(0, i) }; }, null, 'határ:azonosító:js/data/course.js'],
+  ['az azonosítóban más kiadási szám áll', () => swap('js/data/exam.js', "HANZIFLOW_ID_EXAM = '", "HANZIFLOW_ID_EXAM = '1"), null, 'határ:azonosító:js/data/exam.js'],
+  ['egy adatfájlnak nincs azonosítója', () => { const f = 'js/pinyin.js', s = read(f); return { [f]: s.slice(0, s.lastIndexOf('\nvar HANZIFLOW_ID_') + 1) }; }, null, 'határ:azonosító:js/pinyin.js'],
+  ['egy oldal más azonosítót vár', () => swap('pages/stats.html', 'data-id="', 'data-id="x'), null, 'határ:azonosító:pages/stats.html'],
+  ['egy oldal nem írja elő az adatfájlját', () => ({ 'pages/lesson.html': read('pages/lesson.html').replace(/(course\.js[^>]*") data-id="[^"]*"/, '$1') }), null, 'határ:azonosító:pages/lesson.html'],
+  ['egy adatfájl az app.js után is megjöhet', () => swap('pages/tests.html', '<script src="../js/data/tests.js', '<script defer src="../js/data/tests.js'), null, 'határ:azonosító:pages/tests.html'],
+  ['az őr egy oldalon nem nézi az adatfájlokat', () => swap('pages/exam.html', 'const bad = wrong();', 'const bad = [];'), null, 'határ:oldalőr:pages/exam.html'],
+  ['az app.js törli az újratöltés jelét', () => swap('js/app.js', 'window.HanziFlowMotion = (function () {', "try { sessionStorage.removeItem('hf_page_v'); } catch (e) {}\nwindow.HanziFlowMotion = (function () {"), null, 'határ:oldalőr:jel'],
   ['átrendezett kérdéssor', () => ({}), d => { d.HANZIFLOW_COURSE[20].quiz.reverse(); }, 'határ:kérdéssor:l20']
 ];
 const MOVE = [
@@ -59,7 +68,25 @@ const MOVE = [
   ['az oldalőr végtelenül újratölt', 'régi app.js: nem indul', () => everyPage("if (sessionStorage.getItem('hf_page_v') !== mark) {", 'if (mark) {'), 'átmenet:régi-app:egy-újratöltés'],
   ['az oldalőr elhiszi az elveszett írást', 'régi app.js: nincs sessionStorage, kis telefon, sötét téma', () => everyPage("once = sessionStorage.getItem('hf_page_v') === mark;", 'once = true;'), 'átmenet:régi-app-tároló:nem-tölt-újra:az írás elvész'],
   ['a két őr külön jelet használ', 'váltakozó oldal és app.js', () => everyPage("sessionStorage.getItem('hf_page_v') !== mark) { sessionStorage.setItem('hf_page_v', mark); once = sessionStorage.getItem('hf_page_v') === mark; }", "sessionStorage.getItem('hf_x') !== mark) { sessionStorage.setItem('hf_x', mark); once = sessionStorage.getItem('hf_x') === mark; }"), 'átmenet:váltakozó:egy-újratöltés'],
-  ['az oldalőr a helyes app.js-t sem engedi', 'összeillő oldal és app.js', () => everyPage('open = true;', ''), 'átmenet:összeillő:indul']
+  ['az oldalőr a helyes app.js-t sem engedi', 'összeillő oldal és app.js', () => everyPage('open = true;', ''), 'átmenet:összeillő:indul'],
+  // adatfájlok azonosítója
+  ['az őr nem nézi az adatfájlokat', 'adatfájl: régi core.js és course.js', () => everyPage('const bad = wrong();', 'const bad = [];'), 'átmenet:adat:régi core.js, új course.js:'],
+  ['az őr a régi core.js-t nem veszi észre', 'adatfájl: régi core.js és course.js', () => everyPage("querySelectorAll('script[data-id]')", "querySelectorAll('script[data-id]:not([src*=\"core\"])')"), 'átmenet:adat:régi core.js, új course.js:'],
+  ['az őr a régi course.js-t nem veszi észre', 'adatfájl: régi core.js és course.js', () => everyPage("querySelectorAll('script[data-id]')", "querySelectorAll('script[data-id]:not([src*=\"course\"])')"), 'átmenet:adat:új core.js, régi course.js:'],
+  ['hibás adatfájl mellett elindul a belépés', 'adatfájl: régi core.js és course.js', () => everyPage('if (bad.length) { halt();', 'if (bad.length) { open = true; halt();'), 'átmenet:adat:régi core.js, új course.js:nincs-Firebase'],
+  ['hibás adatfájl mellett elindul a Firebase letöltése', 'adatfájl: a valódi Firebase-letöltés sem indul el', () => everyPage('if (bad.length) { halt();', 'if (bad.length) { open = true; halt();'), 'átmenet:adat-letöltés:'],
+  ['a leállított lap átírja a helyi haladást', 'adatfájl: régi core.js és course.js', () => everyPage("if (document.getElementById('staleMain')) return;", "if (document.getElementById('staleMain')) return; localStorage.setItem('hanziflow_path_v1', '{}');"), 'átmenet:adat:régi:helyi-adat'],
+  ['a leállított lap a felhőbe ír', 'adatfájl: régi core.js és course.js', () => everyPage("if (document.getElementById('staleMain')) return;", "if (document.getElementById('staleMain')) return; if (window.firebase) firebase.firestore().collection('users').doc('u1').collection('apps').doc('hanziflow').set({ data: {}, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });"), 'átmenet:adat:régi:távoli-adat'],
+  ['végtelen újratöltés: az app.js törli a jelet', 'adatfájl: régi core.js és course.js', () => swap('js/app.js', 'window.HanziFlowMotion = (function () {', "try { sessionStorage.removeItem('hf_page_v'); } catch (e) {}\nwindow.HanziFlowMotion = (function () {"), 'átmenet:adat:régi core.js, új course.js:egy-újratöltés'],
+  ['az őr csak az azonosító meglétét nézi', 'adatfájl: hiányzó vagy hibás core.js', () => everyPage('!== s.dataset.id)', '=== undefined)'), 'átmenet:adat:core.js:későbbi kiadás'],
+  ['az őr csak a kiadási számot veti össze', 'adatfájl: hiányzó vagy hibás course.js', () => everyPage(".toUpperCase()] !== s.dataset.id)", ".toUpperCase()]?.split('-')[0] !== s.dataset.id.split('-')[0])"), 'átmenet:adat:course.js:azonos szám, más tartalom'],
+  ['a próbavizsga oldala nem írja elő az exam.js-t', 'adatfájl: a többi adatfájl', () => ({ 'pages/exam.html': read('pages/exam.html').replace(/(exam\.js[^>]*") data-id="[^"]*"/, '$1') }), 'átmenet:adat:exam.js:'],
+  ['régi adatfájlnál az őr nem tölt újra magától', 'adatfájl: a gyorstárból magától helyreáll', () => everyPage('if (once) again();', ''), 'átmenet:adat-helyreáll:'],
+  ['az újratöltés nem frissíti az adatfájlt', 'adatfájl: a gyorstárból magától helyreáll', () => everyPage("{ cache: 'reload' }", '{}'), 'átmenet:adat-helyreáll:'],
+  ['régi adatfájlnál az őr elhiszi az elveszett írást', 'adatfájl: nincs sessionStorage, kis telefon, sötét téma', () => everyPage("once = sessionStorage.getItem('hf_page_v') === mark;", 'once = true;'), 'átmenet:adat-tároló:nem-tölt-újra:az írás elvész'],
+  ['a Service Worker mögött a régi adatfájl átmegy', 'adatfájl: Service Worker mögött', () => everyPage('const bad = wrong();', 'const bad = [];'), 'átmenet:adat-sw:régi:nem-indul'],
+  ['az őr olyan oldalt is megállít, amelynek nem kell az adatfájl', 'összeillő oldal és app.js', () => everyPage('const bad = wrong();', "const bad = window.HANZIFLOW_ID_COURSE ? [] : ['course.js'];"), 'átmenet:összeillő:indul'],
+  ['az azonosító sora elrontja a régi lapot', 'adatfájl: régi oldal és régi app.js új adatfájlokkal', () => swap('js/data/core.js', 'var HANZIFLOW_ID_CORE', "document.getElementById('homeMain').remove();\nvar HANZIFLOW_ID_CORE"), 'átmenet:régi-lap-új-adat:']
 ];
 module.exports = (D, P, r) => {
   if (r && r.check) return GATE.forEach(([name, files, spoil, expect]) => {                       // Node-os rész
@@ -70,8 +97,9 @@ module.exports = (D, P, r) => {
   return MOVE.map(([name, job, files, expect]) => {                                               // böngészős rész
     const j = require('../regression/atmenet')(D, P, () => true, files()).find(x => x.name === 'átmenet:' + job);
     return Object.assign({}, j, { name: 'önteszt:átmenet:' + name, async run(page, r, t) {
-      const rep = createReport([]);
-      try { await j.run(page, rep.scope('x'), t); } catch (e) { rep.scope('x').check('megszakadt', false, String(e && e.message)); }
+      const rep = createReport([]), own = rep.scope('x');
+      const first = Object.assign(Object.create(own), { check(id, ok, detail) { const v = own.check(id, ok, detail); if (!ok && id.startsWith(expect)) throw new Error('megvan'); return v; } });      // az elvárt jelzés után nincs mit tovább futtatni
+      try { await j.run(page, first, t); } catch (e) { rep.scope('x').check('megszakadt', false, String(e && e.message)); }
       t.errors.length = 0;
       r.check('önteszt:átmenet:' + name, rep.failures().some(f => f.id.startsWith(expect)), 'nem jelzett: ' + expect + '; helyette: ' + rep.failures().map(f => f.id));
     } });
