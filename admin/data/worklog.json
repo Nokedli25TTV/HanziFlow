@@ -9,7 +9,7 @@
       {"kind":"fix","title":"Dolgozat: hosszú kínai mondat telefonon nem lóg ki","what":"Hiányzó szóközök egy pinyinben, és szó közepén törő sor. A próba most minden kérdést megnéz, nem csak a sorsoltakat.","commits":["ee94d53"],"tasks":["L-11"]},
       {"kind":"test","title":"Új oldal a main régi app.js-ével: megmérve","what":"A leckeoldal, a dolgozat és a próbavizsga leáll, mentett adat nem sérül. A rés zárható, a beépítésről te döntesz.","tasks":["L-09"]},
       {"kind":"infra","title":"Javítás a kiadási ágon, zöld GitHub-futás","what":"Ötödik commit (3f733cb), fa 872f4aff, a te engedélyeddel. Az első négy commit változatlan; PR, merge és éles kiadás nem történt.","commits":["720fad0"],"tasks":["L-12"]},
-      {"kind":"feature","title":"Védelem a régi app.js ellen, helyben","what":"Az új oldal megállítja a régi app.js-t, mielőtt bármi lefutna. A kódja nincs a GitHubon, a feltöltéséről te döntesz.","tasks":["L-09","L-13"]},
+      {"kind":"feature","title":"Védelem a régi app.js ellen","what":"Az új oldal megállítja a régi app.js-t, mielőtt bármi lefutna. Előbb csak helyben készült el, a feltöltését te engedélyezted.","commits":["897ba12"],"tasks":["L-09","L-13"]},
       {"kind":"fix","title":"Elkészült feladat nem maradhat az akadályok között","what":"Egy bent maradt bejegyzés miatt egy GitHub-futás piros lett. Javítva, és a gyors ellenőrzés mostantól figyeli.","commits":["f8958c9"],"tasks":["E-07"]}
     ] },
     { "date": "2026-12-24", "summary": "Lezárult a 2.0 tervezett fejlesztése: adattörlés, várható ismétlések, nehéz szavak, és minden kártyának van példamondata. A kiadást már csak kézi próbák és döntések tartják vissza.", "entries": [

@@ -9,6 +9,7 @@ const CORE = 'e6c8c48';                                     // idáig a munkaág
 const LOOK = '9ce2b19';                                     // az utolsó arculati commit; az első szinkronmódosítás ez után jön
 const WORK = '8787480';                                     // a munkaág, ahonnan a később készült javítások és a tesztkeret átjön
 const FIX = 'ee94d53';                                      // a kiadási ág első GitHub-futása után készült javítás: külön, ötödik commit (az első négy fája: 175167ff)
+const GUARD = 'f237674';                                    // a változatőr és a három tesztkapu abban az állapotban, ahogy a feltöltött változatba került
 const BRANCH = 'arculat-proba', VERSION = 'v65-2026-12-25-arculat';
 const FOOT = '\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014dSCRxKXvYz8K6x6eqSbBS';
 
@@ -132,7 +133,7 @@ const V = /^v(\d+)/.exec(VERSION)[1];
   edit(p, [['<html lang="hu">', `<html lang="hu" data-v="${V}">`]]);
   write(p, read(p).replace(/((?:src|href)="(?:\.\.\/)?(?:js|css)\/[^"?#]+)"/g, (m, a) => a + '?v=' + V + '"'));
 });
-edit(J, [['// ── HanziFlowMotion ── Zen-polish animation motor ──\n', fs.readFileSync(path.join(ROOT, 'kiadas/valtozator.js'), 'utf8').replace('@V@', V) + '// ── HanziFlowMotion ── Zen-polish animation motor ──\n']]);
+edit(J, [['// ── HanziFlowMotion ── Zen-polish animation motor ──\n', show(GUARD, 'kiadas/valtozator.js').replace('@V@', V) + '// ── HanziFlowMotion ── Zen-polish animation motor ──\n']]);
 edit('sw.js', [['    const fresh = await fetch(req);\n    if (fresh && fresh.status === 200 && fresh.type', "    const fresh = await fetch(req, { cache: 'no-cache' });      // a böngésző gyorstárát mindig visszaellenőrizteti: az oldal és a scriptje egy változatból jön\n    if (fresh && fresh.status === 200 && fresh.type"]]);
 commit('Offline mód, legkisebb telefon, kevert gyorstár, fejlesztői mappák kizárása', 'Átvéve a munkaágról: b8a80b5 (sw.js, frissítés gomb), 628d64c (320 px-es kijelző), d046595 (_config.yml).\nÚj: ha az oldal és az app.js nem egy változat (gyorstár), az app nem indul el: egyszer újratölt, utána kézi újratöltést kér; az új oldalak a saját változatú css/js-t kérik.');
 
@@ -149,9 +150,8 @@ git('checkout', LOOK, '--', 'tests');
 git('rm', '-q', '-f', 'tests/data/vocab.js', 'tests/data/fsrs.js', 'tests/regression/vocab.js', 'tests/regression/vocab-sync.js', 'tests/lib/vocab-box.js', 'tests/fixtures/fsrs-ts-5.4.2.json', 'tests/fixtures/szokincs-azonositok.txt');
 git('checkout', WORK, '--', 'tests/lib/browser.js', 'tests/lib/old-app.js', 'tests/lib/cloud.js', 'tests/lib/rules.js', 'tests/lib/fb-page.js', 'tests/lib/wide-font.js', 'tests/content/structures.js', 'tests/regression/offline.js',
   'tests/kiadas.js', 'tests/package-lock.json', 'tesztkornyezet/firestore.rules', '.github/workflows/tesztek.yml');
-fs.copyFileSync(path.join(ROOT, 'kiadas/tesztek/atmenet.js'), file('tests/regression/atmenet.js'));
-fs.copyFileSync(path.join(ROOT, 'kiadas/tesztek/hatar.js'), file('tests/data/hatar.js'));
-fs.copyFileSync(path.join(ROOT, 'kiadas/tesztek/kiadas-hibak.js'), file('tests/self/kiadas-hibak.js'));
+const GATES = [['atmenet', 'tests/regression/atmenet.js'], ['hatar', 'tests/data/hatar.js'], ['kiadas-hibak', 'tests/self/kiadas-hibak.js']];
+GATES.forEach(([n, to]) => write(to, show(GUARD, `kiadas/tesztek/${n}.js`)));
 edit('tests/run.js', [
   ["  self: [['Önteszt: jeleznek-e az ellenőrzések', './self/self']]", "  self: [['Önteszt: jeleznek-e az ellenőrzések', './self/self'], ['Önteszt: a kiadás szinkronhatára', './self/kiadas-hibak']]"],
   ["'./self/self-browser']],", "'./self/self-browser'], ['Önteszt: a kiadás átmenete', './self/kiadas-hibak']],"],
@@ -198,9 +198,24 @@ commit('Kiadás: tesztek, szinkronhatár-kapu, verzió', 'A munkaág tesztjei a 
 
 // ── 5. Javítás az ág első GitHub-futása után ── (az első négy commit a feltöltött változat, ahhoz nem nyúl)
 const FOUR = git('rev-parse', 'HEAD^{tree}').trim();
-if (!FOUR.startsWith('175167ff')) throw new Error('az első négy commit fája nem a feltöltött változat: ' + FOUR);
+if (FOUR !== '175167ffb9568b14c4bb210669008b85e7d77d20') throw new Error('az első négy commit fája nem a feltöltött változat: ' + FOUR);
 port(FIX, 'js/data/course-hsk6.js', 'js/data/course.js'); port(FIX, 'css/style.css', 'css/style.css');
 git('checkout', FIX, '--', 'tests/regression/paper.js');
 commit('Dolgozat: hosszú kínai mondat telefonon nem lóg ki, és szó közepén nem törik', 'Átvéve a munkaágról: ' + FIX + '. A próba mostantól minden kérdést végigmér, nem csak a sorsoltakat.');
+
+// ── 6. Oldalőr: az új oldal megállítja a hozzá kerülő régi app.js-t ── (a feltöltött hatodik commit: d0b1f9c)
+const FIVE = git('rev-parse', 'HEAD^{tree}').trim();
+if (FIVE !== '872f4aff9913c8fc43ff715d393f2246d01429a3') throw new Error('az első öt commit fája nem a feltöltött változat: ' + FIVE);
+const TRAP = '  <script>\n' + fs.readFileSync(path.join(ROOT, 'kiadas/oldalor.js'), 'utf8').split('\n').filter(x => x && !x.startsWith('//')).map(x => '  ' + x).join('\n') + '\n  </script>\n';
+['index.html'].concat(fs.readdirSync(file('pages')).map(p => 'pages/' + p)).forEach(p => edit(p, [['  <meta charset="UTF-8" />\n', '  <meta charset="UTF-8" />\n  <!-- Oldalőr: régi vagy hiányzó app.js mellett az app, a belépés és a szinkron sem indul el. Minden oldalon ugyanez, a legelső script (tests/data/hatar.js) -->\n' + TRAP]]));
+GATES.concat([['old-versions', 'tests/lib/old-versions.js']]).forEach(([n, to]) => fs.copyFileSync(path.join(ROOT, `kiadas/tesztek/${n}.js`), file(to)));
+edit('tests/README.md', [['A teljes git-történet kell hozzájuk.', `A teljes git-történet kell hozzájuk.
+
+**Oldalőr:** minden oldal fejlécének első scriptje. Ha az új oldalhoz a gyorstárból egy korábban kiadott \`app.js\` jön, megállítja, mielőtt bármi lefutna; a belépés és a szinkron
+csak a lap saját változatú \`app.js\`-ével indul. Új oldalba is be kell tenni, betűre ugyanígy (\`data/hatar.js\` figyeli). A próbák a \`main\` valaha kiadott összes \`app.js\`-ével futnak
+(\`lib/old-versions.js\`). A böngésző gyorstárát a próba utánozza: a valódi GitHub Pages gyorstárával ezt nem próbáltuk.`]]);
+commit('Oldalőr: régi app.js az új oldallal nem indul el', 'Ha a gyorstárból egy korábban kiadott app.js kerül az új oldal mellé, az oldal megállítja, mielőtt bármi lefutna. A belépés és a szinkron\ncsak a lap saját változatú app.js-ével indul. Egy automatikus újratöltés a gyorstár megkerülésével, utána kézi újratöltést kérő üzenet.');
+const SIX = git('rev-parse', 'HEAD^{tree}').trim();         // ha az őr vagy egy próba változik, az új lépés legyen: előbb a hatodikat rögzített commitból kell venni (mint a GUARD)
+if (SIX !== '15b37b37127dae8c5fdbaab9e0116533e4ab7125') throw new Error('a hat commit fája nem a feltöltött változat: ' + SIX);
 
 console.log(`Kész: ${dir}\n  ág: ${BRANCH} (nincs távoli, semmi nem került fel)\n  ${edits} szerkesztési hely\n` + git('log', '--oneline', `${CORE}..HEAD`) + git('diff', '--shortstat', MAIN, 'HEAD', '--', ...APP));

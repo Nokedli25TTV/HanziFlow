@@ -1,6 +1,6 @@
 // A külön felületi kiadás átmenete, a main valódi kódjával (tests/lib/old-app.js): frissítés a valódi Service Workerrel, visszaállítás a régire,
-// régi és új lap egyszerre, ugyanaz a fiók régi és új változatú eszközön, és a böngésző gyorstára miatt kevert fájlok. A felhő hamis.
-const { read } = require('../lib/load'), cloud = require('../lib/cloud'), attach = require('../lib/fb-page'), oldApp = require('../lib/old-app');
+// régi és új lap egyszerre, ugyanaz a fiók régi és új változatú eszközön, és a böngésző gyorstára miatt kevert fájlok (mindkét irányban). A felhő hamis.
+const { read } = require('../lib/load'), cloud = require('../lib/cloud'), attach = require('../lib/fb-page'), oldApp = require('../lib/old-app'), oldVersions = require('../lib/old-versions');
 const BASE = 'https://hanziflow.test/HanziFlow/', DOC = 'users/u1/apps/hanziflow', MARK = 'hanziflow_lesson_seen_v1';
 const SES = 'hanziflow_sessions_v1', PATH = 'hanziflow_path_v1', SRS = 'hanziflow_srs_v1', TONES = 'hanziflow_tones_profile_v1', TESTS = 'hanziflow_tests_profile_v1', OTHER = { nihoncore_path_v1: '{"steps":{"n5":1}}', nihoncore_sessions_v1: '[1]' };
 const PAGES = ['index.html', 'pages/path.html', 'pages/lesson.html?id=l1', 'pages/lesson.html?review=1', 'pages/tones.html', 'pages/pinyin.html', 'pages/measure.html', 'pages/sentence.html', 'pages/numbers.html',
@@ -45,6 +45,10 @@ module.exports = (D, P, inScope, spoiled) => {
         // A böngésző saját frissítés-ellenőrzése kikerüli a teszt elfogását, ezért az új sw.js új címmel kerül ugyanarra a hatókörre (mint az offline.js-ben).
         sw: v => page.evaluate(async v => { const g = await navigator.serviceWorker.register('/HanziFlow/sw.js' + v, { scope: '/HanziFlow/' }), w = g.installing || g.waiting || g.active;
           if (w.state !== 'activated') await new Promise(f => w.addEventListener('statechange', () => ['activated', 'redundant'].includes(w.state) && f())); return w.state; }, v),
+        // Az app a saját sw.js-ét is regisztrálja, ez lecseréli a fenti, próbacímű Service Workert. Ha egy lapváltás pont a csere pillanatába esik, a kérés ritkán elvész (kb. 100-ból egyszer,
+        // erősen túlterhelt gépen, a main kiadott változatával ugyanúgy), ezért előbb megvárjuk, hogy a csere lezajlott.
+        calm: async () => { await page.goto(BASE + 'index.html', { waitUntil: 'load' }); return page.waitForFunction(async () => { const g = await navigator.serviceWorker.getRegistration('/HanziFlow/'), c = navigator.serviceWorker.controller;
+          return !!g && !g.installing && !g.waiting && !!g.active && g.active.state === 'activated' && /sw\.js$/.test(g.active.scriptURL) && !!c && c.scriptURL === g.active.scriptURL; }).then(() => true, () => false); },
         caches: () => page.evaluate(() => caches.keys())
       };
       await f(T, check);
@@ -66,6 +70,7 @@ module.exports = (D, P, inScope, spoiled) => {
     T.release(); await T.go('index.html'); check('sw:új', (await T.sw('?uj')) === 'activated', 'az új Service Worker nem települt');
     await page.waitForFunction(() => navigator.serviceWorker.controller && /\?uj$/.test(navigator.serviceWorker.controller.scriptURL));
     const names = await T.caches(), v = VER(read('sw.js')), v0 = VER(oldApp()['sw.js']); check('sw:tárak', v !== v0 && names.includes(`hanziflow-${v}-shell`) && !names.some(n => n.includes(v0)) && names.includes('nihoncore-v9-shell'), names);
+    check('sw:csere-lezajlott', await T.calm(), 'az app saját Service Workere nem vette át a lapot');
     for (const p of PAGES) await T.go(p);
     check('új-változat', !(await T.isOld(page)), 'nem az új kód nyílt meg');
     const b = await T.raw(), diff = Object.keys(a).filter(k => a[k] !== b[k]); check('adat-betűre-azonos', !diff.length, diff);
@@ -78,7 +83,7 @@ module.exports = (D, P, inScope, spoiled) => {
     // 3. tanulás az új változattal, majd visszaállítás a main-re (léptetett tárnévvel): minden új eredmény megmarad, és a régi app olvassa
     await T.play(page, 'lesson', 'l3'); await T.play(page, 'round'); await T.play(page, 'test'); await T.go('index.html'); const c = await T.raw();
     check('új-tanulás', !kept(b, c).length && J(c[PATH]).steps['l3-lesson'].done, kept(b, c));
-    const back = oldApp()['sw.js'].replace(v0, 'v66-vissza'); T.main({ 'sw.js': back }); await T.go('index.html'); check('vissza:sw', (await T.sw('?vissza')) === 'activated', 'nem települt');
+    const back = oldApp()['sw.js'].replace(v0, 'v66-vissza'); T.main({ 'sw.js': back }); await T.go('index.html'); check('vissza:sw', (await T.sw('?vissza')) === 'activated', 'nem települt'); check('vissza:csere-lezajlott', await T.calm(), 'a régi app Service Workere nem vette át a lapot');
     for (const p of ['index.html', 'pages/stats.html', 'pages/lesson.html?id=l3', 'pages/lesson.html?review=1', 'pages/tests.html', 'pages/exam.html', 'pages/tones.html']) await T.go(p);
     check('vissza:régi-kód', await T.isOld(page), 'nem a régi app nyílt meg');
     const d = await T.raw(); check('vissza:adat', !Object.keys(c).some(k => c[k] !== d[k] && !VIEWED.includes(k)), Object.keys(c).filter(k => c[k] !== d[k]));
@@ -189,5 +194,150 @@ module.exports = (D, P, inScope, spoiled) => {
     }
     const b = await T.raw(); check('tároló:adat', !Object.keys(a).some(k => a[k] !== b[k] && !VIEWED.includes(k)), Object.keys(a).filter(k => a[k] !== b[k]));
   }, { serviceWorkers: 'block' });
+
+  /* ── Új oldal, régi app.js ── a másik irány: az új oldalhoz a main korábban kiadott app.js-e kerül. Abban nincs őr, ezért az oldal fejléce (oldalőr) állítja meg. ── */
+  const KEEPER = /^HanziFlow: az app\.js régebbi, mint az oldal/, ADDRESSES = PAGES.concat('pages/lesson.html?id=l110');
+  const FRESH = () => spoiled && 'js/app.js' in spoiled ? spoiled['js/app.js'] : read('js/app.js');
+  // Az app.js útja: cached = ami a gyorstárban van, server = ami a tárhelyen. A gyorstárat csak a 'reload' módú lekérés frissíti (így működik a böngészőé is; a teszt a módot fejlécben
+  // adja tovább, mert a valódi gyorstár a kérések elfogásakor ki van kapcsolva). Egyben számoljuk a tárolóba írást, a belépés indulását és a Firebase-letöltést is.
+  async function mixed(T, cached, server, signedIn) {
+    const m = { cached, server, script: 0, refresh: 0, auth: 0, sdk: 0, who: [], db: cloud() }, from = q => { try { return q.frame().url().replace(BASE, ''); } catch (e) { return 'Service Worker'; } };
+    T.release();                                                   // a kiadás oldalai (az öntesztben az elrontottak)
+    await T.ctx.route(/\/js\/app\.js(\?|$)/, route => {
+      if (T.net.off) return route.abort('internetdisconnected');
+      const mine = from(route.request()) === 'Service Worker' && !/\?v=/.test(route.request().url());       // a Service Worker telepítéskor maga is letölti az app.js-t: ez nem a lap kérése
+      if (mine) return route.fulfill({ contentType: 'text/javascript; charset=utf-8', body: m.server || '' });
+      if (route.request().headers()['x-mod'] === 'reload') { m.refresh++; m.cached = m.server; } else { m.script++; m.who.push('app.js ← ' + from(route.request())); }
+      return route.fulfill(m.cached === null ? { status: 404, body: '' } : { contentType: 'text/javascript; charset=utf-8', body: m.cached });
+    });
+    T.net.other = route => { if (/firebasejs/.test(route.request().url())) { m.sdk++; m.who.push('sdk ← ' + from(route.request())); } return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'text/javascript', body: '/* próba */' }); };
+    await T.ctx.addInitScript(() => {
+      const f = window.fetch; window.fetch = (u, o) => f(u, o && o.cache ? Object.assign({}, o, { headers: { 'x-mod': o.cache } }) : o);
+      window.__irt = []; ['setItem', 'removeItem', 'clear'].forEach(n => { const was = Storage.prototype[n]; Storage.prototype[n] = function (...a) { let own = false; try { own = this === sessionStorage; } catch (e) {} if (!own) window.__irt.push(n + ' ' + a[0]); return was.apply(this, a); }; });
+    });
+    if (signedIn) await attach(T.ctx, m.db, { get user() { m.auth++; return 'u1'; } });
+    // Minden mérés előtt üres lap jön: az előző, helyesen elindult oldal kései kérése (a belépés 1,2 mp múlva is indulhat) ne számítson a következőhöz. Az about:blank a Service
+    // Workert is kikerüli.
+    m.zero = async p => { if (p) await p.goto('about:blank'); m.script = m.refresh = m.auth = m.sdk = m.who.length = 0; T.errors.length = 0; };
+    m.other = () => T.errors.filter(e => !KEEPER.test(e));
+    return m;
+  }
+  // a végleges leállás: az automatikus (vagy a gombbal kért) újratöltés közben a gomb le van tiltva, ezért arra várunk, hogy újra nyomható legyen
+  const waitHalt = p => settle(p, () => { const b = document.querySelector('#staleMain button'); return document.readyState === 'complete' && !!b && !b.disabled; });
+  const OLD_GLOBALS = () => [...new Set([...oldApp()['js/app.js'].matchAll(/^window\.(\w+) =/gm)].map(x => x[1]))];
+  // a leállított lap: sem a régi, sem az új app egyetlen része nem fut, és a tárolóba írni sem próbált senki
+  const stopped = async p => { const h = await halted(p); h.bad.push(...await p.evaluate(names => names.filter(n => window[n] !== undefined).map(n => 'régi app fut: ' + n).concat(window.__irt.map(x => 'írás: ' + x), document.querySelector('script[data-fb]') ? ['fut: belépés (Firebase)'] : []), OLD_GLOBALS())); return h; };
+  const same = (a, b) => [...new Set(Object.keys(a).concat(Object.keys(b)))].filter(k => a[k] !== b[k]);
+
+  add('régi app.js: nem indul', async (T, check) => {
+    const { page } = T, m = await mixed(T, oldApp()['js/app.js'], oldApp()['js/app.js'], true);
+    await T.go('__tanu.html'); await T.put(old()); await T.put(OTHER); const a = await T.raw();
+    for (const u of ADDRESSES) {
+      await m.zero(page); await T.go(u).catch(() => {}); await waitHalt(page); await page.waitForTimeout(250);
+      if (!check('régi-app:egy-újratöltés:' + u, m.script === 2 && m.refresh === 1, `${m.script} betöltés, ${m.refresh} gyorstár-frissítés`)) break;
+      const h = await stopped(page); check('régi-app:nem-indul:' + u, !h.bad.length && !m.other().length, h.bad.concat(m.other()).slice(0, 6)); if (!check('régi-app:üzenet:' + u, !h.text, h.text)) break;
+      check('régi-app:belépés-szinkron:' + u, !m.auth && !m.db.writes && !Object.keys(m.db.docs).length, { belépés: m.auth, írás: m.db.writes });
+    }
+    // a lecke, a dolgozat és a próbavizsga (ezek álltak le hibával): 1,5 mp múlva, a lap elhagyásakor és a gomb után sem történik semmi
+    for (const u of ['pages/lesson.html?id=l1', 'pages/tests.html', 'pages/exam.html']) {
+      await m.zero(page); await T.go(u).catch(() => {}); await waitHalt(page); const n = m.script;
+      await page.click('#staleMain button').catch(() => {}); await waitHalt(page); await page.waitForTimeout(1500);
+      await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('beforeunload')); window.dispatchEvent(new Event('pagehide')); });
+      const h = await stopped(page); check('régi-app:gomb:' + u, m.script === n + 1 && !h.bad.length && !h.text && !m.auth && !m.other().length, { betöltés: m.script - n, h, belépés: m.auth, hiba: m.other() });
+    }
+    const b = await T.raw(); check('régi-app:adat-betűre-azonos', !same(a, b).length && Object.keys(a).length > 8, same(a, b)); check('régi-app:felhő', !m.db.writes && !Object.keys(m.db.docs).length, m.db.writes);
+    check('régi-app:munkamenet-tár', await page.evaluate(() => Object.keys(sessionStorage).join()) === 'hf_page_v', await page.evaluate(() => Object.keys(sessionStorage)));
+    // amint a tárhelyen már az új app.js van, a gomb elindítja: a haladás megvan, és a szinkron is dolgozik
+    m.server = FRESH(); await m.zero(); await page.click('#staleMain button').catch(() => {}); check('régi-app:gomb-után-indul', await started(page) && !m.other().length, m.other());
+    check('régi-app:utána-szinkron', await settle(page, () => window.HanziFlowSync && !!HanziFlowSync.getUser()) && await page.evaluate(() => HanziFlowSync.syncNow()).then(() => m.db.writes > 0) && !kept(a, await T.raw()).length, m.db.writes);
+  }, { serviceWorkers: 'block' });
+
+  add('régi app.js a gyorstárból: magától helyreáll', async (T, check) => {
+    const { page } = T, was = oldApp()['js/app.js'], m = await mixed(T, was, FRESH(), true);
+    await T.go('__tanu.html'); await T.put(old()); const a = await T.raw();
+    for (const u of ADDRESSES) {
+      m.cached = was; await m.zero(page); await T.go(u).catch(() => {}); const ok = await started(page);
+      if (!check('helyreáll:' + u, ok && m.script === 2 && m.refresh === 1 && !m.other().length, `${m.script} betöltés, ${m.refresh} frissítés; ${m.other().join(' | ')}`)) break;
+      check('helyreáll:jel:' + u, await page.evaluate(() => sessionStorage.getItem('hf_page_v') === null), 'megmaradt: a következő kiadásnál elmaradna az automatikus újratöltés');
+    }
+    const b = await T.raw(); check('helyreáll:adat', !Object.keys(a).some(k => a[k] !== b[k] && !VIEWED.includes(k)), same(a, b));
+    // utána a lecke, a dolgozat és a próbavizsga végig használható
+    m.cached = was; await T.go('pages/lesson.html?id=l2').catch(() => {}); await started(page); await T.play(page, 'lesson', 'l2'); await T.play(page, 'test');
+    await T.go('pages/exam.html'); await page.click('#exStart'); check('helyreáll:próbavizsga', await settle(page, () => !!document.querySelector('#exCard .ex-option')), 'nem indult el'); T.errors.length = 0;
+  }, { serviceWorkers: 'block' });
+
+  add('régi app.js: nincs sessionStorage, kis telefon, sötét téma', async (T, check) => {
+    const was = oldApp()['js/app.js'], m = await mixed(T, was, was, true);
+    await T.go('__tanu.html'); await T.put(old()); await T.put({ hanziflow_theme: 'ink' }); const a = await T.raw();
+    for (const kind of Object.keys(BROKEN)) {
+      const p = await T.ctx.newPage(); p.on('pageerror', e => T.errors.push(e.message)); await p.addInitScript(BROKEN[kind]);
+      for (const u of ['index.html', 'pages/lesson.html?id=l1', 'pages/tests.html', 'pages/exam.html', 'pages/login.html']) {
+        const id = kind + ':' + u; m.cached = m.server = was; await m.zero(p); await p.goto(BASE + u).catch(() => {}); await waitHalt(p); await p.waitForTimeout(300);
+        if (!check('régi-app-tároló:nem-tölt-újra:' + id, m.script === 1 && !m.refresh, `${m.script} betöltés`)) break;
+        const h = await stopped(p); check('régi-app-tároló:nem-indul:' + id, !h.bad.length && !m.other().length && !m.auth, h.bad.concat(m.other())); if (!check('régi-app-tároló:üzenet:' + id, !h.text, h.text)) break;
+        check('régi-app-tároló:sötét:' + id, await p.evaluate(() => getComputedStyle(document.getElementById('staleMain')).backgroundColor === 'rgb(10, 17, 48)'), 'nem sötét');
+        m.server = FRESH(); await m.zero(); await p.click('#staleMain button').catch(() => {}); check('régi-app-tároló:gomb-után-indul:' + id, await started(p) && m.script === 1 && m.refresh === 1 && !m.other().length, m.other());
+      }
+      await p.close();
+    }
+    const b = await T.raw(); check('régi-app-tároló:adat', !Object.keys(a).some(k => a[k] !== b[k] && !VIEWED.includes(k)), same(a, b));
+  }, { serviceWorkers: 'block', viewport: { width: 320, height: 568 } });
+
+  add('minden kiadott, hiányzó vagy hibás app.js', async (T, check) => {
+    const { page } = T, m = await mixed(T, null, null, true), all = oldVersions().map((s, i) => [`kiadott ${i + 1}.`, s]);
+    await T.go('__tanu.html'); await T.put(old()); const a = await T.raw();
+    for (const [name, text] of all.concat([['hiányzik', null], ['félbeszakadt', FRESH().slice(0, 90000)], ['HTML érkezik helyette', read('index.html')]])) for (const u of ['pages/lesson.html?id=l1', 'pages/tests.html', 'pages/exam.html']) {
+      m.cached = m.server = text; await m.zero(page); await T.go(u).catch(() => {}); await waitHalt(page); await page.waitForTimeout(120);
+      const h = await stopped(page), other = m.other().filter(e => text !== null && !all.some(x => x[1] === text) ? !/Unexpected|Invalid|missing/.test(e) : true);
+      if (!check(`bármely-app:nem-indul:${name}:${u}`, !h.bad.length && !h.text && !m.auth && !other.length && m.script <= 2, { h, belépés: m.auth, hiba: other, betöltés: m.script })) break;
+      await page.evaluate(() => sessionStorage.clear());
+    }
+    check('bármely-app:adat', !same(a, await T.raw()).length && !m.db.writes, same(a, await T.raw())); T.errors.length = 0;
+  }, { serviceWorkers: 'block' });
+
+  add('váltakozó oldal és app.js', async (T, check) => {       // a két őr együtt is csak egyszer tölt újra
+    const { page, net } = T, m = await mixed(T, null, null, true), was = oldApp(); await T.go('__tanu.html'); await T.put(old()); const a = await T.raw();
+    for (const u of ['index.html', 'pages/lesson.html?id=l1', 'pages/tests.html', 'pages/exam.html']) for (const start of [0, 1]) {
+      const f = u.split('?')[0], fresh = spoiled && f in spoiled ? spoiled[f] : read(f); let n = 0;
+      net.files = Object.defineProperty(Object.assign({}, spoiled), f, { enumerable: true, configurable: true, get: () => { const oldPage = ((n++ >> 1) + start) % 2 === 0; m.cached = m.server = oldPage ? FRESH() : was['js/app.js']; return oldPage ? was[f] : fresh; } });
+      await page.evaluate(() => sessionStorage.clear()); await m.zero(page); await T.go(u).catch(() => {}); for (let i = 0; i < 100 && n < 4; i++) await page.waitForTimeout(40);
+      await waitHalt(page); await page.waitForTimeout(400); const loads = n / 2;          // a várakozás után harmadik lekérés sem jöhet
+      if (!check(`váltakozó:egy-újratöltés:${start ? 'új' : 'régi'} oldallal kezdve:${u}`, loads === 2, loads + ' lekérés')) return;
+      const h = await stopped(page); check(`váltakozó:nem-indul:${start ? 'új' : 'régi'} oldallal kezdve:${u}`, !h.bad.length && !h.text && !m.auth && !m.other().filter(e => !GUARD.test(e)).length, { h, hiba: m.other() });
+    }
+    check('váltakozó:adat', !same(a, await T.raw()).length, same(a, await T.raw())); T.errors.length = 0;
+  }, { serviceWorkers: 'block' });
+
+  add('összeillő oldal és app.js', async (T, check) => {       // a helyes pár minden oldalon hibátlanul, újratöltés nélkül indul; belépés nélkül a valódi Firebase-letöltés is elindul
+    const { page } = T, m = await mixed(T, FRESH(), FRESH(), false); await T.go('__tanu.html'); await T.put(old()); const a = await T.raw();
+    for (const u of ADDRESSES) {
+      await m.zero(page); await T.go(u); const ok = await started(page), sdk = await settle(page, () => !!document.querySelector('script[data-fb]'));
+      check('összeillő:indul:' + u, ok && m.script === 1 && !m.refresh && !T.errors.length, { betöltés: m.script, hiba: T.errors }); for (let i = 0; i < 100 && !m.sdk; i++) await page.waitForTimeout(40);
+      check('összeillő:belépés:' + u, sdk && m.sdk > 0, m.sdk + ' Firebase-kérés');
+      check('összeillő:tiszta:' + u, await page.evaluate(() => { const d = Object.getOwnPropertyDescriptor(window, 'HanziFlowMotion'); return !!d && !d.set && d.writable && typeof d.value.staggerIn === 'function' && !sessionStorage.length; }), 'az oldalőr nyoma ott maradt');
+    }
+    const b = await T.raw(); check('összeillő:adat', !Object.keys(a).some(k => a[k] !== b[k] && !VIEWED.includes(k)), same(a, b));
+    // ugyanez régi app.js-sel: a Firebase-hez egyetlen kérés sem megy ki
+    m.cached = m.server = oldApp()['js/app.js']; await m.zero(page); for (const u of ['index.html', 'pages/login.html', 'pages/lesson.html?id=l1']) { await T.go(u).catch(() => {}); await waitHalt(page); await page.waitForTimeout(900); }
+    check('összeillő:ellenpróba', m.sdk === 0 && m.script > 3, m.sdk + ' Firebase-kérés a régi app.js mellett'); T.errors.length = 0;
+  }, { serviceWorkers: 'block' });
+
+  add('régi app.js Service Worker mögött', async (T, check) => {       // a main valódi Service Workere, majd az új: az üzenet és a helyreállás mögöttük is működik
+    const { page, net } = T, was = oldApp()['js/app.js'], m = await mixed(T, was, was, false);
+    T.main(); await T.go('__tanu.html'); await T.put(old()); await T.go('index.html'); await page.waitForFunction(() => navigator.serviceWorker.controller); const a = await T.raw();
+    for (const sw of ['régi', 'új']) {
+      T.release(); if (sw === 'új') { m.server = m.cached = FRESH(); await T.sw('?uj'); await page.waitForFunction(() => /\?uj$/.test((navigator.serviceWorker.controller || {}).scriptURL)); check('sw-mögött:csere-lezajlott', await T.calm(), 'az app saját Service Workere nem vette át a lapot'); }
+      { const names = (await T.caches()).join(), v = VER(read('sw.js')), v0 = VER(oldApp()['sw.js']); check(`sw-mögött:${sw}:tár`, sw === 'új' ? names.includes(v) && !names.includes(v0) : names.includes(v0) && !names.includes(v), names); }     // tényleg a várt Service Worker dolgozik
+      for (const u of ['index.html', 'pages/lesson.html?id=l1', 'pages/tests.html', 'pages/exam.html']) {
+        m.cached = m.server = was; await m.zero(page); await T.go(u).catch(() => {}); await waitHalt(page); await page.waitForTimeout(400);
+        const h = await stopped(page); if (!check(`sw-mögött:${sw}:nem-indul:${u}`, m.script === 2 && m.refresh === 1 && !h.bad.length && !h.text && !m.sdk, { betöltés: m.script, frissítés: m.refresh, h, sdk: m.sdk, honnan: m.who })) break;
+        if (sw === 'régi' && u !== 'index.html') { net.off = true; await page.click('#staleMain button').catch(() => {}); await waitHalt(page); const h2 = await stopped(page); check(`sw-mögött:hálózat-nélkül:${u}`, !h2.bad.length && !h2.text, h2); net.off = false; }   // a régi tár a régi app.js-t adja
+        m.server = FRESH(); await m.zero(); await page.click('#staleMain button').catch(() => {}); check(`sw-mögött:${sw}:gomb-után-indul:${u}`, await started(page) && !m.other().length, m.other());
+        // ellenpróba: itt elindul a belépés (az új Service Worker a Firebase fájljait a tárból is adhatja); a régi alatt a kéréseit is megvárjuk, ne a következő méréshez számítsanak
+        check(`sw-mögött:${sw}:belépés-indul:${u}`, await settle(page, () => document.querySelectorAll('script[data-fb]').length >= 2), 'nem töltődik a Firebase'); for (let i = 0; i < 100 && sw === 'régi' && m.sdk < 2; i++) await page.waitForTimeout(40);
+      }
+    }
+    const b = await T.raw(); check('sw-mögött:adat', !Object.keys(a).some(k => a[k] !== b[k] && !VIEWED.includes(k)), same(a, b)); T.errors.length = 0;
+  });
   return jobs;
 };
