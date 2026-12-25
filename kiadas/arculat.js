@@ -217,7 +217,7 @@ csak a lap saját változatú \`app.js\`-ével indul. Új oldalba is be kell ten
 (\`lib/old-versions.js\`). A böngésző gyorstárát a próba utánozza: a valódi GitHub Pages gyorstárával ezt nem próbáltuk.`]]);
 commit('Oldalőr: régi app.js az új oldallal nem indul el', 'Ha a gyorstárból egy korábban kiadott app.js kerül az új oldal mellé, az oldal megállítja, mielőtt bármi lefutna. A belépés és a szinkron\ncsak a lap saját változatú app.js-ével indul. Egy automatikus újratöltés a gyorstár megkerülésével, utána kézi újratöltést kérő üzenet.');
 
-// ── 7. Adatfájlok azonosítója: régi, hiányzó vagy hibás adatfájl mellett sem indul el az app ── (helyi előkészítés: feltölteni csak a user külön engedélyével szabad)
+// ── 7. Adatfájlok azonosítója: régi, hiányzó vagy hibás adatfájl mellett sem indul el az app ── (a feltöltött hetedik commit: fd88e47)
 const SIX = git('rev-parse', 'HEAD^{tree}').trim();
 if (SIX !== '15b37b37127dae8c5fdbaab9e0116533e4ab7125') throw new Error('az első hat commit fája nem a feltöltött változat: ' + SIX);
 const DATA = fs.readdirSync(file('js/data')).map(f => 'js/data/' + f).concat('js/pinyin.js'), ids = {}, nameOf = f => path.basename(f, '.js');      // minden saját script az auth.js, a sync.js (betűre a main-é) és az app.js (saját változatszáma van) kivételével

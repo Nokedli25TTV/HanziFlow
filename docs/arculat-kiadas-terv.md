@@ -1,6 +1,6 @@
 # Az új arculat külön kiadása: leválasztási terv
 
-> User-kérés, 2026-12-25. Állapot: **terv, felépített és tesztelt próbaváltozattal.** Kiadási ág a GitHubon nincs, a `main` és a GitHub Pages érintetlen.
+> User-kérés, 2026-12-25. Állapot: **a kiadási ág fent van a GitHubon, csak ellenőrzésre** (`claude/kiadas-arculat`, hét commit, utolsó: `fd88e47`), és **nem kiadásra kész** (7. pont, 4. lépés). A `main` és a GitHub Pages érintetlen.
 > Merge, Pages-átállítás és éles kiadás csak külön jóváhagyással.
 
 ## 1. Cél és határ
@@ -37,17 +37,18 @@ semmilyen formában ne kerüljön élesbe. A teljes 2.0 feltétele változatlan:
 
 ## 4. Hogyan készül
 
-`node kiadas/arculat.js <új mappa>` — egy távoli nélküli másolatban felépíti az ágat: a `main`-ből indul, `e6c8c48`-ig előreteker, majd hat commitot tesz rá (négy a kiadás maga, az ötödik az első GitHub-futás utáni javítás, a hatodik az oldalőr). Csak rögzített commitokból és a `kiadas/` fájljaiból dolgozik,
-ezért bármikor ugyanazt a fát adja: a feltöltött változatétól eltérő fánál megáll. Újabb módosítás ezért új, hetedik lépés. Minden szövegcsere pontosan egy helyre illik, különben megáll. A repóhoz nem nyúl, feltölteni nem tud.
+`node kiadas/arculat.js <új mappa>` — egy távoli nélküli másolatban felépíti az ágat: a `main`-ből indul, `e6c8c48`-ig előreteker, majd hét commitot tesz rá (négy a kiadás maga, az ötödik az első GitHub-futás utáni javítás, a hatodik az oldalőr, a hetedik az adatfájlok azonosítója). Csak rögzített commitokból és a `kiadas/` fájljaiból dolgozik,
+ezért bármikor ugyanazt a fát adja: a feltöltött változatétól eltérő fánál megáll. Újabb módosítás ezért új, nyolcadik lépés. Minden szövegcsere pontosan egy helyre illik, különben megáll. A repóhoz nem nyúl, feltölteni nem tud.
 
 A sima `cherry-pick` nem járható: a kipróbált 12 commit mind ütközött, mert az arculat és a szókincs szomszédos sorokban áll.
 
 ### Kapuk (a kiadási ág tesztcsomagjának részei)
 
 - `tests/data/hatar.js`: a `js/sync.js` és a `js/auth.js` betűre a `main`-é; a szókincs, az adattörlés és az új szinkron neve egyetlen fájlban sem szerepel; az app csak a kiadott szinkronban létező hívást használja; nincs új
-  tárolási kulcs (egy kivétel: `hanziflow_lesson_seen_v1`, az elolvasott lapok, csak az eszközön); a haladást mentő 14 függvény szövege azonos; egyetlen kiadott lecke kérdéssora sem rendeződött át; az oldalőr minden oldalon az első script.
+  tárolási kulcs (egy kivétel: `hanziflow_lesson_seen_v1`, az elolvasott lapok, csak az eszközön); a haladást mentő 14 függvény szövege azonos; egyetlen kiadott lecke kérdéssora sem rendeződött át; az oldalőr minden oldalon az első script;
+  minden adatfájl azonosítója a saját tartalmából számolódik, és minden oldal pontosan ezt írja elő.
 - `tests/regression/atmenet.js`: a `main` **valódi** kódjával és Service Workerével indul (6. pont).
-- `tests/self/kiadas-hibak.js`: 33 szándékos hiba; a kapuknak mindet jelezniük kell.
+- `tests/self/kiadas-hibak.js`: 59 szándékos hiba (22 böngésző nélkül, 37 böngészőben); a kapuknak mindet jelezniük kell.
 
 ## 5. Talált kiadási kockázat: kevert gyorstár
 
@@ -75,7 +76,23 @@ utáni percekben). Megmérve a `main` valódi `app.js`-ével, 16 címen (2026-12
 - **Mellékes megfigyelés:** erősen túlterhelt gépen, ha a lapváltás pont a Service Worker cseréjének pillanatába esik, a lap ritkán nem tölt be (a `main` mostani változatával is: 672-ből 9). Új lapon rögtön jó. Csak a teszt
   kéréselfogása mellett láttuk; valódi oldalon nem mértük.
 - **Nem az `app.js`, hanem egy adatfájl a régi** (megmérve, 16 címen): mentett adat nem változik, tanulás közben sem vész el semmi, HSK 6-os haladással sem. Két látható hiba van: régi `core.js`-sel a Statisztika üres, régi `course.js`-sel
-  az új leckéknél „még nem készült el” áll. Újratöltésre megszűnik. **A `core.js`-re és a `course.js`-re nincs verzióvédelem**, a kiadás előtt kell (feladat: L-13).
+  az új leckéknél „még nem készült el” áll. Újratöltésre megszűnik. A hatcommitos változatban erre nem volt védelem, a hetedik commit pótolta.
+
+**Adatfájlok azonosítója (hetedik lépés, L-13; a kiadási ágon fent van a user engedélyével, 2026-12-25).** Az alapmérés a hatcommitos változaton: régi, hiányzó, félbeszakadt vagy hibás adatfájllal az app egyetlen esetben sem állt meg, félkészen
+elindult, és vele a belépés is. Nem csak a két nevezett fájlnál: régi `exam.js`-sel a HSK 6 próbavizsga összeomlott. Ezért a védelem mind a nyolc `js/data/` fájlra és a `js/pinyin.js`-re kiterjed.
+
+- **Azonosító:** a fájl legutolsó sora, a kiadási szám és a fölötte álló tartalom SHA-256 lenyomatának első 12 jegye. Az oldal a script `data-id` jelében ugyanezt írja elő, az oldalőr a kettőt veti össze. Ami félbeszakadt
+  vagy hibára futott, abban nincs meg. A `main` valaha kiadott egyetlen adatfájljában sincs ilyen sor.
+- **Futásidejű korlát:** a böngésző nem számolja újra a fájl SHA-256 lenyomatát. Az oldalőr csak a betöltött adatfájlban található azonosítót hasonlítja össze az oldalban rögzített értékkel. Emiatt egy tartalmában
+  módosított, de változatlan záróazonosítójú, szintaktikailag érvényes fájl átjuthat az ellenőrzésen. A tényleges hash-ellenőrzést a buildrecept és a tesztkapu végzi. Ez verziópárosítási védelem, nem kriptográfiai
+  integritásvédelem.
+- **Eltérésnél** az app, a belépés és a szinkron sem indul el; egy automatikus újratöltés a gyorstár megkerülésével, utána kézi. A régi adatot semmi nem alakítja át és nem javítja.
+- Amelyik oldal a hibás fájlt nem használja, az rendesen elindul.
+- **Az „egyszer már újratöltött" jelet** mostantól az oldalőr törli, amikor minden fájl összeillik. Korábban az `app.js` törölte az elején: hibás adatfájlnál ez végtelen újratöltés lett volna. A próba ezt a hibát külön is jelzi.
+- **Mérés:** a hétcommitos változat fája `e9421e470e3a8eacffd910743adce902ebba6133` (két építésből azonos), a helyi teljes tesztje 511 373 ellenőrzés, 0 hiba. Az alapmérés 85 esete közül most mind megáll, belépési kísérlet nélkül.
+  A `15b37b37` fához képest 29 fájl tér el: 14 oldal, az `app.js`, 9 adatfájl és 5 tesztfájl; a `css/`, az `sw.js`, a `sync.js` és az `auth.js` nem változott.
+- **Határa:** a `sync.js` és az `auth.js` nem kap azonosítót, mert betűre a `main` kiadott fájljai. Ha valamelyik egyáltalán nem töltődik be, az app szinkron, illetve belépés nélkül indul (a `main`-en ma is így van).
+  A gyorstárat a próba itt is csak utánozza (L-14).
 
 A teljes 2.0-hoz ugyanez a védelem kell (feladat: L-07). A gyorstár szerepét a teszt utánozza, valódi GitHub Pagesen nem próbáltuk (feladat: L-14).
 
@@ -96,22 +113,25 @@ Mind a `main` valódi kódjával, hamis felhővel próbálva:
 ## 7. Lépések és jóváhagyási pontok
 
 1. ✔ Terv és próbaváltozat, a kapukkal és a teljes tesztcsomaggal: 485 486 ellenőrzés, 0 hiba (2026-12-25). A fa ujjlenyomata `175167ff` (`git rev-parse HEAD^{tree}`; a változatőr
-   javítása előtt `afa9c02f` volt, a kettő csak az `app.js`-ben és a három kapuban tér el); a feltöltött ágénak is ennek kell lennie,
-   hacsak közben szándékos módosítás nem történt.
+   javítása előtt `afa9c02f` volt, a kettő csak az `app.js`-ben és a három kapuban tér el); a feltöltött ág első négy commitjának ez a fája,
+   a mostani, hétcommitos ágé `e9421e47` (2. lépés).
 2. ✔ **Kiadási ág** (a user engedélyével, 2026-12-25): `claude/kiadas-arculat`, commit `fb17fda`, fa `175167ff`; a `main` előtt 47 committal, lemaradás nincs. Az engedély csak az ágra és a tesztjeire szól: PR, merge és éles kiadás nem.
    - **Az első GitHub-futás piros** (`51725733046`, 4 feladatból 3 sikeres): a HSK 6 szintzáró egyik sorsolt kérdése telefonon kilógott. Valódi, régi hiba: a pinyinből hiányoztak a szóközök (`l105`, 15. kérdés), ezért a mondat nem
      tört sorba. A munkaágon javítva (`ee94d53`), és a próba azóta mind a hat szint minden kérdését végigméri.
    - ✔ **Ötödik commit** (a user engedélyével, 2026-12-25): `3f733cb`, szülője a változatlan `fb17fda`, fája `872f4aff9913c8fc43ff715d393f2246d01429a3`, a helyben tesztelttel azonos. Három fájl változott (`style.css`, `course.js`,
      `paper.js`). GitHub-futás `51733703333`: zöld.
    - ✔ **Hatodik commit** (a user engedélyével, 2026-12-25): `d0b1f9c`, szülője a változatlan `3f733cb`, fája `15b37b37127dae8c5fdbaab9e0116533e4ab7125`, a helyben tesztelttel azonos. 19 fájl változott: a 14 oldal fejléce és
-     5 tesztfájl. GitHub-futás `51753076123`: zöld. Az ág a `main` előtt 49 committal, lemaradás nincs.
+     5 tesztfájl. GitHub-futás `51753076123`: zöld.
+   - ✔ **Hetedik commit** (a user engedélyével, a folt átnézése után, 2026-12-25): `fd88e47`, szülője a változatlan `d0b1f9c`, fája `e9421e470e3a8eacffd910743adce902ebba6133`, a helyben tesztelttel azonos.
+     29 fájl változott. GitHub-futás `51835476480`: zöld. Az ág a `main` előtt 50 committal, lemaradás nincs.
+   - A recept és a próbák forrása (`9ebcdf9`) nem ezzel, hanem külön jóváhagyással kerül a munkaágra.
 3. A user átnézi a változatot. Ez nem a teljes 2.0 telefonos próbája: hangot és szinkront nem dönt el. **Két külön kérdés:** (a) az új felület, (b) a 12 új HSK 6-os lecke mint tananyag. Az utóbbit anyanyelvi lektor nem
    látta; a géppel ellenőrzött pinyin és szerkezet ezt nem pótolja. Az (a) elfogadása nem jelenti a (b) elfogadását.
    - **Számítógépen:** az ág letöltése ZIP-ben, majd az `index.html` megnyitása (kipróbálva, hét oldal hibátlanul nyílik); a böngésző keskenyre húzva a telefonos elrendezést mutatja. 🔴 Itt **ne lépj be**: ez a változat
      az éles Firebase-projektre mutat, és a valódi fiók adatait módosítaná.
    - **Telefonon:** az ág feltöltése nem ad megnyitható címet, a Pages pedig nem állítható át. Külön https-es tesztcím kell, például a Firebase-tesztprojekt tárhelye (`tesztkornyezet/README.md`, 1. lépés); a készítő ma csak
      a munkaág változatát tudja feltölteni, ehhez kis bővítés szükséges. A user dönt: megvárja-e ezt, vagy a merge-höz elég a számítógépes átnézés.
-4. 🔑 **Külön jóváhagyás a merge-höz.** Az ág **ettől még nem kiadásra kész** (user, 2026-12-25). Előtte: védelem a régi `core.js` és `course.js` ellen (L-13), a valódi GitHub Pages gyorstár próbája (L-14) és a 12 új lecke
+4. 🔑 **Külön jóváhagyás a merge-höz.** Az ág **ettől még nem kiadásra kész** (user, 2026-12-25). Előtte: a valódi GitHub Pages gyorstár próbája (L-14) és a 12 új lecke
    külön értékelése (L-10). A Firebase-tesztprojekt és a két eszközös próba is hátravan. Csak ekkor: PR a `main`-re, zöld futás, merge. A Pages forrása marad a `main`.
 5. Ellenőrzés az élő oldalon: régi mentéssel minden lecke és jegy megvan; belépés és szinkron működik; a `/tests/`, `/docs/`, `/lektoralas/` cím nem létezik; telepített app frissül.
 6. Visszavezetés a munkaágba: `git merge -s ours origin/main`, majd annak ellenőrzése, hogy a fa nem változott. Kipróbálva: a teljes 2.0 így ütközés nélkül mehet a `main`-re. E nélkül 25 fájl ütközne.
