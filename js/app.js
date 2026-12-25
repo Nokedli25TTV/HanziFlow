@@ -10,8 +10,8 @@
 
 // ── Változatőr ── Kiadás után a böngésző gyorstára pár percig a régi oldalt adhatja az új script mellé. Ha a kettő nem egy változat, az app semmilyen körülmények
 // között nem indul el: ez a fájl itt megáll (a konzolon látszó hiba szándékos), és a belépés meg a szinkron sem indul. A lap egyszer magától újratölt; ha az nem
-// segít, vagy a sessionStorage nem használható (nem tudná megjegyezni, hogy már próbálta), a kézi újratöltést kérő üzenet marad. A színek és méretek azért
-// állnak itt, mert ilyenkor a stíluslap változata sem biztos.
+// segít, vagy a sessionStorage nem használható (nem tudná megjegyezni, hogy már próbálta), a kézi újratöltést kérő üzenet marad. A jelet az oldalőr törli,
+// amikor minden fájl összeillik. A színek és méretek azért állnak itt, mert ilyenkor a stíluslap változata sem biztos.
 const HANZIFLOW_PAGE_V = '65';                          // = az oldalak data-v jele és a css/js hivatkozások ?v= száma (sw.js CACHE_VERSION; teszt figyeli)
 if (document.documentElement.dataset.v !== HANZIFLOW_PAGE_V) {
   window.addEventListener('DOMContentLoaded', e => e.stopImmediatePropagation(), true);       // az auth.js és a sync.js erre vár az induláshoz
@@ -31,7 +31,6 @@ if (document.documentElement.dataset.v !== HANZIFLOW_PAGE_V) {
   if (once) location.reload();
   throw new Error('HanziFlow: az oldal és az app.js nem egy változat, az app nem indult el');
 }
-try { sessionStorage.removeItem('hf_page_v'); } catch (e) {}
 
 // ── HanziFlowMotion ── Zen-polish animation motor ──
 //   Vékony anime.js wrapper, ami minden modulban újrahasznosítható.

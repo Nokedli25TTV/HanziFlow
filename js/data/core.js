@@ -1739,3 +1739,4 @@ const HANZIFLOW_LEVEL_WORDS = [
   { name: 'HSK 5', from: 71, words: [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16] },
   { name: 'HSK 6', from: 91, words: [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 15, 16, 16, 15, 15, 12, 14] }
 ];
+var HANZIFLOW_ID_CORE = '65-fab62a4a900e';      // kiadási szám + a fenti tartalom lenyomata; az oldalak ezt várják (data-id, tests/README.md)

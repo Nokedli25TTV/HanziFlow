@@ -19875,3 +19875,4 @@ const HANZIFLOW_COURSE = [
 }
 
 ];
+var HANZIFLOW_ID_COURSE = '65-a26a264a6914';      // kiadási szám + a fenti tartalom lenyomata; az oldalak ezt várják (data-id, tests/README.md)

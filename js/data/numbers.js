@@ -117,3 +117,4 @@ const HANZIFLOW_NM = {
     ]
   }
 };
+var HANZIFLOW_ID_NUMBERS = '65-1443bd80dea5';      // kiadási szám + a fenti tartalom lenyomata; az oldalak ezt várják (data-id, tests/README.md)

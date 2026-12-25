@@ -85,3 +85,4 @@ const HANZIFLOW_TEST_MINUTES = { normal: 20, final: 30 };
 const HANZIFLOW_TEST_GRADES = [
   [85, 5, 'jeles'], [70, 4, 'jó'], [55, 3, 'közepes'], [40, 2, 'elégséges'], [0, 1, 'elégtelen']
 ];
+var HANZIFLOW_ID_TESTS = '65-e4d80731dd35';      // kiadási szám + a fenti tartalom lenyomata; az oldalak ezt várják (data-id, tests/README.md)

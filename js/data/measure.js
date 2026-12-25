@@ -399,3 +399,4 @@ const HANZIFLOW_MW_RULES = [
   ['轮: egy sorozat fordulója',
    'A {轮|lún} egymást követő körök vagy fordulók mérőszava: {新一轮谈判|xīn yì lún tán pàn} (újabb tárgyalási forduló), {最后一轮比赛|zuì hòu yì lún bǐ sài} (az utolsó versenykör). Nem azonos az egész eseményt jelölő {场|chǎng} vagy az alkalmak számát jelölő {次|cì} használatával.']
 ];
+var HANZIFLOW_ID_MEASURE = '65-de6b328ae4b1';      // kiadási szám + a fenti tartalom lenyomata; az oldalak ezt várják (data-id, tests/README.md)

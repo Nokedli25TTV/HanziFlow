@@ -94,3 +94,4 @@ const HANZIFLOW_TONE_WORDS = [
   { zh: '汉字', pinyin: 'Hànzì',    tones: [4, 4], hu: 'kínai írásjegy' },
   { zh: '电视', pinyin: 'diànshì',  tones: [4, 4], hu: 'televízió' }
 ];
+var HANZIFLOW_ID_TONES = '65-72ad6fe44a78';      // kiadási szám + a fenti tartalom lenyomata; az oldalak ezt várják (data-id, tests/README.md)

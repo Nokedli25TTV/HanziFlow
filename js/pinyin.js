@@ -416,3 +416,4 @@ window.HanziFlowPinyin = (function () {
     addSyllables: addSyllables
   };
 })();
+var HANZIFLOW_ID_PINYIN = '65-185ab28307f9';      // kiadási szám + a fenti tartalom lenyomata; az oldalak ezt várják (data-id, tests/README.md)

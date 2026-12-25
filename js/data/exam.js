@@ -967,3 +967,4 @@ const HANZIFLOW_EXAM_ITEMS = [
   { t: 'correct', lv: 6, a: '{这|zhè}{部|bù}{电影|diàn yǐng}{值得|zhí de}{一|yí}{看|kàn}。', w: ['{值得|zhí de}{这|zhè}{部|bù}{电影|diàn yǐng}{一|yí}{看|kàn}。', '{这|zhè}{部|bù}{电影|diàn yǐng}{一|yí}{看|kàn}{值得|zhí de}。', '{这|zhè}{部|bù}{电影|diàn yǐng}{值得|zhí de}{被|bèi}{一|yí}{看|kàn}。'], hu: 'Ezt a filmet érdemes megnézni. — Alany + 值得 + ige; a 值得 után nem kell 被.' },
   { t: 'correct', lv: 6, a: '{我|wǒ}{从来|cóng lái}{没|méi}{见|jiàn}{过|guo}{这么|zhè me}{大|dà}{的|de}{雪|xuě}。', w: ['{我|wǒ}{从来|cóng lái}{没|méi}{见|jiàn}{这么|zhè me}{大|dà}{的|de}{雪|xuě}{过|guo}。', '{我|wǒ}{从来|cóng lái}{不|bú}{见|jiàn}{过|guo}{这么|zhè me}{大|dà}{的|de}{雪|xuě}。', '{我|wǒ}{没|méi}{从来|cóng lái}{见|jiàn}{过|guo}{这么|zhè me}{大|dà}{的|de}{雪|xuě}。'], hu: 'Még soha nem láttam ekkora havat. — 从来没 + ige + 过 + tárgy.' }
 ];
+var HANZIFLOW_ID_EXAM = '65-ec06d256e1cf';      // kiadási szám + a fenti tartalom lenyomata; az oldalak ezt várják (data-id, tests/README.md)

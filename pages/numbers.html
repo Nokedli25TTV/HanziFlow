@@ -2,12 +2,13 @@
 <html lang="hu" data-v="65">
 <head>
   <meta charset="UTF-8" />
-  <!-- Oldalőr: régi vagy hiányzó app.js mellett az app, a belépés és a szinkron sem indul el. Minden oldalon ugyanez, a legelső script (tests/data/hatar.js) -->
+  <!-- Oldalőr: régi vagy hiányzó app.js vagy adatfájl mellett az app, a belépés és a szinkron sem indul el. Minden oldalon ugyanez, a legelső script (tests/data/hatar.js) -->
   <script>
   (function () {
     const root = document.documentElement;
     let open = false;
     const same = () => typeof HANZIFLOW_PAGE_V !== 'undefined' && HANZIFLOW_PAGE_V === root.dataset.v;
+    const wrong = () => [...document.querySelectorAll('script[data-id]')].filter(s => window['HANZIFLOW_ID_' + /(\w+)\.js\?/.exec(s.src)[1].toUpperCase()] !== s.dataset.id).map(s => /(\w+\.js)\?/.exec(s.src)[1]);
     function halt() {
       if (document.getElementById('staleMain')) return;
       const own = [...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map(e => e.src || e.href).filter(u => u.startsWith(location.origin + '/'));
@@ -33,7 +34,10 @@
     }
     Object.defineProperty(window, 'HanziFlowMotion', { configurable: true, set(v) {
       if (!same()) { halt(); throw new Error('HanziFlow: az app.js régebbi, mint az oldal, az app nem indult el'); }
+      const bad = wrong();
+      if (bad.length) { halt(); throw new Error('HanziFlow: hiányzó vagy nem ehhez az oldalhoz való adatfájl, az app nem indult el: ' + bad.join(', ')); }
       open = true;
+      try { sessionStorage.removeItem('hf_page_v'); } catch (e) {}
       Object.defineProperty(window, 'HanziFlowMotion', { value: v, writable: true, enumerable: true, configurable: true });
     } });
     window.addEventListener('DOMContentLoaded', e => { if (!open) { e.stopImmediatePropagation(); halt(); } }, true);
@@ -112,8 +116,8 @@
     <div class="footer-inner"><p class="footer-note">HanziFlow · Dátum, idő, pénz</p></div>
   </footer>
 
-  <script src="../js/data/core.js?v=65"></script>
-  <script src="../js/data/numbers.js?v=65"></script>
+  <script src="../js/data/core.js?v=65" data-id="65-fab62a4a900e"></script>
+  <script src="../js/data/numbers.js?v=65" data-id="65-1443bd80dea5"></script>
   <script src="../js/auth.js?v=65"></script>
   <script src="../js/sync.js?v=65"></script>
   <script src="../js/app.js?v=65"></script>

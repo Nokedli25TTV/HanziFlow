@@ -114,3 +114,7 @@ Ezen az ágon nincs szókincsmodul, így a rá vonatkozó csomagok (`data/vocab`
 **Oldalőr:** minden oldal fejlécének első scriptje. Ha az új oldalhoz a gyorstárból egy korábban kiadott `app.js` jön, megállítja, mielőtt bármi lefutna; a belépés és a szinkron
 csak a lap saját változatú `app.js`-ével indul. Új oldalba is be kell tenni, betűre ugyanígy (`data/hatar.js` figyeli). A próbák a `main` valaha kiadott összes `app.js`-ével futnak
 (`lib/old-versions.js`). A böngésző gyorstárát a próba utánozza: a valódi GitHub Pages gyorstárával ezt nem próbáltuk.
+
+**Adatfájlok azonosítója:** a `js/data/` minden fájljának és a `js/pinyin.js`-nek a legutolsó sora egy azonosító: a kiadási szám és a fölötte álló tartalom SHA-256 lenyomatának első 12 jegye
+(`var HANZIFLOW_ID_CORE = '…'`). Az oldal a script `data-id` jelében ugyanezt írja elő. Ha egy fájl régi, hiányzik, félbeszakadt vagy hibás, az oldalőr nem engedi elindulni az appot. Adatfájl
+módosítása után az azonosítót a fájlban és minden rá hivatkozó oldalon frissíteni kell; ha elmarad, a `data/hatar.js` jelzi, és kiírja a helyes értéket.

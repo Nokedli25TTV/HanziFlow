@@ -359,3 +359,4 @@ const HANZIFLOW_SM_FILL = [
   ['{你|nǐ}{愿意|yuàn yì}{来|lái}{帮忙|bāng máng}，{那|nà}{真|zhēn}{是|shì}＿{了|le}。', '再好不过', 'Ha hajlandó vagy segíteni, annál jobb nem is kell.', [], 'super6', 6],
   ['{他|tā}{能|néng}{取得|qǔ dé}{今天|jīn tiān}{的|de}{成绩|chéng jì}，{应该|yīng gāi}＿{他|tā}{多年|duō nián}{的|de}{坚持|jiān chí}。', '归功于', 'A mai eredményeit a sokéves kitartásának köszönheti.', [], 'attrib6', 6]
 ];
+var HANZIFLOW_ID_SENTENCE = '65-8ab628174df1';      // kiadási szám + a fenti tartalom lenyomata; az oldalak ezt várják (data-id, tests/README.md)
