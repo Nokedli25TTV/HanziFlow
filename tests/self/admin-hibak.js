@@ -3,6 +3,7 @@ const { derived } = require('../../admin/keszit'), { problems, history } = requi
 module.exports = function (D, P, r) {
   const commits = history(), copy = () => JSON.parse(JSON.stringify(derived()));
   if (!r.check('admin-önteszt:alap', !problems(copy(), commits).length, 'a valódi nyilvántartás hibás')) return;
+  const written = d => d.days.map(x => x.entries.find(e => (e.commits || []).length)).filter(Boolean);      // napok, amelyeken már van beírt commit (az új nap első mentésekor még nincs)
   const task = (d, f) => d.tasks.find(f), blocked = t => t.status === 'blocked' && (t.blockedBy || []).length;
   const cases = {
     'nem létező commit a feladatnál': d => { task(d, t => t.commits).commits.push('0000000'); },
@@ -14,8 +15,8 @@ module.exports = function (D, P, r) {
     'ismétlődő feladat-azonosító': d => { d.tasks[1].id = d.tasks[0].id; },
     'indoklás nélküli feladat': d => { delete d.tasks[0].why; },
     'naplóból kimaradt commit': d => { const e = d.days[d.days.length - 1].entries.find(x => x.commits); e.commits.pop(); },
-    'rossz naphoz írt commit': d => { const a = d.days[0].entries.find(x => x.commits), b = d.days[1].entries.find(x => x.commits); b.commits.push(a.commits.pop()); },
-    'kétszer naplózott commit': d => { const e = d.days[0].entries.find(x => x.commits); e.commits.push(e.commits[0]); },
+    'rossz naphoz írt commit': d => { const [a, b] = written(d); b.commits.push(a.commits.pop()); },
+    'kétszer naplózott commit': d => { const e = written(d)[0]; e.commits.push(e.commits[0]); },
     'felcserélt napok': d => { d.days.reverse(); },
     'a kiadási listáról lemaradt feladat': d => { d.releases.next.steps[1].tasks.pop(); },
     'két élő változat': d => { d.releases.history.forEach(x => { x.live = true; }); }

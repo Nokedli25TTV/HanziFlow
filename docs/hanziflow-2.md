@@ -72,6 +72,9 @@ a felületen ezt így is kell kiírni.
 5. ÁSZF és adatvédelmi nyilatkozat, majd jogi ellenőrzés (alapanyag: `docs/adatkezeles-tenyek.md`; user-döntés, 2026-12-24).
 6. Csak ezután, a user külön jóváhagyásával, `main` merge és éles kiadás. **Előbb a kipróbált Firestore-szabályok, utána az app** (`docs/adattorles-terv.md`, 11. pont): fordítva az új változat nem tudna szinkronizálni. A GitHub Pages forrását a fejlesztői ágra átállítani tilos.
 
+**Külön felületi kiadás** (user-döntés, 2026-12-25): az új arculat a fenti próbák előtt, külön ágon is kiadható, ha a szinkron, az adattörlés és a szókincsmodul nem kerül bele. Terv, kapuk, jóváhagyási
+pontok: `docs/arculat-kiadas-terv.md`. A teljes 2.0-ra a fenti sorrend változatlanul érvényes. Merge, Pages-átállítás és éles kiadás mindkettőnél csak külön jóváhagyással.
+
 **Kiadás utáni ellenőrzőlista az élő oldalon** (user-kérés, 2026-12-23):
 
 - [ ] Vizsgából és dolgozatból kilépve a részeredmény bekerül az előzményekbe. A javítás csak a munkaágon van (`331048d`), a `main`-en a hiba ma is él.

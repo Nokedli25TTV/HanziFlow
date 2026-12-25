@@ -3,6 +3,7 @@
 exclude:
   - admin
   - docs
+  - kiadas
   - lektoralas
   - szokincs
   - tests

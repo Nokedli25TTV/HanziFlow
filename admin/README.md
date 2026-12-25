@@ -49,7 +49,7 @@ Az utolsó **teljes** helyi tesztfutást (`tests/report/report.json`) magától 
 
 ## Hozzáférés
 
-Az oldalnak nincs jelszava, ezért csak helyi használatra való. A kiadás után a `_config.yml` tartja távol az élő oldaltól (az `admin`, `docs`, `lektoralas`, `szokincs`, `tests` és `tesztkornyezet` mappát
+Az oldalnak nincs jelszava, ezért csak helyi használatra való. A kiadás után a `_config.yml` tartja távol az élő oldaltól (az `admin`, `docs`, `kiadas`, `lektoralas`, `szokincs`, `tests` és `tesztkornyezet` mappát
 a GitHub Pages kihagyja); ezt a kiadás után az élő címen is ellenőrizni kell. Interneten csak valódi belépést adó tárhelyen szabad elérhetővé tenni: egy titkos cím nem védelem.
 
 Tesztek: `tests/data/admin.js`, `tests/self/admin-hibak.js`, `tests/regression/admin.js`.

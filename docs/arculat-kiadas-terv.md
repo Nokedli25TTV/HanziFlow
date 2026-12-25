@@ -1,0 +1,98 @@
+# Az új arculat külön kiadása: leválasztási terv
+
+> User-kérés, 2026-12-25. Állapot: **terv, felépített és tesztelt próbaváltozattal.** Kiadási ág a GitHubon nincs, a `main` és a GitHub Pages érintetlen.
+> Merge, Pages-átállítás és éles kiadás csak külön jóváhagyással.
+
+## 1. Cél és határ
+
+Az új arculat, navigáció, kezdőlap, leckeoldal és a többi átrendezett oldal a teljes 2.0 előtt, külön kiadható legyen úgy, hogy a még nem jóváhagyott szinkron, adattörlés és szókincsmodul
+semmilyen formában ne kerüljön élesbe. A teljes 2.0 feltétele változatlan: Firebase-tesztprojekt, valódi két eszközös próba, telefonos ellenőrzés.
+
+**A lényeg: szétválasztható.** Az utolsó nagy arculati commit (`9ce2b19`) megelőzi az első szinkronmódosítást (`9e25c13`). Addig egyetlen kiveendő rész van, a szókincsmodul.
+
+## 2. Mi kerül bele
+
+| Rész | Forrás | Megjegyzés |
+|---|---|---|
+| HSK 6, 9–20. lecke, modulanyag, próbavizsga, témazárók | `24fba17`…`2079ad3` | az arculat commitjai erre épülnek; 99 → 111 adatelem, 353 → 400 lépés |
+| Tokenek, betű, ikonok, navigáció, kezdőlap, `pages/path.html`, állapotjelek, leckeoldal | `e39f76e`…`e6c8c48` | idáig a munkaág commitjai **változatlanul**, ugyanazzal az azonosítóval |
+| Gyakorló modulok, körök, dolgozatok, próbavizsga, statisztika, belépő oldalak kinézete | `1a34f6d`…`9ce2b19` | a szókincsmodul nélkül |
+| Offline mód javításai, 320 px-es telefon, fejlesztői mappák kizárása | `b8a80b5`, `628d64c`, `d046595` | csak a felületi részük |
+| Jóváhagyott fordításjavítások (hibajegyzék 17–21. sor, 以上) | `7cfeec0`, `4b5bda3`, `d7a405d` | egyetlen `course.js`-re átvezetve |
+| Védelem a kevert gyorstár ellen | **új**, lásd 5. pont | a munkaágon még nincs meg |
+
+## 3. Mi marad ki
+
+| Rész | Commit | Miért |
+|---|---|---|
+| Szókincsmodul (FSRS, Szókincs oldal, kezdőlapi és statisztikai kártyái) | `2e2191b`, `ade0231`, `12dd1cd`, `d7a405d` adatai | saját felhő-dokumentumba ír; valódi próbája nincs |
+| Új szinkron és javításai | `9e25c13`, `b91ea8b` | nincs jóváhagyva |
+| Adattörlés, lapzár, régi lap kezelése | `987a43f`…`9bc3ea2` | nincs jóváhagyva |
+| Ma esedékes, várható ismétlések, nehéz szavak | `3d544e5`, `ae9cf05`, `3b2cbe9`, `6d4eca8` | a szókincsmodulra épülnek |
+| Jelszó-visszaállítás | `2cf8067` | az `auth.js`-t módosítaná; valódi levél még nem ment ki |
+| Tananyag szintenkénti betöltése | `fb55289` | teljesítmény, nem arculat; a leckeoldal addig is a mostanihoz hasonlóan, egy fájlból tölt (tömörítve 0,54 → 0,64 MB) |
+| Hiányos ismétlésbejegyzés kezelése | `39fb660` | a mentő kódot érinti; itt a cél az, hogy az betűre változatlan legyen |
+
+**Ami emiatt az élő oldalon megmarad:** a `main` régi szinkronjának ismert adatvesztési hibája (`docs/hanziflow-2.md`, „Kiadási sorrend"). A felületi kiadás ezen nem javít és nem ront: ugyanaz a fájl fut tovább.
+
+## 4. Hogyan készül
+
+`node kiadas/arculat.js <új mappa>` — egy távoli nélküli másolatban felépíti az ágat: a `main`-ből indul, `e6c8c48`-ig előreteker, majd négy commitot tesz rá. Csak rögzített commitokból dolgozik,
+ezért bármikor ugyanazt a fát adja; minden szövegcsere pontosan egy helyre illik, különben megáll. A repóhoz nem nyúl, feltölteni nem tud.
+
+A sima `cherry-pick` nem járható: a kipróbált 12 commit mind ütközött, mert az arculat és a szókincs szomszédos sorokban áll.
+
+### Kapuk (a kiadási ág tesztcsomagjának részei)
+
+- `tests/data/hatar.js`: a `js/sync.js` és a `js/auth.js` betűre a `main`-é; a szókincs, az adattörlés és az új szinkron neve egyetlen fájlban sem szerepel; az app csak a kiadott szinkronban létező hívást használja; nincs új
+  tárolási kulcs (egy kivétel: `hanziflow_lesson_seen_v1`, az elolvasott lapok, csak az eszközön); a haladást mentő 14 függvény szövege azonos; egyetlen kiadott lecke kérdéssora sem rendeződött át.
+- `tests/regression/atmenet.js`: a `main` **valódi** kódjával és Service Workerével indul (6. pont).
+- `tests/self/kiadas-hibak.js`: 13 szándékos hiba; mindkét kapunak jeleznie kell.
+
+## 5. Talált kiadási kockázat: kevert gyorstár
+
+A GitHub Pages a fájlokat pár percig a böngésző gyorstárában hagyja (szokásos beállítása 10 perc; az élő címen innen nem mérhető). A `main` és az új változat oldalai annyira eltérnek, hogy a kettő keveréke hibás:
+
+- régi oldal + új script: a leckeoldal, a dolgozat és a próbavizsga leáll;
+- új oldal + régi script: a leckeoldal leáll.
+
+Tanulói adat ilyenkor sem sérül, de a kiadás utáni percekben hibás oldalt láthatna valaki. A próbaváltozat védelme: az új oldalak a saját változatú fájljaikat kérik (`?v=65`), a gyorstárból előkerülő régi oldal egyszer újratölt
+(hurok nélkül), és az új Service Worker minden saját fájlt visszaellenőriztet. Ugyanez a teljes 2.0-hoz is kell (feladat: L-07). A gyorstár szerepét a teszt utánozza, valódi GitHub Pagesen nem próbáltuk.
+
+## 6. Átmenet, visszaállítás, két változat együtt
+
+Mind a `main` valódi kódjával, hamis felhővel próbálva:
+
+| Helyzet | Eredmény |
+|---|---|
+| Frissítés a régi Service Worker alól, minden oldal megnyitva | a régi mentés betűre azonos, a haladás látszik, a NihonCore tára megmarad |
+| Visszaállítás a `main`-re az új változattal tanulás után | minden új kör, lépés és ismétlés megmarad, a régi app folytatja |
+| Régi és új lap egyszerre nyitva | egyik lap köre sem vész el |
+| Egy fiók, egyik eszköz régi, másik új | a felhő alakja nem változik, mindkét irányban átjön a haladás |
+| Később a teljes 2.0 a felületi változatról | a régi lap próbái (`regi-lap.js`) ezzel a változattal is sikeresek |
+
+**Visszaállítás élesben:** visszavonó commit a `main`-re, és közben a `CACHE_VERSION` léptetése egy új értékre (nem vissza `v57`-re). Force push nem kell.
+
+## 7. Lépések és jóváhagyási pontok
+
+1. ✔ Terv és próbaváltozat, a kapukkal és a teljes tesztcsomaggal: 485 467 ellenőrzés, 0 hiba (2026-12-25). A fa ujjlenyomata `afa9c02f` (`git rev-parse HEAD^{tree}`); a feltöltött ágénak is ennek kell lennie,
+   hacsak közben szándékos módosítás nem történt.
+2. 🔑 **A user engedélye a kiadási ághoz:** `claude/kiadas-arculat` létrehozása és feltöltése. Ez még nem kiadás; a GitHub-tesztek ezen a néven maguktól lefutnak.
+3. A user átnézi a változatot, telefonon is (megjelenés, tapintás). Ez nem a teljes 2.0 telefonos próbája: hangot és szinkront nem dönt el.
+4. 🔑 **Külön jóváhagyás a merge-höz.** Csak ekkor: PR a `main`-re, zöld futás, merge. A Pages forrása marad a `main`.
+5. Ellenőrzés az élő oldalon: régi mentéssel minden lecke és jegy megvan; belépés és szinkron működik; a `/tests/`, `/docs/`, `/lektoralas/` cím nem létezik; telepített app frissül.
+6. Visszavezetés a munkaágba: `git merge -s ours origin/main`, majd annak ellenőrzése, hogy a fa nem változott. Kipróbálva: a teljes 2.0 így ütközés nélkül mehet a `main`-re. E nélkül 25 fájl ütközne.
+   Ezután a `tests/lib/old-app.js` a felületi kiadást is ismerje mint régi változatot (feladat: L-06).
+
+A kiadás után a felületet a munkaágon javítjuk tovább; ha az élő oldalon sürgős javítás kell, az a `main`-ről induló külön ágon készül, és ugyanígy visszakerül.
+
+## 8. Döntések
+
+| Kérdés | Javaslat | A próbaváltozatban |
+|---|---|---|
+| A HSK 6 hátralévő 12 leckéje bekerüljön? | igen: az arculat erre épül, a szinkront nem érinti. Anyanyelvi lektor nem látta | benne van |
+| Jóváhagyott fordításjavítások, offline-javítások? | igen | benne van |
+| Jelszó-visszaállítás? | nem: az `auth.js` maradjon azonos a kiadottal | nincs benne |
+| Szókincsmodul felhő nélkül, csak helyben? | nem: később a felhős változattal össze kellene fésülni | nincs benne |
+
+Az ÁSZF és az adatvédelmi nyilatkozat hiánya ugyanaz, mint a mostani élő oldalon; a felületi kiadás nem változtat rajta.

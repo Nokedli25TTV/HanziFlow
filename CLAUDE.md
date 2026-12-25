@@ -89,7 +89,8 @@ js/data/numbers.js    a Dátum, idő, pénz alapelemei és szabályai; a kínai 
 js/data/exam.js       a próbavizsga részei szintenként és a saját feladatbank (443 feladat, 11 típus; séma a fájl elején)
 js/data/tests.js      a dolgozatok listája, részei és a jegyhatárok; a kérdések a leckékből jönnek
 sw.js · manifest.webmanifest · img/ (ikonok)
-docs/                 hanziflow-2.md: a 2.0 szakaszterve · szinkron-proba.md, telefonos-proba.md: a kézi próbák lépései · adatkezeles-tenyek.md: alapanyag a jogi szövegekhez · adattorles-terv.md: az adattörlés terve
+docs/                 hanziflow-2.md: a 2.0 szakaszterve · szinkron-proba.md, telefonos-proba.md: a kézi próbák lépései · adatkezeles-tenyek.md: alapanyag a jogi szövegekhez · adattorles-terv.md: az adattörlés terve · arculat-kiadas-terv.md: az új arculat külön kiadása
+kiadas/               az új arculat külön kiadásának receptje és kapui: node kiadas/arculat.js <új mappa> (nem tölt fel; terv: docs/arculat-kiadas-terv.md)
 admin/                fejlesztői központ: állapot, roadmap, napló, feladatok, kiadás, statisztika (az app nem tölti be; leírás: admin/README.md)
 _config.yml           GitHub Pages: a fejlesztői mappák kizárása az élő oldalról; új fejlesztői mappa → ide is
 tesztkornyezet/       a tesztváltozat készítője: külön Firebase-projekt, https-es cím (az app nem tölti be; leírás: tesztkornyezet/README.md)
@@ -195,6 +196,8 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 
 ## 7. Nyitott
 
+- [ ] **Külön felületi kiadás** (user-döntés, 2026-12-25): az új arculat a teljes 2.0 előtt, külön, `main`-alapú ágon kiadható, de szinkron-, adattörlési és szókincsrész nem kerülhet bele. Terv és próbaváltozat
+  kész (`docs/arculat-kiadas-terv.md`); az ág feltöltéséhez és a merge-höz külön-külön a user engedélye kell. A teljes 2.0 feltétele változatlan: Firebase-tesztprojekt, két eszközös próba, telefonos ellenőrzés.
 - [ ] **Kiadás előtti próbák** (user-döntés, 2026-12-24): nincsenek elvégezve, és ezt sehol ne állítsuk másként, de **a további fejlesztést nem blokkolják**, csak a kiadást. Tesztkörnyezet (`tesztkornyezet/README.md`) → fiók és szinkron (`docs/szinkron-proba.md`) →
   telefon (`docs/telefonos-proba.md`) → ÁSZF és adatvédelem (tények: `docs/adatkezeles-tenyek.md`), majd jogi ellenőrzés. A `main` és a GitHub Pages addig érintetlen, és az élesítéshez a user külön jóváhagyása kell.
 - [ ] **Adattörlés** (user-döntés, 2026-12-24): a HanziFlowban csak a HanziFlow-adatok törölhetők („HanziFlow-adataim törlése"); a közös fiók és a NihonCore adatai maradnak. Terv, D1–D5 és a
