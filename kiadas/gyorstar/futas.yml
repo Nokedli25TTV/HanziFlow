@@ -1,0 +1,23 @@
+# A gyorstár mérése a tesztrepóban (kiadas/gyorstar/README.md). Csak olvas: nem telepít, nem ír a repóba, titkot nem használ.
+name: Gyorstár-mérés
+
+on:
+  push:
+    branches: [meres]
+
+permissions:
+  contents: read
+
+jobs:
+  meres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: node meres.js "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: gyorstar-meres, path: meres/, retention-days: 30 }

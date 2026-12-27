@@ -1,5 +1,9 @@
 {
   "days": [
+    { "date": "2026-12-27", "summary": "Elkészült a gyorstár valódi GitHub Pages-próbájának készlete. A próba még nem futott le, ehhez külön tesztrepó és engedély kell. A main érintetlen.", "entries": [
+      {"kind":"test","title":"A kiadási kapuk visszaolvasva a GitHub naplójából","what":"A kiadási ág futása pontosan a várt fán ment, mindhárom új kapu lefutott, hiba nélkül. A 103 ismert eltérés változatlan, ezeket elfogadtad.","tasks":["L-13"]},
+      {"kind":"infra","title":"Készlet a gyorstár valódi próbájához","what":"Külön, eldobható tesztrepóban méri a kiadás és a visszaállítás perceit. A tesztoldalon ember böngészőjében semmi nem fut, így a valódi haladáshoz nem érhet. Eddig csak hálózat nélkül próbáltuk.","tasks":["L-14"]}
+    ] },
     { "date": "2026-12-25", "summary": "Elkészült az új arculat külön kiadásának terve, felépített és tesztelt próbaváltozattal. A kiadási ág ellenőrzésre feltöltve, a main érintetlen.", "entries": [
       {"kind":"docs","title":"Leválasztási terv","what":"Mi kerül bele, mi marad ki, kapuk, átmenet, visszaállítás, visszavezetés, jóváhagyási pontok.","commits":["17db3a6","2d5333f"],"tasks":["L-01"]},
       {"kind":"infra","title":"A kiadási ág receptje","what":"Rögzített commitokból, távoli nélküli másolatban építi fel a változatot; két futás ugyanazt a fát adja.","tasks":["L-01"]},
@@ -14,7 +18,8 @@
       {"kind":"fix","title":"Elkészült feladat nem maradhat az akadályok között","what":"Egy bent maradt bejegyzés miatt egy GitHub-futás piros lett. Javítva, és a gyors ellenőrzés mostantól figyeli.","commits":["f8958c9"],"tasks":["E-07"]},
       {"kind":"docs","title":"A kiadás nyitott feltételei","what":"A hatodik commit adatai és az, ami a kiadás előtt még hátravan: régi adatfájlok elleni védelem, valódi gyorstár-próba, a 12 új lecke elfogadása.","commits":["395c1e2"],"tasks":["L-04","L-13","L-14"]},
       {"kind":"feature","title":"Védelem a régi és hibás adatfájlok ellen: recept és próbák","what":"Minden adatfájl azonosítót kap; eltérésnél az app, a belépés és a szinkron sem indul el. A recept és a próbák külön jóváhagyással kerülnek a munkaágra, az itteni app kódja nem változott.","commits":["9ebcdf9"],"tasks":["L-13"]},
-      {"kind":"infra","title":"Az adatfájl-védelem feltöltve a kiadási ágra","what":"Hetedik commit (fd88e47), fa e9421e47, a te engedélyeddel, zöld GitHub-futással. Az első hat commit változatlan; PR, merge és éles kiadás nem történt.","tasks":["L-13"]}
+      {"kind":"infra","title":"Az adatfájl-védelem feltöltve a kiadási ágra","what":"Hetedik commit (fd88e47), fa e9421e47, a te engedélyeddel, zöld GitHub-futással. Az első hat commit változatlan; PR, merge és éles kiadás nem történt.","tasks":["L-13"]},
+      {"kind":"docs","title":"A terv és a nyilvántartás a hetedik lépés után","what":"A leírások a kiadási ág valódi állapotát mutatják; nyitva maradt a valódi gyorstár-próba és a 12 új lecke értékelése.","commits":["8663fdf"],"tasks":["L-10","L-13","L-14"]}
     ] },
     { "date": "2026-12-24", "summary": "Lezárult a 2.0 tervezett fejlesztése: adattörlés, várható ismétlések, nehéz szavak, és minden kártyának van példamondata. A kiadást már csak kézi próbák és döntések tartják vissza.", "entries": [
       {"kind":"feature","title":"Tananyag szintenkénti betöltése","what":"Egy oldal 2,4 MB helyett csak a szükséges szintet tölti le (313–479 KB).","commits":["fb55289"],"tasks":["T-08"]},

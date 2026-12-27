@@ -94,7 +94,11 @@ elindult, és vele a belépés is. Nem csak a két nevezett fájlnál: régi `ex
 - **Határa:** a `sync.js` és az `auth.js` nem kap azonosítót, mert betűre a `main` kiadott fájljai. Ha valamelyik egyáltalán nem töltődik be, az app szinkron, illetve belépés nélkül indul (a `main`-en ma is így van).
   A gyorstárat a próba itt is csak utánozza (L-14).
 
-A teljes 2.0-hoz ugyanez a védelem kell (feladat: L-07). A gyorstár szerepét a teszt utánozza, valódi GitHub Pagesen nem próbáltuk (feladat: L-14).
+A teljes 2.0-hoz ugyanez a védelem kell (feladat: L-07).
+
+🔴 **Valódi GitHub Pagesen a gyorstár-védelmet még nem ellenőriztük** (L-14, nyitott; a user megerősítette, 2026-12-27). Minden eddigi próba utánozza a gyorstárat, a zöld eredményük a valódi próbát **nem helyettesíti**.
+A próba készlete elkészült (`kiadas/gyorstar/`, leírás: `kiadas/gyorstar/README.md`): külön, eldobható tesztrepóban méri végig a régi → új → visszaállított váltást, a `main`, az élő oldal és a Firebase érintése nélkül.
+Csak hálózat nélkül, szándékos hibákkal kipróbálva. Lefuttatásához a user külön engedélye és egy új, nyilvános tesztrepó kell.
 
 ## 6. Átmenet, visszaállítás, két változat együtt
 
@@ -124,6 +128,8 @@ Mind a `main` valódi kódjával, hamis felhővel próbálva:
      5 tesztfájl. GitHub-futás `51753076123`: zöld.
    - ✔ **Hetedik commit** (a user engedélyével, a folt átnézése után, 2026-12-25): `fd88e47`, szülője a változatlan `d0b1f9c`, fája `e9421e470e3a8eacffd910743adce902ebba6133`, a helyben tesztelttel azonos.
      29 fájl változott. GitHub-futás `51835476480`: zöld. Az ág a `main` előtt 50 committal, lemaradás nincs.
+     A futás pontosan ezen a commiton ment, és a három kapu mind lefutott: `hatar.js` 779, `atmenet.js` 1611, `kiadas-hibak.js` 22 + 74 ellenőrzés, 0 hiba (a naplóból visszaolvasva, 2026-12-27).
+   - **Ismert eltérések:** a `tests/known.js` 103 tétele a kiadási ágon és a munkaágon azonos, mindegyik indoklással. A user elfogadta kiadás előtti ismert eltérésként (2026-12-27), amíg változatlanok; új tételhez új döntés kell.
    - A recept és a próbák forrása (`9ebcdf9`) nem ezzel, hanem külön jóváhagyással kerül a munkaágra.
 3. A user átnézi a változatot. Ez nem a teljes 2.0 telefonos próbája: hangot és szinkront nem dönt el. **Két külön kérdés:** (a) az új felület, (b) a 12 új HSK 6-os lecke mint tananyag. Az utóbbit anyanyelvi lektor nem
    látta; a géppel ellenőrzött pinyin és szerkezet ezt nem pótolja. Az (a) elfogadása nem jelenti a (b) elfogadását.
@@ -131,7 +137,7 @@ Mind a `main` valódi kódjával, hamis felhővel próbálva:
      az éles Firebase-projektre mutat, és a valódi fiók adatait módosítaná.
    - **Telefonon:** az ág feltöltése nem ad megnyitható címet, a Pages pedig nem állítható át. Külön https-es tesztcím kell, például a Firebase-tesztprojekt tárhelye (`tesztkornyezet/README.md`, 1. lépés); a készítő ma csak
      a munkaág változatát tudja feltölteni, ehhez kis bővítés szükséges. A user dönt: megvárja-e ezt, vagy a merge-höz elég a számítógépes átnézés.
-4. 🔑 **Külön jóváhagyás a merge-höz.** Az ág **ettől még nem kiadásra kész** (user, 2026-12-25). Előtte: a valódi GitHub Pages gyorstár próbája (L-14) és a 12 új lecke
+4. 🔑 **Külön jóváhagyás a merge-höz.** Az ág **ettől még nem kiadásra kész** (user, 2026-12-25). Előtte: a valódi GitHub Pages gyorstár próbája (L-14, `kiadas/gyorstar/README.md`) és a 12 új lecke
    külön értékelése (L-10). A Firebase-tesztprojekt és a két eszközös próba is hátravan. Csak ekkor: PR a `main`-re, zöld futás, merge. A Pages forrása marad a `main`.
 5. Ellenőrzés az élő oldalon: régi mentéssel minden lecke és jegy megvan; belépés és szinkron működik; a `/tests/`, `/docs/`, `/lektoralas/` cím nem létezik; telepített app frissül.
 6. Visszavezetés a munkaágba: `git merge -s ours origin/main`, majd annak ellenőrzése, hogy a fa nem változott. Kipróbálva: a teljes 2.0 így ütközés nélkül mehet a `main`-re. E nélkül 25 fájl ütközne.
