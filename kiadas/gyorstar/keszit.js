@@ -5,7 +5,7 @@
 //   regi → uj → vissza   a tesztoldal három állapota egymásra épülő commitként: a main mostani változata, a kiadási ág, és a visszaállítás a main-re
 //   meres                a mérő (meres.js) és a GitHub Actions munkafolyamata, külön ágon
 // Az app fájljai betűre a valódi változatok, két szándékos kivétellel:
-//   1. Emberzár: minden oldal legelső scriptje csak a mérő böngészőjét engedi tovább. A tesztoldal ugyanis az élő appal közös webcímen áll (nokedli25ttv.github.io), így egy
+//   1. Emberzár: normál, nem automatizált böngészőben (navigator.webdriver) az app nem indul el; véletlen megnyitás ellen véd, nem biztonsági határ (README.md). A tesztoldal ugyanis az élő appal közös webcímen áll (nokedli25ttv.github.io), így egy
 //      sima megnyitás a látogató VALÓDI haladásához és offline tárához férne hozzá.
 //   2. Az auth.js-ben használhatatlan Firebase-beállítás áll: az éles projekt azonosítója sehol nem maradhat a másolatban.
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');

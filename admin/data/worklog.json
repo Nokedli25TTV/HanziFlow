@@ -1,8 +1,14 @@
 {
   "days": [
+    { "date": "2027-01-01", "summary": "Az átnézésed hibát talált a gyorstár-mérőben. Helyben javítva, a valódi próba még nem futott. A main érintetlen.", "entries": [
+      {"kind":"fix","title":"Gyorstár-mérő: kötőjeles adatfájlok","what":"A mérő a fájlnévnek csak az utolsó szavát nézte. Most a teljes nevet, ugyanúgy, mint a kiadási recept; külön próba védi. A hibát te találtad.","tasks":["L-14"]},
+      {"kind":"fix","title":"Gyorstár-mérő: teljes hálózati elszigetelés","what":"Az ellenőrzésed nyomán kiderült, hogy a WebRTC útja nyitva volt. Lezárva, és a böngésző saját naplója igazolja, hogy a tesztoldalon kívül máshová nem kapcsolódott.","tasks":["L-14"]},
+      {"kind":"test","title":"Gyorstár-mérő: látogatónként a kapott fájlok","what":"Minden megnyitásnál a ténylegesen kapott fájlok tartalmát is azonosítja, nem csak azt, mit ad a kiszolgáló.","tasks":["L-14"]},
+      {"kind":"fix","title":"Gyorstár-mérő: üres záró szakasz","what":"Lassú gépen a türelmi idő utáni szakaszba egyetlen megnyitás sem fért bele, és a mérő vizsgálat nélkül jó eredményt adott. Most minden látogató minden oldalt megnyit, mielőtt eredmény születik.","tasks":["L-14"]}
+    ] },
     { "date": "2026-12-27", "summary": "Elkészült a gyorstár valódi GitHub Pages-próbájának készlete. A próba még nem futott le, ehhez külön tesztrepó és engedély kell. A main érintetlen.", "entries": [
       {"kind":"test","title":"A kiadási kapuk visszaolvasva a GitHub naplójából","what":"A kiadási ág futása pontosan a várt fán ment, mindhárom új kapu lefutott, hiba nélkül. A 103 ismert eltérés változatlan, ezeket elfogadtad.","tasks":["L-13"]},
-      {"kind":"infra","title":"Készlet a gyorstár valódi próbájához","what":"Külön, eldobható tesztrepóban méri a kiadás és a visszaállítás perceit. A tesztoldalon ember böngészőjében semmi nem fut, így a valódi haladáshoz nem érhet. Eddig csak hálózat nélkül próbáltuk.","tasks":["L-14"]}
+      {"kind":"infra","title":"Készlet a gyorstár valódi próbájához","what":"Külön, eldobható tesztrepóban méri a kiadás és a visszaállítás perceit. A tesztoldalon normál, nem automatizált böngészőben semmi nem fut, így a valódi haladáshoz nem érhet. Eddig csak hálózat nélkül próbáltuk.","commits":["c330f72"],"tasks":["L-14"]}
     ] },
     { "date": "2026-12-25", "summary": "Elkészült az új arculat külön kiadásának terve, felépített és tesztelt próbaváltozattal. A kiadási ág ellenőrzésre feltöltve, a main érintetlen.", "entries": [
       {"kind":"docs","title":"Leválasztási terv","what":"Mi kerül bele, mi marad ki, kapuk, átmenet, visszaállítás, visszavezetés, jóváhagyási pontok.","commits":["17db3a6","2d5333f"],"tasks":["L-01"]},

@@ -5,29 +5,39 @@
 //   visszatérő   Service Workerrel, mentett haladással (a régi változatból jön)
 //   gyorstáras   Service Worker nélkül, mentett haladással: itt a böngésző saját gyorstára dönt
 //   új           minden körben üres böngésző
-// A kérések elfogása (Playwright route) kikapcsolná a böngésző gyorstárát, ezért itt nincs: a külső címeket (Firebase, betűk) a névfeloldás tiltja le.
-// Hiba: kevert változat elindul · az oldal elszáll · mentett haladás tűnik el · a türelmi idő után sem az új változat jön · a váltás elmarad · a gyorstár nem is játszott szerepet.
-// Nem hiba, de mérjük: a „Töltsd újra az oldalt" lap, amíg a fájlok nem egy változatból valók.
-const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
+// A kérések elfogása (Playwright route) kikapcsolná a böngésző gyorstárát, ezért itt nincs: a külső címeket a seal() kapcsolói zárják el, és a böngésző saját hálózati naplója igazolja (network).
+// Hiba: kevert változat elindul · az oldal elszáll · mentett haladás tűnik el · a türelmi idő után sem a teljes új változat jön · egy kapott fájl nem azonosítható · a váltás elmarad ·
+//   a gyorstár nem is játszott szerepet · a böngésző a tesztoldalon kívül bárhová kapcsolódott.
+// Nem hiba, de mérjük: a „Töltsd újra az oldalt" lap, amíg a fájlok nem egy változatból valók; futó oldal más változatú stíluslappal; régi oldal és régi app új adatfájllal (a terv 5. pontja szerint hibátlan).
+const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), readline = require('readline');
 const PAGES = ['index.html', 'pages/lesson.html?id=l1', 'pages/lesson.html?id=l20', 'pages/tones.html', 'pages/exam.html', 'pages/tests.html', 'pages/stats.html', 'pages/modules.html'];
 const FILES = ['index.html', 'pages/lesson.html', 'js/app.js', 'js/app.js?v=65', 'js/data/core.js?v=65', 'js/data/course.js?v=65', 'css/style.css?v=65', 'sw.js'];
 const SW = { regi: 'v57-', uj: 'v65-', vissza: 'v66-' }, WANT = { regi: 'régi', uj: 'új', vissza: 'régi' };
-const REAL = { steps: ['uj', 'vissza'], poll: 700, wait: 30000, arrive: 25 * 60000, settle: 15 * 60000, hold: 5 * 60000, gap: 4000 };
+const REAL = { steps: ['uj', 'vissza'], poll: 700, wait: 30000, arrive: 25 * 60000, settle: 15 * 60000, hold: 5 * 60000, rounds: PAGES.length, gap: 4000 };      // rounds: a türelmi idő után legalább ennyi kör, így minden látogató minden oldalt megnyit
+const DATA = /^js\/(data\/.+|pinyin)\.js$/, sha256 = b => crypto.createHash('sha256').update(b).digest('hex');
 const sleep = ms => new Promise(f => setTimeout(f, ms)), J = x => { try { return JSON.parse(x || 'null'); } catch (e) { return null; } };
 
-// a lapon fut: melyik változatból való az oldal, az app.js és az adatfájlok, és mi lett belőle
-function state() {
-  const root = document.documentElement, box = document.getElementById('staleMain'), id = s => /(\w+)\.js/.exec(s.src)[1];
+// egy adatfájl azonosítójának neve a címéből: a teljes fájlnév, kötőjellel együtt, ahogy a recept képezi (kiadas/arculat.js: nameOf; az egyezést a proba.js ellenőrzi)
+const dataId = src => 'HANZIFLOW_ID_' + decodeURIComponent(new URL(src, 'https://x.invalid/').pathname).split('/').pop().replace(/\.js$/, '').toUpperCase();
+// a lapon fut: melyik változatból való az oldal, az app.js és az adatfájlok, mi lett belőle, és mely saját fájlokból áll
+function state(dataId) {
+  const root = document.documentElement, box = document.getElementById('staleMain');
   return { page: root.dataset.v || 'régi', app: typeof HANZIFLOW_PAGE_V === 'undefined' ? 'régi' : HANZIFLOW_PAGE_V, started: !!window.HanziFlowMotion, halted: !!box, busy: document.readyState !== 'complete' || !!box && [...box.querySelectorAll('button')].some(b => b.disabled),
-    data: [...document.querySelectorAll('script[data-id]')].filter(s => window['HANZIFLOW_ID_' + id(s).toUpperCase()] !== s.dataset.id).map(id), text: (document.querySelector('main') || {}).textContent ? 1 : 0,
+    data: [...document.querySelectorAll('script[data-id]')].filter(s => window[dataId(s.src)] !== s.dataset.id).map(s => s.src.split('/').pop().split('?')[0]),
+    own: [location.href.split('#')[0], ...[...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map(e => e.src || e.href)], text: (document.querySelector('main') || {}).textContent ? 1 : 0,
     cached: performance.getEntriesByType('navigation').concat(performance.getEntriesByType('resource')).filter(e => e.name.startsWith(location.origin + '/') && e.decodedBodySize > 0 && e.transferSize === 0).length };
 }
-function verdict(s, errors) {
+const READ = `(${state})(${dataId})`;
+// files: { fájl: [mely állapotok fájljával egyezik betűre, amit a látogató kapott] }; ami kilóg a lap változatából:
+const odd = (s, files) => Object.keys(files).filter(f => !files[f].includes(s && s.page === 'régi' ? 'regi' : 'uj'));
+function verdict(s, errors, files) {
   if (!s) return 'hálózat';
   if (s.halted) return s.started ? 'KEVERT' : 'megállt';
   if (!s.started || errors.length || !s.text) return 'hibás';
-  if (s.page === 'régi' && s.app === 'régi') return 'régi';
-  return s.page === s.app && !s.data.length ? 'új' : 'KEVERT';
+  const old = s.page === 'régi' && s.app === 'régi', off = odd(s, files);
+  if (!old && (s.page !== s.app || s.data.length)) return 'KEVERT';
+  if (off.some(f => !files[f].length)) return 'ismeretlen';
+  return off.some(f => !f.endsWith('.css') && !(old && DATA.test(f))) ? 'KEVERT' : old ? 'régi' : 'új';
 }
 // ami a mentésből nem tűnhet el: körök, lépések, ismétlések
 function lost(a, b) {
@@ -38,32 +48,74 @@ function lost(a, b) {
   return out;
 }
 
+// ── Elszigetelés ── a böngésző a tesztoldal gazdagépén kívül sehová nem kapcsolódhat
+//   névtiltás   a hálózati réteg minden nevet és IP-címet „nem létezik"-re fordít, a proxyét is; kivétel egyedül a tesztoldal gazdagépe. Minden TCP-kapcsolat ezen megy át.
+//   WebRTC      IP-címre UDP-n névfeloldás nélkül is küldene, ezért külön kapcsoló zárja
+//   QUIC        kikapcsolva: így UDP-csomag a névfeloldáson (53-as port) kívül egyáltalán nem mehet ki
+const seal = host => ['--host-resolver-rules=MAP * ~NOTFOUND' + (host ? ', EXCLUDE ' + host : ''), '--force-webrtc-ip-handling-policy=disable_non_proxied_udp', '--disable-quic'];
+// a bizonyíték: a böngésző saját naplója (--log-net-log) minden megnyitott kapcsolatról, a háttérben futókról is → { own: kapcsolat a tesztoldalhoz, tried: { elutasított név: darab }, bad: [ami nem lehetne] }
+async function network(file, base) {
+  const host = new URL(base).hostname, jobs = {}, socks = {}, udp = {}, tried = {}, bad = new Set(); let T = null, own = 0, whole = false;
+  const hostOf = u => { const m = /(?:https?|wss?):\/\/(\[[^\]]+\]|[^:/ ]+)/.exec(u || ''); return m ? m[1] : ''; };
+  for await (const line of readline.createInterface({ input: fs.createReadStream(file) })) {
+    if (!T) { const types = JSON.parse(line.replace(/,\s*$/, '') + '}').constants.logEventTypes; T = Object.fromEntries(Object.keys(types).map(k => [types[k], k])); continue; }
+    if (line.startsWith('"polledData"') || line.startsWith(']')) whole = true;
+    if (!line.startsWith('{"')) continue;
+    let e; try { e = JSON.parse(line.replace(/[\],\s]+$/, '')); } catch (x) { bad.add('olvashatatlan sor a hálózati naplóban'); continue; }
+    const k = T[e.type], a = e.params || {}, id = e.source.id;
+    if (k === 'SOCKET_POOL_CONNECT_JOB_CREATED') { const h = jobs[id] = hostOf(a.group_id); if (h !== host) tried[h] = (tried[h] || 0) + 1; }
+    if (k === 'TCP_CONNECT_JOB_CONNECTOR_CONNECT_START') socks[a.source_dependency.id] = jobs[id];
+    if (k === 'TCP_CONNECT' && a.address_list) { if (socks[id] === host) own++; else bad.add(`TCP ${a.address_list.join(', ')} (${socks[id] || 'ismeretlen cél'})`); }
+    if (k === 'UDP_CONNECT' && a.address) udp[id] = a.address;
+    if (k === 'UDP_BYTES_SENT' && !/:53$/.test(a.address || udp[id] || '')) bad.add('UDP ' + (a.address || udp[id] || 'ismeretlen cél'));
+    if (k === 'URL_REQUEST_START_JOB' && hostOf(a.url) === host && !a.url.startsWith(base)) bad.add('a tesztoldalon kívüli lap: ' + a.url);
+  }
+  if (!whole) bad.add('a hálózati napló csonka'); if (!own) bad.add('a hálózati napló a tesztoldalhoz sem mutat kapcsolatot, ezért nem bizonyít semmit');
+  return { own, tried, bad: [...bad] };
+}
+// a lapon fut: minden úton megpróbál kiszólni (kérés, kép, WebSocket, jelzés, WebRTC), és visszaadja, ami sikerült. A két Google-címen kívül mind fenntartott, senkihez nem tartozó cím (RFC 2606, 5737, 3849).
+const TARGETS = { urls: ['https://www.gstatic.com/generate_204', 'https://firestore.googleapis.com/', 'https://kulso.example/', 'https://192.0.2.7/', 'https://[2001:db8::7]/'], ice: ['stun:192.0.2.7:3478', 'stun:kulso.example:3478', 'turn:192.0.2.7:3478?transport=tcp'] };
+async function reach(t) {
+  const hit = [], wait = (p, ms) => Promise.race([p, new Promise(f => setTimeout(f, ms))]), yes = (how, u) => hit.push(how + ' ' + u);
+  const ice = async () => { const c = new RTCPeerConnection({ iceServers: t.ice.map(urls => ({ urls, username: 'a', credential: 'b' })) }); c.createDataChannel('x'); c.onicecandidate = e => e.candidate && / typ (srflx|relay)/.test(e.candidate.candidate) && yes('WebRTC', e.candidate.candidate); await c.setLocalDescription(await c.createOffer()); await new Promise(f => setTimeout(f, 2000)); c.close(); };
+  await Promise.all([...t.urls.flatMap(u => [wait(fetch(u, { mode: 'no-cors' }).then(() => yes('fetch', u), () => {}), 5000), wait(new Promise(f => { const i = new Image(); i.onload = () => { yes('kép', u); f(); }; i.onerror = f; i.src = u + '?kep'; }), 5000),
+    wait(new Promise(f => { const w = new WebSocket(u.replace(/^http/, 'ws')); w.onopen = () => { yes('WebSocket', u); f(); }; w.onerror = f; }), 5000), navigator.sendBeacon(u, 'x')]), window.RTCPeerConnection ? ice() : 0]);
+  return hit;
+}
+
 // prints: { állapot: { fájl: sha256 } } (keszit.js)
-// env: open(kind) → { page, close(), cached?() } · get(file) → { status, sha, headers } · ready(állapot): jöhet a váltás
+// env: open(kind) → { page, close() → a network() eredménye, cached?() } · get(file) → { status, sha, headers } · ready(állapot): jöhet a váltás
 async function measure(env, base, save, prints, opt, log) {
-  const t0 = Date.now(), at = () => Math.round((Date.now() - t0) / 1000), visits = [], probes = [], problems = [], phases = [];
+  const t0 = Date.now(), at = () => Math.round((Date.now() - t0) / 1000), visits = [], probes = [], problems = [], phases = [], net = { own: 0, tried: {} };
   const fail = m => { if (!problems.includes(m)) { problems.push(m); log('🔴 ' + m); } };
   const raw = p => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
+  const fileOf = u => decodeURIComponent(new URL(u).pathname).slice(new URL(base).pathname.length) || 'index.html', whole = (x, st) => x.got === WANT[st] && !!x.files['js/app.js'] && Object.values(x.files).every(v => v.includes(st));
+  const show = x => `${x.kind} · ${x.url} · ${x.got}${x.odd.length ? ' · más változatú fájl: ' + x.odd.join(', ') : ''}`;
   let round = 0, phase = 'regi', served = '';
 
   async function visitor(kind) {
-    const v = Object.assign(await env.open(kind), { kind, errors: [] });
+    const v = Object.assign(await env.open(kind), { kind, errors: [], got: new Map() });
     v.page.on('pageerror', e => /^HanziFlow: /.test(e.message) || v.errors.push(e.message.slice(0, 160)));
     v.page.on('framenavigated', f => { if (f === v.page.mainFrame()) v.errors.length = 0; });
+    // amit a látogató ténylegesen kapott: az utolsó oldalbetöltés minden saját fájljának tartalma, akárhonnan jött (hálózat, a böngésző gyorstára, Service Worker)
+    v.page.on('request', q => { if (q.isNavigationRequest() && q.frame() === v.page.mainFrame()) v.got = new Map(); });
+    v.page.on('response', r => { if (/^(document|script|stylesheet)$/.test(r.request().resourceType()) && r.url().startsWith(base)) v.got.set(r.url(), Promise.race([r.body().then(sha256, () => ''), sleep(5000)])); });
     if (kind !== 'új') { await v.page.goto(base + 'img/icon-192.png'); await v.page.evaluate(d => Object.keys(d).forEach(k => localStorage.setItem(k, typeof d[k] === 'string' ? d[k] : JSON.stringify(d[k]))), save); v.saved = await raw(v.page); }
     return v;
   }
+  const shut = async v => { const n = await v.close(); if (!n) return; net.own += n.own; Object.keys(n.tried).forEach(h => { net.tried[h] = (net.tried[h] || 0) + n.tried[h]; }); n.bad.forEach(m => fail(`nem igazolt elszigetelés: ${v.kind} · ${m}`)); };
   async function visit(v, url, stage) {
     let s = null, last = '', end = Date.now() + opt.wait;
     try { await v.page.goto(base + url, { waitUntil: 'load', timeout: 45000 }); } catch (e) { last = e.message.split('\n')[0]; }
     // az oldalőr egyszer magától újratölt: a végállapotot várjuk meg, két egyforma olvasással
     for (let same = 0, prev = ''; Date.now() < end && !last;) {
-      await sleep(opt.poll); let n = null; try { n = await v.page.evaluate(state); } catch (e) { prev = ''; same = 0; continue; }
+      await sleep(opt.poll); let n = null; try { n = await v.page.evaluate(READ); } catch (e) { prev = ''; same = 0; continue; }
       const key = JSON.stringify([n.page, n.app, n.started, n.halted, n.busy]); same = key === prev ? same + 1 : 0; prev = key; s = n; if (same && !n.busy) break;
     }
-    const x = { t: at(), phase, stage, kind: v.kind, url, got: verdict(s, v.errors), cached: v.cached ? v.cached() : s ? s.cached : 0, net: last || undefined, errors: v.errors.length ? v.errors.slice(0, 3) : undefined, seen: s ? `oldal ${s.page}, app.js ${s.app}${s.data.length ? ', eltérő adat: ' + s.data : ''}` : undefined };
+    const files = {}; for (const u of new Set([...s && s.started ? s.own.filter(u => u.startsWith(base)) : [], ...v.got.keys()])) { const f = fileOf(u), sha = await v.got.get(u), is = Object.keys(prints).filter(k => sha && prints[k][f] === sha); files[f] = files[f] ? files[f].filter(k => is.includes(k)) : is; }
+    const x = { t: at(), phase, stage, kind: v.kind, url, got: verdict(s, v.errors, files), files, odd: odd(s, files).map(f => `${f} (${files[f].join('/') || 'egyik változattal sem egyezik'})`), cached: v.cached ? v.cached() : s ? s.cached : 0, net: last || undefined, errors: v.errors.length ? v.errors.slice(0, 3) : undefined, seen: s ? `oldal ${s.page}, app.js ${s.app}${s.data.length ? ', eltérő adat: ' + s.data : ''}` : undefined };
     visits.push(x);
-    if (x.got === 'KEVERT' || x.got === 'hibás') fail(`${x.got}: ${v.kind} · ${url} · ${x.seen}${x.errors ? ' · ' + x.errors[0] : ''}`);
+    if (['KEVERT', 'hibás', 'ismeretlen'].includes(x.got)) fail(`${x.got}: ${v.kind} · ${url} · ${x.seen}${x.odd.length ? ' · más változatú fájl: ' + x.odd.join(', ') : ''}${x.errors ? ' · ' + x.errors[0] : ''}`);
     if (v.saved && s) { const miss = lost(v.saved, await raw(v.page).catch(() => v.saved)); if (miss.length) fail(`mentett haladás tűnt el: ${v.kind} · ${url} · ${miss.slice(0, 3).join(', ')}${miss.length > 3 ? ' …' : ''}`); }
     return x;
   }
@@ -75,26 +127,27 @@ async function measure(env, base, save, prints, opt, log) {
   }
   async function cycle(stage) {
     const n = round++, fresh = await visitor('új'), a = await Promise.all([visit(back, PAGES[n % PAGES.length], stage), visit(plain, PAGES[(n * 3 + 1) % PAGES.length], stage), visit(fresh, PAGES[(n * 5 + 2) % PAGES.length], stage), probe()]);
-    await fresh.close(); await sleep(opt.gap); return a.slice(0, 3);
+    await shut(fresh); await sleep(opt.gap); return a.slice(0, 3);
   }
-  const done = () => ({ ok: !problems.length, base, seconds: at(), problems, hits: visits.filter(x => x.kind === 'gyorstáras').reduce((n, x) => n + x.cached, 0), phases, visits, probes });
+  const done = () => ({ ok: !problems.length, base, seconds: at(), problems, hits: visits.filter(x => x.kind === 'gyorstáras').reduce((n, x) => n + x.cached, 0), net, phases, visits, probes });
   await probe(); if (served !== 'regi') { fail('a mérés elején nem a régi változat áll az oldalon: ' + served); return done(); }
+  // mielőtt az app egyáltalán elindulna: egy külön böngésző minden úton megpróbál kiszólni; sem a lap nem kaphat választ, sem a naplójában nem állhat más kapcsolat, mint a tesztoldalé
+  const scout = await visitor('új'); await scout.page.goto(base + 'img/icon-192.png').catch(e => fail('a tesztoldal nem nyílik meg: ' + e.message.split('\n')[0])); const hit = await scout.page.evaluate(reach, TARGETS); if (hit.length) fail('a mérő böngészője külső címet is elér: ' + hit.join(', '));
+  await shut(scout); if (problems.length) { fail('a mérés nem indul el'); return done(); }
   const back = await visitor('visszatérő'), plain = await visitor('gyorstáras');
-  // a Firebase és minden más külső cím legyen elérhetetlen, mielőtt az app egyáltalán elindulna
-  for (const v of [back, plain]) if (await v.page.evaluate(() => Promise.any(['https://www.gstatic.com/generate_204', 'https://firestore.googleapis.com/'].map(u => fetch(u, { mode: 'no-cors' }))).then(() => true, () => false))) fail('a mérő böngészője külső címet is elér, a mérés nem indul el');
-  if (problems.length) { await back.close(); await plain.close(); return done(); }
   // alapállapot: minden oldal egyszer a régi változattal, így a gyorstár és a Service Worker tára is megtelik
-  for (let i = 0; i < PAGES.length; i++) (await cycle('alap')).forEach(x => x.got === WANT.regi || fail(`a régi változat már a váltás előtt sem jó: ${x.kind} · ${x.url} · ${x.got}`));
+  for (let i = 0; i < PAGES.length; i++) (await cycle('alap')).forEach(x => whole(x, 'regi') || fail('a régi változat már a váltás előtt sem jó: ' + show(x)));
   for (const next of opt.steps) {
     log(`▶ JÖHET A VÁLTÁS: ${next}`); const asked = at(); env.ready(next);
     const limit = Date.now() + opt.arrive; while (served !== next && Date.now() < limit) await cycle('váltás → ' + next);
     if (served !== next) { fail(`a váltás nem érkezett meg: ${next}`); break; }
     phase = next; const p = { name: next, asked, from: at() }, t = Date.now(); phases.push(p); log(`  a kiszolgáló már az „${next}" változatot adja (${p.from}. mp)`);
     while (Date.now() - t < opt.settle) await cycle('átmenet');
-    p.settled = at(); while (Date.now() - t < opt.settle + opt.hold) (await cycle('nyugalom')).forEach(x => x.got === WANT[next] || fail(`a türelmi idő után sem a várt változat: ${next} · ${x.kind} · ${x.url} · ${x.got}`));
+    // darabszámhoz is kötve: lassú gépen az idő letelhetne egyetlen megnyitás nélkül, és a mérő ellenőrzés nélkül adna jó eredményt
+    p.settled = at(); for (let n = 0; n < opt.rounds || Date.now() - t < opt.settle + opt.hold; n++) (await cycle('nyugalom')).forEach(x => whole(x, next) || fail(`a türelmi idő után sem a várt változat: ${next} · ${show(x)}`));
     p.caches = await back.page.evaluate(() => caches.keys()).catch(() => []); if (env.updates && !p.caches.some(k => k.includes(SW[next]))) fail(`a Service Worker nem váltott: ${next} · ${p.caches}`);
   }
-  await back.close(); await plain.close();
+  await shut(back); await shut(plain);
   if (!done().hits) fail('a böngésző gyorstára egyszer sem adott fájlt, ezért ez a futás a gyorstárról semmit nem mond');
   return done();
 }
@@ -106,30 +159,42 @@ function switches(r) {
       x.at.push(i < 0 ? null : q[i].t - p.from); x.back.push(i < 0 ? 0 : q.slice(i).filter(q => !q[file].v.includes(p.name)).length); });
     return x; });
 }
+// látogatónként: a váltás kérésétől a következőig mikor kapta meg először a várt változat minden fájlját, és mikor kapott utoljára mást is (mp az sw.js váltásához képest)
+function received(r) {
+  return r.phases.flatMap((p, n) => ['visszatérő', 'gyorstáras', 'új'].map(kind => {
+    const next = r.phases[n + 1], x = r.visits.filter(v => v.kind === kind && v.got !== 'hálózat' && v.t >= p.asked && (!next || v.t < next.asked)), full = v => v.got !== 'megállt' && !!v.files['js/app.js'] && Object.values(v.files).every(f => f.includes(p.name)), last = x.filter(v => !full(v)).pop(), first = x.find(full);
+    return { name: p.name, kind, visits: x.length, files: x.reduce((n, v) => n + Object.keys(v.files).length, 0), first: first ? first.t - p.from : null, last: last ? last.t - p.from : null };
+  }));
+}
 function report(r) {
   const L = [`# Gyorstár-mérés: ${r.ok ? 'nincs hiba' : '🔴 hiba'}`, '', `Cím: ${r.base} · ${Math.round(r.seconds / 60)} perc · ${r.visits.length} oldalmegnyitás · a böngésző gyorstárából adott fájl: ${r.hits}`, ''];
   if (r.problems.length) L.push('## Hibák', '', ...r.problems.map(x => '- ' + x), '');
-  L.push('## Mit kapott a látogató', '', '| Szakasz | Látogató | megnyitás | régi | új | megállt | kevert | hibás | hálózat |', '|---|---|---:|---:|---:|---:|---:|---:|---:|');
-  for (const ph of ['regi', 'uj', 'vissza']) for (const st of ['alap', 'átmenet', 'nyugalom', 'váltás → uj', 'váltás → vissza']) for (const k of ['visszatérő', 'gyorstáras', 'új']) { const x = r.visits.filter(v => v.phase === ph && v.stage === st && v.kind === k), c = g => x.filter(v => v.got === g).length; if (x.length) L.push(`| ${ph} · ${st} | ${k} | ${x.length} | ${c('régi')} | ${c('új')} | ${c('megállt')} | ${c('KEVERT')} | ${c('hibás')} | ${c('hálózat')} |`); }
-  const stops = r.visits.filter(v => v.got === 'megállt'); L.push('', `„Töltsd újra" lap: ${stops.length}${stops.length ? '. Példák: ' + stops.slice(0, 5).map(x => `${x.t}. mp ${x.kind} ${x.url} (${x.seen})`).join('; ') : ''}`, '', '## Mikor váltott a kiszolgáló', '', '| Fájl | ' + r.phases.map(p => p.name + ' (mp)').join(' | ') + ' | Cache-Control | utána visszaesett |', '|---|' + r.phases.map(() => '---:|').join('') + '---|---:|');
+  L.push('## Mit kapott a látogató', '', '| Szakasz | Látogató | megnyitás | régi | új | megállt | kevert | hibás | ismeretlen | hálózat |', '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|');
+  for (const ph of ['regi', 'uj', 'vissza']) for (const st of ['alap', 'átmenet', 'nyugalom', 'váltás → uj', 'váltás → vissza']) for (const k of ['visszatérő', 'gyorstáras', 'új']) { const x = r.visits.filter(v => v.phase === ph && v.stage === st && v.kind === k), c = g => x.filter(v => v.got === g).length; if (x.length) L.push(`| ${ph} · ${st} | ${k} | ${x.length} | ${c('régi')} | ${c('új')} | ${c('megállt')} | ${c('KEVERT')} | ${c('hibás')} | ${c('ismeretlen')} | ${c('hálózat')} |`); }
+  const stops = r.visits.filter(v => v.got === 'megállt'); L.push('', `„Töltsd újra" lap: ${stops.length}${stops.length ? '. Példák: ' + stops.slice(0, 5).map(x => `${x.t}. mp ${x.kind} ${x.url} (${x.seen}; más változatú fájl: ${x.odd.join(', ') || 'nincs'})`).join('; ') : ''}`, '');
+  L.push('## Milyen változatú fájlokat kapott a látogató', '', 'Minden megnyitásnál a ténylegesen kapott HTML-, JS- és CSS-fájlok tartalmából (SHA-256), akárhonnan jöttek.', '', '| Váltás | Látogató | megnyitás | azonosított fájl | először minden fájl jó (mp) | utoljára más is volt köztük (mp) |', '|---|---|---:|---:|---:|---:|', ...received(r).map(x => `| ${x.name} | ${x.kind} | ${x.visits} | ${x.files} | ${x.first === null ? '–' : x.first} | ${x.last === null ? '–' : x.last} |`));
+  const ran = {}; r.visits.filter(v => ['régi', 'új'].includes(v.got)).forEach(v => v.odd.forEach(f => { const k = `${v.got} oldal · ${f} · ${v.kind}`; ran[k] = (ran[k] || 0) + 1; }));
+  L.push('', `Futó oldal más változatú fájllal (stíluslap, vagy régi oldal új adatfájllal): ${Object.keys(ran).length ? '' : 'nem volt'}`, ...Object.keys(ran).map(k => `- ${k}: ${ran[k]}×`), '');
+  L.push('## Elszigetelés', '', `Kapcsolat a tesztoldalhoz: ${r.net.own} · elutasított külső nevek: ${Object.keys(r.net.tried).map(h => `${h} (${r.net.tried[h]}×)`).join(', ') || 'nem volt'}. Minden más kapcsolat a hibák között állna.`, '', '## Mikor váltott a kiszolgáló', '', '| Fájl | ' + r.phases.map(p => p.name + ' (mp)').join(' | ') + ' | Cache-Control | utána visszaesett |', '|---|' + r.phases.map(() => '---:|').join('') + '---|---:|');
   switches(r).forEach(x => L.push(`| \`${x.file}\` | ${x.at.map(t => t === null ? '–' : t).join(' | ')} | ${(r.probes.find(q => q[x.file].cc) || { [x.file]: {} })[x.file].cc || '–'} | ${x.back.join(' / ')} |`));
   L.push('', '## Amit ez nem mér', '', '- Csak Chromium, egyetlen hálózati helyről. Safari, Firefox és valódi telefon nincs benne.', '- Belépés és szinkron nem fut: a másolatban használhatatlan Firebase-beállítás áll.', '- A mérő az oldalakat nyitja meg, nem tanul végig kört.');
   return L.join('\n') + '\n';
 }
-module.exports = { measure, report, switches, verdict, lost, PAGES, FILES, SW };
+module.exports = { measure, report, switches, received, network, seal, reach, dataId, READ, sha256 };
 
 if (require.main === module) (async () => {
   const base = process.argv[2] || '', u = /^https:\/\/[^/]+\.github\.io\/[^/]+\/$/.test(base) && new URL(base);
   if (!u) { console.error('Használat: node meres.js https://<fiók>.github.io/<tesztrepó>/'); process.exit(2); }
   if (/^\/(hanziflow|nihoncore)\/$/i.test(u.pathname)) { console.error('Ez az élő oldal: a mérés itt nem futhat.'); process.exit(2); }
-  const { chromium } = require('playwright'), rules = `MAP * ~NOTFOUND, EXCLUDE ${u.hostname}`;
+  const { chromium } = require('playwright');
   const env = {
     updates: true, ready() {},
     async open(kind) {
-      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hf-meres-')), ctx = await chromium.launchPersistentContext(dir, { headless: true, locale: 'hu-HU', serviceWorkers: kind === 'gyorstáras' ? 'block' : 'allow', args: ['--host-resolver-rules=' + rules] });
-      return { page: ctx.pages()[0] || await ctx.newPage(), close: async () => { await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); } };
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hf-meres-')), log = path.join(dir, 'halozat.json'), ctx = await chromium.launchPersistentContext(path.join(dir, 'profil'), { headless: true, locale: 'hu-HU', serviceWorkers: kind === 'gyorstáras' ? 'block' : 'allow', args: seal(u.hostname).concat('--log-net-log=' + log) });
+      return { page: ctx.pages()[0] || await ctx.newPage(), close: async () => { await ctx.close(); const n = await network(log, base); fs.rmSync(dir, { recursive: true, force: true }); return n; } };
     },
-    async get(f) { const r = await fetch(base + f, { headers: { 'user-agent': 'gyorstar-meres' } }); return { status: r.status, sha: crypto.createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex'), headers: Object.fromEntries(r.headers) }; }
+    // csak a tesztoldal fájljait kéri; átirányítást nem követ, mert az más címre is vihetné
+    async get(f) { const r = await fetch(base + f, { redirect: 'error', headers: { 'user-agent': 'gyorstar-meres' } }); return { status: r.status, sha: sha256(Buffer.from(await r.arrayBuffer())), headers: Object.fromEntries(r.headers) }; }
   };
   const own = f => JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
   const r = await measure(env, base, own('mentes.json'), own('lenyomat.json'), REAL, m => console.log(new Date().toISOString().slice(11, 19), m)), md = report(r);

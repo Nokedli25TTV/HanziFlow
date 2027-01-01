@@ -98,7 +98,8 @@ A teljes 2.0-hoz ugyanez a védelem kell (feladat: L-07).
 
 🔴 **Valódi GitHub Pagesen a gyorstár-védelmet még nem ellenőriztük** (L-14, nyitott; a user megerősítette, 2026-12-27). Minden eddigi próba utánozza a gyorstárat, a zöld eredményük a valódi próbát **nem helyettesíti**.
 A próba készlete elkészült (`kiadas/gyorstar/`, leírás: `kiadas/gyorstar/README.md`): külön, eldobható tesztrepóban méri végig a régi → új → visszaállított váltást, a `main`, az élő oldal és a Firebase érintése nélkül.
-Csak hálózat nélkül, szándékos hibákkal kipróbálva. Lefuttatásához a user külön engedélye és egy új, nyilvános tesztrepó kell.
+Csak utánzott kiszolgálóval, szándékos hibákkal kipróbálva. A user átnézése után (2027-01-01) a mérő javítva: a kötőjeles adatfájlokat is a teljes nevükkel azonosítja, látogatónként a ténylegesen kapott fájlok változatát is ellenőrzi,
+és a böngésző saját hálózati naplójával igazolja, hogy a tesztoldalon kívül máshová nem kapcsolódott. Lefuttatásához a user külön engedélye és egy új, nyilvános tesztrepó kell.
 
 ## 6. Átmenet, visszaállítás, két változat együtt
 

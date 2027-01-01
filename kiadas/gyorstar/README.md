@@ -14,17 +14,53 @@ a kiadási ág (fa `e9421e47`) → vissza a régire, új verziószámmal. Közbe
 | kevert változat elindul | hányszor és mikor jelenik meg a „Töltsd újra az oldalt" lap |
 | egy oldal elszáll | melyik fájl mikor váltott a kiszolgálón, és visszaesett-e a régire |
 | mentett haladás tűnik el | mit ír a `Cache-Control` fejléc |
-| 15 perc türelmi idő után sem a várt változat jön | |
-| a váltás elmarad, vagy a gyorstár egyszer sem adott fájlt (a mérés semmitmondó) | |
+| 15 perc türelmi idő után sem a **teljes** várt változat jön: az oldal minden HTML-, JS- és CSS-fájlja számít, és mindhárom látogató mind a nyolc oldalt megnyitja | futó oldal más változatú stíluslappal: melyik látogatónál, hányszor |
+| egy látogató olyan fájlt kap, amely egyik változattal sem egyezik, vagy nem olvasható | régi oldal és régi app új adatfájllal (ez a terv 5. pontja szerint hibátlan) |
+| a váltás elmarad, vagy a gyorstár egyszer sem adott fájlt (a mérés semmitmondó) | melyik látogató mikor kapta meg először a teljes új változatot, és mikor kapott utoljára mást is |
+| a mérő böngészője a tesztoldalon kívül bárhová kapcsolódott | |
+
+**Két külön mérés, egyik sem helyettesíti a másikat.** A kiszolgáló oldaláról a mérő nyolc fájl lenyomatát kéri le rendszeresen: ebből látszik, mikor váltott a GitHub Pages. A látogató oldaláról minden megnyitásnál
+az oldal **ténylegesen kapott** fájljainak tartalmából számol lenyomatot, akár a hálózatról, akár a böngésző gyorstárából, akár a Service Workertől jöttek. Így az is kiderül, ha a kiszolgáló már az újat adja, de az
+egyik látogatónál régi fájl ragadt.
 
 ## Miért kell külön védelem a tesztoldalra
 
 A fiók minden projektoldala egy webcímen osztozik (`nokedli25ttv.github.io`), ezért **közös a tárolójuk is**. Ha valaki a saját böngészőjében nyitná meg a tesztoldalt, az app a valódi HanziFlow-haladását látná és
 írná, a Service Worker pedig az élő app offline tárát törölné. Ezért:
 
-- **Emberzár:** minden oldal legelső scriptje csak a mérő böngészőjét engedi tovább. Bárki más egy rövid szöveget lát, és semmi nem fut le.
-- **Firebase nélkül:** a másolatban használhatatlan beállítás áll. A készítő megáll, ha az éles projekt azonosítója bárhol megmaradna. A mérő böngészője a tesztoldalon kívül más címet nem ér el, és ezt induláskor ellenőrzi.
+- **Emberzár:** minden oldal legelső scriptje a `navigator.webdriver` jelet nézi. Normál, nem automatizált böngészőben az app nem indul el: egy rövid szöveg látszik, és más script nem fut le.
+- **Firebase nélkül:** a másolatban használhatatlan beállítás áll. A készítő megáll, ha az éles projekt azonosítója bárhol megmaradna.
 - A mérő az élő oldal címén nem indul el.
+
+🔴 **Az emberzár nem biztonsági határ.** Véletlen megnyitás ellen véd, szándékos megkerülés ellen nem: a `navigator.webdriver` értékét a böngésző mondja magáról. Automatizált böngészőben (Selenium, Playwright, Puppeteer),
+illetve kézzel vagy bővítménnyel módosított böngészőben az app elindul. Ha ilyen böngészőben valódi HanziFlow-haladás van, a tesztoldal azt is eléri. Más haladásához ott sem fér hozzá, mert a tároló böngészőnként külön
+van, a Firebase-beállítás pedig használhatatlan. Ezért a tesztoldal címét ne add tovább, automatizált böngésződet saját profillal ne nyisd meg rajta, és a mérés után töröld a tesztrepót.
+
+## Mi garantálja, hogy a mérő böngészője máshová nem jut ki
+
+A mérő induláskor két valódi címet is megpróbál elérni (`www.gstatic.com`, `firestore.googleapis.com`). Ez a két próba önmagában a többi címről semmit nem mond. A garanciát az alábbi kapcsolók adják (`seal()`, `meres.js`),
+és a böngésző saját naplója igazolja.
+
+| Út | Mi zárja el |
+|---|---|
+| Minden TCP-kapcsolat: kérés, kép, betű, script, WebSocket, jelzés, Service Worker, a böngésző saját háttérkérései | `--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE <a tesztoldal gazdagépe>`: a hálózati réteg minden nevet és minden IP-címet „nem létezik"-re fordít, még kapcsolódás előtt |
+| WebRTC IP-címre, UDP-n | `--force-webrtc-ip-handling-policy=disable_non_proxied_udp`. A névtiltás ezt **nem** fogja meg: a mérő első változatában ez az út nyitva volt. Az app nem használ WebRTC-t, adat ezen nem ment ki. |
+| QUIC (HTTP/3), UDP-n | `--disable-quic`. Így UDP-csomag csak névfeloldásra mehet ki (53-as port), és csak a tesztoldal nevével. |
+| A gépen beállított proxy | a névtiltás a proxy nevére is érvényes. Ilyen gépen a tesztoldal sem érhető el, tehát a mérés el sem indul. |
+| A mérő Node-része | egyetlen `fetch` van benne, a tesztoldal címére; átirányítást nem követ |
+
+**A bizonyíték a hálózati napló** (`--log-net-log`), nem a két próbacím. Minden mérő böngésző naplózza az összes megnyitott kapcsolatát, a mérő pedig bezáráskor végignézi:
+
+- Minden TCP-kapcsolatnak a tesztoldal gazdagépéhez kell tartoznia, UDP-csomag csak névfeloldás lehet. Bármi más hiba, a címmel együtt.
+- Ugyanazon a gazdagépen a tesztoldal mappáján kívüli lap is hiba. A névtiltás gazdagépre szól, ezért az élő HanziFlow-t önmagában nem zárná el.
+- Csonka vagy olvashatatlan napló, illetve olyan, amelyben a tesztoldalhoz sincs kapcsolat, nem számít igazolásnak: ez is hiba.
+
+Az app csak ezután indulhat el. Előbb egy külön böngésző próbál minden úton kiszólni (a két fenti címre, és senkihez nem tartozó, fenntartott nevekre és IP-címekre), és a naplójának is tisztának kell lennie.
+
+**Ami így is nyitva marad:** a tesztoldal nevének feloldása és maga a tesztoldal. A garancia a mérő böngészőire szól; a munkafolyamat többi lépése (a Playwright telepítése, a melléklet feltöltése) a GitHub gépén rendes
+hálózattal fut, és ott az app nem indul el.
+
+## Mi változik az app fájljaiban
 
 Az app többi fájlja betűre a valódi. Az emberzár az oldalakat módosítja, a `js`, a `css` és az `sw.js` fájlokat nem (kivétel az `auth.js` fenti beállítása).
 
@@ -56,7 +92,24 @@ A három `main` nevű feltöltés a **tesztrepó** ágára megy. Force push egyi
 - Belépés és szinkron nem fut; ezek próbája a külön Firebase-projekt (`tesztkornyezet/README.md`).
 - Az oldalakat megnyitja, de nem tanul végig kört. Ezt a kiadási ág `atmenet.js` próbája végzi, utánzott gyorstárral.
 
+## Ismert korlát: kötőjeles adatfájlnév
+
+A mérő a kötőjeles adatfájlokat (`course-hsk1.js`, `pinyin-words.js`) is a teljes nevükkel azonosítja, ahogy a recept. A mostani kiadási fában nincs ilyen fájl, a munkaágon viszont nyolc van. Mielőtt a védelem oda kerülne,
+két további helyet javítani kell, ezek **nem** ennek a készletnek a részei:
+
+- `kiadas/arculat.js`: a recept kötőjeles névből érvénytelen JavaScript-sort írna (`var HANZIFLOW_ID_COURSE-HSK1 = …`);
+- `kiadas/oldalor.js`: az oldalőr ugyanazt a rövidítő mintát használja, mint korábban a mérő, ezért jó fájlnál is megállítaná az appot.
+
 ## A készlet saját próbája
 
-`node kiadas/gyorstar/proba.js` (kb. 1 perc, hálózat nélkül): az emberzár mindkét változat minden oldalán, és tíz eset a mérőre. A rendes váltást elfogadja, a kilenc szándékosan elrontottat
-jelzi. A GitHub Pagest itt utánozzuk, ezért ez a valódi próbát nem váltja ki.
+`node kiadas/gyorstar/proba.js` (kb. másfél perc). Egy része külön is futtatható, például: `node kiadas/gyorstar/proba.js azonosító`.
+
+| Rész | Mit ellenőriz |
+|---|---|
+| `azonosító` | a mérő névképzése a recept tényleges képletével egyezik; valódi lapon a kötőjeles fájlok jó és régi változata; a korábbi hibás mintával ugyanez elbukik |
+| `elszigetelés` | név, IPv4, IPv6, WebSocket, kép, jelzés és WebRTC sem jut ki; a napló minden szándékosan nyitva hagyott rést jelez |
+| `emberzár` | mindkét változat minden oldalán normál böngészőben semmi nem fut, a tároló betűre változatlan |
+| `mérő` | a rendes váltást elfogadja, a szándékosan elrontottat jelzi |
+| `látogató` | a kiszolgáló mindenütt az újat adja, de az egyik látogató régi vagy ismeretlen fájlt kap: ezt is jelzi |
+
+A böngésző közben csak zárt helyi portokra és fenntartott nevekre próbálkozik, külső címet nem ér el. A GitHub Pagest itt utánozzuk, ezért ez a valódi próbát nem váltja ki.
