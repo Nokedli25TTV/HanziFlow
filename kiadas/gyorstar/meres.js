@@ -63,32 +63,70 @@ function lost(a, b) {
 //   WebRTC      IP-címre UDP-n névfeloldás nélkül is küldene, ezért külön kapcsoló zárja
 //   QUIC        kikapcsolva: így a böngészőnek semmire nem kell UDP
 const seal = host => ['--host-resolver-rules=MAP * ~NOTFOUND' + (host ? ', EXCLUDE ' + host : ''), '--force-webrtc-ip-handling-policy=disable_non_proxied_udp', '--disable-quic'];
-// A bizonyíték a böngésző saját naplója (--log-net-log) minden kapcsolatáról, a háttérben futókról is. Ami nem a tesztoldalé, vagy nem azonosítható egyértelműen, az hiba.
-//   Névfeloldás: ebben a Chromiumban az operációs rendszer végzi. A naplóban ezért a feloldandó név áll (HOST_RESOLVER_MANAGER_JOB), DNS-csomag nem. Egyetlen név engedett, a tesztoldalé.
-//   A böngésző saját UDP-forgalma tehát sosem jogos, az 53-as portra sem (a puszta helyi portfoglalás nem forgalom: nincs célja és csomagja); a beépített névfeloldójának (DNS_TRANSACTION) sem szabad megszólalnia.
-//   Egyetlen megnevezett kivétel a V6CHECK: a Chromium így nézi meg, van-e a gépnek IPv6-útvonala. Egy UDP-socketet erre a címre állít, csomagot nem küld (IPv6-os gépet utánozva megmérve); ha mégis küldene, hiba.
-const V6CHECK = '[2001:4860:4860::8888]:443';
+// A bizonyíték a böngésző saját naplója (--log-net-log); a naplózásból kimaradó utak: README.md, „Amit a napló nem mutat". Ami nem a tesztoldalé, vagy nem azonosítható egyértelműen, az hiba. Az események összetartozását a naplóba írt függőség (source_dependency) adja,
+// nem az, hogy a sorszámuk vagy a címük egyezik: a két függvény a rögzített Chromium eseménysorát várja, és minden eltérésre, hiányra, befejezetlen sorra hibát ad.
+const CHECK = 'HOST_RESOLVER_MANAGER_IPV6_REACHABILITY_CHECK', JOB = 'HOST_RESOLVER_MANAGER_JOB', TASK = 'HOST_RESOLVER_SYSTEM_TASK', V6CHECK = '[2001:4860:4860::8888]:443';
+const seq = s => s.ev.map(x => x.k + ['', '+', '-'][x.p]).join(' '), of = (s, k, p) => s.ev.filter(x => x.k === k && (p === undefined || x.p === p));
+const dep = (all, x) => { const d = x && x.a.source_dependency, s = d && all.get(d.id); return s && s.kind === d.type ? s : null; };      // a hivatkozott forrás, ha a naplóban is ott van, ugyanolyan fajtaként
+const hostOf = u => (/(?:https?|wss?):\/\/(\[[^\]]+\]|[^:/ ]+)/.exec(u || '') || [])[1] || '', nameOf = u => hostOf(u) || (/^(\[[^\]]+\]|[^:/ ]+)/.exec(u || '') || [])[1] || '';      // a csoport neve előtaggal is állhat: „pm/https://…"
+// UDP-socketek. Jogos kettő van: amelyiknek se célja, se csomagja; és a Chromium IPv6-vizsgálata: van-e a gépnek IPv6-útvonala. Az utóbbinál a V6CHECK cím önmagában kevés (ugyanide más is kapcsolódhat), az egész láncnak egyeznie kell:
+//   kérelmező → UDP_CLIENT_SOCKET → UDP_SOCKET: megnyitás, a cím beállítása, útvonal esetén a saját cím kiolvasása, lezárás, és semmi más; utána a kérelmező legelső eseménye maga a vizsgálat eredménye, és egy eredmény csak egy socketet igazol.
+function sockets(all, add) {
+  const used = new Set(), paired = new Set(), last = s => s.ev[s.ev.length - 1].n; let v6 = 0;
+  for (const u of all.values()) if (u.type === 'UDP_SOCKET' || u.ev.some(x => x.k.startsWith('UDP_'))) {
+    const c = dep(all, u.ev[0]), r = c && dep(all, c.ev[0]), line = seq(u), to = c && of(c, 'SOCKET_CONNECT')[0], next = r && r.ev.find(x => x.n > u.ev[0].n); if (c) paired.add(c);
+    const check = !!next && next.k === CHECK && next.a.cached === false && last(u) < next.n && last(c) < next.n && !used.has(next); if (check) used.add(next);
+    if (!to && (c || !u.ev[0].a.source_dependency) && /^SOCKET_ALIVE\+( UDP_LOCAL_ADDRESS)* SOCKET_ALIVE-$/.test(line)) continue;
+    if (check && c.type === 'UDP_CLIENT_SOCKET' && seq(c) === 'SOCKET_ALIVE+ SOCKET_OPEN SOCKET_CONNECT SOCKET_ALIVE-' && line === `SOCKET_ALIVE+ UDP_CONNECT+ UDP_CONNECT-${u.ev[2] && u.ev[2].a.net_error ? '' : ' UDP_LOCAL_ADDRESS'} SOCKET_ALIVE-` && to.a.address === V6CHECK && u.ev[1].a.address === V6CHECK) { v6++; continue; }
+    const where = [...new Set(u.ev.concat(to || []).filter(x => x.k !== 'UDP_LOCAL_ADDRESS' && x.a.address).map(x => x.a.address))].join(', '), sent = of(u, 'UDP_BYTES_SENT').length;
+    add(`UDP ${where || 'nem azonosítható cél'} · ${sent ? `${sent} elküldött csomag ugyanezen a socketen` : 'nem igazolható, hogy ez csak az IPv6-útvonal vizsgálata'}`);
+  }
+  for (const c of all.values()) if (c.type === 'UDP_CLIENT_SOCKET' && (!paired.has(c) || (!of(c, 'SOCKET_CONNECT').length && seq(c) !== 'SOCKET_ALIVE+ SOCKET_OPEN SOCKET_ALIVE-'))) add('UDP: összekapcsolhatatlan vagy hiányos eseménysor');
+  for (const s of all.values()) if (of(s, CHECK).some(x => x.a.cached !== true && !used.has(x))) add('UDP: az IPv6-vizsgálathoz nincs meg a socketje');
+  return v6;
+}
+// Névfeloldás: ebben a Chromiumban az operációs rendszer végzi, a naplóban DNS-csomag nincs. A név a feladatnál (JOB) áll, a rendszer kérdezése (TASK) név nélküli, ezért a kettőt össze kell kötni:
+//   TASK → JOB          a kérdés forrása maga a feladat, vagy függőséggel rá mutat, és a kérdés a feladat kezdete és vége közé esik. A közös sorszám tehát se nem szükséges, se nem elég.
+//   JOB ↔ kérelmező     kölcsönös hivatkozás, és a kérelmezőnél is ugyanannak a névnek kell állnia
+// → hány végig összekötött feloldás adott címet a tesztoldal nevére (a félbeszakított nem hiba, de nem is igazolás)
+function names(all, host, add) {
+  const M = 'HOST_RESOLVER_MANAGER_', ATTACH = M + 'JOB_ATTACH', REQUEST = M + 'JOB_REQUEST_ATTACH', CREATE = M + 'CREATE_JOB', SEQUENCE = M + 'TASK_SEQUENCE_CREATED', found = new Map(), made = new Map(); let asked = 0;
+  const during = (s, x) => s && of(s, JOB, 1).some(b => b.n < x.n) && !of(s, JOB, 2).some(e => e.n < x.n) ? s : null, back = (s, k, to) => of(s, k).some(x => dep(all, x) === to);
+  for (const s of all.values()) {
+    const t = of(s, TASK), got = t.filter(x => x.p === 2 && (x.a.address_list || x.a.net_error)).length; if (!t.length) continue;
+    const owner = during(s, t[0]) || during(dep(all, t[0]), t[0]) || during(dep(all, s.ev[0]), t[0]), tries = t.length % 2 === 0 && t.every((x, i) => i % 2 || of(s, M + 'ATTEMPT_STARTED').some(y => y.n > x.n && y.n < t[i + 1].n));
+    if (owner && tries && of(s, M + 'ATTEMPT_FINISHED').length >= got && t.every((x, i) => x.p === 1 + i % 2 && during(owner, x))) found.set(owner, (found.get(owner) || 0) + t.filter(x => (x.a.address_list || []).length).length);
+    else add('névfeloldás: összekapcsolhatatlan vagy befejezetlen rendszerszintű feloldás');
+  }
+  for (const s of all.values()) if (of(s, JOB).length) {
+    const begin = of(s, JOB, 1), name = nameOf(begin.length && begin[0].a.host), from = [begin[0], ...of(s, REQUEST)].map(x => dep(all, x)), ran = of(s, M + 'JOB_STARTED').length > 0; if (from[0]) made.set(from[0], (made.get(from[0]) || 0) + 1);
+    if (name !== host) add('névfeloldás: ' + (name || 'nem azonosítható név'));
+    const asks = q => q.ev.some(x => (x.k === 'SOCKET_POOL_CONNECT_JOB_CREATED' ? hostOf(x.a.group_id) : x.k === M + 'REQUEST' ? nameOf(x.a.host) : '') === name);
+    const whole = begin.length === 1 && of(s, JOB).length === 2 && of(s, JOB, 2).length === 1 && from.length > 1 && from.every(q => q && back(q, ATTACH, s) && asks(q)) && ran === found.has(s);
+    if (!whole) add(`névfeloldás: ${name || 'nem azonosítható név'} · összekapcsolhatatlan vagy hiányos eseménysor`); else if (name === host && found.get(s)) asked++;
+  }
+  for (const q of all.values()) if (of(q, CREATE).length !== (made.get(q) || 0) || of(q, SEQUENCE).length < of(q, ATTACH).length || of(q, CHECK).length < of(q, SEQUENCE).length || of(q, ATTACH).some(x => { const j = dep(all, x); return !j || !of(j, JOB, 1).length || !back(j, REQUEST, q); })) add('névfeloldás: a kéréshez nincs meg a feladata');
+  return asked;
+}
 // → { own: kapcsolat a tesztoldalhoz, asked: a neve feloldva, v6: az IPv6-útvonal vizsgálata, servers: a gépen beállított névkiszolgálók, tried: { a tiltás által elutasított név: darab }, bad: [ami nem lehetne] }
 async function network(file, base) {
-  const host = new URL(base).hostname, jobs = {}, socks = {}, udp = {}, named = {}, tried = {}, bad = new Set(), servers = new Set(); let T = null, own = 0, asked = 0, v6 = 0, whole = false;
-  const hostOf = u => { const m = /(?:https?|wss?):\/\/(\[[^\]]+\]|[^:/ ]+)/.exec(u || ''); return m ? m[1] : ''; };
-  for await (const line of readline.createInterface({ input: fs.createReadStream(file) })) {
-    if (!T) { const types = JSON.parse(line.replace(/,\s*$/, '') + '}').constants.logEventTypes; T = Object.fromEntries(Object.keys(types).map(k => [types[k], k])); continue; }
+  const host = new URL(base).hostname, jobs = {}, socks = {}, tried = {}, bad = new Set(), servers = new Set(), all = new Map(), KEEP = /^(UDP_|SOCKET_(ALIVE|OPEN|CONNECT)$|HOST_RESOLVER_|SOCKET_POOL_CONNECT_JOB_CREATED$)/; let T = null, kinds = null, own = 0, n = 0, v6 = 0, asked = 0, whole = false;
+  const flip = o => Object.fromEntries(Object.keys(o).map(k => [o[k], k]));
+  try { for await (const line of readline.createInterface({ input: fs.createReadStream(file) })) {
+    if (!T) { const c = JSON.parse(line.replace(/,\s*$/, '') + '}').constants; T = flip(c.logEventTypes); kinds = flip(c.logSourceType); continue; }
     if (line.startsWith('"polledData"') || line.startsWith(']')) whole = true;
     if (!line.startsWith('{"')) continue;
     let e; try { e = JSON.parse(line.replace(/[\],\s]+$/, '')); } catch (x) { bad.add('olvashatatlan sor a hálózati naplóban'); continue; }
-    const k = T[e.type], a = e.params || {}, id = e.source.id;
+    const k = T[e.type] || 'ismeretlen', a = e.params || {}, id = e.source.id;
+    if (!all.has(id)) all.set(id, { id, kind: e.source.type, type: kinds[e.source.type], born: e.source.start_time, ev: [] });
+    const src = all.get(id); if (src.kind !== e.source.type || src.born !== e.source.start_time) bad.add('ellentmondó forrásazonosító a hálózati naplóban'); src.ev.push({ n: n++, k, p: e.phase, a: KEEP.test(k) ? a : {} });
     if (k === 'SOCKET_POOL_CONNECT_JOB_CREATED') { const h = jobs[id] = hostOf(a.group_id); if (h !== host) tried[h] = (tried[h] || 0) + 1; }
     if (k === 'TCP_CONNECT_JOB_CONNECTOR_CONNECT_START') socks[a.source_dependency.id] = jobs[id];
     if (k === 'TCP_CONNECT' && a.address_list) { if (socks[id] === host) own++; else bad.add(`TCP ${a.address_list.join(', ')} (${socks[id] || 'ismeretlen cél'})`); }
-    if (k === 'HOST_RESOLVER_MANAGER_JOB' && e.phase !== 2) { const n = (/^(?:\w+:\/\/)?(\[[^\]]+\]|[^:/ ]+)/.exec(a.host || '') || [])[1]; named[id] = true; if (n === host) asked++; else bad.add('névfeloldás: ' + (n || 'nem azonosítható név')); }
     if (/^(DNS_TRANSACTION|HOST_RESOLVER_DNS_TASK)/.test(k) && e.phase !== 2) bad.add('a böngésző saját névfeloldója is dolgozott' + (a.hostname ? ': ' + a.hostname : ''));
-    if (k === 'HOST_RESOLVER_SYSTEM_TASK' && !named[id]) bad.add('névfeloldás: nem azonosítható név');
     if (k === 'DNS_CONFIG_CHANGED') (a.nameservers || []).forEach(x => servers.add(x));
-    if (k === 'UDP_CONNECT' && a.address) udp[id] = a.address;
-    if (k === 'UDP_CONNECT' && a.address === V6CHECK) v6++; else if (/^UDP_(?!LOCAL_ADDRESS)/.test(k) && e.phase !== 2) bad.add('UDP ' + (a.address || udp[id] || 'nem azonosítható cél'));
     if (k === 'URL_REQUEST_START_JOB' && hostOf(a.url) === host && !a.url.startsWith(base)) bad.add('a tesztoldalon kívüli lap: ' + a.url);
-  }
+  } v6 = sockets(all, x => bad.add(x)); asked = names(all, host, x => bad.add(x)); } catch (e) { bad.add('a hálózati napló nem olvasható: ' + (e.code || e.name)); }
   if (!whole) bad.add('a hálózati napló csonka'); if (!own) bad.add('a hálózati napló a tesztoldalhoz sem mutat kapcsolatot, ezért nem bizonyít semmit');
   if (own && !asked && !/(^|\.)localhost$/.test(host)) bad.add('a tesztoldal nevének feloldása nincs a naplóban, ezért a névellenőrzés nem bizonyít semmit');      // a localhost az egyetlen név, amelyhez a böngésző nem kérdez
   return { own, asked, v6, servers: [...servers], tried, bad: [...bad] };
@@ -173,7 +211,7 @@ async function measure(env, base, save, prints, opt, log) {
     p.caches = await back.page.evaluate(() => caches.keys()).catch(() => []); if (env.updates && !p.caches.some(k => k.includes(SW[next]))) fail(`a Service Worker nem váltott: ${next} · ${p.caches}`);
   }
   await shut(back); await shut(plain);
-  // mérésenként, nem böngészőnként: néhány böngésző a beállítást még a naplózás indulása előtt olvassa be (megmérve: 2–8%), ott a bejegyzés hiányzik
+  // mérésenként, nem böngészőnként: a böngésző a beállítást már a naplózás indulása előtt is beolvashatja, ilyenkor a bejegyzés hiányzik
   if (net.asked && !net.servers.length) fail('a névfeloldás célja nem ismert: egyik naplóban sincs beállított névkiszolgáló');
   if (!saves) fail('a mentett haladást a mérő egyszer sem ellenőrizte');
   if (!done().hits) fail('a böngésző gyorstára egyszer sem adott fájlt, ezért ez a futás a gyorstárról semmit nem mond');
@@ -204,7 +242,7 @@ function report(r) {
   const ran = {}; r.visits.filter(v => ['régi', 'új'].includes(v.got)).forEach(v => v.odd.forEach(f => { const k = `${v.got} oldal · ${f} · ${v.kind}`; ran[k] = (ran[k] || 0) + 1; }));
   L.push('', `Futó oldal más változatú fájllal (stíluslap, vagy régi oldal új adatfájllal): ${Object.keys(ran).length ? '' : 'nem volt'}`, ...Object.keys(ran).map(k => `- ${k}: ${ran[k]}×`), '');
   L.push('## Mentett haladás', '', `${r.saves.checks} megnyitás után visszaolvasva, mindig mind a ${r.saves.keys} kulcs. Minden mentett értéknek változatlannak kell lennie; az eltérés a hibák között állna.`, '');
-  L.push('## Elszigetelés', '', `Kapcsolat a tesztoldalhoz: ${r.net.own} · a tesztoldal nevének feloldása: ${r.net.asked} · elutasított külső nevek: ${Object.keys(r.net.tried).map(h => `${h} (${r.net.tried[h]}×)`).join(', ') || 'nem volt'}. Minden más kapcsolat, UDP-forgalom és névfeloldás a hibák között állna.`, '', `A névfeloldás csomagját az operációs rendszer küldi, a célcímét a böngésző naplója nem látja. A gépen beállított névkiszolgáló: ${r.net.servers.join(', ') || 'nem ismert'}. IPv6-útvonal vizsgálata, csomag küldése nélkül: ${r.net.v6}×.`, '', '## Mikor váltott a kiszolgáló', '', '| Fájl | ' + r.phases.map(p => p.name + ' (mp)').join(' | ') + ' | Cache-Control | utána visszaesett |', '|---|' + r.phases.map(() => '---:|').join('') + '---|---:|');
+  L.push('## Elszigetelés', '', `Kapcsolat a tesztoldalhoz: ${r.net.own} · a tesztoldal nevének feloldása: ${r.net.asked} · elutasított külső nevek: ${Object.keys(r.net.tried).map(h => `${h} (${r.net.tried[h]}×)`).join(', ') || 'nem volt'}. Minden más, a naplóban szereplő kapcsolat, UDP-csomag és névfeloldás a hibák között állna.`, '', `A névfeloldás csomagját az operációs rendszer küldi, a célcímét a böngésző naplója nem látja. A gépen beállított névkiszolgáló: ${r.net.servers.join(', ') || 'nem ismert'}. IPv6-útvonal vizsgálata, csomag küldése nélkül: ${r.net.v6}×.`, '', '## Mikor váltott a kiszolgáló', '', '| Fájl | ' + r.phases.map(p => p.name + ' (mp)').join(' | ') + ' | Cache-Control | utána visszaesett |', '|---|' + r.phases.map(() => '---:|').join('') + '---|---:|');
   switches(r).forEach(x => L.push(`| \`${x.file}\` | ${x.at.map(t => t === null ? '–' : t).join(' | ')} | ${(r.probes.find(q => q[x.file].cc) || { [x.file]: {} })[x.file].cc || '–'} | ${x.back.join(' / ')} |`));
   L.push('', '## Amit ez nem mér', '', '- Csak Chromium, egyetlen hálózati helyről. Safari, Firefox és valódi telefon nincs benne.', '- Belépés és szinkron nem fut: a másolatban használhatatlan Firebase-beállítás áll.', '- A mérő az oldalakat nyitja meg, nem tanul végig kört.');
   return L.join('\n') + '\n';

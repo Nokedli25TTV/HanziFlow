@@ -99,8 +99,8 @@ A teljes 2.0-hoz ugyanez a védelem kell (feladat: L-07).
 🔴 **Valódi GitHub Pagesen a gyorstár-védelmet még nem ellenőriztük** (L-14, nyitott; a user megerősítette, 2026-12-27). Minden eddigi próba utánozza a gyorstárat, a zöld eredményük a valódi próbát **nem helyettesíti**.
 A próba készlete elkészült (`kiadas/gyorstar/`, leírás: `kiadas/gyorstar/README.md`): külön, eldobható tesztrepóban méri végig a régi → új → visszaállított váltást, a `main`, az élő oldal és a Firebase érintése nélkül.
 Csak utánzott kiszolgálóval, szándékos hibákkal kipróbálva. A user átnézése után (2027-01-01) a mérő javítva: a kötőjeles adatfájlokat is a teljes nevükkel azonosítja, látogatónként a ténylegesen kapott fájlok változatát is ellenőrzi,
-és a böngésző saját hálózati naplójával igazolja, hogy a tesztoldalon kívül máshová nem kapcsolódott, és más nevet nem kérdezett meg. A mentett haladásnak már minden értékét összeveti, nem csak azt, megvan-e még.
-Egy korlát marad: a tesztoldal nevét az operációs rendszer oldja fel, az ő DNS-csomagjának célcímét a mérő nem látja. Lefuttatásához a user külön engedélye és egy új, nyilvános tesztrepó kell.
+és a böngésző saját hálózati naplójában ellenőrzi, hogy a tesztoldalon kívül máshová nem kapcsolódott, és más nevet nem kérdezett meg. A mentett haladásnak már minden értékét összeveti, nem csak azt, megvan-e még.
+A napló nem teljes: a tesztoldal nevét az operációs rendszer oldja fel, az ő DNS-csomagjának célcímét a mérő nem látja, és a Chromium sem ír fel mindent (README, „Amit a napló nem mutat"). Az IPv6-vizsgálat kivétele csak utánzott IPv6-os gépen próbált. Lefuttatásához a user külön engedélye és egy új, nyilvános tesztrepó kell.
 
 ## 6. Átmenet, visszaállítás, két változat együtt
 

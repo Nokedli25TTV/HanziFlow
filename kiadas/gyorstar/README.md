@@ -30,8 +30,8 @@ után újra kiolvassa, és az **összes értéket** összeveti az eredetivel: a 
 és a beállítást is.
 
 - A mérő nem tanul, csak oldalakat nyit. Ezért minden mentett értéknek változatlannak kell maradnia, és a meglévő kulcsokban új kör, lépés vagy kártya sem keletkezhet.
-- **Két kulcs bővülhet**, de meglévő értéke nem változhat: `lesson_pos_v1` (hol tart a leckében) és `path_seen_v1` (mely lépéseket látta az úton). Ezeket az app puszta megnyitáskor is írja. Ez mérésből jön, nem feltételezés:
-  a régi és az új app 15 oldalát végignyitva a többi tizenegy kulcs betűre azonos maradt.
+- **Két kulcs bővülhet**, de meglévő értéke nem változhat: `lesson_pos_v1` (hol tart a leckében) és `path_seen_v1` (mely lépéseket látta az úton). Ezeket az app puszta megnyitáskor is írja.
+  A többi tizenegy kulcsra nincs kivétel: ha a rendes váltás közben bármelyikük egyetlen értéke változna, a készlet saját próbája (`mérő`) elbukna.
 - Ha a tároló nem olvasható vissza, az is hiba.
 - **Nem vizsgálja**, hogy az app milyen új, a próbamentésben nem szereplő kulcsot hoz létre, és azt sem, hogy a tanulás közbeni mentés jó-e.
 
@@ -51,34 +51,53 @@ van, a Firebase-beállítás pedig használhatatlan. Ezért a tesztoldal címét
 ## Mi garantálja, hogy a mérő böngészője máshová nem jut ki
 
 A mérő induláskor két valódi címet is megpróbál elérni (`www.gstatic.com`, `firestore.googleapis.com`). Ez a két próba önmagában a többi címről semmit nem mond. A garanciát az alábbi kapcsolók adják (`seal()`, `meres.js`),
-és a böngésző saját naplója igazolja.
+és a mérő a böngésző saját naplójából ellenőrzi. A napló sem teljes, a korlátai lentebb állnak.
 
 | Út | Mi zárja el |
 |---|---|
 | Minden TCP-kapcsolat: kérés, kép, betű, script, WebSocket, jelzés, Service Worker, a böngésző saját háttérkérései | `--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE <a tesztoldal gazdagépe>`: a hálózati réteg minden nevet és minden IP-címet „nem létezik"-re fordít, még kapcsolódás előtt |
-| WebRTC IP-címre, UDP-n | `--force-webrtc-ip-handling-policy=disable_non_proxied_udp`. A névtiltás ezt **nem** fogja meg: a mérő első változatában ez az út nyitva volt. Az app nem használ WebRTC-t, adat ezen nem ment ki. |
+| WebRTC IP-címre, UDP-n | `--force-webrtc-ip-handling-policy=disable_non_proxied_udp`. A névtiltás ezt **nem** fogja meg. Az app nem használ WebRTC-t. |
 | QUIC (HTTP/3), UDP-n | `--disable-quic`. Így a böngészőnek semmire nem kell UDP-csomagot küldenie. |
 | Névfeloldás | a névtiltás miatt a tesztoldal nevén kívül minden más név még a kérdés előtt elbukik |
-| A gépen beállított proxy | a névtiltás a proxy nevére is érvényes. Ilyen gépen a tesztoldal sem érhető el, tehát a mérés el sem indul. |
+| A gépen beállított proxy | a névtiltás a proxy nevére is érvényes. Ilyen gépen a tesztoldal sem érhető el, tehát a mérés nem igazolt. |
 | A mérő Node-része | egyetlen `fetch` van benne, a tesztoldal címére; átirányítást nem követ |
 
-**A bizonyíték a hálózati napló** (`--log-net-log`), nem a két próbacím. Minden mérő böngésző naplózza az összes megnyitott kapcsolatát, a mérő pedig bezáráskor végignézi:
+**A bizonyíték a hálózati napló** (`--log-net-log`), nem a két próbacím. Minden mérő böngésző naplózza a hálózati eseményeit, a mérő pedig bezáráskor végignézi (`network()`, `meres.js`):
 
 - Minden TCP-kapcsolatnak a tesztoldal gazdagépéhez kell tartoznia. Bármi más hiba, a címmel együtt.
-- Névfeloldás csak a tesztoldal nevére indulhat. Más név, illetve név nélküli bejegyzés hiba.
-- A böngésző egyetlen UDP-csomagot sem küldhet, az 53-as portra sem. A névfeloldást ugyanis az operációs rendszer végzi, a böngésző saját névfeloldója nem működik; ha mégis megszólal, az is hiba.
-- **Egyetlen megnevezett kivétel:** a Chromium induláskor megnézi, van-e a gépnek IPv6-útvonala. Ehhez egy UDP-socketet a `[2001:4860:4860::8888]:443` címre állít, de csomagot nem küld (IPv6-os gépet utánozva megmérve; a fejlesztői
-  gépen nincs IPv6). A mérő ezt megszámolja és kiírja. Ugyanez egyetlen csomaggal, vagy bármely más címre vagy kapura már hiba.
-- Ha egy naplóban kapcsolat van, de a tesztoldal nevének feloldása nincs, a mérés nem zöld.
-- Ha egyik naplóban sincs meg a gép beállított névkiszolgálója, a mérés nem zöld. Böngészőnként ez nem várható el: 2–8%-uk a beállítást még a naplózás indulása előtt olvassa be. Kapcsolat ugyanígy nem maradt ki: 40
-  böngésző kapcsolódásait a naplótól függetlenül is figyelve mind ott volt a naplóban.
+- Névfeloldás csak a tesztoldal nevére indulhat. Az összekapcsolhatatlan vagy befejezetlen is hiba (lásd lent).
+- A naplóban egyetlen elküldött UDP-csomag sem állhat, az 53-as portra sem. A névfeloldást az operációs rendszer végzi; ha a böngésző saját névfeloldója szólal meg, az is hiba.
+- Ha egy naplóban kapcsolat van, de a tesztoldal nevének teljes feloldása nincs, a mérés nem zöld.
+- Ha egyik naplóban sincs meg a gép beállított névkiszolgálója, a mérés nem zöld. Elég, ha egy böngészőében megvan.
 - Ugyanazon a gazdagépen a tesztoldal mappáján kívüli lap is hiba. A névtiltás gazdagépre szól, ezért az élő HanziFlow-t önmagában nem zárná el.
 - Csonka vagy olvashatatlan napló, illetve olyan, amelyben a tesztoldalhoz sincs kapcsolat, nem számít igazolásnak: ez is hiba.
 
+**Hogyan tartoznak össze az események.** A napló minden eseménye egy forráshoz tartozik (sorszám és fajta), és egy forrás egy másikra hivatkozhat (`source_dependency`). A mérő ezeket a hivatkozásokat követi:
+
+| Mit köt össze | Mikor fogadja el |
+|---|---|
+| a rendszer kérdezése (`HOST_RESOLVER_SYSTEM_TASK`, név nélkül) → a feladat (`HOST_RESOLVER_MANAGER_JOB`, itt áll a név) | a kérdés forrása maga a feladat, vagy hivatkozik rá, **és** a kérdés a feladat kezdete és vége közé esik. A rögzített Chromiumban a kettő forrása közös, de a közös sorszám önmagában nem elég, és nem is feltétel |
+| a feladat ↔ a kapcsolat, amely kérte | mindkettő a másikra hivatkozik, és mindkettőnél ugyanaz a név áll |
+| az IPv6-vizsgálat: kérelmező → `UDP_CLIENT_SOCKET` → `UDP_SOCKET` | lásd a következő bekezdést |
+
+**Egyetlen megnevezett UDP-kivétel: a Chromium IPv6-vizsgálata.** Névfeloldás előtt megnézi, van-e a gépnek IPv6-útvonala: egy UDP-socketet a `[2001:4860:4860::8888]:443` címre állít, kiolvassa a saját címét, és lezárja. A cím egyezése önmagában nem
+elég. A mérő csak akkor fogadja el, ha a naplóban az egész lánc megvan, pontosan ebben a sorrendben, a socketen más esemény nincs, és a kérelmező legközelebbi eseménye maga a vizsgálat eredménye
+(`HOST_RESOLVER_MANAGER_IPV6_REACHABILITY_CHECK`, `cached: false`). Egy eredmény egy socketet igazol. Egyetlen csomag, más kapu, hiányzó láncszem vagy ismeretlen esemény már hiba. Ezért IPv6-os gépen a mérés akkor is piros lehet, ha
+a Chromium csak másképp naplóz, mint a rögzített változat (Playwright 1.63.0).
+
 Az app csak ezután indulhat el. Előbb egy külön böngésző próbál minden úton kiszólni (a két fenti címre, és senkihez nem tartozó, fenntartott nevekre és IP-címekre), és a naplójának is tisztának kell lennie.
 
-**Amit a mérő nem tud igazolni: a DNS-csomag célcímét.** A tesztoldal nevét az operációs rendszer oldja fel, és a böngésző naplója az ő csomagját nem látja. A jelentés ezért a gépen beállított névkiszolgáló címét írja ki; azt,
-hogy a kérdés onnan hová jut tovább, senki nem ellenőrzi. Ami ellenőrzött: a böngésző egyetlen nevet kérdez meg, a tesztoldalét, és maga nem küld DNS-csomagot.
+### Amit a napló nem mutat
+
+- **A DNS-csomag célcíme.** A tesztoldal nevét az operációs rendszer oldja fel, és a böngésző naplója az ő csomagját nem látja. A jelentés ezért a gépen beállított névkiszolgáló címét írja ki; azt, hogy a kérdés onnan hová jut tovább, senki
+  nem ellenőrzi.
+- **A WebRTC útvonalnézése.** A lezárt böngésző is a `8.8.8.8:53` és a `[2001:4860:4860::8888]:53` címre állíthat egy-egy UDP-socketet, csomag nélkül; a Chromium ezt nem írja a naplójába.
+- **A helyi hálózatra szóló mDNS** (`224.0.0.251:5353`). WebRTC-zár nélkül a Chromium ide küld is, és ez sincs a naplójában. A zárral nem küld.
+
+Az utóbbi kettőt a készlet saját próbája mutatja meg, egy a naplótól független megfigyelővel (`utanzat.c`): az a böngésző tényleges hálózati hívásait írja fel, és a lezárt böngészőnél egyetlen UDP-küldést sem talál. A valódi mérésben ez a
+megfigyelő nem fut: ott az mDNS-t a WebRTC-zár tartja vissza, de ezt a napló nem igazolja. Amit maga a Chromium teljesen kihagy a naplójából, azt a mérő sem veheti észre.
+
+**Az IPv6 csak utánzott gépen próbált.** A fejlesztői gépen nincs IPv6, ezért a próba IPv6-os gépet mutat a valódi Chromiumnak (útvonallal és anélkül). A böngésző hívásai és naplója valódiak, a gép válaszai nem; valódi IPv6-hálózaton ez még nem futott.
 
 **Ami így is nyitva marad:** a tesztoldal nevének feloldása és maga a tesztoldal. A garancia a mérő böngészőire szól; a munkafolyamat többi lépése (a Playwright telepítése, a melléklet feltöltése) a GitHub gépén rendes
 hálózattal fut, és ott az app nem indul el.
@@ -125,16 +144,18 @@ két további helyet javítani kell, ezek **nem** ennek a készletnek a részei:
 
 ## A készlet saját próbája
 
-`node kiadas/gyorstar/proba.js` (kb. két perc). Egy része külön is futtatható, például: `node kiadas/gyorstar/proba.js azonosító`.
+`node kiadas/gyorstar/proba.js` (kb. két perc). Egy része külön is futtatható, például: `node kiadas/gyorstar/proba.js azonosító`. Az `elszigetelés`, a `névfeloldás` és az `IPv6` együtt fut, és C-fordító kell hozzájuk (`cc`); nélküle a próba hibát jelez.
 
 | Rész | Mit ellenőriz |
 |---|---|
 | `azonosító` | a mérő névképzése a recept tényleges képletével egyezik; valódi lapon a kötőjeles fájlok jó és régi változata; a korábbi hibás mintával ugyanez elbukik |
-| `elszigetelés` | név, IPv4, IPv6, WebSocket, kép, jelzés és WebRTC sem jut ki; a napló minden szándékosan nyitva hagyott rést jelez |
-| `névfeloldás` | (az `elszigetelés` résszel együtt fut) külső név valódi feloldása hiba; kiegészített vagy átírt valódi naplóval: külső DNS-cím, ismeretlen cél, név nélküli kérdés, a böngésző saját névfeloldója és a hiányos napló is hiba; mérés közben egyetlen böngésző ilyen találata is pirosra állítja az eredményt |
+| `elszigetelés` | név, IPv4, IPv6, WebSocket, kép, jelzés, WebRTC és beállított proxy útján sem jut ki; a napló minden szándékosan nyitva hagyott rést jelez; a naplótól független megfigyelő sem lát UDP-küldést |
+| `névfeloldás` | valódi naplóval: a tesztoldal neve rendben, külső név hiba, félbeszakadt feloldás nem igazolás. Szerkesztett valódi naplóval: a feloldás mind a 13 eseménye egyenként törölve, más forrás alá téve, onnantól levágva; kérdés feladat nélkül, lezárt vagy nem létező feladattal; külső DNS-cím. Mérés közben egyetlen böngésző ilyen találata is pirosra állítja az eredményt |
+| `IPv6` | valódi naplóval: a vizsgálat elfogadva; ugyanerre a címre, ugyanazon a socketen **ténylegesen küldött** csomag hiba (a Chromium QUIC-kel küldi, a megfigyelő ugyanannyit számol, mint a napló). Szerkesztett valódi naplóval: küldés a vizsgálat saját socketjén, a lezárása után, ismeretlen socketen; a lánc minden eseménye egyenként törölve, áthelyezve, levágva; más kapu; lánc nélküli cím |
 | `mentés` | a próbamentés minden értéke egyenként elrontva és törölve: mindet jelzi; öt eset böngészőben is, ahol az app egyetlen értéket ront el, vagy a tároló nem olvasható |
 | `emberzár` | mindkét változat minden oldalán normál böngészőben semmi nem fut, a tároló betűre változatlan |
 | `mérő` | a rendes váltást elfogadja, a szándékosan elrontottat jelzi |
 | `látogató` | a kiszolgáló mindenütt az újat adja, de az egyik látogató régi vagy ismeretlen fájlt kap: ezt is jelzi |
 
-A böngésző közben csak zárt helyi portokra és fenntartott nevekre próbálkozik, külső oldalt nem ér el. Egy eset szándékosan feloldat egy fenntartott, senkihez nem tartozó nevet (`kulso.example`), ez a kérdés a gép névkiszolgálójáig jut. A GitHub Pagest itt utánozzuk, ezért ez a valódi próbát nem váltja ki.
+A böngésző közben csak zárt helyi portokra és fenntartott nevekre próbálkozik, külső oldalt nem ér el. Ahol a próba valamit szándékosan nyitva hagy, ott az `utanzat.c` tartja bent a forgalmat: a névfeloldást is ez válaszolja meg, névkiszolgálót
+nem kérdez, és a 127.0.0.0/8 tartományon kívülre nem enged kapcsolatot. Azt nem látja, ha egy program a libc megkerülésével, közvetlen rendszerhívással küldene. A GitHub Pagest itt utánozzuk, ezért ez a valódi próbát nem váltja ki.
