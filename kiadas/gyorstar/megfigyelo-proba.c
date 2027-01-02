@@ -6,7 +6,6 @@
 #include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <linux/io_uring.h>
 #include <netdb.h>
 #include <pthread.h>
 #include <resolv.h>
@@ -36,13 +35,6 @@ static int pass(int f) {      // egy leíró átadása más folyamatnak (SCM_RIG
   int p[2], s, z = -1; char b = 'x', k[CMSG_SPACE(sizeof f)] = { 0 }; struct iovec i = { &b, 1 }; struct msghdr m = { .msg_iov = &i, .msg_iovlen = 1, .msg_control = k, .msg_controllen = sizeof k }; if (socketpair(AF_UNIX, SOCK_STREAM, 0, p)) return -1;
   pid_t c = fork(); if (!c) { close(f); close(p[0]); if (recvmsg(p[1], &m, 0) != 1) _exit(1); memcpy(&z, CMSG_DATA(CMSG_FIRSTHDR(&m)), sizeof z); _exit(send(z, "x", 1, 0) == 1 ? 0 : 1); }
   struct cmsghdr *h = CMSG_FIRSTHDR(&m); h->cmsg_level = SOL_SOCKET; h->cmsg_type = SCM_RIGHTS; h->cmsg_len = CMSG_LEN(sizeof f); memcpy(CMSG_DATA(h), &f, sizeof f); int good = sendmsg(p[0], &m, 0) == 1; close(f); close(p[0]); close(p[1]); waitpid(c, &s, 0); return good ? s : -1;
-}
-static long ring(int f) {      // egy küldés io_uringon át
-  struct io_uring_params p = { 0 }; int r = syscall(SYS_io_uring_setup, 4, &p); if (r < 0) return -2;
-  char *sq = mmap(0, p.sq_off.array + p.sq_entries * 4, 3, MAP_SHARED, r, IORING_OFF_SQ_RING), *cq = mmap(0, p.cq_off.cqes + p.cq_entries * sizeof(struct io_uring_cqe), 3, MAP_SHARED, r, IORING_OFF_CQ_RING);
-  struct io_uring_sqe *q = mmap(0, p.sq_entries * sizeof *q, 3, MAP_SHARED, r, IORING_OFF_SQES); memset(q, 0, sizeof *q); q->opcode = IORING_OP_SEND; q->fd = f; q->addr = (unsigned long)"x"; q->len = 1;
-  *(unsigned *)(sq + p.sq_off.array) = 0; __sync_synchronize(); *(unsigned *)(sq + p.sq_off.tail) += 1; if (syscall(SYS_io_uring_enter, r, 1, 1, IORING_ENTER_GETEVENTS, 0, 0) < 0) return -1;
-  return ((struct io_uring_cqe *)(cq + p.cq_off.cqes))->res;
 }
 static void reuse(const char *name, int how) {      // a socket leírójának sorszámát egy fájl kapja meg: amit oda írunk, annak a fájlban a helye
   char file[] = "hf-leiro-XXXXXX", b[16] = ""; int f = socket(AF_INET6, SOCK_DGRAM, 0), g, same, ok; long w; struct sockaddr_in6 d = far6(1); connect(f, A(d)); g = mkstemp(file); unlink(file);
@@ -107,9 +99,8 @@ int main(void) {
   // több szál egyszerre: minden küldés a naplóban van, és egyetlen fájlírás sem vész el
   { pthread_t t[TH + 4]; char a[60], n[60]; for (long i = 0; i < TH + 4; i++) pthread_create(t + i, 0, i < TH ? talker : writer, (void *)i); for (int i = 0; i < TH + 4; i++) pthread_join(t[i], 0); out("12 szál egyszerre: hiba és elveszett fájlírás nélkül", "fájl", "-", 0, 0, !bad);
     for (int i = 0; i < TH; i++) { snprintf(n, sizeof n, "%d. szál, IPv4", i + 1); snprintf(a, sizeof a, "127.0.0.1:%d", 20000 + i); out(n, "send", a, 0, 3 * ROUND / 2, 1); snprintf(n, sizeof n, "%d. szál, ál-IPv6", i + 1); snprintf(a, sizeof a, "[2001:db8::%x]:%d", 21000 + i, 21000 + i); out(n, "send", a, 0, 3 * ROUND / 2, 1); } }
-  // amit a megfigyelő nem lát, de a rendszermag tanúja igen: ezért nem a megfigyelő a határ
+  // amit a megfigyelő nem lát, de a rendszermag tanúja igen: ezért nem a megfigyelő a határ. Az io_uringot sem látná, de a névtérben az egyáltalán nem használható (zaras-proba.c)
   f = udp(); d[0] = far(41); r = syscall(SYS_sendto, f, "x", 1, 0, A(d[0])); sent("VAKFOLT: közvetlen rendszerhívás", 41, 1, 0, r, 1); close(f);
-  f = to(42); r = ring(f); if (r == -2) out("VAKFOLT: io_uring (ezen a gépen tiltva, nem próbálható)", "fájl", "-", 0, 0, 1); else sent("VAKFOLT: io_uring", 42, 1, 0, r, 1); close(f);
   f = to(43); { FILE *s = fdopen(f, "w"); fputs("x", s); r = fclose(s); } sent("VAKFOLT: a libc belső küldése (stdio)", 43, 1, 0, r, 0);
   for (int i = 0; i < 25; i++) if (!fork()) { ask(i); _exit(0); }
   while (wait(0) > 0) { }

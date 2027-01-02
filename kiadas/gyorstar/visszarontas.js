@@ -1,15 +1,16 @@
 #!/usr/bin/env node
-// A próba próbája: node kiadas/gyorstar/visszarontas.js   (kb. egy perc; egy része: … visszarontas.js mérő | megfigyelő; a mérő részéhez a typescript csomag is kell)
+// A próba próbája: node kiadas/gyorstar/visszarontas.js   (kb. két perc; egy része: … visszarontas.js mérő | igmp | megfigyelő; a mérő és az igmp részhez a typescript csomag is kell)
 // 1. mérő: a meres.js hálózati részének (sockets, names, network és segédeik) minden feltételét gépileg, válogatás nélkül elrontjuk, és megnézzük, hogy a proba.js jelzi-e. Ugyanazt a friss böngészőfelvételt értékeli ki minden elrontott mérő.
 //    A viszonyítási alap a c64895d állapota (visszarontas-alap.json): 305 elrontásból 234-et jelzett; 12 bizonyítottan hiányzó próba volt, 59 pedig bizonytalan: ezeknél senki nem igazolta, hogy az elrontott feltétel számít-e.
 //    A bizonytalan eset itt sem lesz megoldott attól, hogy a többi zöld: külön, tételesen áll a jelentésben, és csak az kerül ki közülük, amelyiket már egy próba jelzi.
-// 2. megfigyelő: az utanzat.c minden elfogott függvényét egyenként kivesszük, és a megfigyelo-proba.c-nek ezt észre kell vennie.
-// Hiba (piros kilépés): ha egy korábban jelzett elrontást, a 12 eset valamelyikét vagy egy kivett függvényt a próba nem jelez, vagy ha a 12 eset valamelyikét nem a neki szánt próba fogja meg.
+// 2. igmp: az igmp.js (az egyetlen megengedett csomag szabálya) minden feltétele ugyanígy elrontva; itt nincs bizonytalan eset, mindegyiket jeleznie kell valamelyik szerkesztett csomagnak.
+// 3. megfigyelő: az utanzat.c minden elfogott függvényét egyenként kivesszük, és a megfigyelo-proba.c-nek ezt észre kell vennie.
+// Hiba (piros kilépés): ha egy korábban jelzett elrontást, a 12 eset valamelyikét, az igmp.js egy elrontását vagy egy kivett függvényt a próba nem jelez, vagy ha a 12 eset valamelyikét nem a neki szánt próba fogja meg.
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
-const { compile, enter, inside, prove } = require('./nevter'), METER = path.join(__dirname, 'meres.js'), PARTS = /^(seq|of|dep|hostOf|nameOf|sockets|names|network)$/, ADDS = /^(add|bad\.add|used\.add|paired\.add|made\.set|found\.set|servers\.add)$/;
+const { compile, build, enter, inside, prove } = require('./nevter'), METER = path.join(__dirname, 'meres.js'), PARTS = /^(seq|of|dep|hostOf|nameOf|sockets|names|network)$/, ADDS = /^(add|bad\.add|used\.add|paired\.add|made\.set|found\.set|servers\.add)$/, RULES = path.join(__dirname, 'igmp.js');
 
 // minden elrontás a program szerkezetéből: és/vagy egyik oldala, összehasonlítás megfordítva és a határán, feltételes kifejezés egyik ága, jegyzés kihagyva, every ↔ some, tagadás elhagyva → [{ n, a, b, to, hol, mi }]
-function mutants(src) {
+function mutants(src, parts = PARTS, adds = ADDS) {
   let ts; try { ts = require('typescript'); } catch (e) { throw new Error('a mérő visszarontásához a typescript csomag kell (npm i -g typescript, és NODE_PATH=$(npm root -g))'); }
   const sf = ts.createSourceFile('meres.js', src, 99, true), K = ts.SyntaxKind, all = [], T = n => n.getText(sf), line = n => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1, add = (n, to, mi, fn) => all.push({ n: all.length + 1, a: n.getStart(sf), b: n.getEnd(), to, hol: `${fn}:${line(n)}`, mi: mi.replace(/\s+/g, ' ') });
   const walk = (n, fn) => {
@@ -18,14 +19,14 @@ function mutants(src) {
     const flip = { [K.EqualsEqualsEqualsToken]: '!==', [K.ExclamationEqualsEqualsToken]: '===', [K.LessThanToken]: '>=', [K.GreaterThanToken]: '<=', [K.GreaterThanEqualsToken]: '<' }[op], edge = { [K.LessThanToken]: '<=', [K.GreaterThanToken]: '>=', [K.GreaterThanEqualsToken]: '>' }[op];
     if (flip) add(n, `${T(n.left)} ${flip} ${T(n.right)}`, `megfordítva: ${T(n)}`, fn); if (edge) add(n, `${T(n.left)} ${edge} ${T(n.right)}`, `határ: ${T(n)} → ${edge}`, fn);
     if (ts.isConditionalExpression(n)) { add(n, `(${T(n.whenTrue)})`, `?: mindig az első: ${T(n)}`, fn); add(n, `(${T(n.whenFalse)})`, `?: mindig a második: ${T(n)}`, fn); }
-    if (ts.isCallExpression(n) && ADDS.test(T(n.expression))) add(n, '0', `hívás ki: ${T(n)}`, fn);
+    if (ts.isCallExpression(n) && adds.test(T(n.expression))) add(n, '0', `hívás ki: ${T(n)}`, fn);
     if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && /^(every|some)$/.test(n.expression.name.text)) add(n.expression.name, n.expression.name.text === 'every' ? 'some' : 'every', `${n.expression.name.text} helyett a másik: ${T(n)}`, fn);
     if (ts.isPrefixUnaryExpression(n) && n.operator === K.ExclamationToken) add(n, `!!(${T(n.operand)})`, `tagadás ki: ${T(n)}`, fn); ts.forEachChild(n, x => walk(x, fn));
   };
-  sf.forEachChild(n => { if (ts.isFunctionDeclaration(n) && n.name && PARTS.test(n.name.text)) walk(n.body, n.name.text); if (ts.isVariableStatement(n)) n.declarationList.declarations.forEach(d => { if (d.initializer && PARTS.test(T(d.name))) walk(d.initializer, T(d.name)); }); }); return all;
+  sf.forEachChild(n => { if (ts.isFunctionDeclaration(n) && n.name && parts.test(n.name.text)) walk(n.body, n.name.text); if (ts.isVariableStatement(n)) n.declarationList.declarations.forEach(d => { if (d.initializer && parts.test(T(d.name))) walk(d.initializer, T(d.name)); }); }); return all;
 }
-// az elrontott mérő betöltése az eredeti helyén, hogy a saját fájljait megtalálja
-const load = text => { const Module = require('module'), m = new Module(METER); m.filename = METER; m.paths = Module._nodeModulePaths(__dirname); m._compile(text, METER); return m.exports.network; };
+// az elrontott fájl betöltése az eredeti helyén, hogy a saját fájljait megtalálja
+const loaded = (file, text) => { const Module = require('module'), m = new Module(file); m.filename = file; m.paths = Module._nodeModulePaths(__dirname); m._compile(text, file); return m.exports; }, load = text => loaded(METER, text).network;
 async function judge({ text, rec, box }) { const red = []; try { await require('./proba').sealTest(rec, load(text), (ok, name) => { if (!ok) red.push(name); }, box); return { red }; } catch (e) { return { red, threw: e.message }; } }
 if (!isMainThread) { parentPort.on('message', async m => parentPort.postMessage(m ? Object.assign({ n: m.n }, await judge({ text: m.text, rec: workerData.rec, box: workerData.box })) : process.exit(0))); return; }
 
@@ -49,6 +50,12 @@ async function meter(witness) {
   now.forEach(x => { const r = got.get(x.n); console.log(`   most már jelzi  ${x.n}. ${x.hol} · ${clip(x.mi)}\n        próba: ${r.red[0] || 'kivétel: ' + r.threw}`); }); still.forEach(x => console.log(`   bizonytalan     ${x.n}. ${x.hol} · ${clip(x.mi)}`));
   console.log(`\nMÉRŐ összesen: ${all.length} elrontás = ${all.filter(caught).length} jelzett${threw ? ` (ebből ${threw} kivétellel)` : ''} + ${all.filter(m => !caught(m)).length} nem jelzett`); return { wrong, unsure: still.length };
 }
+// az egyetlen megengedett csomag szabálya: szerkesztett csomagokkal, böngésző nélkül
+function rules() {
+  const src = fs.readFileSync(RULES, 'utf8'), all = mutants(src, /^(sum|parse|judge)$/, /^(say|no|bad\.push|records\.push)$/), red = text => { const list = []; try { require('./proba').igmpTest(loaded(RULES, text), (ok, name) => { if (!ok) list.push(name); }); } catch (e) { list.push('kivétel: ' + e.message); } return list; };
+  const sound = red(src); if (sound.length) throw new Error('az ép igmp.js-sel sem hibátlan a próba: ' + sound.join(' | ')); const miss = all.filter(m => !red(src.slice(0, m.a) + m.to + src.slice(m.b)).length);
+  console.log(`\nIGMP · ${all.length} gépi elrontás az igmp.js szabályain: jelzi ${all.length - miss.length}${miss.length ? ', NEM JELZI ' + miss.length : ''}`); miss.forEach(m => console.log(`   ✗ ${m.n}. ${m.hol} · ${clip(m.mi)}`)); return { wrong: miss.map(m => 'igmp: ' + m.n), unsure: 0 };
+}
 // az elfogott függvények egyenként kivéve: a függvény benne marad a könyvtárban, de kívülről nem látszik, így a program az eredetit hívja
 async function monitor(box) {
   const { watcher } = require('./proba'), dir = fs.mkdtempSync(path.join(box, 'megf-')), src = path.join(__dirname, 'utanzat.c'), tool = compile(path.join(__dirname, 'megfigyelo-proba.c'), path.join(dir, 'proba'), '-lpthread', '-lresolv', '-ldl'), lib = compile(src, path.join(dir, 'ep.so'), '-shared', '-fPIC', '-ldl', '-lresolv'), obj = compile(src, path.join(dir, 'ep.o'), '-c', '-fPIC');
@@ -59,11 +66,11 @@ async function monitor(box) {
 }
 function outside() {
   const box = fs.mkdtempSync(path.join(os.tmpdir(), 'hf-vissza-'));
-  try { const r = enter(compile(path.join(__dirname, 'nevter.c'), path.join(box, 'nevter')), box, __filename, process.argv.slice(2)); if (r.code !== 0 && r.code !== 1) throw new Error('a zárt névtérben futó rész nem ért végig (kilépés: ' + r.code + ')'); return r.code; } finally { fs.rmSync(box, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); }
+  try { const r = enter(build(box), box, __filename, process.argv.slice(2)); if (r.code !== 0 && r.code !== 1) throw new Error('a zárt névtérben futó rész nem ért végig (kilépés: ' + r.code + ')'); return r.code; } finally { fs.rmSync(box, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); }
 }
 module.exports = { mutants };
 if (require.main === module) (async () => {
   if (!inside()) return outside();
-  const t = Date.now(), ONLY = new RegExp(process.argv[2] || ''), witness = await prove(), done = []; if (ONLY.test('megfigyelő')) done.push(await monitor(witness.box)); if (ONLY.test('mérő')) done.push(await meter(witness)); if (!done.length) throw new Error('nincs ilyen rész: ' + process.argv[2]);
+  const t = Date.now(), ONLY = new RegExp(process.argv[2] || ''), witness = await prove(), done = []; if (ONLY.test('megfigyelő')) done.push(await monitor(witness.box)); if (ONLY.test('igmp')) done.push(rules()); if (ONLY.test('mérő')) done.push(await meter(witness)); if (!done.length) throw new Error('nincs ilyen rész: ' + process.argv[2]);
   const wrong = done.flatMap(x => x.wrong), unsure = done.reduce((a, x) => a + x.unsure, 0); console.log(`\n${wrong.length ? '🔴 ' + wrong.length + ' hiba: ' + wrong.join(', ') : 'Nincs visszaesés'}${unsure ? ` · ${unsure} eset bizonytalan, nem megoldott` : ''} · ${Math.round((Date.now() - t) / 1000)} mp`); return wrong.length ? 1 : 0;
 })().then(code => process.exit(code), e => { console.error(e); process.exit(3); });

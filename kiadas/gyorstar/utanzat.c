@@ -3,8 +3,8 @@
 //   HF_IPV6=van | nincsut   olyan gépet mutat, amelyen van IPv6 (útvonallal, illetve nélküle). Az IPv6-socket mögött egy célba nem irányított helyi socket áll: amit a böngésző ráír, azt elnyeli, és sikert jelent.
 //   HF_NEVEK="a b"          a getaddrinfo csak ezeket a neveket oldja fel, a 127.0.0.1 címre; minden más név „nem létezik"
 //   HF_KESIK=ms             ennyit vár minden getaddrinfo előtt
-// NEM BIZTONSÁGI HATÁR, és valódi forgalmat nem tart vissza (csak az utánzott IPv6-socketre írt adat nem megy sehová): a gépet a hálózati névtér zárja el (nevter.c), ott a tanu0 eszköz minden kimenő csomagot lát. Amit ez a megfigyelő nem lát: a libc megkerülésével végzett rendszerhívás, az io_uring,
-// a libc saját, belső küldése (stdio, a névfeloldó DNS-csomagja), és az a folyamat, amelybe nem töltődik be. Az első hármat a megfigyelo-proba.c meg is mutatja.
+// NEM BIZTONSÁGI HATÁR, és valódi forgalmat nem tart vissza (csak az utánzott IPv6-socketre írt adat nem megy sehová): a gépet a hálózati névtér zárja el (nevter.c), ott a tanu0 eszköz minden kimenő csomagot lát. Amit ez a megfigyelő nem lát: a libc megkerülésével végzett rendszerhívás, az io_uring (a névtérben tiltva van),
+// a libc saját, belső küldése (stdio, a névfeloldó DNS-csomagja), és az a folyamat, amelybe nem töltődik be. A közvetlen hívást és a libc belső küldését a megfigyelo-proba.c meg is mutatja.
 // Nem vezet táblázatot a leírókról (az egy close_range vagy dup2 után hibás lett): minden hívásnál a rendszermagot kérdezi, milyen socket ez. A socket azonosítója a rendszermagé (SO_COOKIE): másolásnál és átadásnál ugyanaz marad, és nem ismétlődik.
 #define _GNU_SOURCE
 #include <arpa/inet.h>

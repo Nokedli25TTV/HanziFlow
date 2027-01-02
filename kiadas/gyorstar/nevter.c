@@ -46,8 +46,12 @@ static void replace(const char *path, const char *name, const char *text) {     
   ssize_t n = readlink(path, real, sizeof real - 1); if (n > 0) { real[n] = 0; char full[PATH_MAX * 2]; snprintf(full, sizeof full, "%s%s", real[0] == '/' ? "" : "/etc/", real); for (p = strchr(full + 1, '/'); p; p = strchr(p + 1, '/')) { *p = 0; mkdir(full, 0755); *p = '/'; } close(open(full, O_WRONLY | O_CREAT | O_CLOEXEC, 0644)); }
   MUST(mount(own, path, 0, MS_BIND, 0));
 }
+// csatolni csak a saját csatolási névtérben szabad: ha az bármiért hiányzik, a lépés a gazdagépet változtatná meg, ezért inkább leáll
+#define MOUNTS "/proc/self/ns/mnt"
+static struct stat host;      // a gazdagép csatolási névtere; a main() jegyzi fel, mielőtt az új létrejön
+static void mine(void) { struct stat s; MUST(stat(MOUNTS, &s)); if (s.st_ino == host.st_ino) { errno = EPERM; die("a csatolás a gazdagépet érintené"); } }
 static void files(void) {
-  struct stat s; char v[PATH_MAX]; MUST(mount("none", "/", 0, MS_REC | MS_PRIVATE, 0));
+  struct stat s; char v[PATH_MAX]; mine(); MUST(mount("none", "/", 0, MS_REC | MS_PRIVATE, 0));
   MUST(mount("proc", "/proc", "proc", MS_NOSUID | MS_NODEV | MS_NOEXEC, 0)); MUST(mount("sysfs", "/sys", "sysfs", MS_NOSUID | MS_NODEV | MS_NOEXEC | MS_RDONLY, 0));
   MUST(mount("hf-nevter", "/run", "tmpfs", MS_NOSUID | MS_NODEV, "mode=755")); if (realpath("/var/run", v) && strcmp(v, "/run")) MUST(mount("hf-nevter", "/var/run", "tmpfs", MS_NOSUID | MS_NODEV, "mode=755"));
   MUST(mkdir("/run/hf-nevter", 0755));
@@ -71,38 +75,52 @@ static int network(void) {      // → a tanú leírója
   memset(&d, 0, sizeof d); d.rt_dst.sa_family = d.rt_genmask.sa_family = d.rt_gateway.sa_family = AF_INET; inet_pton(AF_INET, "10.77.0.1", &((struct sockaddr_in *)&d.rt_gateway)->sin_addr); d.rt_flags = RTF_UP | RTF_GATEWAY; MUST(ioctl(s, SIOCADDRT, &d));
   close(s); return t;
 }
+// a hálózat beállításai (/proc/sys/net) bentről is írhatók volnának, mert a névtér gazdája a bent futó felhasználó: innentől csak olvashatók
+static void lock(void) { mine(); MUST(mount("/proc/sys", "/proc/sys", 0, MS_BIND, 0)); MUST(mount(0, "/proc/sys", 0, MS_REMOUNT | MS_BIND | MS_RDONLY | MS_NOSUID | MS_NODEV | MS_NOEXEC, 0)); }
 
-// ── tanú ── egy sor: idő (ms) · protokoll · cél · bájt · DNS-nél a kérdezett név, IGMP-nél a csoport
+// ── tanú ── egy sor: idő (ms) · protokoll · cél · bájt · DNS-nél a kérdezett név, IGMP-nél a teljes csomag, IP-fejléccel (az igmp.js bontja ki)
 static long now(void) { struct timeval t; gettimeofday(&t, 0); return t.tv_sec * 1000L + t.tv_usec / 1000; }
 static void witness(int t, int log) {
-  unsigned char p[65536]; ssize_t n;
+  static unsigned char p[65536]; static char l[sizeof p * 2 + 600]; ssize_t n;
   while ((n = read(t, p, sizeof p)) > 0) {
-    char l[600], ip[40], what[300] = ""; int h = (p[0] & 15) * 4, k = p[9], port = 0, m;
+    char ip[40], what[300] = ""; int h = (p[0] & 15) * 4, k = p[9], port = 0, m;
     if (p[0] >> 4 != 4 || n < h + 8) { m = snprintf(l, sizeof l, "%ld IPv%d - %zd\n", now(), p[0] >> 4, n); if (write(log, l, m) != m) die("napló"); continue; }
     inet_ntop(AF_INET, p + 16, ip, sizeof ip); if (k == 6 || k == 17) port = p[h + 2] << 8 | p[h + 3];
     if (k == 17 && (port == 53 || port == 5353)) { int i = h + 8 + 12, o = snprintf(what, sizeof what, " név="); while (i < n && p[i] && i + p[i] < n && o + p[i] < 290) { for (int j = 1; j <= p[i]; j++) what[o++] = p[i + j] > ' ' && p[i + j] < 127 ? p[i + j] : '?'; what[o++] = '.'; i += p[i] + 1; } if (what[o - 1] == '.') o--; what[o] = 0; }
-    if (k == 2) { int g = h + (p[h] == 0x22 ? 12 : 4); if (g + 4 <= n) { char gr[40]; inet_ntop(AF_INET, p + g, gr, sizeof gr); snprintf(what, sizeof what, " csoport=%s", gr); } }
-    m = snprintf(l, sizeof l, "%ld %s %s:%d %zd%s\n", now(), k == 6 ? "TCP" : k == 17 ? "UDP" : k == 2 ? "IGMP" : k == 1 ? "ICMP" : "egyéb", ip, port, n, what); if (write(log, l, m) != m) die("napló");
+    m = snprintf(l, sizeof l, "%ld %s %s:%d %zd%s\n", now(), k == 6 ? "TCP" : k == 17 ? "UDP" : k == 2 ? "IGMP" : k == 1 ? "ICMP" : "egyéb", ip, port, n, what);
+    if (k == 2) { m--; m += sprintf(l + m, " nyers="); for (int i = 0; i < n; i++) m += sprintf(l + m, "%02x", p[i]); l[m++] = '\n'; }
+    if (write(log, l, m) != m) die("napló");
   }
 }
 
 // ── a parancs ── a rendszergazdai jogok nélkül: így a névteret nem hagyhatja el, és a hálózatát nem állíthatja át
 #define KEEP (1ULL << 0 | 1ULL << 1 | 1ULL << 3 | 1ULL << 4 | 1ULL << 5 | 1ULL << 6 | 1ULL << 7)      // CHOWN, DAC_OVERRIDE, FOWNER, FSETID, KILL, SETGID, SETUID
-// A hálózati névtér az IP-t zárja el; más socketcsalád (például a virtuális gép és a gazdája közti vsock) nem feltétlenül tartozik hozzá. Ezért a rendszermag szűrője (seccomp) csak ezt a négyet engedi megnyitni: Unix, IPv4, IPv6, netlink
+// A hálózati névtér az IP-t zárja el; a többit a rendszermag szűrője (seccomp), tiltott hívásnál EACCES a válasz:
+// - socket: csak IPv4, IPv6 és netlink. Unix-socket nem nyitható, ezért a bent futó program a gazdagép egyetlen Unix-socketjéhez sem kapcsolódhat, akkor sem, ha az csak az indulás után jött létre. Más család (például a virtuális gép
+//   és a gazdája közti vsock) szintén nem nyitható, mert az nem feltétlenül tartozik a hálózati névtérhez.
+// - socketpair: csak Unix, és csak SOCK_STREAM vagy SOCK_SEQPACKET (a böngésző folyamatai ezen beszélnek egymással). Az ilyen pár születésétől összekapcsolt, máshová már nem irányítható; a SOCK_DGRAM igen, ezért az tiltott.
+// - io_uring: mindhárom hívása tiltott, mert a gyűrűn át nyitott socketet és kapcsolódást ez a szűrő nem látná.
 #ifdef __x86_64__
 #define ARCH AUDIT_ARCH_X86_64
 #elif defined(__aarch64__)
 #define ARCH AUDIT_ARCH_AARCH64
 #else
-#error "erre a gépfajtára nincs socketszűrő"
+#error "erre a gépfajtára nincs szűrő"
 #endif
-static void families(void) {
+#define LOAD(x) BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, x))
+#define RET(x) BPF_STMT(BPF_RET | BPF_K, x)
+#define NEED(k) BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, k, 1, 0), DENY      // ha nem ennyi: tiltás
+#define PASS(k) BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, k, 0, 1), RET(SECCOMP_RET_ALLOW)
+#define BAN(nr) BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, nr, 0, 1), DENY
+#define DENY RET(SECCOMP_RET_ERRNO | EACCES)
+static void narrow(void) {
   struct sock_filter f[] = {
-    BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, arch)), BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, ARCH, 1, 0), BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS),      // más hívásrend (32 bites program) megkerülné a szűrőt
-    BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr)), BPF_JUMP(BPF_JMP | BPF_JGE | BPF_K, 0x40000000, 0, 1), BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | ENOSYS),      // az x32 hívásrend is
-    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, SYS_socket, 1, 0), BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, SYS_socketpair, 0, 5), BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, args[0])),
-    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, AF_UNIX, 3, 0), BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, AF_INET, 2, 0), BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, AF_INET6, 1, 0), BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, AF_NETLINK, 0, 1),
-    BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW), BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | EACCES)
+    LOAD(arch), BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, ARCH, 1, 0), RET(SECCOMP_RET_KILL_PROCESS),      // más hívásrend (32 bites program, int 0x80): más számozás, megkerülné a szűrőt
+    LOAD(nr), BPF_JUMP(BPF_JMP | BPF_JGE | BPF_K, 0x40000000, 0, 1), RET(SECCOMP_RET_ERRNO | ENOSYS),      // az x32 hívásrend is
+    BAN(SYS_io_uring_setup), BAN(SYS_io_uring_enter), BAN(SYS_io_uring_register),
+    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, SYS_socket, 0, 8), LOAD(args[0]), PASS(AF_INET), PASS(AF_INET6), PASS(AF_NETLINK), DENY,
+    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, SYS_socketpair, 1, 0), RET(SECCOMP_RET_ALLOW),      // minden más hívás
+    LOAD(args[0]), NEED(AF_UNIX), LOAD(args[1]), BPF_STMT(BPF_ALU | BPF_AND | BPF_K, 15), PASS(SOCK_STREAM), PASS(SOCK_SEQPACKET), DENY      // 15: a fajta, a SOCK_CLOEXEC és a SOCK_NONBLOCK nélkül
   };
   struct sock_fprog p = { sizeof f / sizeof *f, f }; MUST(prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &p, 0, 0));
 }
@@ -110,10 +128,10 @@ static void start(char **v, sigset_t *none) {
   static const char *gone[] = { "http_proxy", "https_proxy", "all_proxy", "ftp_proxy", "no_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "FTP_PROXY", "NO_PROXY", "DBUS_SESSION_BUS_ADDRESS", "DBUS_SYSTEM_BUS_ADDRESS", "SSH_AUTH_SOCK", "DOCKER_HOST", 0 };
   for (int i = 0; gone[i]; i++) unsetenv(gone[i]);
   for (int i = 0; i < 64; i++) if (!(KEEP >> i & 1) && prctl(PR_CAPBSET_READ, i, 0, 0, 0) >= 0) MUST(prctl(PR_CAPBSET_DROP, i, 0, 0, 0));
-  MUST(prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0)); families(); MUST(sigprocmask(SIG_SETMASK, none, 0)); execvp(v[0], v); die(v[0]);
+  MUST(prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0)); narrow(); MUST(sigprocmask(SIG_SETMASK, none, 0)); execvp(v[0], v); die(v[0]);
 }
 static int inside(const char *logfile, char **v) {      // ez a névtér első folyamata: amikor kilép, a rendszermag minden bent maradt folyamatot leállít
-  MUST(prctl(PR_SET_PDEATHSIG, SIGKILL, 0, 0, 0)); int log = open(logfile, O_WRONLY | O_CREAT | O_TRUNC | O_APPEND | O_CLOEXEC, 0644); MUST(log); files(); int t = network();
+  MUST(prctl(PR_SET_PDEATHSIG, SIGKILL, 0, 0, 0)); int log = open(logfile, O_WRONLY | O_CREAT | O_TRUNC | O_APPEND | O_CLOEXEC, 0644); MUST(log); files(); int t = network(); lock();
   sigset_t chld, none; sigemptyset(&none); sigemptyset(&chld); sigaddset(&chld, SIGCHLD); MUST(sigprocmask(SIG_BLOCK, &chld, 0)); int sig = signalfd(-1, &chld, SFD_CLOEXEC | SFD_NONBLOCK); MUST(sig);
   pid_t cmd = fork(); MUST(cmd); if (!cmd) start(v, &none);
   struct pollfd q[2] = { { t, POLLIN, 0 }, { sig, POLLIN, 0 } }; int code = -1;
@@ -124,14 +142,16 @@ static int inside(const char *logfile, char **v) {      // ez a névtér első f
   }
   witness(t, log); return code;
 }
+// a kimenet lehet Unix-socketpár (a node így adja), de csak olyan, amely máshová már nem irányítható
+static int paired(int f, int family) { int t = 0; socklen_t n = sizeof t, m = sizeof(struct sockaddr_storage); struct sockaddr_storage a; return family == AF_UNIX && !getsockopt(f, SOL_SOCKET, SO_TYPE, &t, &n) && (t == SOCK_STREAM || t == SOCK_SEQPACKET) && !getpeername(f, (void *)&a, &m); }
 int main(int c, char **v) {
   if (c < 3) { fprintf(stderr, "nevter <napló> <parancs> [érv…]\n"); return 97; }
   MUST(prctl(PR_SET_PDEATHSIG, SIGKILL, 0, 0, 0));      // ha a próbát leállítják, a névtér minden folyamatával együtt megszűnik
   // örökölt leírón a gazdagép hálózata a névtérből is elérhető maradna
   MUST(syscall(SYS_close_range, 3U, ~0U, 0U)); int z = open("/dev/null", O_RDONLY); MUST(z); MUST(dup2(z, 0)); if (z > 2) close(z);
-  for (int f = 1; f < 3; f++) { int d = 0; socklen_t n = sizeof d; if (!getsockopt(f, SOL_SOCKET, SO_DOMAIN, &d, &n) && d != AF_UNIX) { errno = EINVAL; die("a kimenet hálózati socket"); } }
+  for (int f = 1; f < 3; f++) { int d = 0; socklen_t n = sizeof d; if (!getsockopt(f, SOL_SOCKET, SO_DOMAIN, &d, &n) && !paired(f, d)) { errno = EINVAL; die("a kimenet hálózati vagy nem összekapcsolt socket"); } }
   sockets(); uid_t u = geteuid(); gid_t g = getegid(); char m[64];
   if (u) { MUST(unshare(CLONE_NEWUSER)); snprintf(m, sizeof m, "0 %u 1", u); put("/proc/self/uid_map", m); put("/proc/self/setgroups", "deny"); snprintf(m, sizeof m, "0 %u 1", g); put("/proc/self/gid_map", m); }
-  MUST(unshare(CLONE_NEWNET | CLONE_NEWNS | CLONE_NEWPID | CLONE_NEWIPC));
+  MUST(stat(MOUNTS, &host)); MUST(unshare(CLONE_NEWNET | CLONE_NEWNS | CLONE_NEWPID | CLONE_NEWIPC));
   pid_t p = fork(); int s; MUST(p); if (!p) _exit(inside(v[1], v + 2)); while (waitpid(p, &s, 0) < 0) if (errno != EINTR) die("waitpid"); return WIFEXITED(s) ? WEXITSTATUS(s) : 97;
 }
