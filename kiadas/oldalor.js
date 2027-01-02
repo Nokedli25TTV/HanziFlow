@@ -3,12 +3,16 @@
 //   1. A régi app.js első utasítása a window.HanziFlowMotion beállítása (a main mind a 16 kiadott változatában). Itt elakad, így egyetlen további sora sem fut le.
 //   2. A belépés és a szinkron a DOMContentLoaded eseményre indul. Ez alapból zárva van, és csak a lap saját változatú app.js-e nyitja ki; akkor sem indulnak el tehát, ha
 //      az app.js hiányzik vagy hibás.
+//   3. Adatfájlok: mindegyik a legutolsó sorában teszi ki az azonosítóját (kiadási szám és a tartalom lenyomata, pl. HANZIFLOW_ID_CORE), az oldal pedig a script data-id jelében írja
+//      elő, melyiket várja. Ha egy is más vagy nincs meg (régi, hiányzó, félbeszakadt, hibás fájl), az app nem indul el. A régi adatot nem alakítjuk át és nem javítjuk.
 // A lap egyszer magától újratölt. Előtte a saját fájljait a gyorstár megkerülésével lekéri (cache: 'reload'), mert a sima újratöltés a scriptet nem kérné le újra. A jel közös a
-// változatőrével, így a kettő együtt is csak egyszer próbálkozik. Ha a sessionStorage nem használható, nincs automatikus újratöltés, csak a gomb.
+// változatőrével, így a kettő együtt is csak egyszer próbálkozik; törölni csak akkor szabad, ha az oldal, az app.js és minden adatfájl összeillik.
+// Ha a sessionStorage nem használható, nincs automatikus újratöltés, csak a gomb.
 (function () {
   const root = document.documentElement;
   let open = false;
   const same = () => typeof HANZIFLOW_PAGE_V !== 'undefined' && HANZIFLOW_PAGE_V === root.dataset.v;
+  const wrong = () => [...document.querySelectorAll('script[data-id]')].filter(s => window['HANZIFLOW_ID_' + /(\w+)\.js\?/.exec(s.src)[1].toUpperCase()] !== s.dataset.id).map(s => /(\w+\.js)\?/.exec(s.src)[1]);
   function halt() {
     if (document.getElementById('staleMain')) return;
     const own = [...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map(e => e.src || e.href).filter(u => u.startsWith(location.origin + '/'));
@@ -34,7 +38,10 @@
   }
   Object.defineProperty(window, 'HanziFlowMotion', { configurable: true, set(v) {
     if (!same()) { halt(); throw new Error('HanziFlow: az app.js régebbi, mint az oldal, az app nem indult el'); }
+    const bad = wrong();
+    if (bad.length) { halt(); throw new Error('HanziFlow: hiányzó vagy nem ehhez az oldalhoz való adatfájl, az app nem indult el: ' + bad.join(', ')); }
     open = true;
+    try { sessionStorage.removeItem('hf_page_v'); } catch (e) {}
     Object.defineProperty(window, 'HanziFlowMotion', { value: v, writable: true, enumerable: true, configurable: true });
   } });
   window.addEventListener('DOMContentLoaded', e => { if (!open) { e.stopImmediatePropagation(); halt(); } }, true);

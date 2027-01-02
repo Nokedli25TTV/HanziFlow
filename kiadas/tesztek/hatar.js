@@ -1,6 +1,6 @@
 // A külön felületi kiadás kapuja: a még nem jóváhagyott szinkron, adattörlés és szókincsmodul egyetlen darabja sem kerülhet a kiadási ágra.
 // A viszonyítási alap a main kiadott változata (tests/lib/old-app.js), a git-történetből.
-const fs = require('fs'), path = require('path'), vm = require('vm'), { ROOT, read } = require('../lib/load'), oldApp = require('../lib/old-app'), oldVersions = require('../lib/old-versions');
+const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto'), { ROOT, read } = require('../lib/load'), oldApp = require('../lib/old-app'), oldVersions = require('../lib/old-versions');
 const LOCAL_ONLY = ['hanziflow_lesson_seen_v1'];       // új, de csak ezen az eszközön él: a szinkron nem ismeri
 const BANNED = ['HanziFlowVocab', 'HanziFlowErase', 'HanziFlowToday', 'eraseAll', 'restoreBackup', 'sendPasswordResetEmail', 'resetPassword', 'runTransaction', 'sync_epoch', 'sync_v2', 'backup_v1',
   'hanziflow-szokincs', 'hanziflow-torles', 'hanziflow-g1', 'vocab_v1', 'vocab_settings', 'vocab.html', 'vocab-synced', 'CLOSE_OLD_TABS'];
@@ -41,11 +41,22 @@ module.exports = function (D, P, rep, inScope, files) {
   // a main minden eddig kiadott változatának ezzel kell kezdődnie, az újnak pedig rögtön a változatőr után.
   const first = s => s.replace(/^(?:\s+|\/\*[\s\S]*?\*\/|\/\/[^\n]*)+/, ''), HOOK = 'window.HanziFlowMotion = (function () {', html = list.filter(f => f.endsWith('.html')), traps = new Set();
   html.forEach(f => { const s = get(f), m = /<meta charset="UTF-8" \/>\s*(?:<!--[^>]*-->\s*)?<script>\s*(\(function \(\) \{[\s\S]*?\}\)\(\);)\s*<\/script>/.exec(s), src = [...s.matchAll(/<script(?![^>]*\bdefer\b)[^>]*\bsrc="([^"?]+)/g)].map(x => x[1].replace('../', ''));
-    const good = m && s.indexOf('<script') === s.indexOf('<script', m.index) && /set\(v\) \{\s*if \(!same\(\)\)/.test(m[1]) && /'DOMContentLoaded', e => \{ if \(!open\)/.test(m[1]); if (m) traps.add(m[1]);
+    const good = m && s.indexOf('<script') === s.indexOf('<script', m.index) && /set\(v\) \{\s*if \(!same\(\)\)[^\n]*\n\s*const bad = wrong\(\);\s*if \(bad\.length\) \{ halt\(\); throw/.test(m[1]) && /'DOMContentLoaded', e => \{ if \(!open\)/.test(m[1]); if (m) traps.add(m[1]);
     r.check('határ:oldalőr:' + f, good && src.slice(-3).join() === 'js/auth.js,js/sync.js,js/app.js' && s.lastIndexOf('<script') === s.lastIndexOf('<script', s.indexOf('js/app.js')), good ? 'scriptsorrend: ' + src.join() : 'az oldalőr nem a legelső script'); });
   r.check('határ:oldalőr:azonos', html.length >= 14 && traps.size === 1, `${html.length} oldal, ${traps.size} féle őr`);
   const past = oldVersions(); r.check('határ:oldalőr:kiadott-változatok', past.length >= 16 && past[0] === old['js/app.js'] && past.every(s => first(s).startsWith(HOOK)), `${past.length} kiadott app.js, más kezdetű: ${past.filter(s => !first(s).startsWith(HOOK)).length}`);
-  r.check('határ:oldalőr:új-app', first(app.slice(app.indexOf("try { sessionStorage.removeItem('hf_page_v'); } catch (e) {}\n") + 60)).startsWith(HOOK), 'az új app.js a változatőr után nem a HanziFlowMotion beállításával kezd: az oldalőr későn nyitna');
+  r.check('határ:oldalőr:új-app', first(app.slice(app.indexOf('\n}\n', app.indexOf('HANZIFLOW_PAGE_V = ')) + 3)).startsWith(HOOK), 'az új app.js a változatőr után nem a HanziFlowMotion beállításával kezd: az oldalőr későn nyitna');
+  // az „egyszer már újratöltött” jelet csak az oldalőr törölheti, amikor minden fájl összeillik: az app.js elején törölve hibás adatfájlnál körbe-körbe töltene újra
+  r.check('határ:oldalőr:jel', !app.includes("removeItem('hf_page_v')") && html.every(f => /open = true;\s*try \{ sessionStorage\.removeItem\('hf_page_v'\); \} catch \(e\) \{\}/.test(get(f)) && get(f).split("removeItem('hf_page_v')").length === 2), 'a jelet nem (csak) az oldalőr törli');
+  // Adatfájlok azonosítója: minden saját scriptnek van (az auth.js és a sync.js betűre a main-é, az app.js-nek saját változatszáma van), a legutolsó sorban áll, a fölötte lévő
+  // tartalomból számolódik, és minden oldal pontosan ezt írja elő. A main valaha kiadott egyetlen adatfájljában sincs ilyen, ezért bármelyik régi fájl felismerhető.
+  const data = list.filter(f => /^js\//.test(f) && !['js/app.js', 'js/auth.js', 'js/sync.js'].includes(f)), idOf = {};
+  data.forEach(f => { const s = get(f), at = s.lastIndexOf('\nvar HANZIFLOW_ID_') + 1, body = s.slice(0, at), want = v + '-' + crypto.createHash('sha256').update(body).digest('hex').slice(0, 12); idOf[f] = want;
+    r.check('határ:azonosító:' + f, at > 0 && s.split('HANZIFLOW_ID_').length === 2 && new RegExp(`^var HANZIFLOW_ID_${path.basename(f, '.js').toUpperCase()} = '${want}';(?: *//[^\\n]*)?\\n$`).test(s.slice(at)), `a helyes utolsó sor azonosítója: ${want}; most: ${s.slice(at, at + 60).trim() || 'nincs'}`); });
+  r.check('határ:azonosító:fájlok', data.length === 9 && new Set(Object.values(idOf)).size === data.length, data.join());
+  html.forEach(f => { const s = get(f), tags = [...s.matchAll(/<script\b[^>]*\bsrc="(?:\.\.\/)?(js\/[^"?]+)[^>]*>/g)].map(x => [x[1], x[0]]), bad = tags.filter(([n, t]) => n in idOf ? !t.includes(` data-id="${idOf[n]}"`) || /\b(async|defer|type)\b/.test(t) : /data-id/.test(t) || !/^js\/(app|auth|sync)\.js$/.test(n)).map(x => x[0]);
+    r.check('határ:azonosító:' + f, !bad.length && tags.length === new Set(tags.map(x => x[0])).size && (s.match(/data-id=/g) || []).length === tags.length - 3, bad.length ? bad.map(n => `${n}: a helyes data-id ${idOf[n]}`).join('; ') : 'fölösleges vagy hiányzó data-id'); });
+  data.forEach(f => { const all = oldVersions(f); r.check('határ:azonosító:kiadott-változatok:' + f, all.length > 0 && all[0] === old[f] && !all.some(s => s.includes('HANZIFLOW_ID_')), all.length + ' kiadott változat'); });
   // tárolási kulcsok: nincs új szinkronizált, és a régiek nem kaptak új nevet
   const was = keys(old['js/app.js'] + old['js/sync.js'] + old['js/auth.js']), now = keys(app + get('js/sync.js') + get('js/auth.js'));
   now.forEach(k => r.check('határ:kulcs:' + k, was.has(k) || LOCAL_ONLY.includes(k), 'új tárolási kulcs'));

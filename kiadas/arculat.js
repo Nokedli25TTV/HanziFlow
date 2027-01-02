@@ -2,7 +2,7 @@
 // Az arculat külön kiadásának receptje: a main-ből és rögzített commitokból felépíti a kiadási ágat egy ÚJ mappában lévő, távoli nélküli másolatban.
 //   node kiadas/arculat.js <új mappa>
 // Nem tölt fel semmit, a main-hez és ehhez a repóhoz nem nyúl. A terv: docs/arculat-kiadas-terv.md. Minden csere pontosan egy helyre illik, különben megáll.
-const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const MAIN = 'a4a368942f680782362a14f30af6ee1a899a1399';   // az élő változat: innen indul az ág, és ennek a sync.js-e és auth.js-e marad érvényben
 const CORE = 'e6c8c48';                                     // idáig a munkaág commitjai változatlanul: tananyag, tokenek, navigáció, kezdőlap, leckeoldal
@@ -10,6 +10,7 @@ const LOOK = '9ce2b19';                                     // az utolsó arcula
 const WORK = '8787480';                                     // a munkaág, ahonnan a később készült javítások és a tesztkeret átjön
 const FIX = 'ee94d53';                                      // a kiadási ág első GitHub-futása után készült javítás: külön, ötödik commit (az első négy fája: 175167ff)
 const GUARD = 'f237674';                                    // a változatőr és a három tesztkapu abban az állapotban, ahogy a feltöltött változatba került
+const KEEPER = '0fd2efb';                                   // az oldalőr első változata és a próbái: ahogy a feltöltött hatodik commitba kerültek
 const BRANCH = 'arculat-proba', VERSION = 'v65-2026-12-25-arculat';
 const FOOT = '\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014dSCRxKXvYz8K6x6eqSbBS';
 
@@ -206,16 +207,39 @@ commit('Dolgozat: hosszú kínai mondat telefonon nem lóg ki, és szó közepé
 // ── 6. Oldalőr: az új oldal megállítja a hozzá kerülő régi app.js-t ── (a feltöltött hatodik commit: d0b1f9c)
 const FIVE = git('rev-parse', 'HEAD^{tree}').trim();
 if (FIVE !== '872f4aff9913c8fc43ff715d393f2246d01429a3') throw new Error('az első öt commit fája nem a feltöltött változat: ' + FIVE);
-const TRAP = '  <script>\n' + fs.readFileSync(path.join(ROOT, 'kiadas/oldalor.js'), 'utf8').split('\n').filter(x => x && !x.startsWith('//')).map(x => '  ' + x).join('\n') + '\n  </script>\n';
+const trap = s => '  <script>\n' + s.split('\n').filter(x => x && !x.startsWith('//')).map(x => '  ' + x).join('\n') + '\n  </script>\n', TRAP = trap(show(KEEPER, 'kiadas/oldalor.js'));
 ['index.html'].concat(fs.readdirSync(file('pages')).map(p => 'pages/' + p)).forEach(p => edit(p, [['  <meta charset="UTF-8" />\n', '  <meta charset="UTF-8" />\n  <!-- Oldalőr: régi vagy hiányzó app.js mellett az app, a belépés és a szinkron sem indul el. Minden oldalon ugyanez, a legelső script (tests/data/hatar.js) -->\n' + TRAP]]));
-GATES.concat([['old-versions', 'tests/lib/old-versions.js']]).forEach(([n, to]) => fs.copyFileSync(path.join(ROOT, `kiadas/tesztek/${n}.js`), file(to)));
+GATES.concat([['old-versions', 'tests/lib/old-versions.js']]).forEach(([n, to]) => write(to, show(KEEPER, `kiadas/tesztek/${n}.js`)));
 edit('tests/README.md', [['A teljes git-történet kell hozzájuk.', `A teljes git-történet kell hozzájuk.
 
 **Oldalőr:** minden oldal fejlécének első scriptje. Ha az új oldalhoz a gyorstárból egy korábban kiadott \`app.js\` jön, megállítja, mielőtt bármi lefutna; a belépés és a szinkron
 csak a lap saját változatú \`app.js\`-ével indul. Új oldalba is be kell tenni, betűre ugyanígy (\`data/hatar.js\` figyeli). A próbák a \`main\` valaha kiadott összes \`app.js\`-ével futnak
 (\`lib/old-versions.js\`). A böngésző gyorstárát a próba utánozza: a valódi GitHub Pages gyorstárával ezt nem próbáltuk.`]]);
 commit('Oldalőr: régi app.js az új oldallal nem indul el', 'Ha a gyorstárból egy korábban kiadott app.js kerül az új oldal mellé, az oldal megállítja, mielőtt bármi lefutna. A belépés és a szinkron\ncsak a lap saját változatú app.js-ével indul. Egy automatikus újratöltés a gyorstár megkerülésével, utána kézi újratöltést kérő üzenet.');
-const SIX = git('rev-parse', 'HEAD^{tree}').trim();         // ha az őr vagy egy próba változik, az új lépés legyen: előbb a hatodikat rögzített commitból kell venni (mint a GUARD)
-if (SIX !== '15b37b37127dae8c5fdbaab9e0116533e4ab7125') throw new Error('a hat commit fája nem a feltöltött változat: ' + SIX);
+
+// ── 7. Adatfájlok azonosítója: régi, hiányzó vagy hibás adatfájl mellett sem indul el az app ── (a feltöltött hetedik commit: fd88e47)
+const SIX = git('rev-parse', 'HEAD^{tree}').trim();
+if (SIX !== '15b37b37127dae8c5fdbaab9e0116533e4ab7125') throw new Error('az első hat commit fája nem a feltöltött változat: ' + SIX);
+const DATA = fs.readdirSync(file('js/data')).map(f => 'js/data/' + f).concat('js/pinyin.js'), ids = {}, nameOf = f => path.basename(f, '.js');      // minden saját script az auth.js, a sync.js (betűre a main-é) és az app.js (saját változatszáma van) kivételével
+DATA.forEach(f => {                                          // az azonosító a fájl legutolsó sora: ami félbeszakadt vagy hibára futott, abban nincs meg
+  const body = read(f).trimEnd() + '\n'; ids[f] = V + '-' + crypto.createHash('sha256').update(body).digest('hex').slice(0, 12);
+  write(f, body + `var HANZIFLOW_ID_${nameOf(f).toUpperCase()} = '${ids[f]}';      // kiadási szám + a fenti tartalom lenyomata; az oldalak ezt várják (data-id, tests/README.md)\n`); edits++;
+});
+edit(J, [[show(GUARD, 'kiadas/valtozator.js').replace('@V@', V), fs.readFileSync(path.join(ROOT, 'kiadas/valtozator.js'), 'utf8').replace('@V@', V)]]);      // az „egyszer már újratöltött” jelet innentől az oldalőr törli, amikor minden fájl összeillik
+const TRAP2 = trap(fs.readFileSync(path.join(ROOT, 'kiadas/oldalor.js'), 'utf8'));
+['index.html'].concat(fs.readdirSync(file('pages')).map(p => 'pages/' + p)).forEach(p => {
+  edit(p, [[TRAP, TRAP2], ['<!-- Oldalőr: régi vagy hiányzó app.js mellett az app,', '<!-- Oldalőr: régi vagy hiányzó app.js vagy adatfájl mellett az app,']]);
+  DATA.forEach(f => { const s = read(p), tag = new RegExp(`(<script src="(?:\\.\\./)?${f.replace(/\./g, '\\.')}\\?v=${V}")>`, 'g'); if ((s.match(tag) || []).length !== (s.includes(f) ? 1 : 0)) throw new Error(`${p}: ${f} hivatkozása`); if (s.includes(f)) { write(p, s.replace(tag, `$1 data-id="${ids[f]}">`)); edits++; } });
+});
+GATES.concat([['old-versions', 'tests/lib/old-versions.js']]).forEach(([n, to]) => fs.copyFileSync(path.join(ROOT, `kiadas/tesztek/${n}.js`), file(to)));
+edit('tests/README.md', [['a valódi GitHub Pages gyorstárával ezt nem próbáltuk.', `a valódi GitHub Pages gyorstárával ezt nem próbáltuk.
+
+**Adatfájlok azonosítója:** a \`js/data/\` minden fájljának és a \`js/pinyin.js\`-nek a legutolsó sora egy azonosító: a kiadási szám és a fölötte álló tartalom SHA-256 lenyomatának első 12 jegye
+(\`var HANZIFLOW_ID_CORE = '…'\`). Az oldal a script \`data-id\` jelében ugyanezt írja elő. Ha egy fájl régi, hiányzik, félbeszakadt vagy hibás, az oldalőr nem engedi elindulni az appot. Adatfájl
+módosítása után az azonosítót a fájlban és minden rá hivatkozó oldalon frissíteni kell; ha elmarad, a \`data/hatar.js\` jelzi, és kiírja a helyes értéket.`]]);
+commit('Adatfájlok azonosítója: régi vagy hibás adatfájllal az app nem indul el', 'Minden adatfájl utolsó sora egy azonosító (kiadási szám és tartalmi lenyomat), az oldal a script data-id jelében írja elő, melyiket várja.\nEltérésnél az app, a belépés és a szinkron sem indul el: egy automatikus újratöltés, utána kézi. A régi adatot az app nem alakítja át.');
+// a hetedik lépés fája is csak a tesztelt lehet: ha az őr, egy próba vagy egy adatfájl közben változott, a recept itt megáll
+const SEVEN = git('rev-parse', 'HEAD^{tree}').trim();
+if (SEVEN !== 'e9421e470e3a8eacffd910743adce902ebba6133') throw new Error('a hetedik lépés fája nem a tesztelt változat: ' + SEVEN);
 
 console.log(`Kész: ${dir}\n  ág: ${BRANCH} (nincs távoli, semmi nem került fel)\n  ${edits} szerkesztési hely\n` + git('log', '--oneline', `${CORE}..HEAD`) + git('diff', '--shortstat', MAIN, 'HEAD', '--', ...APP));

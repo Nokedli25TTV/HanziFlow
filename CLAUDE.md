@@ -197,8 +197,8 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 ## 7. Nyitott
 
 - [ ] **Külön felületi kiadás** (user-döntés, 2026-12-25): az új arculat a teljes 2.0 előtt, külön, `main`-alapú ágon kiadható, de szinkron-, adattörlési és szókincsrész nem kerülhet bele. Terv és próbaváltozat
-  kész (`docs/arculat-kiadas-terv.md`); az ág a user engedélyével feltöltve (`claude/kiadas-arculat`, hat commit, csak ellenőrzésre), módosítása, PR és merge külön engedéllyel. Nem kiadásra kész:
-  hátravan a régi `core.js` / `course.js` elleni védelem (L-13) és a valódi GitHub Pages gyorstár próbája (L-14). A 12 új HSK 6-os leckét a user elfogadta (L-10, 2027-01-02; nem anyanyelvi lektorálás). A teljes 2.0 feltétele változatlan: Firebase-tesztprojekt, két eszközös próba, telefonos ellenőrzés.
+  kész (`docs/arculat-kiadas-terv.md`); az ág a user engedélyével feltöltve (`claude/kiadas-arculat`, hét commit, benne a régi adatfájlok elleni védelem, L-13; csak ellenőrzésre), módosítása, PR és merge külön engedéllyel. Nem kiadásra kész:
+  hátravan a valódi GitHub Pages gyorstár próbája (L-14). A 12 új HSK 6-os leckét a user elfogadta (L-10, 2027-01-02; nem anyanyelvi lektorálás). A teljes 2.0 feltétele változatlan: Firebase-tesztprojekt, két eszközös próba, telefonos ellenőrzés.
 - [ ] **Kiadás előtti próbák** (user-döntés, 2026-12-24): nincsenek elvégezve, és ezt sehol ne állítsuk másként, de **a további fejlesztést nem blokkolják**, csak a kiadást. Tesztkörnyezet (`tesztkornyezet/README.md`) → fiók és szinkron (`docs/szinkron-proba.md`) →
   telefon (`docs/telefonos-proba.md`) → ÁSZF és adatvédelem (tények: `docs/adatkezeles-tenyek.md`), majd jogi ellenőrzés. A `main` és a GitHub Pages addig érintetlen, és az élesítéshez a user külön jóváhagyása kell.
 - [ ] **Adattörlés** (user-döntés, 2026-12-24): a HanziFlowban csak a HanziFlow-adatok törölhetők („HanziFlow-adataim törlése"); a közös fiók és a NihonCore adatai maradnak. Terv, D1–D5 és a
