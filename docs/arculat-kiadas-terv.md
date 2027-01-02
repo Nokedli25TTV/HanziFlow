@@ -111,8 +111,8 @@ Mind a `main` valódi kódjával, hamis felhővel próbálva:
      az éles Firebase-projektre mutat, és a valódi fiók adatait módosítaná.
    - **Telefonon:** az ág feltöltése nem ad megnyitható címet, a Pages pedig nem állítható át. Külön https-es tesztcím kell, például a Firebase-tesztprojekt tárhelye (`tesztkornyezet/README.md`, 1. lépés); a készítő ma csak
      a munkaág változatát tudja feltölteni, ehhez kis bővítés szükséges. A user dönt: megvárja-e ezt, vagy a merge-höz elég a számítógépes átnézés.
-4. 🔑 **Külön jóváhagyás a merge-höz.** Az ág **ettől még nem kiadásra kész** (user, 2026-12-25). Előtte: védelem a régi `core.js` és `course.js` ellen (L-13), a valódi GitHub Pages gyorstár próbája (L-14) és a 12 új lecke
-   külön értékelése (L-10). A Firebase-tesztprojekt és a két eszközös próba is hátravan. Csak ekkor: PR a `main`-re, zöld futás, merge. A Pages forrása marad a `main`.
+4. 🔑 **Külön jóváhagyás a merge-höz.** Az ág **ettől még nem kiadásra kész** (user, 2026-12-25). Előtte: védelem a régi `core.js` és `course.js` ellen (L-13) és a valódi GitHub Pages gyorstár próbája (L-14). A 12 új lecke
+   külön értékelése (L-10) ✔ kész: a user 2027-01-02-án elfogadta, 19 javítással; anyanyelvi lektor nem látta. A Firebase-tesztprojekt és a két eszközös próba is hátravan. Csak ekkor: PR a `main`-re, zöld futás, merge. A Pages forrása marad a `main`.
 5. Ellenőrzés az élő oldalon: régi mentéssel minden lecke és jegy megvan; belépés és szinkron működik; a `/tests/`, `/docs/`, `/lektoralas/` cím nem létezik; telepített app frissül.
 6. Visszavezetés a munkaágba: `git merge -s ours origin/main`, majd annak ellenőrzése, hogy a fa nem változott. Kipróbálva: a teljes 2.0 így ütközés nélkül mehet a `main`-re. E nélkül 25 fájl ütközne.
    Ezután a `tests/lib/old-app.js` a felületi kiadást is ismerje mint régi változatot (feladat: L-06).
