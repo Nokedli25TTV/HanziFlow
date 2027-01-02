@@ -11,6 +11,7 @@ const WORK = '8787480';                                     // a munkaág, ahonn
 const FIX = 'ee94d53';                                      // a kiadási ág első GitHub-futása után készült javítás: külön, ötödik commit (az első négy fája: 175167ff)
 const GUARD = 'f237674';                                    // a változatőr és a három tesztkapu abban az állapotban, ahogy a feltöltött változatba került
 const KEEPER = '0fd2efb';                                   // az oldalőr első változata és a próbái: ahogy a feltöltött hatodik commitba kerültek
+const LESSONS = '7eb58dc';                                  // a 19 jóváhagyott HSK 6-os javítás (hibajegyzék 22–40. sor): ahogy a feltöltött nyolcadik commitba kerültek
 const BRANCH = 'arculat-proba', VERSION = 'v65-2026-12-25-arculat';
 const FOOT = '\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014dSCRxKXvYz8K6x6eqSbBS';
 
@@ -241,5 +242,18 @@ commit('Adatfájlok azonosítója: régi vagy hibás adatfájllal az app nem ind
 // a hetedik lépés fája is csak a tesztelt lehet: ha az őr, egy próba vagy egy adatfájl közben változott, a recept itt megáll
 const SEVEN = git('rev-parse', 'HEAD^{tree}').trim();
 if (SEVEN !== 'e9421e470e3a8eacffd910743adce902ebba6133') throw new Error('a hetedik lépés fája nem a tesztelt változat: ' + SEVEN);
+
+// ── 8. A 12 új HSK 6-os lecke jóváhagyott javításai ── (a feltöltött nyolcadik commit: bff2b9d)
+port(LESSONS, 'js/data/course-hsk6.js', 'js/data/course.js');
+write('lektoralas/hibajegyzek.csv', show('78047a4', 'lektoralas/hibajegyzek.csv'));          // itt már a javító commit azonosítója is benne áll
+{ // a tartalom változott, ezért az azonosítója is: a fájl utolsó sorában és minden oldalon, amely a fájlt betölti
+  const f = 'js/data/course.js', s = read(f), at = s.lastIndexOf('var HANZIFLOW_ID_COURSE'), id = V + '-' + crypto.createHash('sha256').update(s.slice(0, at)).digest('hex').slice(0, 12);
+  if (at < 0 || id === ids[f]) throw new Error('a course.js azonosítója nem változott');
+  write(f, s.slice(0, at) + s.slice(at).replace(ids[f], id)); edits++;
+  ['index.html'].concat(fs.readdirSync(file('pages')).map(p => 'pages/' + p)).filter(p => read(p).includes(ids[f])).forEach(p => edit(p, [[ids[f], id]]));
+}
+commit('HSK 6 9–20. lecke: 19 jóváhagyott javítás (hibajegyzék 22–40. sor)', 'Átvéve a munkaágról: ' + LESSONS + '; a tananyag itt még egyetlen course.js, ezért az adatfájl azonosítója és a rá hivatkozó oldalak is frissültek.\nKvízsorrend, azonosítók és szerkezet változatlan.');
+const EIGHT = git('rev-parse', 'HEAD^{tree}').trim();
+if (EIGHT !== 'd9d30894eaa436750844589586ccb514c843db95') throw new Error('a nyolcadik lépés fája nem a tesztelt változat: ' + EIGHT);
 
 console.log(`Kész: ${dir}\n  ág: ${BRANCH} (nincs távoli, semmi nem került fel)\n  ${edits} szerkesztési hely\n` + git('log', '--oneline', `${CORE}..HEAD`) + git('diff', '--shortstat', MAIN, 'HEAD', '--', ...APP));

@@ -2,8 +2,9 @@
   "days": [
     { "date": "2027-01-02", "summary": "Elkészült a 12 új HSK 6-os lecke átnézése, és beépült a 19 jóváhagyott javítás. Anyanyelvi lektor a szöveget nem látta. A main érintetlen.", "entries": [
       {"kind":"content","title":"HSK 6 9–20. lecke: 19 jóváhagyott javítás","what":"Egy önmagának ellentmondó példa, két pontatlan nyelvtani magyarázat, névelők, pinyin, fordítások, vízum-megjegyzés (hibajegyzék 22–40. sor).","commits":["7eb58dc"],"tasks":["L-10"]},
-      {"kind":"infra","title":"Ugyanez a 19 javítás a kiadási ágon","what":"Nyolcadik commit (bff2b9d), fa d9d30894, a te engedélyeddel. Az első hét commit változatlan; PR, merge és éles kiadás nem történt. A kiadási recept (kiadas/arculat.js) ezt a lépést még nem tartalmazza.","commits":["78047a4"],"tasks":["L-10"]},
-      {"kind":"docs","title":"A 12 új HSK 6-os lecke elfogadva","what":"A 9–20. leckét a javított szöveggel elfogadtad, az L-10 lezárva. Anyanyelvi lektor nem látta; a kiadáshoz továbbra is külön engedély kell.","tasks":["L-10","L-04"]}
+      {"kind":"infra","title":"Ugyanez a 19 javítás a kiadási ágon","what":"Nyolcadik commit (bff2b9d), fa d9d30894, a te engedélyeddel. Az első hét commit változatlan; PR, merge és éles kiadás nem történt.","commits":["78047a4"],"tasks":["L-10"]},
+      {"kind":"docs","title":"A 12 új HSK 6-os lecke elfogadva","what":"A 9–20. leckét a javított szöveggel elfogadtad, az L-10 lezárva. Anyanyelvi lektor nem látta; a kiadáshoz továbbra is külön engedély kell.","commits":["7b855f1"],"tasks":["L-10","L-04"]},
+      {"kind":"infra","title":"A kiadási recept utolérte a kiadási ágat","what":"A recept hetedik és nyolcadik lépése a te engedélyeddel a munkaágra került. Két építés is pontosan a feltöltött ág fáját adta (d9d30894). Az app kódja nem változott.","tasks":["L-13","L-10"]}
     ] },
     { "date": "2026-12-25", "summary": "Elkészült az új arculat külön kiadásának terve, felépített és tesztelt próbaváltozattal. A kiadási ág ellenőrzésre feltöltve, a main érintetlen.", "entries": [
       {"kind":"docs","title":"Leválasztási terv","what":"Mi kerül bele, mi marad ki, kapuk, átmenet, visszaállítás, visszavezetés, jóváhagyási pontok.","commits":["17db3a6","2d5333f"],"tasks":["L-01"]},
@@ -19,7 +20,7 @@
       {"kind":"fix","title":"Elkészült feladat nem maradhat az akadályok között","what":"Egy bent maradt bejegyzés miatt egy GitHub-futás piros lett. Javítva, és a gyors ellenőrzés mostantól figyeli.","commits":["f8958c9"],"tasks":["E-07"]},
       {"kind":"docs","title":"A kiadás nyitott feltételei","what":"A hatodik commit adatai és az, ami a kiadás előtt még hátravan: régi adatfájlok elleni védelem, valódi gyorstár-próba, a 12 új lecke elfogadása.","commits":["395c1e2"],"tasks":["L-04","L-13","L-14"]},
       {"kind":"feature","title":"Védelem a régi és hibás adatfájlok ellen: recept és próbák","what":"Minden adatfájl azonosítót kap; eltérésnél az app, a belépés és a szinkron sem indul el. A recept és a próbák külön jóváhagyással kerülnek a munkaágra, az itteni app kódja nem változott.","commits":["9ebcdf9"],"tasks":["L-13"]},
-      {"kind":"infra","title":"Az adatfájl-védelem feltöltve a kiadási ágra","what":"Hetedik commit (fd88e47), fa e9421e47, a te engedélyeddel, zöld GitHub-futással. Az első hat commit változatlan; PR, merge és éles kiadás nem történt.","tasks":["L-13"]}
+      {"kind":"infra","title":"Az adatfájl-védelem feltöltve a kiadási ágra","what":"Hetedik commit (fd88e47), fa e9421e47, a te engedélyeddel, zöld GitHub-futással. Az első hat commit változatlan; PR, merge és éles kiadás nem történt.","commits":["8663fdf"],"tasks":["L-13"]}
     ] },
     { "date": "2026-12-24", "summary": "Lezárult a 2.0 tervezett fejlesztése: adattörlés, várható ismétlések, nehéz szavak, és minden kártyának van példamondata. A kiadást már csak kézi próbák és döntések tartják vissza.", "entries": [
       {"kind":"feature","title":"Tananyag szintenkénti betöltése","what":"Egy oldal 2,4 MB helyett csak a szükséges szintet tölti le (313–479 KB).","commits":["fb55289"],"tasks":["T-08"]},
