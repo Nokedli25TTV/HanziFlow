@@ -1,20 +1,22 @@
 #!/usr/bin/env node
-// A gyorstár-próba saját próbája, hálózat nélkül: node kiadas/gyorstar/proba.js   (kb. két perc; egy része: … proba.js azonosító | elszigetelés | névfeloldás | IPv6 | mentés | emberzár | mérő | látogató; a playwright a tests/ mappából vagy a NODE_PATH-ból jön)
+// A gyorstár-próba saját próbája, zárt hálózaton: node kiadas/gyorstar/proba.js   (kb. három perc; egy része: … proba.js névtér | megfigyelő | azonosító | elszigetelés | névfeloldás | IPv6 | mentés | emberzár | mérő | látogató; a playwright a tests/ mappából vagy a NODE_PATH-ból jön)
+// Minden böngésző zárt hálózati névtérben fut (nevter.c, nevter.js): a zárást a rendszermag adja. Ha a névtér nem készül el, vagy belülről nem igazolható, a próba hibával leáll, böngésző nélkül; olyan ág, amely nélküle futna tovább, nincs.
+// A névtéren kívül csak a próba anyagának elkészítése fut (keszit.js: git-műveletek, böngésző nélkül), és a névtér szándékosan hibás készítőinek kipróbálása: ezeknél az igazolásnak meg kell tagadnia az indulást.
 // 1. Emberzár: hétköznapi böngészőben egyik oldalon sem fut semmi, és a közös webcím tárolója betűre változatlan marad. Zár nélkül ugyanez a próba elbukik.
 // 2. Az adatfájlok azonosítója: a mérő ugyanazt a nevet képezi, mint a recept, kötőjeles fájlnévre is; valódi lapon kipróbálva.
-// 3. Elszigetelés: a mérő kapcsolóival a böngésző sehová nem jut ki, és a hálózati napló minden szándékos rést megmutat. Ahol a próba valamit szándékosan nyitva hagy, ott az utanzat.c tartja bent a forgalmat
-//    (C-fordító kell hozzá): a névfeloldás is a gépen marad. Ugyanez jegyzi fel a böngésző tényleges hálózati hívásait, a naplójától függetlenül.
+// 3. Elszigetelés: a mérő kapcsolóival a böngésző sehová nem jut ki, és a hálózati napló a szándékos réseket megmutatja. Három egymástól független forrást vetünk össze: a Chromium naplóját, a böngésző libc-hívásait (utanzat.c, csak ahol IPv6-os
+//    gépet vagy névfeloldást utánzunk) és a rendszermag tanúját, amely minden, a gépen kívülre szánt csomagot lát (nevter.c). A megfigyelőt külön C-próba vizsgálja (megfigyelo-proba.c). A mérő feltételeinek gépi elrontása: visszarontas.js.
 // 4. Mentett haladás: a próbamentés minden egyes értékét egyenként elrontjuk és töröljük, a mérőnek mindet jeleznie kell; böngészőben, az app által elrontott értékkel is.
 // 5. A mérő szándékos hibákon: a jó váltást elfogadja, minden rosszat jelez. A GitHub Pagest és a gyorstárat itt utánozzuk, ezért ez a VALÓDI próbát nem váltja ki.
-const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process'), { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('../../tests/node_modules/playwright'); } })();
-const { states, prints, LOCK } = require('./keszit'), { measure, report, switches, received, network, seal, reach, lost, GROWS, V6CHECK, dataId, READ } = require('./meres'), SAVE = require('../../tests/fixtures/regi-mentes.json');
+const fs = require('fs'), os = require('os'), path = require('path'), v8 = require('v8'), { spawn, spawnSync } = require('child_process'), { compile, enter, inside, prove } = require('./nevter'), { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('../../tests/node_modules/playwright'); } })();
+const { states, prints, LOCK } = require('./keszit'), meres = require('./meres'), { measure, report, switches, received, seal, reach, lost, GROWS, V6CHECK, dataId, READ } = meres, SAVE = require('../../tests/fixtures/regi-mentes.json');
 const BASE = 'https://hanziflow.test/hanziflow-gyorstar-proba/', TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const FAST = { poll: 120, wait: 20000, arrive: 20000, settle: 7000, hold: 0, rounds: 2, gap: 0 }, TTL = 3000;      // hold: 0 szándékos: a nyugalmi vizsgálat a körök számától függjön, ne a gép sebességétől; wait: csak felső határ, terhelt gépen 6 mp kevés volt
 const CUT = ['--no-proxy-server'].concat(seal(''));      // a Service Worker saját frissítés-ellenőrzését az elfogás nem látja: az se jusson ki
 const fileOf = u => decodeURIComponent(new URL(u).pathname).replace('/hanziflow-gyorstar-proba/', '') || 'index.html';
 const S = (x, f) => x[f].toString(), without = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('nincs meg: ' + a); return s.slice(0, i) + s.slice(j); };
 const ONLY = new RegExp(process.argv[2] || ''), part = name => ONLY.test(name);
-let bad = 0, ran = 0; const say = (ok, name, detail) => { ran++; if (!ok) bad++; console.log(`${ok ? '✔' : '✗'} ${name}${detail ? ' · ' + detail : ''}`); };
+let bad = 0, ran = 0; const unproven = [], say = (ok, name, detail) => { ran++; if (!ok) bad++; console.log(`${ok ? '✔' : '✗'} ${name}${detail ? ' · ' + detail : ''}`); }, unsure = (name, why) => { unproven.push(name); console.log(`– NEM ELLENŐRIZVE: ${name} · ${why}`); };
 
 // egy állapot kiszolgálása; ttl: ennyi ideig adja a böngésző „gyorstára" a már letöltött fájlt. Az oldalőr fetch-e és az ugyanarra a címre való újratöltés megkerüli.
 function serve(ctx, now, ttl, leak, slow, swap) {
@@ -70,48 +72,81 @@ async function nameTest(browser, out) {
   say(old === 'course-hsk1.js,pinyin-words.js', 'azonosító: a korábbi mintával ugyanez a próba elbukik', 'jó fájlokra is eltérést jelzett: ' + old);
 }
 
-// ── Elszigetelés ── az engedett gazdagép itt a localhost zárt portja: kapcsolódni próbál, de ott senki nem válaszol
-async function sealTest() {
-  const HOME = 'https://localhost:59998/proba/', AWAY = 'https://tesztoldal.example:59998/proba/', t = { urls: ['https://127.0.0.1:59999/', 'https://[::1]:59999/', 'https://kulso.example:59999/'], ice: ['stun:127.0.0.1:59994', 'turn:127.0.0.1:59992?transport=tcp'] }, near = { urls: t.urls.slice(0, 2), ice: t.ice }, idle = { urls: [], ice: [] };
-  const clean = Object.assign({}, process.env); ['HTTPS_PROXY', 'HTTP_PROXY', 'ALL_PROXY'].forEach(k => { delete clean[k]; delete clean[k.toLowerCase()]; });
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hf-zar-')), lib = path.join(dir, 'utanzat.so'); let count = 0;
+// ── Elszigetelés ── az engedett gazdagép itt a localhost, illetve a tesztoldal.example zárt portja: kapcsolódni próbál, de ott senki nem válaszol
+const HOME = 'https://localhost:59998/proba/', AWAY = 'https://tesztoldal.example:59998/proba/', TO53 = '192.0.2.53:53', IGMP = x => x.proto === 'IGMP' && x.to === '224.0.0.22:0' && x.more === 'csoport=224.0.0.251';
+const row = x => `${x.proto} ${x.to}${x.more ? ' ' + x.more : ''}`, tally = list => { const n = new Map(); list.forEach(x => n.set(row(x), (n.get(row(x)) || 0) + 1)); return [...n].map(([k, v]) => `${v}× ${k}`).join(', ') || 'semmi'; };
+// A böngészők felvétele: { név: { home, text: a hálózati naplója, calls: a megfigyelőé, hit }, tun: { szakasz: a tanú sorai } }. A kiértékelés (sealTest) ettől külön áll, ezért a visszarontas.js ugyanezt a felvételt elrontott mérővel is végigviheti.
+async function record(witness) {
+  const t = { urls: ['https://127.0.0.1:59999/', 'https://[::1]:59999/', 'https://kulso.example:59999/'], ice: ['stun:127.0.0.1:59994', 'turn:127.0.0.1:59992?transport=tcp'] }, near = { urls: t.urls.slice(0, 2), ice: t.ice }, idle = { urls: [], ice: [] };
+  // valóban külső célok, böngészőnként mások; a tanú ezekről ismeri fel, melyik böngésző csomagja
+  const far = n => ({ urls: [`https://192.0.2.${n}/`, `https://kulso-${n}.example/`], ice: [`stun:192.0.2.${n}:3478`, `stun:kulso-${n}.example:3478`, `turn:192.0.2.${n}:3478?transport=tcp`] });
+  const dir = fs.mkdtempSync(path.join(witness.box, 'zar-')), lib = compile(path.join(__dirname, 'utanzat.c'), path.join(dir, 'utanzat.so'), '-shared', '-fPIC', '-ldl', '-lresolv'), rec = { tun: {} }; let count = 0;
   try {
-    try { execFileSync(process.env.CC || 'cc', ['-shared', '-fPIC', '-O1', '-o', lib, path.join(__dirname, 'utanzat.c'), '-ldl'], { stdio: 'pipe' }); } catch (e) { say(false, 'elszigetelés: az utanzat.c nem fordítható le, C-fordító nélkül ez a rész semmit nem igazol', e.code || String(e.stderr).split('\n')[0]); return; }
-    // egy valódi böngésző a megadott kapcsolókkal. net: a gép utánzása (utanzat.c); ilyenkor semmi nem hagyja el a gépet, és a calls a böngésző tényleges hálózati hívásait adja, a naplójától függetlenül
+    // egy valódi böngésző a megadott kapcsolókkal. net: a gép utánzása és a megfigyelő (utanzat.c); nélküle a böngésző érintetlen, és csak a rendszermag tanúja figyeli
     const look = async (args, targets, urls, { home = HOME, cut, net } = {}) => {
       const at = path.join(dir, String(count++)), log = at + '.json', list = at + '.hivas'; if (net) fs.writeFileSync(list, '');
-      const ctx = await chromium.launchPersistentContext(at, { env: net ? Object.assign({}, clean, { LD_PRELOAD: lib, HF_HIVASOK: list }, net) : clean, args: args.concat('--log-net-log=' + log) }), p = ctx.pages()[0];
+      const ctx = await chromium.launchPersistentContext(at, { env: net ? Object.assign({}, process.env, { LD_PRELOAD: lib, HF_HIVASOK: list }, net) : process.env, args: args.concat('--log-net-log=' + log) }), p = ctx.pages()[0];
       for (const u of urls) { if (typeof u === 'string') await p.goto(u).catch(() => {}); else await u(p); await p.waitForTimeout(200); }
       if (targets) await p.goto('about:blank').catch(() => p.goto('about:blank')); const hit = targets ? await p.evaluate(reach, targets) : []; await ctx.close(); if (cut) fs.truncateSync(log, Math.floor(fs.statSync(log).size * 0.9));
-      const calls = net ? fs.readFileSync(list, 'utf8').split('\n').filter(Boolean).map(x => { const [how, fd, to] = x.split(' '); return { how, fd, to }; }) : []; return Object.assign(await network(log, home), { hit, calls, text: fs.readFileSync(log, 'utf8') });
+      const calls = net ? fs.readFileSync(list, 'utf8').split('\n').filter(Boolean).map(x => { const [how, fd, to] = x.split(' '); return { how, fd, to }; }) : []; return { home, hit, calls, text: fs.readFileSync(log, 'utf8') };
     };
-    const on = seal('localhost'), site = seal('tesztoldal.example'), minus = k => on.filter(x => !x.startsWith(k)), has = (r, re) => r.bad.some(x => re.test(x)), told = r => r.bad.join(' | ') || 'NEM JELEZTE', plus = (args, names) => [args[0] + names.map(x => ', EXCLUDE ' + x).join(''), ...args.slice(1)];
-    const NET = { HF_NEVEK: 'tesztoldal.example' }, VAN = Object.assign({ HF_IPV6: 'van' }, NET), away = { home: AWAY, net: NET }, uniq = (r, how) => [...new Set(r.calls.filter(c => c.how.startsWith(how)).map(c => how === 'név:' ? c.how.slice(4) : c.to))].sort().join(', ');
+    const window = async (name, looks) => { const from = await witness.mark(), keys = Object.keys(looks), got = await Promise.all(keys.map(k => look(...looks[k]))); keys.forEach((k, i) => { rec[k] = got[i]; }); rec.tun[name] = witness.between(from, await witness.mark()); };
+    const on = seal('localhost'), site = seal('tesztoldal.example'), minus = (args, k) => args.filter(x => !x.startsWith(k)), plus = (args, names) => [args[0] + names.map(x => ', EXCLUDE ' + x).join(''), ...args.slice(1)];
+    const NET = { HF_NEVEK: 'tesztoldal.example' }, VAN = Object.assign({ HF_IPV6: 'van' }, NET), away = { home: AWAY, net: NET }, real = { home: AWAY };
+    // quic: a Chromium maga nyit socketet az IPv6-vizsgálat címére, és küld is rajta
+    const quic = ['--enable-quic', '--origin-to-force-quic-on=kulso.example:443', `--host-resolver-rules=MAP kulso.example:443 ${V6CHECK}, MAP * ~NOTFOUND, EXCLUDE tesztoldal.example`, site[1]], omit = p => p.evaluate(u => fetch(u, { mode: 'no-cors', credentials: 'omit' }).then(() => 0, () => 0), AWAY);
+    // először a zárt böngésző egyedül, WebRTC nélkül, majd WebRTC-próbával; utána a szándékosan nyitva hagyottak; végül az összes többi zárt. A sorrend számít: egy multicast-csoport elhagyását a rendszermag a böngésző bezárása után,
+    // egy másodpercen belül még egyszer bejelenti (IGMPv3), és ez már a következő szakaszba esne
+    await window('csendes', { quiet: [site, null, [AWAY], real] }); await window('zárt', { shut: [site, far(21), [AWAY], real] });
+    await window('nyitott', { rtc: [minus(on, '--force-webrtc'), t, [HOME], { net: NET }], none: [[], near, [HOME], { net: NET }], sent: [quic, null, [AWAY, p => p.goto('https://kulso.example/', { timeout: 2500 }).catch(() => {})], { home: AWAY, net: VAN }],
+      name: [plus(site, ['kulso.example', 'tesztoldal.example.kulso.example']), null, [AWAY, 'https://kulso.example/', 'https://tesztoldal.example.kulso.example/'], away],
+      noRtc: [minus(site, '--force-webrtc'), far(11), [AWAY], real], noSeal: [[], far(12), [AWAY], real], noName: [plus(site, ['kulso-13.example']), far(13), [AWAY], real] });
+    await window('többi', { ok: [on, t, [HOME]], other: [on, idle, [HOME, 'https://localhost:59998/HanziFlow/']], empty: [on, t, []], half: [on, t, [HOME], { cut: true }],
+      v6: [site, t, [AWAY], { home: AWAY, net: VAN }], noway: [site, null, [AWAY], { home: AWAY, net: Object.assign({}, VAN, { HF_IPV6: 'nincsut' }) }], twin: [site, null, [omit, AWAY], away], late: [site, null, [p => { p.goto(AWAY).catch(() => {}); }], { home: AWAY, net: Object.assign({ HF_KESIK: '2500' }, NET) }],
+      proxy: [site, null, [AWAY], { home: AWAY, net: Object.assign({ HTTPS_PROXY: 'http://127.0.0.1:59993' }, NET) }] });
+    await new Promise(z => setTimeout(z, 2200)); return rec;      // az utolsó IGMP-ismétlés is ide tartozzon
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); }      // a bezárt böngésző még pár pillanatig írhat a profiljába
+}
+async function sealTest(rec, network, say, box) {
+  const dir = fs.mkdtempSync(path.join(box, 'naplo-')); let count = 0;
+  try {
+    const read = async k => { const file = path.join(dir, `${count++}.json`), r = rec[k]; fs.writeFileSync(file, r.text); return Object.assign(await network(file, r.home), { hit: r.hit, calls: r.calls, text: r.text }); };
+    const has = (r, re) => r.bad.some(x => re.test(x)), told = r => r.bad.join(' | ') || 'NEM JELEZTE', uniq = (r, how) => [...new Set(r.calls.filter(c => c.how.startsWith(how)).map(c => how === 'név:' ? c.how.slice(4) : c.to))].sort().join(', ');
+    const { ok, other, empty, half, rtc, none, v6, noway, sent, name, twin, late, proxy, quiet, shut, noRtc, noSeal, noName } = Object.fromEntries(await Promise.all(Object.keys(rec).filter(k => k !== 'tun').map(async k => [k, await read(k)])));
 
-    // ── a zár, valódi böngészővel ── ahol szándékosan nyitva hagyunk valamit, ott a gép utánzása tartja bent a forgalmat
-    const [ok, rtc, none, other, empty, half] = await Promise.all([look(on, t, [HOME]), look(minus('--force-webrtc'), t, [HOME], { net: NET }), look([], near, [HOME], { net: NET }), look(on, idle, [HOME, 'https://localhost:59998/HanziFlow/']), look(on, t, []), look(on, t, [HOME], { cut: true })]);
+    // ── a zár, valódi böngészővel ──
     say(ok.own > 0 && !ok.bad.length && !ok.hit.length && ok.tried['127.0.0.1'] && ok.tried['[::1]'] && ok.tried['kulso.example'], 'elszigetelés: név, IPv4, IPv6, WebSocket, kép, jelzés és WebRTC sem jut ki', ok.bad.join(' | ') || `elutasítva: ${Object.keys(ok.tried).join(', ')}`);
     say(has(rtc, /^UDP 127\.0\.0\.1:59994 · \d+ elküldött csomag/) && !has(rtc, /^TCP/), 'elszigetelés: WebRTC-zár nélkül a napló jelzi a kijutó UDP-csomagot', told(rtc));
     say(has(none, /^TCP 127\.0\.0\.1:59999/) && has(none, /^UDP/), 'elszigetelés: tiltás nélkül a napló jelzi a kapcsolatokat', told(none));
     say(has(other, /tesztoldalon kívüli lap: .*\/HanziFlow\//), 'elszigetelés: ugyanazon a gazdagépen a másik oldal (az élő app helye) is hiba', told(other));
     say(has(empty, /nem bizonyít semmit/), 'elszigetelés: kapcsolat nélküli napló nem számít igazolásnak', told(empty)); say(has(half, /csonka/), 'elszigetelés: csonka napló nem számít igazolásnak', told(half));
 
-    // ── névfeloldás és IPv6-vizsgálat, valódi naplóval ── quic: a Chromium maga nyit socketet az IPv6-vizsgálat címére, és küld is rajta
-    const quic = ['--enable-quic', '--origin-to-force-quic-on=kulso.example:443', `--host-resolver-rules=MAP kulso.example:443 ${V6CHECK}, MAP * ~NOTFOUND, EXCLUDE tesztoldal.example`, site[1]], omit = p => p.evaluate(u => fetch(u, { mode: 'no-cors', credentials: 'omit' }).then(() => 0, () => 0), AWAY);
-    const [v6, noway, sent, name, twin, late, proxy] = await Promise.all([look(site, t, [AWAY], { home: AWAY, net: VAN }), look(site, null, [AWAY], { home: AWAY, net: Object.assign({}, VAN, { HF_IPV6: 'nincsut' }) }), look(quic, null, [AWAY, p => p.goto('https://kulso.example/', { timeout: 2500 }).catch(() => {})], { home: AWAY, net: VAN }),
-      look(plus(site, ['kulso.example', 'tesztoldal.example.kulso.example']), null, [AWAY, 'https://kulso.example/', 'https://tesztoldal.example.kulso.example/'], away), look(site, null, [omit, AWAY], away), look(site, null, [p => { p.goto(AWAY).catch(() => {}); }], { home: AWAY, net: Object.assign({ HF_KESIK: '2500' }, NET) }),
-      look(site, null, [AWAY], { home: AWAY, net: Object.assign({ HTTPS_PROXY: 'http://127.0.0.1:59993' }, NET) })]);
+    // ── a rendszermag tanúja, megfigyelő nélküli, érintetlen böngészővel ──
+    const T = rec.tun, to = (list, proto, at) => list.some(x => x.proto === proto && x.to === at), asks = (list, n) => list.some(x => x.to === TO53 && x.more === 'név=' + n), igmp = T['zárt'].filter(IGMP).length;
+    say(!quiet.bad.length && quiet.asked === 1 && !T['csendes'].length, 'rendszermag: a lezárt böngésző, WebRTC-próba nélkül, egyetlen csomagot sem küld a gépen kívülre', quiet.bad.join(' | ') || tally(T['csendes']));
+    say([quiet, shut, v6].every(r => r.servers.join() === TO53), 'rendszermag: a mérő a naplóból a névtér beállított névkiszolgálóját olvassa ki', quiet.servers.join() || 'nincs');
+    say(!shut.bad.length && !shut.hit.length && T['zárt'].every(IGMP), 'rendszermag: külső címekre irányuló WebRTC-próbával is csak az IGMP-bejelentést küldi (README)', shut.bad.join(' | ') || tally(T['zárt']));
+    say(T['többi'].every(IGMP), 'rendszermag: a többi kilenc lezárt böngésző sem küld mást', tally(T['többi']));
+    const N = T['nyitott'];
+    say(to(N, 'UDP', '192.0.2.11:3478') && has(noRtc, /^UDP 192\.0\.2\.11:3478 · \d+ elküldött csomag/), 'rendszermag: WebRTC-zár nélkül valóban kijutna a csomag, és a mérő jelzi', told(noRtc));
+    say(to(N, 'TCP', '192.0.2.12:443') && to(N, 'UDP', '192.0.2.12:3478') && asks(N, 'kulso-12.example') && has(noSeal, /^TCP 192\.0\.2\.12:443/) && has(noSeal, /^UDP .*192\.0\.2\.12:3478/) && has(noSeal, /^névfeloldás: kulso-12\.example$/), 'rendszermag: zár nélkül TCP, UDP és névkérdés is kijutna, és a mérő mindhármat jelzi', told(noSeal));
+    say(asks(N, 'kulso-13.example') && !to(N, 'UDP', '192.0.2.13:3478') && has(noName, /^névfeloldás: kulso-13\.example$/), 'rendszermag: egyetlen kivett névnél a névkérdés valóban kijutna, és a mérő jelzi', told(noName));
+    say(!asks(N, 'tesztoldal.example') && !asks(N, 'kulso-11.example') && !asks(N, 'kulso-21.example') && !['zárt', 'többi', 'csendes'].some(k => T[k].some(x => x.to === TO53)), 'rendszermag: a tiltott nevekre névkérdés sem indul', tally(N.filter(x => x.to === TO53)));
+    // a napló ismert hiánya, méréssel: amit a README a Chromium naplójáról állít, annak itt is igaznak kell lennie
+    say(to(N, 'UDP', '224.0.0.251:5353') && ![noRtc, noSeal].some(r => r.text.includes('224.0.0.251')) && N.some(IGMP), 'a napló korlátja: a kiküldött mDNS- és IGMP-csomag nincs a Chromium naplójában, a rendszermag tanúja látja', tally(N.filter(x => x.to.startsWith('224.'))));
+
+    // ── névfeloldás és IPv6-vizsgálat, valódi naplóval ──
     say(v6.asked === 1 && !v6.bad.length && !v6.hit.length && uniq(v6, 'név:') === 'tesztoldal.example', 'névfeloldás: a tesztoldal neve szabályosan feloldódik, és a böngésző mást nem kérdez', v6.bad.join(' | ') || `feloldva: ${uniq(v6, 'név:')}`);
     say(twin.asked === 1 && !twin.bad.length, 'névfeloldás: az azonosító nélküli kérésé is', twin.bad.join(' | '));
     say(name.asked === 1 && name.bad.slice().sort().join() === 'névfeloldás: kulso.example,névfeloldás: tesztoldal.example.kulso.example', 'névfeloldás: külső név valódi feloldása hiba, a tesztoldal nevével kezdődőé is', told(name));
     say(late.asked === 0 && late.bad.join() === empty.bad.join(), 'névfeloldás: a félbeszakadt feloldás nem számít igazolásnak', told(late));
-    say(v6.v6 > 0 && noway.v6 > 0 && !noway.bad.length, 'IPv6-vizsgálat: útvonallal és útvonal nélkül is elfogadott', noway.bad.join(' | ') || `${v6.v6} és ${noway.v6} vizsgálat`);
+    say(v6.v6 > 0 && noway.v6 > 0 && !noway.bad.length, 'IPv6-vizsgálat: útvonallal és útvonal nélkül is elfogadott (utánzott IPv6)', noway.bad.join(' | ') || `${v6.v6} és ${noway.v6} vizsgálat`);
     const line = new Set(sent.calls.filter(c => c.how === 'connect-udp' && c.to === V6CHECK).map(c => c.fd)), real = sent.calls.filter(c => c.how === 'send' && line.has(c.fd)).length;
     say(real > 0 && sent.bad.length === 1 && new RegExp(`^UDP \\[2001:4860:4860::8888\\]:443 · ${real} elküldött csomag ugyanezen a socketen$`).test(sent.bad[0]), 'IPv6-vizsgálat: ugyanerre a címre, ugyanazon a socketen ténylegesen küldött csomag hiba', `${told(sent)} (a böngésző küldőhívásai ezen a socketen: ${real})`);
     say(proxy.own === 0 && has(proxy, /nem bizonyít semmit/) && !proxy.calls.length, 'elszigetelés: a gépen beállított proxyhoz sem kapcsolódik, a mérés ilyenkor nem igazolt', told(proxy));
-    // a naplótól független tanú: a lezárt böngésző tényleges hívásai. A WebRTC két útvonalnézését (connect, csomag nélkül) a Chromium nem írja a naplójába: README, „Amit a napló nem mutat"
+    // a megfigyelő szerint: a lezárt böngésző libc-hívásai. A WebRTC két útvonalnézését (connect, csomag nélkül) a Chromium nem írja a naplójába: README, „Amit a napló nem mutat"
     const blind = ['8.8.8.8:53', '[2001:4860:4860::8888]:53'], udp = uniq(v6, 'connect-udp').split(', '), missed = uniq(rtc, 'send').split(', ').filter(x => !rtc.bad.join().includes(x));
-    say(rtc.calls.some(c => c.how === 'send' && c.to === '127.0.0.1:59994') && !v6.calls.some(c => c.how === 'send') && uniq(v6, 'connect-tcp') === '127.0.0.1:59998' && udp.includes(V6CHECK) && udp.every(x => x === V6CHECK || blind.includes(x)), 'elszigetelés: a naplótól függetlenül figyelve sem küld a lezárt böngésző egyetlen UDP-csomagot sem', `TCP: ${uniq(v6, 'connect-tcp')} · UDP-cél csomag nélkül: ${udp.join(', ')} · zár nélkül küld: ${uniq(rtc, 'send')}, ebből a naplóból hiányzik: ${missed.join(', ') || 'semmi'}`);
+    say(rtc.calls.some(c => c.how === 'send' && c.to === '127.0.0.1:59994') && !v6.calls.some(c => c.how === 'send') && uniq(v6, 'connect-tcp') === '127.0.0.1:59998' && udp.includes(V6CHECK) && udp.every(x => x === V6CHECK || blind.includes(x)), 'elszigetelés: a megfigyelő sem lát a lezárt böngészőnél UDP-küldést', `TCP: ${uniq(v6, 'connect-tcp')} · UDP-cél csomag nélkül: ${udp.join(', ')} · zár nélkül küld: ${uniq(rtc, 'send')}, ebből a naplóból hiányzik: ${missed.join(', ') || 'semmi'}`);
 
     // ── szerkesztett valódi naplók ── azok a helyzetek, amelyeket ez a Chromium magától nem állít elő
     const open = text => { const [head, ...rest] = text.split('\n'), c = JSON.parse(head.replace(/,\s*$/, '') + '}').constants, K = Object.fromEntries(Object.keys(c.logEventTypes).map(k => [c.logEventTypes[k], k])); return { head, c, list: rest.map(x => { if (!x.startsWith('{"')) return x; const e = JSON.parse(x.replace(/[\],\s]+$/, '')); return { k: K[e.type], id: e.source.id, e }; }) }; };
@@ -150,6 +185,16 @@ async function sealTest() {
     await rebad('IPv6-vizsgálat: ugyanaz a cím az 53-as kapun hiba', aim(P53, /./), /^UDP \[2001:4860:4860::8888\]:53 · nem igazolható/);
     for (const k of ['UDP_CONNECT', 'SOCKET_CONNECT']) await rebad(`IPv6-vizsgálat: ha csak az egyik forrásnál (${k}) más a cím, az is hiba`, aim(P53, new RegExp('^' + k)), /^UDP (?=.*::8888\]:53)(?=.*::8888\]:443).* · nem igazolható/);
 
+    // IPv6-vizsgálat és UDP, a visszarontas-alap.json 1–6. esete: ezekre a feltételekre korábban nem volt próba
+    const last = id => { const at = L.list.map(x => x.id).lastIndexOf(id); if (L.list[at].k !== 'SOCKET_ALIVE' || L.list[at].e.phase !== 2) throw new Error('a socket utolsó eseménye nem a lezárása'); return at; }, shift = (from, after) => { const x = L.list[from], l = L.list.slice(); l.splice(from, 1); l.splice(from < after ? after : after + 1, 0, x); return l; };
+    const ofKind = type => Object.assign({}, other9, { type }), UDPS = from.type, CLIENT = L.list.find(x => x.id === client).e.source.type, life = (source, params) => [make(L, 'SOCKET_ALIVE', params || {}, 1, source), make(L, 'SOCKET_ALIVE', {}, 2, source)], ODD = /^UDP nem azonosítható cél · nem igazolható/, TORN = /^UDP: összekapcsolhatatlan vagy hiányos eseménysor$/;
+    await rebad('UDP: küldési esemény nem socket fajtájú, létező forráson hiba', put(at + 2, alter(packet, { source: L.list.find(x => x.id === boss).e.source })), /^UDP .* · 1 elküldött csomag/);
+    await rebad('IPv6-vizsgálat: ha csak a kliens-socket zárul az eredmény után, az is hiba', shift(last(client), check), LONE);
+    await rebad('IPv6-vizsgálat: ha csak az UDP-socket zárul az eredmény után, az is hiba', shift(last(sock), check), LONE);
+    await rebad('UDP: cél nélküli socket, amely nem létező kliensre hivatkozik, hiba', put(check + 1, ...life(ofKind(UDPS), { source_dependency: { id: 888888, type: CLIENT } })), ODD);
+    await rebad('IPv6-vizsgálat: ha az UDP-socketről a kapcsolódás mindkét eseménye hiányzik, de a kliensnek van célja, hiba', L.list.filter(x => x.id !== sock || x.k !== 'UDP_CONNECT'), /^UDP \[2001:4860:4860::8888\]:443 · nem igazolható/);
+    const loose = Object.assign({}, ofKind(CLIENT), { id: 999997 }); await rebad('UDP: cél nélküli kliens-socket szabálytalan eseménysorral hiba', put(check + 1, life(loose)[0], ...life(ofKind(UDPS), { source_dependency: { id: loose.id, type: CLIENT } }), life(loose)[1]), TORN);
+
     // névfeloldás: a rendszerszintű kérdés (TASK) és a név (JOB) összetartozása
     const task = L.list.findIndex(x => x.id === job && x.k === 'HOST_RESOLVER_SYSTEM_TASK'), kind = L.list[begin].e.source, own = Object.assign({}, kind, { id: 999998 }), mine = /^HOST_RESOLVER_(SYSTEM_TASK|MANAGER_ATTEMPT)/, LOOSE = /^névfeloldás: összekapcsolhatatlan vagy befejezetlen rendszerszintű feloldás$/;
     const split = dependency => L.list.map((x, i) => x.id === job && mine.test(x.k) ? alter(x, { source: own, params: i === task ? dependency : x.e.params }) : x), linked = await judge(L, split({ source_dependency: { id: job, type: kind.type } }));
@@ -160,12 +205,75 @@ async function sealTest() {
     const rename = host => L.list.map((x, i) => i === begin ? alter(x, { params: Object.assign({}, x.e.params, { host }) }) : x); await rebad('névfeloldás: név nélküli feladat hiba', rename(undefined), /^névfeloldás: nem azonosítható név$/);
     await rebad('névfeloldás: ha a feladatnál más név áll, mint a kérelmezőnél, az hiba', L.list.map(x => x.id === boss && x.k === 'SOCKET_POOL_CONNECT_JOB_CREATED' ? alter(x, { params: Object.assign({}, x.e.params, { group_id: 'https://kulso.example:59998' }) }) : x), /^névfeloldás: tesztoldal\.example · összekapcsolhatatlan/);
     await rebad('névfeloldás: más fajtájú forrásra mutató hivatkozás hiba', L.list.map((x, i) => i === begin ? alter(x, { params: Object.assign({}, x.e.params, { source_dependency: { id: boss, type: kind.type } }) }) : x), /^névfeloldás: tesztoldal\.example · összekapcsolhatatlan/);
+    // névfeloldás és olvasás, a visszarontas-alap.json 7–12. esete
+    const shot = find(L, 'HOST_RESOLVER_MANAGER_ATTEMPT_STARTED', 0, e => e.source.id === job), done = find(L, 'HOST_RESOLVER_SYSTEM_TASK', 2, e => e.source.id === job), phase = (i, p) => L.list.map((x, j) => j === i ? alter(x, { phase: p }) : x), WHOLE = /^névfeloldás: tesztoldal\.example · összekapcsolhatatlan vagy hiányos eseménysor$/;
+    await rebad('névfeloldás: a próbálkozás kezdete a kérdés vége után hiba', shift(shot, done), LOOSE); await rebad('névfeloldás: a próbálkozás kezdete a kérdés előtt hiba', shift(shot, task - 1), LOOSE);
+    await rebad('névfeloldás: a kérdés záró eseménye kezdőként jelölve hiba', phase(done, 1), LOOSE); await rebad('névfeloldás: a feladat záró eseménye szakasz nélkül hiba', phase(gone, 0), WHOLE);
+    await rebad('névfeloldás: a feladat kétszer kezdődik, hiba', put(begin + 1, L.list[begin]), WHOLE); await rebad('napló: olvashatatlan sor hiba', put(task, '{"params":{"host":,'), /^olvashatatlan sor a hálózati naplóban$/);
     await rebad('névfeloldás: a böngésző beépített névfeloldója hiba, a tesztoldal nevével is', put(task, make(L, 'DNS_TRANSACTION', { hostname: 'tesztoldal.example', query_type: 1 }, 1, other9)), /saját névfeloldója/);
     await rebad('névfeloldás: ellentmondó forrásazonosító hiba', put(task, make(L, 'HOST_RESOLVER_SYSTEM_TASK', {}, 1, Object.assign({}, kind, { start_time: '0' }))), /ellentmondó forrásazonosító/);
     const O = open(ok.text.replace(/localhost/g, 'tesztoldal.example')); await rebad('névfeloldás: ha a tesztoldal neve sincs a naplóban, az sem igazolás', O.list, /névellenőrzés nem bizonyít semmit/, O);
     const R = open(rtc.text.replace(/127\.0\.0\.1:59994/g, '192.0.2.53:53')), out53 = await judge(R, R.list, HOME); say(has(out53, /^UDP 192\.0\.2\.53:53 · \d+ elküldött csomag/), 'névfeloldás: kijutó csomag külső DNS-címre (53-as port) hiba', told(out53));
+    const senders = new Set(R.list.filter(x => x.k === 'UDP_BYTES_SENT').map(x => x.id)), unseen = await judge(R, R.list.filter(x => !senders.has(x.id)), HOME); say(senders.size > 0 && !unseen.bad.length, 'a napló korlátja: ha egy küldő UDP-socket minden eseménye hiányzik a naplóból, a mérő nem veszi észre (README)', unseen.bad.join(' | ') || `${senders.size} socket elhagyva`);
     const early = await judge(L, L.list.filter(x => x.k !== 'DNS_CONFIG_CHANGED')); say(!early.bad.length && !early.servers.length, 'névfeloldás: egy naplóból hiányozhat a névkiszolgáló, erről a mérés egésze dönt', early.bad.join(' | '));
   } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); }      // a bezárt böngésző még pár pillanatig írhat a profiljába
+}
+
+// ── A megfigyelő ── minden küldési és névfeloldási mód egyenként, saját céllal: amit a megfigyelő feljegyzett, és amit a rendszermag tanúja látott. → az esetek: { név, jó, részlet }
+async function watcher(box, lib, tool, witness) {
+  const list = path.join(box, `megfigyelo-${process.pid}-${Math.round(process.hrtime()[1])}.txt`); fs.writeFileSync(list, ''); const from = witness && await witness.mark();
+  const r = await new Promise(z => { const c = spawn(tool, [], { cwd: box, env: Object.assign({}, process.env, { LD_PRELOAD: lib, HF_HIVASOK: list, HF_IPV6: 'van' }), stdio: ['ignore', 'pipe', 'pipe'], detached: true }), late = setTimeout(() => { try { process.kill(-c.pid, 'SIGKILL'); } catch (e) {} }, 30000); let out = '', err = ''; c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { err += d; }); c.on('close', code => { clearTimeout(late); z({ code, out, err }); }); });
+  const tun = witness ? witness.between(from, await witness.mark()) : null, calls = fs.readFileSync(list, 'utf8').split('\n').filter(Boolean).map(x => { const [how, fd, to] = x.split(' '); return { how, fd, to }; }), lines = r.out.split('\n').filter(Boolean).map(x => x.split('\t')); fs.rmSync(list);
+  const cases = lines.map(([name, how, to, packets, notes, ok]) => {
+    const dns = how.startsWith('név:'), none = how === 'fájl', fds = new Set(calls.filter(c => c.how === 'connect-udp' && c.to === to).map(c => c.fd)), noted = none ? 0 : calls.filter(c => c.how === how && (dns || c.to === to || (c.to === '-' && to.startsWith('[') && fds.has(c.fd)))).length;
+    const asked = 'név=' + (to === 'fordított' ? how.slice(4).split('.').reverse().join('.') + '.in-addr.arpa' : to), seen = none || !tun ? 0 : tun.filter(x => dns ? x.to === TO53 && x.more === asked : x.to === to).length;
+    return { name, good: ok === 'ok' && noted === Number(notes) && (!tun || (packets === '-1' ? seen > 0 : seen === Number(packets))), seen, noted, detail: `${ok} · megfigyelő: ${noted}, várt: ${notes}${tun ? ` · rendszermag: ${seen}, várt: ${packets === '-1' ? 'legalább 1' : packets}` : ''}` };
+  });
+  if (r.code !== 0) cases.push({ name: 'a próbaprogram végigfut', good: false, detail: `kilépés: ${r.code} ${r.err.slice(0, 200)}` }); return cases;
+}
+const WATCHED = 87;      // ennyi esete van a megfigyelo-proba.c-nek: így a félbemaradt futás sem látszhat jónak
+async function watchTest(witness) {
+  const dir = fs.mkdtempSync(path.join(witness.box, 'megfigyelo-')), cases = await watcher(dir, compile(path.join(__dirname, 'utanzat.c'), path.join(dir, 'utanzat.so'), '-shared', '-fPIC', '-ldl', '-lresolv'), compile(path.join(__dirname, 'megfigyelo-proba.c'), path.join(dir, 'proba'), '-lpthread', '-lresolv', '-ldl'), witness);
+  const group = (title, re) => { const g = cases.filter(x => re.test(x.name)), off = g.filter(x => !x.good); g.forEach(x => { x.used = true; }); say(g.length > 0 && !off.length, 'megfigyelő: ' + title, off.map(x => `${x.name}: ${x.detail}`).join(' | ') || (g.length > 1 ? `${g.length} eset` : g[0] && g[0].detail)); };
+  group('sendto, send, write, sendmsg, címmel és csatlakoztatva', /^(sendto|connect \+ (send|write|sendmsg)|sendmsg, címmel|__(send|write|connect)|TCP-kapcsolat kezdete)$/); group('sendmmsg: minden üzenet külön, a saját címzettjével', /^(connect \+ )?sendmmsg/); group('writev, pwritev2', /^(writev|pwritev(64v)?2)$/); group('sendfile, splice', /^(sendfile(64)?|splice)$/);
+  group('dup: az eredeti lezárása után is ugyanaz a socket', /^dup, /); group('dup2 és dup3 fájl leírójára', /^dup[23] egy fájl leírójára$/); group('fcntl-lel másolt leíró', /^fcntl/); group('más folyamatnak átadott és örökölt socket', /^(más folyamatnak|fork után)/); group('close_range a szomszéd socketet nem érinti', /^close_range után a szomszéd/);
+  group('close, close_range, dup2 és közvetlen lezárás után a leírót megkapó fájlba minden bájt megérkezik', /(a leírót egy fájl kapja|egy fájlt tesz a socket helyére)$/); group('az IPv6-osnak mutatott socket minden küldése látszik, és semmi nem jut ki', /^ál-IPv6/); group('12 szál egyszerre: minden küldés látszik, egyetlen fájlírás sem vész el', /szál/);
+  group('névfeloldó függvények: getaddrinfo, gethostby…, getnameinfo, res_…', /^névfeloldás/); group('ismert vakfoltok: a közvetlen rendszerhívást, az io_uringot és a libc belső küldését csak a rendszermag látja', /^VAKFOLT/);
+  say(cases.length === WATCHED && cases.every(x => x.used), `megfigyelő: mind a ${WATCHED} eset lefutott`, cases.length === WATCHED ? cases.filter(x => !x.used).map(x => x.name).join(', ') : String(cases.length)); fs.rmSync(dir, { recursive: true, force: true });
+}
+
+// ── A névtér ── a szándékosan hibás készítőkkel: az igazolásnak (nevter.js) meg kell tagadnia az indulást. Kívülről fut, mert a névtérből új nem nyitható. Böngésző egyik esetben sem indul, és csomagot sem küld egyik sem: az igazolás csak akkor küld jelet,
+// ha minden statikus feltétel teljesül, a két ilyen eset pedig („néma tanú", „más névkiszolgáló") a zárt névtérben marad. A gazdagép hálózatát és fájlrendszerét egyik változat sem módosítja: ahol a saját névtér hiányzik, ott a hozzá tartozó beállítás is kimarad.
+function spaceTest(box, helper) {
+  const src = fs.readFileSync(path.join(__dirname, 'nevter.c'), 'utf8'), own = path.join(__dirname, 'nevter.js'), quietly = { spawn: { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', timeout: 60000 } }; let n = 0;
+  const swap = pairs => pairs.reduce((s, [a, b]) => { if (s.split(a).length !== 2) throw new Error('a nevter.c-ben nem egyszer szerepel: ' + a); return s.replace(a, () => b); }, src), made = pairs => { const c = path.join(box, `rossz-${++n}`, 'nevter.c'); fs.mkdirSync(path.dirname(c)); fs.writeFileSync(c, swap(pairs)); return compile(c, c.slice(0, -2)); };
+  const refused = (title, r, re) => say(r.code !== 0 && re.test(r.err) && !/IGAZOLVA/.test(r.out), 'névtér: ' + title, r.code === 0 ? 'ELINDULT' : r.err.trim().split('\n')[0].slice(0, 230)), NOT = x => new RegExp('elszigetelés nem igazolt.*' + x), ONLY1 = x => new RegExp('elszigetelés nem igazolt, a próba nem indul el: ' + x + '\\s*$'), FAIL = /zárt környezet nem állítható elő/;
+  // saját, útvonallal rendelkező Unix-socket a „gazdagépen": a hálózati névtér ezt magától nem zárná el
+  const sock = path.join(box, 'gazda.sock'), server = require('net').createServer().listen(sock), DEAF = ['int t = network();', 'int deaf[2]; MUST(pipe2(deaf, O_CLOEXEC | O_NONBLOCK)); int t = deaf[0];'];
+  try {
+    if (!fs.existsSync(sock)) throw new Error('a próba-socket nem jött létre'); const good = enter(helper, box, own, [], quietly); say(good.code === 0 && /^IGAZOLVA/.test(good.out), 'névtér: a zárt környezet elkészül, és belülről igazolható', good.out.trim() || good.err.trim());
+    refused('hálózati névtér nélkül nem indul', enter(made([['CLONE_NEWNET | ', ''], ['MUST(mount("sysfs",', 'if (0) MUST(mount("sysfs",'], DEAF]), box, own, [], quietly), NOT('a net névtér a gazdagépé'));
+    refused('csatolási névtér nélkül nem indul', enter(made([['CLONE_NEWNS | ', ''], ['O_CLOEXEC, 0644); MUST(log); files();', 'O_CLOEXEC, 0644); MUST(log);']]), box, own, [], quietly), NOT('a mnt névtér a gazdagépé'));
+    refused('folyamat-névtér nélkül nem indul', enter(made([[' | CLONE_NEWPID', '']]), box, own, [], quietly), ONLY1('a pid névtér a gazdagépé · a folyamatok névtere nem a készítőé')); refused('IPC-névtér nélkül nem indul', enter(made([[' | CLONE_NEWIPC', '']]), box, own, [], quietly), ONLY1('a ipc névtér a gazdagépé'));
+    refused('tanú-eszköz nélkül nem indul', enter(made([DEAF]), box, own, [], quietly), NOT('más hálózati eszköz')); refused('ha az útvonal nem a tanúhoz vezet, nem indul', enter(made([['MUST(ioctl(s, SIOCADDRT, &d));', '(void)d;']]), box, own, [], quietly), ONLY1('az útvonalak nem mind a tanúhoz vezetnek'));
+    refused('ha a rendszergazdai jogok megmaradnak, nem indul', enter(made([['!(KEEP >> i & 1)', '0 && !(KEEP >> i & 1)']]), box, own, [], quietly), ONLY1('(megmaradt jog: \\w+( · )?)+')); refused('ha új jog szerezhető, nem indul', enter(made([['MUST(prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0)); ', '']]), box, own, [], quietly), ONLY1('új jog szerezhető'));
+    refused('ha nincs szűrő a többi socketcsaládra, nem indul', enter(made([[' families(); ', ' ']]), box, own, [], quietly), ONLY1('más socketcsalád is nyitható'));
+    // a szűrő működése, nem létező családdal (63): szűrő nélkül a rendszermag nem ismeri (97, EAFNOSUPPORT), szűrővel meg sem nézi (13, EACCES); a Unix, az IPv4 és a netlink nyitható marad
+    const fam = path.join(box, 'csalad.c'); fs.writeFileSync(fam, '#include <errno.h>\n#include <stdio.h>\n#include <sys/socket.h>\nint main(void) { int f[] = { 1, 2, 16, 63 }; for (int i = 0; i < 4; i++) printf("%d:%d ", f[i], socket(f[i], SOCK_DGRAM, 0) < 0 ? errno : 0); return 0; }\n');
+    const prog = compile(fam, path.join(box, 'csalad')), opens = h => String(spawnSync(h, [path.join(box, 'csalad.txt'), prog], { stdio: ['ignore', 'pipe', 'pipe'] }).stdout).trim(), kept = opens(helper), free = opens(made([[' families(); ', ' ']])); say(kept === '1:0 2:0 16:0 63:13' && free === '1:0 2:0 16:0 63:97', 'névtér: a rendszermag csak a Unix-, IP- és netlink-socketet engedi megnyitni', `szűrővel ${kept} · nélküle ${free}`);
+    refused('a gazdagép névkiszolgálójával nem indul', enter(made([['replace("/etc/resolv.conf"', 'if (0) replace("/etc/resolv.conf"']]), box, own, [], quietly), ONLY1('a névfeloldás beállítása a gazdagépé')); refused('más, el nem érhető névkiszolgálóval sem', enter(made([['"nameserver 192.0.2.53\\n', '"nameserver 192.0.2.54\\n']]), box, own, [], quietly), ONLY1('a névfeloldás beállítása a gazdagépé'));
+    refused('ha a gazdagép /run mappája látszik, nem indul', enter(made([['MUST(mount("hf-nevter", "/run", "tmpfs"', 'mkdir("/run", 0755); if (0) MUST(mount("hf-nevter", "/run", "tmpfs"'], ['MUST(mkdir("/run/hf-nevter", 0755));', 'return;']]), box, own, [], quietly), NOT('a /run a gazdagépé'));
+    refused('ha a gazdagép Unix-socketje elérhető, nem indul', enter(made([['for (int i = 0; i < nsocks; i++)', 'for (int i = 0; i < 0; i++)']]), box, own, [], quietly), ONLY1('a gazdagép Unix-socketje elérhető: .*gazda\\.sock.*'));
+    refused('örökölt hálózati leíróval nem indul', enter(made([['syscall(SYS_close_range, 3U, ~0U, 0U)', 'socket(AF_INET, SOCK_DGRAM, 0)']]), box, own, [], quietly), ONLY1('örökölt socket maradt nyitva'));
+    refused('néma tanúval nem indul', enter(made([['int log = open(logfile,', 'int log = open("/dev/null",']]), box, own, [], quietly), NOT('a tanú nem kapta meg a jelet'));
+    refused('ha a tanú-eszköz nem hozható létre, a parancs el sem indul', enter(made([['"/dev/net/tun"', '"/dev/net/nincs-ilyen"']]), box, own, [], quietly), FAIL); refused('ha a névtér nem hozható létre, a parancs el sem indul', enter(made([['MUST(unshare(CLONE_NEWNET | CLONE_NEWNS | CLONE_NEWPID | CLONE_NEWIPC));', 'errno = EPERM; MUST(-1);']]), box, own, [], quietly), FAIL);
+    const fake = path.join(box, 'alkeszito.c'); fs.writeFileSync(fake, '#include <unistd.h>\nint main(int c, char **v) { (void)c; execvp(v[2], v + 2); return 97; }\n'); refused('álkészítővel, amely csak elindítja a parancsot, nem indul', enter(compile(fake, path.join(box, 'alkeszito')), box, own, [], quietly), NOT('a net névtér a gazdagépé')); refused('hiányzó készítővel nem indul', enter(path.join(box, 'nincs-ilyen'), box, own, [], quietly), /ENOENT/);
+    // ugyanez a teljes próbával: hibával áll le, és egyetlen ellenőrzést sem jelent késznek
+    const whole = (title, env, re) => { const r = spawnSync(process.execPath, [__filename, 'mentés'], { env: Object.assign({}, process.env, env), encoding: 'utf8', timeout: 60000 }); say(r.status > 0 && re.test(r.stderr) && !/[✔✗]|ellenőrzés ·/.test(r.stdout), 'névtér: a teljes próba ' + title, r.status === 0 ? 'ELINDULT' : r.stderr.trim().split('\n')[0].slice(0, 200)); };
+    const cc = (name, a, b) => { const f = path.join(box, name); fs.writeFileSync(f, `#!/bin/sh\nfor x do case "$x" in *nevter.c) sed 's#${a}#${b}#' "$x" > ${box}/${name}.c; x=${box}/${name}.c;; esac; set -- "$@" "$x"; shift; done\nexec ${process.env.CC || 'cc'} "$@"\n`, { mode: 0o755 }); return f; };
+    whole('C-fordító nélkül leáll', { CC: '/nincs/ilyen' }, /nem fordítható le/); whole('a belső ágra csalva, névtér nélkül leáll', { HF_NEVTER: JSON.stringify({ log: '/dev/null', box, host: {}, ports: [], unix: [] }) }, /elszigetelés nem igazolt/);
+    whole('leáll, ha a névtér nem készül el', { CC: cc('cc-nincs', '/dev/net/tun', '/dev/net/nincs-ilyen') }, FAIL); whole('leáll, ha a névtér belülről nem igazolható', { CC: cc('cc-jog', 'if (!(KEEP >> i \\& 1)', 'if (0 \\&\\& !(KEEP >> i \\& 1)') }, /elszigetelés nem igazolt/);
+  } finally { server.close(); }
 }
 
 // ── Mentett haladás ── a mérő összehasonlítója, böngésző nélkül
@@ -205,8 +313,8 @@ async function run(browser, name, out, want, o) {
   say(ok, name, want === true ? (r.ok && !all ? 'a látogatónkénti rész hiányos: ' + JSON.stringify(got) : !told ? 'a jelentés váltási ideje téves: ' + JSON.stringify(switches(r).slice(0, 2)) : r.ok ? `${r.visits.length} megnyitás, „Töltsd újra" lap: ${r.visits.filter(v => v.got === 'megállt').length}` : r.problems.slice(0, 3).join(' | ')) : r.problems[0] || 'NEM JELEZTE'); return r;
 }
 
-(async () => {
-  const { out } = states(), t = Date.now(), change = (st, files) => Object.assign({}, out, { [st]: Object.assign({}, out[st], files) });
+async function main(out, witness) {
+  const t = Date.now(), SEAL = ['elszigetelés', 'névfeloldás', 'IPv6'].some(part), change = (st, files) => Object.assign({}, out, { [st]: Object.assign({}, out[st], files) });
   // az új oldalak őr nélkül: így futott volna a kevert változat a javítások előtt
   const bare = Object.fromEntries(Object.keys(out.uj).filter(f => f.endsWith('.html')).map(f => [f, Buffer.from(without(S(out.uj, f), '<!-- Oldalőr:', '<meta name="viewport"'))]));
   const lossy = Buffer.from(S(out.uj, 'js/app.js') + '\nlocalStorage.removeItem("hanziflow_path_v1");');
@@ -243,9 +351,32 @@ async function run(browser, name, out, want, o) {
     ['látogató: ismeretlen tartalmú fájlt kap', out, /ismeretlen: új .*js\/sync\.js \(egyik változattal sem egyezik\)/, { swap: (kind, f, now) => kind === 'új' && now === 'uj' && f === 'js/sync.js' && Buffer.concat([out.uj[f], Buffer.from('\n')]) }],
     ['látogató: régi oldal és régi app új adatfájllal: nem hiba, de a jelentésben áll', out, true, { move: 3500, swap: (kind, f, now, t) => now === 'regi' && t > 0 && /^js\/data\//.test(f) && out.uj[f], also: r => /régi oldal · js\/data\/[a-z]+\.js \(uj\)/.test(report(r)) }]
   ];
+  // először, egyedül azok a böngészők, amelyeknek a csomagjait a tanúnál szét kell választani; utána, egyszerre az összes többi, mind lezárva
+  if (part('megfigyelő')) await watchTest(witness); const rec = SEAL && await record(witness), from = await witness.mark();
   // az esetek nagy része várakozás (türelmi idő), ezért hat fut egyszerre
-  const browser = await chromium.launch({ args: CUT }), todo = cases.filter(c => part(c[0])), worker = async () => { while (todo.length) await run(browser, ...todo.shift()); }, own = async () => { if (part('azonosító')) await nameTest(browser, out); if (part('mentés')) saveTest(); if (part('elszigetelés') || part('névfeloldás') || part('IPv6')) await sealTest(); };
+  const browser = await chromium.launch({ args: CUT }), todo = cases.filter(c => part(c[0])), worker = async () => { while (todo.length) await run(browser, ...todo.shift()); }, own = async () => { if (part('azonosító')) await nameTest(browser, out); if (part('mentés')) saveTest(); if (SEAL) await sealTest(rec, meres.network, say, witness.box); };
   await Promise.all([worker(), worker(), worker(), worker(), (part('emberzár') ? lockTest(out) : Promise.resolve()).then(worker), own().then(worker)]); await browser.close();
-  if (!ran) throw new Error('nincs ilyen rész: ' + process.argv[2]);
-  console.log(`${process.argv[2] ? `Csak egy rész futott (${process.argv[2]}) · ` : ''}${ran} ellenőrzés · ${bad ? '🔴 ' + bad + ' hiba' : 'Nincs hiba'} · ${Math.round((Date.now() - t) / 1000)} mp`); process.exit(bad ? 1 : 0);
-})().catch(e => { console.error(e); process.exit(1); });
+  if (!ran && !part('névtér')) throw new Error('nincs ilyen rész: ' + process.argv[2]);
+  // a rendszermag mérlege: mit küldtek az oldalakat nyitogató böngészők együtt a gépen kívülre, és látott-e a tanú mindent. A mérő minden esete a valódi WebRTC-próbával indul (reach), ezért csak ilyenkor lehet itt IGMP; anélkül semmi
+  const leaked = witness.between(from, await witness.mark()), b = await witness.balance(), rtc = cases.some(c => part(c[0])); say(leaked.every(x => rtc && IGMP(x)), `névtér: az oldalakat nyitogató böngészők ${rtc ? 'a WebRTC-próba IGMP-bejelentésén kívül ' : ''}egyetlen csomagot sem küldtek a gépen kívülre`, tally(leaked));
+  say(b.lost === 0 && b.sent === b.seen, 'névtér: a tanú minden kimenő csomagot látott', `a rendszermag számlálója: ${b.sent}, a tanú naplója: ${b.seen}, elveszett: ${b.lost}`); if (SEAL) unsure('a valódi IPv6', `a névtérben nincs IPv6 (${witness.v6}); a zöld „IPv6-vizsgálat" sorok utánzott gépről szólnak`);
+  return Math.round((Date.now() - t) / 1000);
+}
+
+// kívül: a zárt környezet elkészítése és igazolása, a próba anyaga, majd minden más bent. Bármelyik hibája kivétel, tehát piros kilépés
+function outside() {
+  const box = fs.mkdtempSync(path.join(os.tmpdir(), 'hf-proba-')), t = Date.now();
+  try {
+    const helper = compile(path.join(__dirname, 'nevter.c'), path.join(box, 'nevter')), first = enter(helper, box, path.join(__dirname, 'nevter.js')); if (first.code !== 0) throw new Error('a zárt névtér nem igazolt (kilépés: ' + first.code + '), a próba nem indul el');
+    if (part('névtér')) spaceTest(box, helper); const file = path.join(box, 'anyag.bin'), result = path.join(box, 'eredmeny.json'); fs.writeFileSync(file, v8.serialize(states().out));
+    const r = enter(helper, box, __filename, process.argv.slice(2), { env: { HF_ANYAG: file, HF_EREDMENY: result } }); let got; try { got = JSON.parse(fs.readFileSync(result, 'utf8')); } catch (e) { throw new Error(`a zárt névtérben futó rész nem ért végig (kilépés: ${r.code})`); }
+    bad += got.bad; ran += got.ran; unproven.push(...got.unproven); if (r.code !== (got.bad ? 1 : 0)) throw new Error('a zárt névtérben futó rész hibával lépett ki: ' + r.code);
+    console.log(`${process.argv[2] ? `Csak egy rész futott (${process.argv[2]}) · ` : ''}${ran} ellenőrzés · ${bad ? '🔴 ' + bad + ' hiba' : 'Nincs hiba'}${unproven.length ? ` · nem ellenőrizve: ${unproven.join(', ')}` : ''} · ${Math.round((Date.now() - t) / 1000)} mp`); return bad ? 1 : 0;
+  } finally { fs.rmSync(box, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); }
+}
+module.exports = { record, sealTest, watcher };
+if (require.main === module) (async () => {
+  if (!inside()) return outside();
+  const witness = await prove(), old = v8.deserialize(fs.readFileSync(process.env.HF_ANYAG)), out = Object.fromEntries(Object.keys(old).map(k => [k, Object.fromEntries(Object.keys(old[k]).map(f => [f, Buffer.from(old[k][f])]))]));
+  await main(out, witness); fs.writeFileSync(process.env.HF_EREDMENY, JSON.stringify({ ran, bad, unproven })); return bad ? 1 : 0;
+})().then(code => process.exit(code), e => { console.error(e); process.exit(3); });

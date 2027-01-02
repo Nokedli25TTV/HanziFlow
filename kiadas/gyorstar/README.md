@@ -89,15 +89,23 @@ Az app csak ezután indulhat el. Előbb egy külön böngésző próbál minden 
 
 ### Amit a napló nem mutat
 
+A napló (NetLog) a Chromium saját elbeszélése: amit a böngésző nem ír bele, azt a mérő sem látja. A készlet próbája ezért a rendszermag szintjén is megnézte, mit küld valójában a böngésző (lásd „A próba zárt névtere"). Az ismert hiányok:
+
+- **Teljesen hiányzó socket.** A mérő a naplóban lévő eseményeket veti össze egymással. Ha egy UDP-socketből legalább egy esemény benne van, a hiányos sor hiba; ha egyetlen eseménye sincs, azt semmi nem jelzi. A próba ezt meg is mutatja: egy
+  valódi, csomagot küldő WebRTC-socket minden eseményét elhagyva a napló hibátlannak látszik.
+- **IGMP.** WebRTC használatakor a Chromium belép az mDNS csoportjába (`224.0.0.251`), és ezt a rendszermag a helyi hálózatnak bejelenti: böngészőnként jellemzően **három-négy IGMP-csomag** megy a `224.0.0.22` címre (belépés és kilépés, mindkettő
+  ismétléssel). A **zárt** böngésző is küldi, mert a mérő a kiszólási próbában WebRTC-t is indít. A csomagban csak a csoport címe áll, tartalom nem; helyi hálózatra szóló csomag, az útválasztók nem továbbítják. Sem a napló, sem a megfigyelő nem látja, csak
+  a rendszermag. WebRTC-próba nélkül a zárt böngésző egyetlen csomagot sem küldött.
+- **mDNS** (`224.0.0.251:5353`). WebRTC-zár nélkül a Chromium ide küld is, és ez nincs a naplójában. A zárral nem küld.
 - **A DNS-csomag célcíme.** A tesztoldal nevét az operációs rendszer oldja fel, és a böngésző naplója az ő csomagját nem látja. A jelentés ezért a gépen beállított névkiszolgáló címét írja ki; azt, hogy a kérdés onnan hová jut tovább, senki
   nem ellenőrzi.
 - **A WebRTC útvonalnézése.** A lezárt böngésző is a `8.8.8.8:53` és a `[2001:4860:4860::8888]:53` címre állíthat egy-egy UDP-socketet, csomag nélkül; a Chromium ezt nem írja a naplójába.
-- **A helyi hálózatra szóló mDNS** (`224.0.0.251:5353`). WebRTC-zár nélkül a Chromium ide küld is, és ez sincs a naplójában. A zárral nem küld.
 
-Az utóbbi kettőt a készlet saját próbája mutatja meg, egy a naplótól független megfigyelővel (`utanzat.c`): az a böngésző tényleges hálózati hívásait írja fel, és a lezárt böngészőnél egyetlen UDP-küldést sem talál. A valódi mérésben ez a
-megfigyelő nem fut: ott az mDNS-t a WebRTC-zár tartja vissza, de ezt a napló nem igazolja. Amit maga a Chromium teljesen kihagy a naplójából, azt a mérő sem veheti észre.
+🔴 **A valódi mérés nem a zárt névtérben fut.** Nem is futhat ott, mert a GitHub Pagest el kell érnie. Rendszermag-szintű tanú ezért a valódi mérésnél nincs: ott a garancia a fenti kapcsolókból és a naplóból áll, az itt felsorolt hiányokkal együtt.
+Amit a zárt névtérben a rögzített Chromiumról megmértünk (a lezárt böngésző az IGMP-n kívül semmit nem küld), az erős érv, de nem a valódi futás ellenőrzése.
 
-**Az IPv6 csak utánzott gépen próbált.** A fejlesztői gépen nincs IPv6, ezért a próba IPv6-os gépet mutat a valódi Chromiumnak (útvonallal és anélkül). A böngésző hívásai és naplója valódiak, a gép válaszai nem; valódi IPv6-hálózaton ez még nem futott.
+**A valódi IPv6 nincs ellenőrizve.** A zárt névtérben nincs IPv6, a fejlesztői gép rendszermagjából pedig teljesen hiányzik. A próba IPv6-os gépet **utánoz** a valódi Chromiumnak (útvonallal és anélkül): a böngésző hívásai és naplója valódiak, a gép
+válaszai nem. Az „IPv6-vizsgálat" nevű zöld sorok erről szólnak. A próba a valódi IPv6-ot minden futáskor külön, `NEM ELLENŐRIZVE` sorban írja ki.
 
 **Ami így is nyitva marad:** a tesztoldal nevének feloldása és maga a tesztoldal. A garancia a mérő böngészőire szól; a munkafolyamat többi lépése (a Playwright telepítése, a melléklet feltöltése) a GitHub gépén rendes
 hálózattal fut, és ott az app nem indul el.
@@ -144,18 +152,67 @@ két további helyet javítani kell, ezek **nem** ennek a készletnek a részei:
 
 ## A készlet saját próbája
 
-`node kiadas/gyorstar/proba.js` (kb. két perc). Egy része külön is futtatható, például: `node kiadas/gyorstar/proba.js azonosító`. Az `elszigetelés`, a `névfeloldás` és az `IPv6` együtt fut, és C-fordító kell hozzájuk (`cc`); nélküle a próba hibát jelez.
+`node kiadas/gyorstar/proba.js` (kb. három perc). Egy része külön is futtatható, például: `node kiadas/gyorstar/proba.js azonosító`. Az `elszigetelés`, a `névfeloldás` és az `IPv6` együtt fut. Linux, C-fordító (`cc`) és hálózati névtér kell hozzá; ha
+bármelyik hiányzik, a próba hibával leáll.
 
 | Rész | Mit ellenőriz |
 |---|---|
+| `névtér` | a zárt környezet elkészül és igazolható; tizenkilenc szándékosan hibás készítővel az igazolás megtagadja az indulást; a teljes próba négy ilyen helyzetben hibával leáll; a tanú minden kimenő csomagot látott |
+| `megfigyelő` | az `utanzat.c` minden elfogott függvénye egyenként, 87 esetben: amit feljegyzett, és amit a rendszermag látott |
 | `azonosító` | a mérő névképzése a recept tényleges képletével egyezik; valódi lapon a kötőjeles fájlok jó és régi változata; a korábbi hibás mintával ugyanez elbukik |
-| `elszigetelés` | név, IPv4, IPv6, WebSocket, kép, jelzés, WebRTC és beállított proxy útján sem jut ki; a napló minden szándékosan nyitva hagyott rést jelez; a naplótól független megfigyelő sem lát UDP-küldést |
-| `névfeloldás` | valódi naplóval: a tesztoldal neve rendben, külső név hiba, félbeszakadt feloldás nem igazolás. Szerkesztett valódi naplóval: a feloldás mind a 13 eseménye egyenként törölve, más forrás alá téve, onnantól levágva; kérdés feladat nélkül, lezárt vagy nem létező feladattal; külső DNS-cím. Mérés közben egyetlen böngésző ilyen találata is pirosra állítja az eredményt |
-| `IPv6` | valódi naplóval: a vizsgálat elfogadva; ugyanerre a címre, ugyanazon a socketen **ténylegesen küldött** csomag hiba (a Chromium QUIC-kel küldi, a megfigyelő ugyanannyit számol, mint a napló). Szerkesztett valódi naplóval: küldés a vizsgálat saját socketjén, a lezárása után, ismeretlen socketen; a lánc minden eseménye egyenként törölve, áthelyezve, levágva; más kapu; lánc nélküli cím |
+| `elszigetelés` | név, IPv4, IPv6, WebSocket, kép, jelzés, WebRTC és beállított proxy útján sem jut ki; a napló minden szándékosan nyitva hagyott rést jelez; a rendszermag tanúja szerint a zárt böngésző az IGMP-n kívül semmit nem küld, a nyitott viszont valóban küldene |
+| `névfeloldás` | valódi naplóval: a tesztoldal neve rendben, külső név hiba, félbeszakadt feloldás nem igazolás. Szerkesztett valódi naplóval: a feloldás mind a 13 eseménye egyenként törölve, más forrás alá téve, onnantól levágva; kérdés feladat nélkül, lezárt vagy nem létező feladattal; a próbálkozás a kérdésen kívül, hibás vagy megkettőzött záró és kezdő esemény; külső DNS-cím; olvashatatlan sor. Mérés közben egyetlen böngésző ilyen találata is pirosra állítja az eredményt |
+| `IPv6` | valódi naplóval, utánzott IPv6-tal: a vizsgálat elfogadva; ugyanerre a címre, ugyanazon a socketen **ténylegesen küldött** csomag hiba (a Chromium QUIC-kel küldi, a megfigyelő ugyanannyit számol, mint a napló). Szerkesztett valódi naplóval: küldés a vizsgálat saját socketjén, a lezárása után, ismeretlen és más fajtájú forráson; a lánc minden eseménye egyenként törölve, áthelyezve, levágva; csak az egyik socket zárul későn; nem létező kliensre hivatkozó socket; más kapu; lánc nélküli cím |
 | `mentés` | a próbamentés minden értéke egyenként elrontva és törölve: mindet jelzi; öt eset böngészőben is, ahol az app egyetlen értéket ront el, vagy a tároló nem olvasható |
 | `emberzár` | mindkét változat minden oldalán normál böngészőben semmi nem fut, a tároló betűre változatlan |
 | `mérő` | a rendes váltást elfogadja, a szándékosan elrontottat jelzi |
 | `látogató` | a kiszolgáló mindenütt az újat adja, de az egyik látogató régi vagy ismeretlen fájlt kap: ezt is jelzi |
 
-A böngésző közben csak zárt helyi portokra és fenntartott nevekre próbálkozik, külső oldalt nem ér el. Ahol a próba valamit szándékosan nyitva hagy, ott az `utanzat.c` tartja bent a forgalmat: a névfeloldást is ez válaszolja meg, névkiszolgálót
-nem kérdez, és a 127.0.0.0/8 tartományon kívülre nem enged kapcsolatot. Azt nem látja, ha egy program a libc megkerülésével, közvetlen rendszerhívással küldene. A GitHub Pagest itt utánozzuk, ezért ez a valódi próbát nem váltja ki.
+A GitHub Pagest itt utánozzuk, ezért ez a valódi próbát nem váltja ki.
+
+### A próba zárt névtere
+
+Minden böngésző egy külön hálózati névtérben fut. A zárást a **rendszermag** adja (`nevter.c`), nem a böngésző kapcsolói és nem az `utanzat.c`.
+
+**Amit garantál**
+
+- A névtérben két hálózati eszköz van: a helyi hurok (`lo`) és a `tanu0`. A gazdagép hálózati kártyája, útvonalai, figyelő kapui és névkiszolgálója nem érhető el.
+- Az IP-hálózat egyetlen kifelé vezető útja a `tanu0`. Az ide küldött csomagot a rendszermag a tanúnak adja át, amely feljegyzi és eldobja. Továbbító kód nincs benne. Ezt a csomagot bármilyen program, bármilyen módon küldte: közvetlen rendszerhívás és io_uring is ide jut.
+- Más socketcsalád (például a virtuális gép és a gazdája közti vsock) a hálózati névtérhez nem feltétlenül tartozik. Ezért a rendszermag szűrője (seccomp) csak Unix-, IPv4-, IPv6- és netlink-socketet enged megnyitni.
+- Saját `/run`, `/proc`, `resolv.conf`, `hosts` és `nsswitch.conf` van; a gazdagép indításkor nyitott, fájlként látszó Unix-socketjei le vannak takarva. Örökölt hálózati leíró nem marad nyitva.
+- A bent futó programnak nincs rendszergazdai joga (`NET_ADMIN`, `NET_RAW`, `SYS_ADMIN`, `SYS_PTRACE` és társai), és újat sem szerezhet, ezért a hálózatot nem állíthatja át, és a gazdagép névterébe nem léphet vissza.
+- **Hibánál leáll.** Ha egy lépés nem sikerül, a parancs el sem indul. A bent futó próba ráadásul a készítő szavát sem fogadja el: a fentieket maga kérdezi meg a rendszermagtól, kipróbálja, hogy a tanú megkapja-e a jelét és a névkérdését, és hogy a
+  gazdagép figyelő kapui elérhetetlenek-e. Ha bármelyik nem teljesül, kivétellel leáll, mielőtt egyetlen böngésző elindulna. Névtér nélkül futó ág, kapcsoló vagy környezeti változó nincs.
+- A végén mérleg: a rendszermag számlálója szerint elküldött csomagok száma egyezik a tanú naplójával, és egy sem veszett el.
+
+**Amit nem garantál**
+
+- Nem virtuális gép: a rendszermag és a fájlrendszer közös a gazdagéppel. Rendszermaghiba ellen, vagy egy olyan gazdagépi program ellen, amely fájlokon át szándékosan együttműködne, nem véd. Az indítás **után** nyitott gazdagépi Unix-socket sincs letakarva.
+- A socketszűrő a `socket` hívást nézi, az io_uring saját socketnyitását nem. Az IP-forgalom így is a tanúhoz megy, más socketcsalád viszont ezen az úton elvben nyitható volna; ezt a próba nem vizsgálja.
+- Csak IPv4-et mér. Ha a gép rendszermagjában van IPv6, azt a névtérben kikapcsolja.
+- A próba anyagának elkészítése (`keszit.js`: a recept git-műveletei) és a hibás készítők kipróbálása a névtéren **kívül** fut, mert a névtérből új névtér nem nyitható, a git aláírása pedig hálózatot kérhet. Böngésző ekkor nem indul. A hibás készítőkkel indított
+  igazolás csak olvas: jelet csak akkor küld, ha előtte minden feltétel teljesült.
+- A valódi mérés (`meres.js`) nem ebben fut (lásd fent).
+- Nem rendszergazdaként a `/dev/net/tun` írásához jog kell; ha nincs, a próba leáll.
+
+### A megfigyelő és a hiányosságai
+
+Az `utanzat.c` (LD_PRELOAD) két dolgot tesz: feljegyzi a böngésző libc-hívásait, és IPv6-os gépet, illetve névfeloldást utánoz neki. **Nem biztonsági határ, és valódi forgalmat nem tart vissza**; egyedül az utánzott IPv6-socketre írt adatot nyeli el, mert nincs mögötte valódi
+IPv6. A Chromium naplójának második, független forrása.
+
+- **Látja:** `connect`, `send`, `sendto`, `sendmsg`, `sendmmsg` (minden üzenetet külön, a saját címzettjével), `write`, `writev`, `pwritev2`, `sendfile`, `splice`; a másolt (`dup`, `dup2`, `dup3`, `fcntl`), az örökölt és a más folyamatnak átadott socketen is;
+  névfeloldásnál a `getaddrinfo`, `getaddrinfo_a`, `gethostby…`, `getnameinfo` és `res_…` hívásokat.
+- **Nem látja:** a közvetlen rendszerhívást, az io_uringot, a libc saját belső küldését (stdio, a névfeloldó DNS-csomagja), és azt a folyamatot, amelybe nem töltődik be. Az első hármat a próba meg is mutatja: a rendszermag tanúja látja a csomagot, a megfigyelő nem.
+- A korábbi változat (`c64895d`) ennél többet hagyott ki, pedig a leírás csak a közvetlen rendszerhívást nevezte meg: a `sendmmsg` első címzettje utáni üzeneteket, a `writev`, `sendfile`, `dup` és átadás utáni küldést és a `getaddrinfo`-n kívüli névfeloldást;
+  `dup2` és `close_range` után pedig egy fájlba írt adatot is elnyelhetett.
+
+### A próba próbája: visszarontás
+
+`node kiadas/gyorstar/visszarontas.js` (kb. két perc; a `typescript` csomag is kell hozzá). Ez is a zárt névtérben fut.
+
+- **`mérő`**: a `meres.js` hálózati részének minden feltételét gépileg, válogatás nélkül elrontja (305 elrontás), és megnézi, jelzi-e a próba. Az összehasonlítási alap (`visszarontas-alap.json`) a `c64895d` állapota: 234 jelzett, 12 bizonyítottan hiányzó próba,
+  59 bizonytalan. A 12 eset mindegyikéhez saját negatív próba tartozik, és a készlet azt is megköveteli, hogy az adott elrontást éppen az jelezze.
+- **A bizonytalan eset nem megoldott eset.** Ezeknél az elrontott mérő minden próbán ugyanazt adja, mint az ép, és nincs igazolva, hogy a különbség számít-e. A jelentés tételesen felsorolja őket. Most 55 van belőlük; négyet az új próbák már jeleznek.
+- **`megfigyelő`**: az `utanzat.c` mind a 44 elfogott függvényét egyenként kiveszi; a próbának mindegyiket észre kell vennie.
+
+A zöld eredmény tehát ennyit jelent: nincs visszaesés, és a 12 ismert hiány pótolva van. Azt nem, hogy a mérő minden feltétele igazolt.
