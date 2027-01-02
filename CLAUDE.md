@@ -173,6 +173,7 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 - **Sötét téma** (`html.theme-ink`): saját színkészlet, nem invertálás. A nagy írásjegy sötétben is fehér gyakorlólapon (米字格) áll.
 - **Betű:** Onest + Noto Sans SC. Lapos kártyák, árnyék csak lebegő rétegen; porcelán-hullám (`--wave-img`) csak kobalt felületen.
 - **Navigáció** (`app.js` `initAppNav`): 1024 px-től bal oldalsáv (`.hf-side`), alatta lebegő sáv (`.hf-tabbar`). Rögzített réteg bal széle: `var(--side-w)`.
+- **Modulkártya** (Gyakorlás oldal; user-kérés, 2027-01-02): `--card-strong` #DBE4F9, egy árnyalattal erősebb a többi kártyánál. **„Folytatás" jel** az úton: a kocka mellett áll, a lépésnév a térképen legfeljebb három sor (teszt figyeli).
 - **Haladásjel** (`HanziFlowState.mark`): zöld pipa = elvégzett, töltődő gyűrű = folyamatban, üres gyűrű = még nem kezdted el. Az úton, a lecke tartalmában és a gyakorlólistán
   ugyanez; más jelet ne vezess be.
 - **Leckeoldal:** cím és szöveg az alapon, kártya csak a listáé (nincs kártya a kártyában). Mondatsor: fent a kínai, alatta a magyar és a lejátszás. Egy `{汉字|pinyin}` jelölés
@@ -197,8 +198,8 @@ felhő-dokumentumban (`apps/hanziflow-szokincs`), szavankénti összefésüléss
 ## 7. Nyitott
 
 - [ ] **Külön felületi kiadás** (user-döntés, 2026-12-25): az új arculat a teljes 2.0 előtt, külön, `main`-alapú ágon kiadható, de szinkron-, adattörlési és szókincsrész nem kerülhet bele. Terv és próbaváltozat
-  kész (`docs/arculat-kiadas-terv.md`); az ág a user engedélyével feltöltve (`claude/kiadas-arculat`, nyolc commit, benne a régi adatfájlok elleni védelem, L-13, és a 19 HSK 6-os javítás; csak ellenőrzésre), módosítása, PR és merge külön engedéllyel. Nem kiadásra kész:
-  hátravan a valódi GitHub Pages gyorstár próbája (L-14). A 12 új HSK 6-os leckét a user elfogadta (L-10, 2027-01-02; nem anyanyelvi lektorálás). A teljes 2.0 feltétele változatlan: Firebase-tesztprojekt, két eszközös próba, telefonos ellenőrzés.
+  kész (`docs/arculat-kiadas-terv.md`); az ág a user engedélyével feltöltve (`claude/kiadas-arculat`, kilenc commit, benne a régi adatfájlok elleni védelem, L-13, a 19 HSK 6-os javítás és az átnézés módosításai; csak ellenőrzésre), módosítása, PR és merge külön engedéllyel. Nem kiadásra kész:
+  hátravan a valódi GitHub Pages gyorstár próbája (L-14). A 12 új HSK 6-os leckét (L-10; nem anyanyelvi lektorálás) és az új arculatot (L-03) a user elfogadta (2027-01-02). A teljes 2.0 feltétele változatlan: Firebase-tesztprojekt, két eszközös próba, telefonos ellenőrzés.
 - [ ] **Kiadás előtti próbák** (user-döntés, 2026-12-24): nincsenek elvégezve, és ezt sehol ne állítsuk másként, de **a további fejlesztést nem blokkolják**, csak a kiadást. Tesztkörnyezet (`tesztkornyezet/README.md`) → fiók és szinkron (`docs/szinkron-proba.md`) →
   telefon (`docs/telefonos-proba.md`) → ÁSZF és adatvédelem (tények: `docs/adatkezeles-tenyek.md`), majd jogi ellenőrzés. A `main` és a GitHub Pages addig érintetlen, és az élesítéshez a user külön jóváhagyása kell.
 - [ ] **Adattörlés** (user-döntés, 2026-12-24): a HanziFlowban csak a HanziFlow-adatok törölhetők („HanziFlow-adataim törlése"); a közös fiók és a NihonCore adatai maradnak. Terv, D1–D5 és a

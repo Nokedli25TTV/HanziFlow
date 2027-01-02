@@ -1,10 +1,12 @@
 {
   "days": [
-    { "date": "2027-01-02", "summary": "Elkészült a 12 új HSK 6-os lecke átnézése, és beépült a 19 jóváhagyott javítás. Anyanyelvi lektor a szöveget nem látta. A main érintetlen.", "entries": [
+    { "date": "2027-01-02", "summary": "Elkészült a 12 új HSK 6-os lecke átnézése, és beépült a 19 jóváhagyott javítás. Az új arculatot két módosítással elfogadtad. Anyanyelvi lektor a szöveget nem látta. A main érintetlen.", "entries": [
       {"kind":"content","title":"HSK 6 9–20. lecke: 19 jóváhagyott javítás","what":"Egy önmagának ellentmondó példa, két pontatlan nyelvtani magyarázat, névelők, pinyin, fordítások, vízum-megjegyzés (hibajegyzék 22–40. sor).","commits":["7eb58dc"],"tasks":["L-10"]},
       {"kind":"infra","title":"Ugyanez a 19 javítás a kiadási ágon","what":"Nyolcadik commit (bff2b9d), fa d9d30894, a te engedélyeddel. Az első hét commit változatlan; PR, merge és éles kiadás nem történt.","commits":["78047a4"],"tasks":["L-10"]},
       {"kind":"docs","title":"A 12 új HSK 6-os lecke elfogadva","what":"A 9–20. leckét a javított szöveggel elfogadtad, az L-10 lezárva. Anyanyelvi lektor nem látta; a kiadáshoz továbbra is külön engedély kell.","commits":["7b855f1"],"tasks":["L-10","L-04"]},
-      {"kind":"infra","title":"A kiadási recept utolérte a kiadási ágat","what":"A recept hetedik és nyolcadik lépése a te engedélyeddel a munkaágra került. Két építés is pontosan a feltöltött ág fáját adta (d9d30894). Az app kódja nem változott.","tasks":["L-13","L-10"]}
+      {"kind":"infra","title":"A kiadási recept utolérte a kiadási ágat","what":"A recept hetedik és nyolcadik lépése a te engedélyeddel a munkaágra került. Két építés is pontosan a feltöltött ág fáját adta (d9d30894). Az app kódja nem változott.","commits":["40b66d8"],"tasks":["L-13","L-10"]},
+      {"kind":"ui","title":"Erősebb modulkártyák, a „Folytatás” jel nem takar feliratot","what":"A Gyakorlás kártyái sötétebbek. Az úton a jel 83 lépésnél takart szöveget, 18 lépés neve a következő kockára lógott; mindkettő javítva, új próbával.","commits":["acc3a62"],"tasks":["L-03"]},
+      {"kind":"docs","title":"Az új arculat elfogadva","what":"Az L-03 lezárva. A kiadási ágon ez a kilencedik commit (d1b8862), a recept is ezt állítja elő. Éles kiadás nem történt.","tasks":["L-03","L-04"]}
     ] },
     { "date": "2026-12-25", "summary": "Elkészült az új arculat külön kiadásának terve, felépített és tesztelt próbaváltozattal. A kiadási ág ellenőrzésre feltöltve, a main érintetlen.", "entries": [
       {"kind":"docs","title":"Leválasztási terv","what":"Mi kerül bele, mi marad ki, kapuk, átmenet, visszaállítás, visszavezetés, jóváhagyási pontok.","commits":["17db3a6","2d5333f"],"tasks":["L-01"]},

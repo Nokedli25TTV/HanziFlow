@@ -12,6 +12,7 @@ const FIX = 'ee94d53';                                      // a kiadási ág el
 const GUARD = 'f237674';                                    // a változatőr és a három tesztkapu abban az állapotban, ahogy a feltöltött változatba került
 const KEEPER = '0fd2efb';                                   // az oldalőr első változata és a próbái: ahogy a feltöltött hatodik commitba kerültek
 const LESSONS = '7eb58dc';                                  // a 19 jóváhagyott HSK 6-os javítás (hibajegyzék 22–40. sor): ahogy a feltöltött nyolcadik commitba kerültek
+const POLISH = 'acc3a62';                                   // erősebb modulkártyák és a „Folytatás” jel helye: a feltöltött kilencedik commit
 const BRANCH = 'arculat-proba', VERSION = 'v65-2026-12-25-arculat';
 const FOOT = '\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014dSCRxKXvYz8K6x6eqSbBS';
 
@@ -255,5 +256,11 @@ write('lektoralas/hibajegyzek.csv', show('78047a4', 'lektoralas/hibajegyzek.csv'
 commit('HSK 6 9–20. lecke: 19 jóváhagyott javítás (hibajegyzék 22–40. sor)', 'Átvéve a munkaágról: ' + LESSONS + '; a tananyag itt még egyetlen course.js, ezért az adatfájl azonosítója és a rá hivatkozó oldalak is frissültek.\nKvízsorrend, azonosítók és szerkezet változatlan.');
 const EIGHT = git('rev-parse', 'HEAD^{tree}').trim();
 if (EIGHT !== 'd9d30894eaa436750844589586ccb514c843db95') throw new Error('a nyolcadik lépés fája nem a tesztelt változat: ' + EIGHT);
+
+// ── 9. Az átnézés két módosítása: erősebb modulkártyák, a „Folytatás” jel a kocka mellett ──
+['css/style.css', J, 'tests/regression/path.js'].forEach(f => port(POLISH, f, f));
+commit('Arculat: erősebb modulkártyák, a „Folytatás” jel nem takar feliratot', 'Átvéve a munkaágról: ' + POLISH + '. A négy-öt soros lépésnevek a térképen három sorra rövidülnek, a teljes név koppintásra látszik.\nÚj próba méri végig az összes kötelező lépést három kijelzőn.');
+const NINE = git('rev-parse', 'HEAD^{tree}').trim();
+if (NINE !== 'e12f5d495ff932f44e42ac4944ccb2a6cfd3ae1a') throw new Error('a kilencedik lépés fája nem a tesztelt változat: ' + NINE);
 
 console.log(`Kész: ${dir}\n  ág: ${BRANCH} (nincs távoli, semmi nem került fel)\n  ${edits} szerkesztési hely\n` + git('log', '--oneline', `${CORE}..HEAD`) + git('diff', '--shortstat', MAIN, 'HEAD', '--', ...APP));

@@ -1,6 +1,6 @@
 # Az új arculat külön kiadása: leválasztási terv
 
-> User-kérés, 2026-12-25. Állapot: **a kiadási ág fent van a GitHubon, csak ellenőrzésre** (`claude/kiadas-arculat`, nyolc commit, utolsó: `bff2b9d`), és **nem kiadásra kész** (7. pont, 4. lépés). A `main` és a GitHub Pages érintetlen.
+> User-kérés, 2026-12-25. Állapot: **a kiadási ág fent van a GitHubon, csak ellenőrzésre** (`claude/kiadas-arculat`, kilenc commit, utolsó: `d1b8862`), és **nem kiadásra kész** (7. pont, 4. lépés). A `main` és a GitHub Pages érintetlen.
 > Merge, Pages-átállítás és éles kiadás csak külön jóváhagyással.
 
 ## 1. Cél és határ
@@ -37,8 +37,8 @@ semmilyen formában ne kerüljön élesbe. A teljes 2.0 feltétele változatlan:
 
 ## 4. Hogyan készül
 
-`node kiadas/arculat.js <új mappa>` — egy távoli nélküli másolatban felépíti az ágat: a `main`-ből indul, `e6c8c48`-ig előreteker, majd nyolc commitot tesz rá (négy a kiadás maga, az ötödik az első GitHub-futás utáni javítás, a hatodik az oldalőr, a hetedik az adatfájlok azonosítója, a nyolcadik a 19 jóváhagyott HSK 6-os javítás). Csak rögzített commitokból és a `kiadas/` fájljaiból dolgozik,
-ezért bármikor ugyanazt a fát adja: a feltöltött változatétól eltérő fánál megáll. Újabb módosítás ezért új, kilencedik lépés. Minden szövegcsere pontosan egy helyre illik, különben megáll. A repóhoz nem nyúl, feltölteni nem tud.
+`node kiadas/arculat.js <új mappa>` — egy távoli nélküli másolatban felépíti az ágat: a `main`-ből indul, `e6c8c48`-ig előreteker, majd kilenc commitot tesz rá (négy a kiadás maga, az ötödik az első GitHub-futás utáni javítás, a hatodik az oldalőr, a hetedik az adatfájlok azonosítója, a nyolcadik a 19 jóváhagyott HSK 6-os javítás, a kilencedik az átnézés két módosítása). Csak rögzített commitokból és a `kiadas/` fájljaiból dolgozik,
+ezért bármikor ugyanazt a fát adja: a feltöltött változatétól eltérő fánál megáll. Újabb módosítás ezért új, tizedik lépés. Minden szövegcsere pontosan egy helyre illik, különben megáll. A repóhoz nem nyúl, feltölteni nem tud.
 
 A sima `cherry-pick` nem járható: a kipróbált 12 commit mind ütközött, mert az arculat és a szókincs szomszédos sorokban áll.
 
@@ -114,7 +114,7 @@ Mind a `main` valódi kódjával, hamis felhővel próbálva:
 
 1. ✔ Terv és próbaváltozat, a kapukkal és a teljes tesztcsomaggal: 485 486 ellenőrzés, 0 hiba (2026-12-25). A fa ujjlenyomata `175167ff` (`git rev-parse HEAD^{tree}`; a változatőr
    javítása előtt `afa9c02f` volt, a kettő csak az `app.js`-ben és a három kapuban tér el); a feltöltött ág első négy commitjának ez a fája,
-   a mostani, nyolccommitos ágé `d9d30894` (2. lépés).
+   a mostani, kilenccommitos ágé `e12f5d49` (2. lépés).
 2. ✔ **Kiadási ág** (a user engedélyével, 2026-12-25): `claude/kiadas-arculat`, commit `fb17fda`, fa `175167ff`; a `main` előtt 47 committal, lemaradás nincs. Az engedély csak az ágra és a tesztjeire szól: PR, merge és éles kiadás nem.
    - **Az első GitHub-futás piros** (`51725733046`, 4 feladatból 3 sikeres): a HSK 6 szintzáró egyik sorsolt kérdése telefonon kilógott. Valódi, régi hiba: a pinyinből hiányoztak a szóközök (`l105`, 15. kérdés), ezért a mondat nem
      tört sorba. A munkaágon javítva (`ee94d53`), és a próba azóta mind a hat szint minden kérdését végigméri.
@@ -125,9 +125,11 @@ Mind a `main` valódi kódjával, hamis felhővel próbálva:
    - ✔ **Hetedik commit** (a user engedélyével, a folt átnézése után, 2026-12-25): `fd88e47`, szülője a változatlan `d0b1f9c`, fája `e9421e470e3a8eacffd910743adce902ebba6133`, a helyben tesztelttel azonos.
      29 fájl változott. GitHub-futás `51835476480`: zöld.
    - ✔ **Nyolcadik commit** (a user engedélyével, 2027-01-02): `bff2b9d`, szülője a változatlan `fd88e47`, fája `d9d30894eaa436750844589586ccb514c843db95`. A 12 új lecke 19 jóváhagyott javítása (hibajegyzék 22–40. sor).
-     5 fájl változott: a `course.js`, a rá hivatkozó 3 oldal azonosítója és a hibajegyzék. GitHub-futás `53338544429`: zöld. Az ág a `main` előtt 51 committal, lemaradás nincs.
-   - ✔ A recept a munkaágon is mind a nyolc lépést tartalmazza (a user engedélyével, 2027-01-02): két építés is a feltöltött ág fáját adta. A hetedik lépés az átnézett `9ebcdf9` és `8663fdf` commit, változatlanul.
-3. A user átnézi a változatot. Ez nem a teljes 2.0 telefonos próbája: hangot és szinkront nem dönt el. **Két külön kérdés:** (a) az új felület, (b) a 12 új HSK 6-os lecke mint tananyag. Az utóbbit anyanyelvi lektor nem
+     5 fájl változott: a `course.js`, a rá hivatkozó 3 oldal azonosítója és a hibajegyzék. GitHub-futás `53338544429`: zöld.
+   - ✔ **Kilencedik commit** (a user engedélyével, 2027-01-02): `d1b8862`, szülője a változatlan `bff2b9d`, fája `e12f5d495ff932f44e42ac4944ccb2a6cfd3ae1a`. Az átnézés két módosítása (`acc3a62`): erősebb modulkártyák, és a
+     „Folytatás” jel a kocka mellett. 3 fájl változott (`style.css`, `app.js`, `path.js`). Az ág a `main` előtt 52 committal, lemaradás nincs.
+   - ✔ A recept a munkaágon is mind a kilenc lépést tartalmazza (a user engedélyével, 2027-01-02): két építés is a feltöltött ág fáját adta. A hetedik lépés az átnézett `9ebcdf9` és `8663fdf` commit, változatlanul.
+3. ✔ A user átnézi a változatot: **az új arculatot elfogadta** (2027-01-02), az előbbi két módosítással; a 12 leckét külön fogadta el (L-10). Valódi telefonon nem próbáltuk. Az átnézés nem a teljes 2.0 telefonos próbája: hangot és szinkront nem dönt el. **Két külön kérdés:** (a) az új felület, (b) a 12 új HSK 6-os lecke mint tananyag. Az utóbbit anyanyelvi lektor nem
    látta; a géppel ellenőrzött pinyin és szerkezet ezt nem pótolja. Az (a) elfogadása nem jelenti a (b) elfogadását.
    - **Számítógépen:** az ág letöltése ZIP-ben, majd az `index.html` megnyitása (kipróbálva, hét oldal hibátlanul nyílik); a böngésző keskenyre húzva a telefonos elrendezést mutatja. 🔴 Itt **ne lépj be**: ez a változat
      az éles Firebase-projektre mutat, és a valódi fiók adatait módosítaná.
