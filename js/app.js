@@ -2362,7 +2362,7 @@ function initLanding() {
               <span class="path-node-disc">
                 <span lang="zh-CN" aria-hidden="true">${esc(s.glyph)}</span>
                 ${r.done || r.started ? '<span class="path-node-check">' + HanziFlowState.mark(r.done ? 'done' : 'part', r.best) + '</span>' : ''}
-                ${isNext ? '<span class="path-node-tag">' + (r.best !== null || v.doneCount > 0 ? 'Folytatás' : 'Kezdés') + '</span>' : ''}
+                ${isNext ? '<span class="path-node-tag' + (xs[i] > 0 ? ' is-left' : '') + '">' + (r.best !== null || v.doneCount > 0 ? 'Folytatás' : 'Kezdés') + '</span>' : ''}
               </span>
               <span class="path-node-label">${esc(s.title)}</span>
             </button>
